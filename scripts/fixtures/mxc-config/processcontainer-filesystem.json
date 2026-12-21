@@ -1,0 +1,14 @@
+{
+  "version": "1.0.0",
+  "containment": "processcontainer",
+  "process": {
+    "commandLine": "cmd.exe /d /c type input.txt",
+    "cwd": "C:\\mxc-lab\\input",
+    "timeout": 30000
+  },
+  "filesystem": {
+    "readonlyPaths": ["C:\\mxc-lab\\input"],
+    "readwritePaths": ["C:\\mxc-lab\\output"],
+    "deniedPaths": ["C:\\mxc-lab\\input\\secret"]
+  }
+}

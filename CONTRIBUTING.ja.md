@@ -1,0 +1,118 @@
+# コントリビューションガイド
+
+[English](CONTRIBUTING.md) | 日本語
+
+このガイドの改善にご協力いただき、ありがとうございます。このページでは、英語版と日本語版の両方を正確に保つためのルールと、pull request を作る前に実行するチェックを説明します。
+
+## このガイドの対象
+
+- MXC **v1.3.0**。MXC とは何か、環境の準備、入門からエキスパートまでのハンズオンラボ、内部の仕組みを扱います。
+- ハンズオンラボの対象は Windows と Linux です。macOS（Seatbelt）は解説だけで、ハンズオンラボはありません。実験的なバックエンドはアーキテクチャの文書で解説し、一部は Windows で実験的な機能として試せるラボを用意しています。
+- コミュニティによるガイドです。Microsoft や GitHub の公式な文書ではありません。
+
+## 2 つの言語、1 つの構成
+
+すべての文書に、構成が同じ英語版と日本語版があります。
+
+| 英語版 | 日本語版 |
+|---|---|
+| `docs/en/<path>.md` | `docs/ja/<path>.md` |
+| `README.md` | `README.ja.md` |
+| `<name>.en.md` | `<name>.ja.md` |
+
+- 各文書の先頭に、言語を切り替えるリンクを置きます。
+- 両方の版を、同じ pull request で更新します。
+- 本文、見出し、表の文言、リンクの文字列は翻訳します。コード、コマンド、出力、JSON、リンク先は、両方の版で同じにします。
+- 日本語のサンプル文を含むなどの理由で、コードブロックの内容が版によって違う場合は、その直前の行に `<!-- localized -->` と書きます。
+- 外部のページには、両方の版から同じページへリンクします。Microsoft Learn と GitHub Docs は、内容を確認した英語版のページにリンクしています。
+
+CI は各ペアについて、見出しのレベルの並び、コードブロックの数と言語と内容（Mermaid の図と、`<!-- localized -->` を付けたブロックの内容は除く）、表の数、リンク先を比べます。
+
+## 出典と正確さ
+
+- 事実を書くときは、必ず出典を示します。主な出典は [docs/ja/reference/sources.md](docs/ja/reference/sources.md) にまとめています。
+- microsoft/mxc へのリンクは、タグ `v1.3.0` に固定します。必要に応じて行のアンカーも付けます（例：`https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L53-L55`）。`main` などのブランチへのリンクや、`v1.3.0` に存在しないファイルや行へのリンクは、CI でエラーになります。経緯を説明するときは古いリリースのタグにもリンクできますが、CI はそのファイルを確認しません。
+- Markdown ファイルの行にリンクするときは、上の例のように行のアンカーの前に `?plain=1` を付けます。付けないと GitHub は描画したページを表示し、そこには行番号がないため、アンカーが効きません（[GitHub Docs](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-a-permanent-link-to-a-code-snippet#linking-to-markdown)）。microsoft/mxc へのリンクでも、このリポジトリのファイルへのリンクでも、`?plain=1` のない Markdown の行のアンカーは CI でエラーになります。`.rs` や `.json` などのほかのファイルには、`?plain=1` は要りません。
+- 文書の記述と実際の動作が違う場合は、両方を書き、それぞれの出どころと、動作を確認した日付を示します。
+- 計画や今後の作業は、ある日付の時点での記述です。日付を示し、約束されたものとして書かないでください。
+- 確かめられなかったことは、未検証と明記します。
+- 用語は[用語の対応表](docs/ja/reference/terminology.md)に合わせます。
+
+## ラボ
+
+各ラボは `workshops/<ID>-<slug>/` に置き、次のものを含めます。
+
+- `README.md` と `README.ja.md`：手順
+- `configs/`：MXC のリクエストファイル
+- `node/`、`dotnet/`、`rust/`：SDK を使うラボで、同じ手順を TypeScript、C#、Rust で実装したもの
+- 検証スクリプト
+
+README には、目的、対象者と観点、前提条件、手順、期待する出力、チェックポイント（許可されることと拒否されること）、片付け、学んだこと、次のラボ、検証の記録の各節を設けます。
+
+- 検証スクリプトでは、両方の側を確かめます。許可される操作は成功し、拒否される操作は想定どおりの理由で失敗することです。たとえば読み取りが失敗するのは、ファイルがないからではなく、アクセスが拒否されたからでなければなりません。
+- 検証の記録には、日付、OS とそのビルド、WSL のバージョン、MXC と SDK のバージョン、検証の方法（手元のマシンか CI か）を書きます。検証できなかったことも書きます。
+
+## MXC のリクエストファイル
+
+`npm run check:configs` は、[`schemas/mxc/`](schemas/mxc/README.md) にコピーした v1.3.0 のスキーマで、MXC のリクエスト JSON を検証します。スキーマは、MXC v1.3.0 が受け付ける 3 つの契約、`0.9.0-alpha`、`1.0.0`、`1.1.0-alpha` のものです。対象は次のとおりです。
+
+- `configs/` ディレクトリにあるすべての `.json` ファイルと、`<name>.invalid.json` という名前のすべてのファイル
+- それ以外の `.json` ファイルで、`version` と、`containment`、`process`、`phase` のいずれかを含むもの
+- Markdown の `json` コードブロックで、`version` と、`containment`、`process`、`phase` のいずれかを含むもの、および検証を指示するマーカーを付けたもの
+
+次のルールに従ってください。
+
+- 実行ツールでライフサイクルの操作を行うとき（`wxc-exec <file> --operation <phase> --container-id <id>`）は、ファイルに `phase` と ID を書きません。実行ツールがこれらを挿入し（[schema.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L53-L55)）、すでに含むリクエストは `malformed_request` で拒否するためです（[config_parser.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/config_parser.rs#L5188-L5204)）。このようなファイルは `<name>.<phase>.json`（例：`session.exec.json`）と名付けます。検証ツールは、このファイルの最上位に `phase`、`sandboxId`、`sessionId` があればエラーにし、フェーズと仮の ID を補ってから残りを検証します。
+- このようなファイルの内容をコードブロックで示すときは、直前の行に `<!-- mxc-config: phase=<phase> -->`（例：`<!-- mxc-config: phase=provision -->`）と書きます。そのブロックは、`<name>.<phase>.json` のファイルと同じように検証されます。
+- 検証で失敗するはずのファイルは `<name>.invalid.json` と名付けるか、コードブロックの直前の行に `<!-- mxc-config: invalid -->` と書きます。JSON の形式が正しくない、`version` が未知である、スキーマに合わないなど、どの理由で失敗しても検証は通ります。マーカーは `<!-- mxc-config: invalid phase=exec -->` のように組み合わせられます。
+- リクエストの一部だけを示すコードブロックには、直前の行に `<!-- mxc-config: skip -->` と書きます。
+
+## 書き方
+
+### 英語
+
+- 現在形の短く直接的な文で書き、読み手を "you" と呼びます。
+- 見出しは sentence case にします。
+
+### 日本語
+
+- 本文は「です・ます」で書きます。見出し、表のセル、箇条書きは名詞句でもかまいません。
+- 日本語と英数字の間には半角スペースを入れます（例：`MXC の SDK`）。
+- コンテナー、サーバー、ユーザー、フォルダーは長音記号を付けて書き、ディレクトリ、メモリ、リポジトリは付けずに書きます。
+- サンドボックス、ポリシー、ボトルネックのように日本語として定着した外来語はカタカナのまま、API や PR のようにアルファベットで書くのが一般的な語はそのまま書きます。和語に言い換えることはしません。
+- 単語を置き換えるのではなく、意味が伝わるように訳します。
+
+## 公開前の確認
+
+このリポジトリは公開されています。次のものはコミットしないでください。
+
+- `C:\Users\<name>` や `/home/<name>` のような個人のパス。代わりに `%USERPROFILE%` や `C:\mxc-lab` のようなプレースホルダーを使います。
+- 社内のパッケージフィード、社内の URL、社内の情報
+- トークン、キー、その他の資格情報
+- ローカルのメモや実験に使う `.scratch/` ディレクトリ
+
+`npm run check:docs` は、これらを検出します。また、`package-lock.json` のすべてのパッケージが registry.npmjs.org から取得され、sha512 の整合性ハッシュを持つことも確かめます。
+
+## チェックの実行
+
+```bash
+npm ci
+npm test
+npm run check
+```
+
+- `npm test` は、チェック用スクリプトのテストを実行します。
+- `npm run check` は、markdownlint、文書のチェック、リクエストの検証を実行します。
+- 文書のチェックは、初回に microsoft/mxc の `v1.3.0` を `.cache/` に浅くクローンし、リンクを確かめます。手元にある `v1.3.0` のクローンを使う場合は、`MXC_SRC_DIR` にそのパスを設定します。オフラインのときは、`node scripts/check-docs.mjs --skip-upstream` で microsoft/mxc へのリンクの確認を省けます。
+
+チェックには Node.js 24 以降が必要です。
+
+## Pull request
+
+- 1 つの pull request では 1 つの話題だけを扱い、両方の言語を更新します。
+- 作成する前に、チェックを実行します。
+- 説明には、確かめたことと、確かめられなかったことを書きます。
+
+## ライセンス
+
+コントリビューションは [MIT License](LICENSE) のもとで提供されるものとします。

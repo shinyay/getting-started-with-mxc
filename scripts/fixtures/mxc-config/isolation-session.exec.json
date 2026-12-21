@@ -1,0 +1,6 @@
+{
+  "version": "1.0.0",
+  "process": {
+    "commandLine": "whoami & echo hello from IsolationSession & ver"
+  }
+}

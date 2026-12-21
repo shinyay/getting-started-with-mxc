@@ -1,0 +1,7 @@
+{
+  "version": "1.0.0",
+  "containment": "processcontainer",
+  "proces": {
+    "commandLine": "cmd.exe /d /c echo typo"
+  }
+}
