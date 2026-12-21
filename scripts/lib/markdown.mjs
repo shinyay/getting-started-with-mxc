@@ -6,6 +6,26 @@ const md = new MarkdownIt({ html: true, linkify: false });
 const HTML_URL_ATTR = /\b(?:href|src)\s*=\s*(["'])(.*?)\1/gi;
 const HTML_ID_ATTR = /\b(?:id|name)\s*=\s*(["'])(.*?)\1/gi;
 
+/** A line anchor such as `L10` or `L10-L20`, without the `#`. */
+export const LINE_ANCHOR = /^L(\d+)(?:-L(\d+))?$/;
+
+/** Splits a link target into its path, its query without `?` and its fragment without `#`. */
+export function splitHref(href) {
+  const hash = href.indexOf('#');
+  const beforeHash = hash < 0 ? href : href.slice(0, hash);
+  const question = beforeHash.indexOf('?');
+  return {
+    path: question < 0 ? beforeHash : beforeHash.slice(0, question),
+    query: question < 0 ? '' : beforeHash.slice(question + 1),
+    anchor: hash < 0 ? '' : href.slice(hash + 1),
+  };
+}
+
+/** GitHub shows a Markdown file rendered, without line numbers, unless the URL has `?plain=1`. */
+export function showsPlainText(query) {
+  return new URLSearchParams(query).get('plain') === '1';
+}
+
 /**
  * Parses a Markdown document into the parts the repository checks need.
  * Line numbers are 1-based. Links inside a paragraph report the paragraph's first line.

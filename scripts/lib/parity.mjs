@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { splitHref } from './markdown.mjs';
 
 const EXEMPT = [/^\.github\//, /^schemas\//, /^scripts\/fixtures\//, /^node_modules\//];
 const LOCALIZED_MARKER = /^<!--\s*localized\s*-->$/;
@@ -45,7 +46,9 @@ function replaceAt(parts, index, value) {
  * Normalizes a link target so that the English and Japanese versions of a document
  * produce the same value: Japanese paths map to their English counterparts, locale
  * segments are removed from documentation URLs, and heading anchors are dropped
- * because they differ by language. Line anchors (#L10) are kept.
+ * because they differ by language. Line anchors (#L10) are kept on URLs. Links within
+ * this repository keep only the path, because both their anchors and line numbers
+ * differ by language.
  */
 export function normalizeTarget(href, fromFile) {
   if (/^https?:\/\//i.test(href)) {
@@ -62,7 +65,7 @@ export function normalizeTarget(href, fromFile) {
   }
   if (href.startsWith('#')) return '#';
   if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return href;
-  const target = href.split('#')[0];
+  const target = splitHref(href).path;
   if (target === '') return '#';
   const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(fromFile), safeDecode(target)));
   return toEnglishPath(resolved);

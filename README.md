@@ -19,7 +19,9 @@ A guide to MXC in English and Japanese, from your first `wxc-exec` command to th
 
 ## 📖 What is MXC?
 
-MXC is an open-source "sandboxed code execution system for running untrusted code (model output, plugins, and tools) on Windows, Linux, and macOS" ([README](https://github.com/microsoft/mxc/blob/v1.3.0/README.md#L3-L6)). An app, called the host app, uses an MXC SDK to describe a workload and what that workload may access. MXC validates the request, selects a backend, and runs the workload in a container that enforces the policy ([README](https://github.com/microsoft/mxc/blob/v1.3.0/README.md#L39-L46)). Access that the policy does not grant is denied ([learning-mode.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/learning-mode.md#L5-L7)).
+MXC is an open-source "sandboxed code execution system for running untrusted code (model output, plugins, and tools) on Windows, Linux, and macOS" ([README](https://github.com/microsoft/mxc/blob/v1.3.0/README.md?plain=1#L3-L6)). An app, called the host app, uses an MXC SDK to describe a workload and what that workload may access. MXC validates the request, selects a backend, and runs the workload in a container that enforces the policy ([README](https://github.com/microsoft/mxc/blob/v1.3.0/README.md?plain=1#L39-L46)). Access that the policy does not grant is denied ([learning-mode.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/learning-mode.md?plain=1#L5-L7)).
+
+The project's [README](https://github.com/microsoft/mxc/blob/v1.3.0/README.md?plain=1#L1) calls it Microsoft eXecution Container, and [Microsoft Learn](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/) calls it Microsoft Execution Containers (Microsoft実行コンテナー in Japanese). Both names refer to the same project; see the [terminology table](docs/en/reference/terminology.md).
 
 ```mermaid
 flowchart LR
@@ -31,7 +33,7 @@ flowchart LR
 
 MXC became generally available with [v1.0.0](https://github.com/microsoft/mxc/releases/tag/v1.0.0) on 2026-10-07. On the same day, GitHub announced that the local sandboxing of GitHub Copilot "is powered by Microsoft eXecution Container (MXC)" ([GitHub Changelog](https://blog.github.com/changelog/2026-10-07-local-sandboxing-for-github-copilot-now-generally-available/)).
 
-Each platform has a default backend and others you can choose ([README](https://github.com/microsoft/mxc/blob/v1.3.0/README.md#L53-L59)):
+Each platform has a default backend and others you can choose ([README](https://github.com/microsoft/mxc/blob/v1.3.0/README.md?plain=1#L53-L59)):
 
 | Platform | Default backend | Other backends | Development contract only |
 |---|---|---|---|
@@ -39,7 +41,7 @@ Each platform has a default backend and others you can choose ([README](https://
 | Linux (x64, ARM64) | Bubblewrap | LXC | Hyperlight |
 | macOS (ARM64, x64) | Seatbelt | — | — |
 
-The backends in the last column are not part of the stable contract `1.0.0` ([schema](https://github.com/microsoft/mxc/blob/v1.3.0/schemas/stable/mxc-config.schema.1.0.0.json)). They need the development contract `1.1.0-alpha`, and MXC marks the Windows ones as experimental.
+The backends in the last column are not part of the stable contract `1.0.0` ([schema](https://github.com/microsoft/mxc/blob/v1.3.0/schemas/stable/mxc-config.schema.1.0.0.json)). They need the development contract `1.1.0-alpha`, and MXC registers all of them as experimental backends ([backend_registry.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/backend_registry.rs#L58-L72)). The project's README marks only the Windows entries as experimental.
 
 ---
 
@@ -150,11 +152,11 @@ Labs that use an SDK do the same thing in TypeScript, C# and Rust. Each lab has 
 
 Each lab lists exactly what it needs. In general:
 
-- [ ] **Windows labs:** Windows 11 at or above the minimum build for ProcessContainer: 24H2 26100.9278, 25H2 26200.9278, 26H2 26300.9550 or 26H1 28000.2804 ([OS version support](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/process-container/os-version-support.md#L7-L12)). IsolationSession needs a later build and has further conditions.
-- [ ] **WSLc labs:** WSL 3.0.5 or later ([WSLc guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md#L17))
-- [ ] **Linux labs:** a Linux distribution, such as Ubuntu on WSL2, with Bubblewrap 0.5.0 or later, and `slirp4netns` for labs that use the network ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md#L45)). The LXC lab needs LXC 5.0 or later ([LXC guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md#L40)).
-- [ ] **TypeScript labs:** Node.js 24 or later. On Windows, 24.21.0 or later in the Node.js 24 line, or 26.8.0 or later ([Node SDK](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/README.md#L22-L24)).
-- [ ] **C# labs:** the .NET 8 SDK or later. The MXC SDK targets `net8.0` and `net10.0` ([.NET SDK](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/dotnet/README.md#L19-L22)).
+- [ ] **Windows labs:** Windows 11 at or above the minimum build for ProcessContainer: 24H2 26100.9278, 25H2 26200.9278, 26H2 26300.9550 or 26H1 28000.2804 ([OS version support](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/process-container/os-version-support.md?plain=1#L7-L12)). IsolationSession needs a later build and has further conditions.
+- [ ] **WSLc labs:** WSL 3.0.5 or later ([WSLc guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L17))
+- [ ] **Linux labs:** a Linux distribution, such as Ubuntu on WSL2, with Bubblewrap 0.5.0 or later, and `slirp4netns` for labs that use the network ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L45)). The LXC lab needs LXC 5.0 or later ([LXC guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L40)).
+- [ ] **TypeScript labs:** Node.js 24 or later. On Windows, 24.21.0 or later in the Node.js 24 line, or 26.8.0 or later ([Node SDK](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/README.md?plain=1#L22-L24)).
+- [ ] **C# labs:** the .NET 8 SDK or later. The MXC SDK targets `net8.0` and `net10.0` ([.NET SDK](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/dotnet/README.md?plain=1#L19-L22)).
 - [ ] **Rust labs:** stable Rust, and on Windows the MSVC build tools ([Quickstart](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/quickstart)).
 - [ ] **Git**, to clone this repository.
 

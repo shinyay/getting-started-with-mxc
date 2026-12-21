@@ -31,7 +31,8 @@ CI は各ペアについて、見出しのレベルの並び、コードブロ�
 ## 出典と正確さ
 
 - 事実を書くときは、必ず出典を示します。主な出典は [docs/ja/reference/sources.md](docs/ja/reference/sources.md) にまとめています。
-- microsoft/mxc へのリンクは、タグ `v1.3.0` に固定します。必要に応じて行のアンカーも付けます（例：`https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md#L53-L55`）。`main` などのブランチへのリンクや、`v1.3.0` に存在しないファイルや行へのリンクは、CI でエラーになります。経緯を説明するときは古いリリースのタグにもリンクできますが、CI はそのファイルを確認しません。
+- microsoft/mxc へのリンクは、タグ `v1.3.0` に固定します。必要に応じて行のアンカーも付けます（例：`https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L53-L55`）。`main` などのブランチへのリンクや、`v1.3.0` に存在しないファイルや行へのリンクは、CI でエラーになります。経緯を説明するときは古いリリースのタグにもリンクできますが、CI はそのファイルを確認しません。
+- Markdown ファイルの行にリンクするときは、上の例のように行のアンカーの前に `?plain=1` を付けます。付けないと GitHub は描画したページを表示し、そこには行番号がないため、アンカーが効きません（[GitHub Docs](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-a-permanent-link-to-a-code-snippet#linking-to-markdown)）。microsoft/mxc へのリンクでも、このリポジトリのファイルへのリンクでも、`?plain=1` のない Markdown の行のアンカーは CI でエラーになります。`.rs` や `.json` などのほかのファイルには、`?plain=1` は要りません。
 - 文書の記述と実際の動作が違う場合は、両方を書き、それぞれの出どころと、動作を確認した日付を示します。
 - 計画や今後の作業は、ある日付の時点での記述です。日付を示し、約束されたものとして書かないでください。
 - 確かめられなかったことは、未検証と明記します。
@@ -53,16 +54,17 @@ README には、目的、対象者と観点、前提条件、手順、期待す�
 
 ## MXC のリクエストファイル
 
-`npm run check:configs` は、[`schemas/mxc/`](schemas/mxc/README.md) にコピーした v1.3.0 のスキーマで、MXC のリクエスト JSON を検証します。対象は次のとおりです。
+`npm run check:configs` は、[`schemas/mxc/`](schemas/mxc/README.md) にコピーした v1.3.0 のスキーマで、MXC のリクエスト JSON を検証します。スキーマは、MXC v1.3.0 が受け付ける 3 つの契約、`0.9.0-alpha`、`1.0.0`、`1.1.0-alpha` のものです。対象は次のとおりです。
 
-- `configs/` ディレクトリにあるすべての `.json` ファイル
+- `configs/` ディレクトリにあるすべての `.json` ファイルと、`<name>.invalid.json` という名前のすべてのファイル
 - それ以外の `.json` ファイルで、`version` と、`containment`、`process`、`phase` のいずれかを含むもの
-- Markdown の `json` コードブロックで、`version` と、`containment` か `process` を含むもの
+- Markdown の `json` コードブロックで、`version` と、`containment`、`process`、`phase` のいずれかを含むもの、および検証を指示するマーカーを付けたもの
 
 次のルールに従ってください。
 
-- 実行ツールでライフサイクルの操作を行うとき（`wxc-exec <file> --operation <phase> --container-id <id>`）は、ファイルに `phase` と ID を書きません。実行ツールが挿入するためです（[schema.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md#L53-L55)）。このようなファイルは `<name>.<phase>.json`（例：`session.exec.json`）と名付けます。検証ツールは、フェーズと仮の ID を補ってから検証します。
-- 検証で失敗するはずのファイルは `<name>.invalid.json` と名付けるか、コードブロックの直前の行に `<!-- mxc-config: invalid -->` と書きます。
+- 実行ツールでライフサイクルの操作を行うとき（`wxc-exec <file> --operation <phase> --container-id <id>`）は、ファイルに `phase` と ID を書きません。実行ツールがこれらを挿入し（[schema.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L53-L55)）、すでに含むリクエストは `malformed_request` で拒否するためです（[config_parser.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/config_parser.rs#L5188-L5204)）。このようなファイルは `<name>.<phase>.json`（例：`session.exec.json`）と名付けます。検証ツールは、このファイルの最上位に `phase`、`sandboxId`、`sessionId` があればエラーにし、フェーズと仮の ID を補ってから残りを検証します。
+- このようなファイルの内容をコードブロックで示すときは、直前の行に `<!-- mxc-config: phase=<phase> -->`（例：`<!-- mxc-config: phase=provision -->`）と書きます。そのブロックは、`<name>.<phase>.json` のファイルと同じように検証されます。
+- 検証で失敗するはずのファイルは `<name>.invalid.json` と名付けるか、コードブロックの直前の行に `<!-- mxc-config: invalid -->` と書きます。JSON の形式が正しくない、`version` が未知である、スキーマに合わないなど、どの理由で失敗しても検証は通ります。マーカーは `<!-- mxc-config: invalid phase=exec -->` のように組み合わせられます。
 - リクエストの一部だけを示すコードブロックには、直前の行に `<!-- mxc-config: skip -->` と書きます。
 
 ## 書き方

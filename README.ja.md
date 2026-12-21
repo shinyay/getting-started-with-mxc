@@ -19,7 +19,9 @@
 
 ## 📖 MXC とは
 
-MXC は、オープンソースのソフトウェアです。README では、「信頼できないコード（モデルの出力、プラグイン、ツール）を Windows、Linux、macOS で実行するための、サンドボックス化されたコード実行システム」と説明されています（[README](https://github.com/microsoft/mxc/blob/v1.3.0/README.md#L3-L6)）。ホストアプリと呼ばれるアプリが、MXC の SDK を使って、ワークロードと、そのワークロードがアクセスしてよいものを記述します。MXC はそのリクエストを検証してバックエンドを選び、ポリシーを適用するコンテナーの中でワークロードを実行します（[README](https://github.com/microsoft/mxc/blob/v1.3.0/README.md#L39-L46)）。ポリシーで許可していないアクセスは拒否されます（[learning-mode.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/learning-mode.md#L5-L7)）。
+MXC は、オープンソースのソフトウェアです。README では、「信頼できないコード（モデルの出力、プラグイン、ツール）を Windows、Linux、macOS で実行するための、サンドボックス化されたコード実行システム」と説明されています（[README](https://github.com/microsoft/mxc/blob/v1.3.0/README.md?plain=1#L3-L6)）。ホストアプリと呼ばれるアプリが、MXC の SDK を使って、ワークロードと、そのワークロードがアクセスしてよいものを記述します。MXC はそのリクエストを検証してバックエンドを選び、ポリシーを適用するコンテナーの中でワークロードを実行します（[README](https://github.com/microsoft/mxc/blob/v1.3.0/README.md?plain=1#L39-L46)）。ポリシーで許可していないアクセスは拒否されます（[learning-mode.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/learning-mode.md?plain=1#L5-L7)）。
+
+プロジェクトの [README](https://github.com/microsoft/mxc/blob/v1.3.0/README.md?plain=1#L1) では Microsoft eXecution Container、[Microsoft Learn](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/) では Microsoft Execution Containers（日本語版では「Microsoft実行コンテナー」）と呼ばれていますが、どちらも同じプロジェクトです（[用語の対応表](docs/ja/reference/terminology.md)）。
 
 ```mermaid
 flowchart LR
@@ -31,7 +33,7 @@ flowchart LR
 
 MXC は、2026-10-07 の [v1.0.0](https://github.com/microsoft/mxc/releases/tag/v1.0.0) で一般提供（GA）になりました。同じ日に GitHub は、GitHub Copilot のローカルサンドボックスが「Microsoft eXecution Container (MXC) によって実現されている」と発表しています（[GitHub Changelog](https://blog.github.com/changelog/2026-10-07-local-sandboxing-for-github-copilot-now-generally-available/)）。
 
-プラットフォームごとに、既定のバックエンドと、選択できるほかのバックエンドがあります（[README](https://github.com/microsoft/mxc/blob/v1.3.0/README.md#L53-L59)）。
+プラットフォームごとに、既定のバックエンドと、選択できるほかのバックエンドがあります（[README](https://github.com/microsoft/mxc/blob/v1.3.0/README.md?plain=1#L53-L59)）。
 
 | プラットフォーム | 既定のバックエンド | ほかのバックエンド | 開発用の契約でだけ使えるもの |
 |---|---|---|---|
@@ -39,7 +41,7 @@ MXC は、2026-10-07 の [v1.0.0](https://github.com/microsoft/mxc/releases/tag/
 | Linux（x64、ARM64） | Bubblewrap | LXC | Hyperlight |
 | macOS（ARM64、x64） | Seatbelt | — | — |
 
-最後の列のバックエンドは、安定版の契約 `1.0.0` には含まれていません（[スキーマ](https://github.com/microsoft/mxc/blob/v1.3.0/schemas/stable/mxc-config.schema.1.0.0.json)）。使うには開発用の契約 `1.1.0-alpha` が必要で、Windows のものは MXC が実験的と位置づけています。
+最後の列のバックエンドは、安定版の契約 `1.0.0` には含まれていません（[スキーマ](https://github.com/microsoft/mxc/blob/v1.3.0/schemas/stable/mxc-config.schema.1.0.0.json)）。使うには開発用の契約 `1.1.0-alpha` が必要で、MXC はこれらをすべて実験的なバックエンドとして登録しています（[backend_registry.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/backend_registry.rs#L58-L72)）。プロジェクトの README で実験的と示されているのは、Windows のものだけです。
 
 ---
 
@@ -150,11 +152,11 @@ SDK を使うラボでは、同じことを TypeScript、C#、Rust で行いま�
 
 必要なものは各ラボに記載します。おおまかには次のとおりです。
 
-- [ ] **Windows のラボ：** ProcessContainer の最小ビルド以上の Windows 11。24H2 は 26100.9278、25H2 は 26200.9278、26H2 は 26300.9550、26H1 は 28000.2804 です（[OS バージョンの対応](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/process-container/os-version-support.md#L7-L12)）。IsolationSession には、より新しいビルドと、ほかの条件も必要です。
-- [ ] **WSLc のラボ：** WSL 3.0.5 以降（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md#L17)）
-- [ ] **Linux のラボ：** WSL2 の Ubuntu などの Linux ディストリビューションと、Bubblewrap 0.5.0 以降。ネットワークを使うラボでは `slirp4netns` も必要です（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md#L45)）。LXC のラボには LXC 5.0 以降が必要です（[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md#L40)）。
-- [ ] **TypeScript のラボ：** Node.js 24 以降。Windows では、Node.js 24 系の 24.21.0 以降か、26.8.0 以降が必要です（[Node の SDK](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/README.md#L22-L24)）。
-- [ ] **C# のラボ：** .NET 8 以降の SDK。MXC の SDK は `net8.0` と `net10.0` を対象にしています（[.NET の SDK](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/dotnet/README.md#L19-L22)）。
+- [ ] **Windows のラボ：** ProcessContainer の最小ビルド以上の Windows 11。24H2 は 26100.9278、25H2 は 26200.9278、26H2 は 26300.9550、26H1 は 28000.2804 です（[OS バージョンの対応](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/process-container/os-version-support.md?plain=1#L7-L12)）。IsolationSession には、より新しいビルドと、ほかの条件も必要です。
+- [ ] **WSLc のラボ：** WSL 3.0.5 以降（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L17)）
+- [ ] **Linux のラボ：** WSL2 の Ubuntu などの Linux ディストリビューションと、Bubblewrap 0.5.0 以降。ネットワークを使うラボでは `slirp4netns` も必要です（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L45)）。LXC のラボには LXC 5.0 以降が必要です（[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L40)）。
+- [ ] **TypeScript のラボ：** Node.js 24 以降。Windows では、Node.js 24 系の 24.21.0 以降か、26.8.0 以降が必要です（[Node の SDK](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/README.md?plain=1#L22-L24)）。
+- [ ] **C# のラボ：** .NET 8 以降の SDK。MXC の SDK は `net8.0` と `net10.0` を対象にしています（[.NET の SDK](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/dotnet/README.md?plain=1#L19-L22)）。
 - [ ] **Rust のラボ：** stable の Rust。Windows では MSVC のビルドツールも必要です（[クイックスタート](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/quickstart)）。
 - [ ] **Git**（このリポジトリのクローンに使います）
 

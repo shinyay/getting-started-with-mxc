@@ -1,44 +1,39 @@
 #!/usr/bin/env node
-// Validates MXC request JSON against the schemas published with microsoft/mxc v1.3.0.
+// Validates MXC request JSON against the schemas published with microsoft/mxc v1.3.0
+// (contracts 0.9.0-alpha, 1.0.0 and 1.1.0-alpha).
 //
 // Checked:
 // - every tracked .json file under a `configs/` directory;
 // - other tracked .json files whose top level has `version` and one of `containment`,
-//   `process` or `phase` (MXC requests);
-// - ```json code blocks in Markdown that contain a complete request (a `version` and a
-//   `containment` or `process`).
-// Files named *.invalid.json, and code blocks preceded by <!-- mxc-config: invalid -->,
-// must fail validation. Code blocks preceded by <!-- mxc-config: skip --> are ignored.
+//   `process` or `phase` (MXC requests), and every *.invalid.json file;
+// - ```json code blocks in Markdown that contain a request (a `version` and one of
+//   `containment`, `process` or `phase`), and blocks with a marker that asks for a check.
+//
+// Markers on the line before a code block: <!-- mxc-config: skip --> ignores the block,
+// <!-- mxc-config: invalid --> means it must fail, and <!-- mxc-config: phase=<phase> -->
+// checks it as a file for `wxc-exec --operation <phase>` (tokens can be combined).
+// Files named *.invalid.json must fail. An example that must fail passes the check when it
+// fails for any reason: invalid JSON, an unknown version or a schema error.
 //
 // Executor lifecycle files omit routing fields: `wxc-exec --operation <phase>
-// --container-id <id>` inserts `phase` and the target ID before parsing
-// (docs/schema.md in microsoft/mxc v1.3.0). Name such files `<name>.<phase>.json`
-// (for example `session.provision.json`, `hello.exec.json`) and this script adds the
-// same fields, with a placeholder ID, before validating them.
+// --container-id <id>` inserts `phase` and the target ID before parsing, and rejects a file
+// that already has them (docs/schema.md in microsoft/mxc v1.3.0). Name such files
+// `<name>.<phase>.json` (for example `session.provision.json`, `hello.exec.json`). This
+// script reports routing fields in them and adds the fields, with a placeholder ID, before
+// validating them.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import Ajv from 'ajv';
-import addFormats from 'ajv-formats';
 import { parseMarkdown } from './lib/markdown.mjs';
+import { loadValidators, looksLikeRequest, parseMarker, PHASES, requestFailures, tryParse, unexpectedOutcome } from './lib/configs.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
-const SCHEMAS = {
-  '1.0.0': 'schemas/mxc/1.3.0/mxc-config.schema.1.0.0.json',
-  '1.1.0-alpha': 'schemas/mxc/1.3.0/mxc-config.schema.1.1.0-alpha.json',
-};
 const NOT_REQUESTS = /(?:^|\/)(?:package(?:-lock)?\.json|tsconfig[^/]*\.json|global\.json|launchSettings\.json|appsettings[^/]*\.json|[^/]*\.schema\.json)$/;
-const MARKER = /^<!--\s*mxc-config:\s*(invalid|skip)\s*-->$/;
-const EXECUTOR_PHASE = /\.(provision-session|provision|start|exec|stop|deprovision-session|deprovision)(?:\.invalid)?\.json$/;
-const PLACEHOLDER_ID = 'placeholder-id-from-provision';
+const EXECUTOR_PHASE = new RegExp(`\\.(${PHASES.join('|')})(?:\\.invalid)?\\.json$`);
+const REQUEST_TEXT = (text) => /"version"\s*:\s*"\d/.test(text) && /"(?:containment|process|phase)"\s*:/.test(text);
 
-const ajv = new Ajv({ allErrors: true, strict: false });
-addFormats(ajv);
-const validators = Object.fromEntries(
-  Object.entries(SCHEMAS).map(([version, file]) => [version, ajv.compile(JSON.parse(readFileSync(path.join(root, file), 'utf8')))]),
-);
-
+const validators = loadValidators(root);
 const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' })
   .split('\0')
   .filter((file) => file !== '' && existsSync(path.join(root, file)));
@@ -46,64 +41,39 @@ const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--
 const problems = [];
 let checked = 0;
 
-for (const file of files.filter((f) => f.endsWith('.json') && !f.startsWith('schemas/') && !NOT_REQUESTS.test(f))) {
-  let value;
-  try {
-    value = JSON.parse(readFileSync(path.join(root, file), 'utf8'));
-  } catch (error) {
-    if (file.split('/').includes('configs')) problems.push(`${file}: not valid JSON (${error.message})`);
-    continue;
-  }
-  const inConfigs = file.split('/').includes('configs');
-  const phase = file.match(EXECUTOR_PHASE)?.[1];
-  if (!inConfigs && !phase && !looksLikeRequest(value)) continue;
-  validate(file, phase ? withRouting(value, phase) : value, file.endsWith('.invalid.json'));
+function check(where, failures, expectInvalid) {
+  checked++;
+  const problem = unexpectedOutcome(failures, expectInvalid);
+  if (problem) problems.push(`${where}: ${problem}`);
 }
 
-function withRouting(value, phase) {
-  if (value === null || typeof value !== 'object' || Array.isArray(value)) return value;
-  const routed = { ...value, phase };
-  if (phase === 'deprovision-session') routed.sessionId = PLACEHOLDER_ID;
-  else if (phase !== 'provision' && phase !== 'provision-session') routed.sandboxId = PLACEHOLDER_ID;
-  return routed;
+for (const file of files.filter((f) => f.endsWith('.json') && !f.startsWith('schemas/') && !NOT_REQUESTS.test(f))) {
+  const text = readFileSync(path.join(root, file), 'utf8');
+  const expectInvalid = file.endsWith('.invalid.json');
+  const phase = file.match(EXECUTOR_PHASE)?.[1];
+  const inConfigs = file.split('/').includes('configs');
+  if (!inConfigs && !phase && !expectInvalid && !looksLikeRequest(tryParse(text))) continue;
+  check(file, requestFailures(text, validators, phase), expectInvalid);
 }
 
 for (const file of files.filter((f) => f.endsWith('.md'))) {
   for (const fence of parseMarkdown(readFileSync(path.join(root, file), 'utf8')).fences) {
     if (fence.lang !== 'json') continue;
-    const marker = fence.marker.match(MARKER)?.[1];
-    if (marker === 'skip') continue;
     const where = `${file}:${fence.line}`;
-    let value;
-    try {
-      value = JSON.parse(fence.content);
-    } catch {
-      if (/"version"\s*:\s*"\d/.test(fence.content) && /"(?:containment|process)"\s*:/.test(fence.content)) {
-        problems.push(`${where}: looks like an MXC request but is not valid JSON (mark partial examples with <!-- mxc-config: skip -->)`);
-      }
+    const marker = parseMarker(fence.marker);
+    if (marker?.error) {
+      problems.push(`${where}: ${marker.error}`);
       continue;
     }
-    if (looksLikeRequest(value) && ('containment' in value || 'process' in value)) validate(where, value, marker === 'invalid');
-  }
-}
-
-function looksLikeRequest(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value) && typeof value.version === 'string'
-    && ('containment' in value || 'process' in value || 'phase' in value);
-}
-
-function validate(where, value, expectInvalid) {
-  checked++;
-  const validator = validators[value?.version];
-  if (!validator) {
-    problems.push(`${where}: version "${value?.version}" is not one of ${Object.keys(SCHEMAS).join(', ')}`);
-    return;
-  }
-  const valid = validator(value);
-  if (expectInvalid && valid) problems.push(`${where}: expected to fail schema ${value.version}, but it is valid`);
-  if (!expectInvalid && !valid) {
-    const details = validator.errors.slice(0, 5).map((e) => `${e.instancePath || '/'} ${e.message}`).join('; ');
-    problems.push(`${where}: does not match schema ${value.version}: ${details}`);
+    if (marker?.skip) continue;
+    const expectInvalid = marker?.invalid ?? false;
+    const phase = marker?.phase;
+    const value = tryParse(fence.content);
+    const isRequest = value === undefined ? REQUEST_TEXT(fence.content) : looksLikeRequest(value);
+    if (!expectInvalid && !phase && !isRequest) continue;
+    const failures = requestFailures(fence.content, validators, phase);
+    if (value === undefined && !expectInvalid) failures.push('mark partial examples with <!-- mxc-config: skip -->');
+    check(where, failures, expectInvalid);
   }
 }
 

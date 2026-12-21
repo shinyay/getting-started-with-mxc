@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
+import path from 'node:path';
 import { test } from 'node:test';
-import { parseMarkdown } from '../lib/markdown.mjs';
+import { parseMarkdown, splitHref } from '../lib/markdown.mjs';
 import { compareDocuments, counterpartOf, normalizeTarget } from '../lib/parity.mjs';
 import { checkLockfile, scanHygiene } from '../lib/hygiene.mjs';
 import { checkUpstreamLink, parseUpstreamUrl } from '../lib/upstream.mjs';
+import { loadValidators, parseMarker, requestFailures, unexpectedOutcome } from '../lib/configs.mjs';
+
+const validators = loadValidators(path.resolve(import.meta.dirname, '..', '..'));
 
 test('bold next to Japanese punctuation that GitHub shows literally is reported', () => {
   assert.equal(parseMarkdown('これは**「重要」**です。\n').unrendered.length, 1);
@@ -41,6 +45,46 @@ test('links into microsoft/mxc must use the pinned tag', () => {
   assert.match(checkUpstreamLink(parseUpstreamUrl('https://github.com/microsoft/mxc/blob/main/README.md'), null), /pin microsoft\/mxc links to v1\.3\.0/);
   assert.equal(checkUpstreamLink(parseUpstreamUrl('https://github.com/microsoft/mxc/blob/v1.0.1/docs/host-prep.md'), null), null);
   assert.equal(parseUpstreamUrl('https://github.com/microsoft/mxc/releases/tag/v1.3.0'), null);
+});
+
+test('line anchors on Markdown files need ?plain=1, because GitHub renders them', () => {
+  const doc = 'https://github.com/microsoft/mxc/blob/v1.3.0/docs/learning-mode.md';
+  assert.match(checkUpstreamLink(parseUpstreamUrl(`${doc}#L5-L7`), null), /add \?plain=1 before #L5-L7/);
+  assert.equal(checkUpstreamLink(parseUpstreamUrl(`${doc}?plain=1#L5-L7`), null), null);
+  assert.equal(checkUpstreamLink(parseUpstreamUrl('https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/main.rs#L68-L70'), null), null);
+});
+
+test('relative links keep their query out of the path', () => {
+  assert.deepEqual(splitHref('CONTRIBUTING.md?plain=1#L34'), { path: 'CONTRIBUTING.md', query: 'plain=1', anchor: 'L34' });
+  assert.deepEqual(splitHref('figure.png?raw=true'), { path: 'figure.png', query: 'raw=true', anchor: '' });
+  assert.equal(normalizeTarget('CONTRIBUTING.ja.md?plain=1#L40', 'README.ja.md'), normalizeTarget('CONTRIBUTING.md?plain=1#L34', 'README.md'));
+});
+
+test('requests in every contract that MXC v1.3.0 accepts are validated', () => {
+  const bubblewrapQuickStart = '{"version":"0.9.0-alpha","containment":"bubblewrap","process":{"commandLine":"echo hi"}}';
+  assert.deepEqual(requestFailures(bubblewrapQuickStart, validators), []);
+});
+
+test('executor lifecycle files must leave the routing fields to the executor', () => {
+  const provision = '{"version":"1.0.0","containment":"wslc"}';
+  assert.deepEqual(requestFailures(provision, validators, 'provision'), []);
+  assert.notDeepEqual(requestFailures(provision, validators), []);
+  assert.match(requestFailures('{"version":"1.0.0","phase":"start"}', validators, 'start').join(), /remove phase/);
+  assert.match(requestFailures('{"version":"1.0.0","sandboxId":"iso:json"}', validators, 'start').join(), /remove sandboxId/);
+});
+
+test('markers choose how a code block is checked', () => {
+  assert.equal(parseMarker('Run this request:'), null);
+  assert.deepEqual(parseMarker('<!-- mxc-config: phase=provision -->'), { skip: false, invalid: false, phase: 'provision' });
+  assert.deepEqual(parseMarker('<!-- mxc-config: invalid phase=exec -->'), { skip: false, invalid: true, phase: 'exec' });
+  assert.match(parseMarker('<!-- mxc-config: phase=run -->').error, /unknown mxc-config marker "phase=run"/);
+});
+
+test('an example that must fail passes the check when it fails for any reason', () => {
+  for (const text of ['{ "version": ', '{"version":"2.0.0","process":{"commandLine":"x"}}', '{"version":"1.0.0","proces":{}}']) {
+    assert.equal(unexpectedOutcome(requestFailures(text, validators), true), null, text);
+  }
+  assert.match(unexpectedOutcome(requestFailures('{"version":"1.0.0","process":{"commandLine":"x"}}', validators), true), /expected to fail/);
 });
 
 test('personal folders, internal feeds and lockfiles from internal feeds are reported', () => {

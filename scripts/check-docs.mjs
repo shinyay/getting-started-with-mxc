@@ -10,7 +10,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { parseMarkdown } from './lib/markdown.mjs';
+import { LINE_ANCHOR, parseMarkdown, showsPlainText, splitHref } from './lib/markdown.mjs';
 import { compareDocuments, counterpartOf, isParityExempt } from './lib/parity.mjs';
 import { checkLockfile, scanHygiene } from './lib/hygiene.mjs';
 import { checkUpstreamLink, parseUpstreamUrl, UpstreamIndex, MXC_TAG } from './lib/upstream.mjs';
@@ -73,7 +73,7 @@ function checkLink(file, link) {
     report(file, link.line, 'link', `use a relative path instead of ${href}`);
     return;
   }
-  const [rawTarget, anchor] = splitAnchor(href);
+  const { path: rawTarget, query, anchor } = splitHref(href);
   const target = rawTarget === '' ? file : path.posix.normalize(path.posix.join(path.posix.dirname(file), decode(rawTarget)));
   if (target.startsWith('..')) {
     report(file, link.line, 'link', `${href} points outside the repository`);
@@ -84,17 +84,37 @@ function checkLink(file, link) {
     report(file, link.line, 'link', `${href} does not exist`);
     return;
   }
-  if (!fileSet.has(target) && statSync(absolute).isFile()) {
+  const isFile = statSync(absolute).isFile();
+  if (!fileSet.has(target) && isFile) {
     report(file, link.line, 'link', `${href} is ignored by git and will not be published`);
     return;
   }
-  if (anchor && target.endsWith('.md')) {
+  if (!anchor) return;
+  const lines = anchor.match(LINE_ANCHOR);
+  if (lines && isFile) {
+    if (target.endsWith('.md') && !showsPlainText(query)) {
+      report(file, link.line, 'anchor', `${href}: add ?plain=1 before #${anchor}, because GitHub shows Markdown files rendered, without line numbers`);
+      return;
+    }
+    const first = Number(lines[1]);
+    const last = Number(lines[2] ?? lines[1]);
+    const count = lineCount(target);
+    if (first > last || last > count) report(file, link.line, 'anchor', `#${anchor} is out of range: ${target} has ${count} lines`);
+    return;
+  }
+  if (target.endsWith('.md')) {
     const doc = markdown(target);
     const slug = decode(anchor);
     if (!doc.headings.some((h) => h.slug === slug) && !doc.ids.has(slug)) {
       report(file, link.line, 'anchor', `#${anchor} is not a heading in ${target}`);
     }
   }
+}
+
+function lineCount(file) {
+  const text = readFileSync(path.join(root, file), 'utf8');
+  const parts = text.split('\n');
+  return text.endsWith('\n') ? parts.length - 1 : parts.length;
 }
 
 for (const file of files) {
@@ -120,11 +140,6 @@ for (const file of files) {
   if (path.posix.basename(file) === 'package-lock.json') {
     for (const problem of checkLockfile(JSON.parse(text))) report(file, 0, 'lockfile', problem);
   }
-}
-
-function splitAnchor(href) {
-  const index = href.indexOf('#');
-  return index < 0 ? [href, ''] : [href.slice(0, index), href.slice(index + 1)];
 }
 
 function decode(value) {

@@ -1,28 +1,35 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
+import { showsPlainText } from './markdown.mjs';
 
 export const MXC_TAG = 'v1.3.0';
 export const MXC_COMMIT = '6ed7dd96129b1acce9abcf612a353e5ef93cf20c';
 const MXC_REPO = 'https://github.com/microsoft/mxc.git';
 
-const GITHUB_URL = /^https:\/\/github\.com\/microsoft\/mxc\/(blob|tree|raw|blame)\/([^/#?]+)(?:\/([^#?]*))?(?:\?[^#]*)?(#.*)?$/;
+const GITHUB_URL = /^https:\/\/github\.com\/microsoft\/mxc\/(blob|tree|raw|blame)\/([^/#?]+)(?:\/([^#?]*))?(?:\?([^#]*))?(#.*)?$/;
 const RAW_URL = /^https:\/\/raw\.githubusercontent\.com\/microsoft\/mxc\/(?:refs\/tags\/)?([^/#?]+)\/([^#?]*)/;
 const RELEASE_TAG = /^v\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?$/;
 const LINE_FRAGMENT = /^#L(\d+)(?:-L(\d+))?$/;
 
 /**
- * Returns the ref, path and fragment of a link into microsoft/mxc that names a ref,
- * or null for links that don't (issues, releases, the repository home page).
+ * Returns the view, ref, path, query and fragment of a link into microsoft/mxc that names
+ * a ref, or null for links that don't (issues, releases, the repository home page).
  */
 export function parseUpstreamUrl(href) {
   let match = href.match(GITHUB_URL);
   if (match) {
-    return { ref: match[2], path: decodeURIComponent(match[3] ?? '').replace(/\/$/, ''), fragment: match[4] ?? '' };
+    return {
+      view: match[1],
+      ref: match[2],
+      path: decodeURIComponent(match[3] ?? '').replace(/\/$/, ''),
+      query: match[4] ?? '',
+      fragment: match[5] ?? '',
+    };
   }
   match = href.match(RAW_URL);
   if (match) {
-    return { ref: match[1], path: decodeURIComponent(match[2]), fragment: '' };
+    return { view: 'raw', ref: match[1], path: decodeURIComponent(match[2]), query: '', fragment: '' };
   }
   return null;
 }
@@ -33,7 +40,10 @@ export function parseUpstreamUrl(href) {
  * but only links to the pinned tag are checked against its file list.
  */
 export function checkUpstreamLink(link, index) {
-  const { ref, path: target, fragment } = link;
+  const { view, ref, path: target, query, fragment } = link;
+  if (view === 'blob' && /\.md$/i.test(target) && LINE_FRAGMENT.test(fragment) && !showsPlainText(query)) {
+    return `add ?plain=1 before ${fragment}, because GitHub shows Markdown files rendered, without line numbers`;
+  }
   const pinned = ref === MXC_TAG || ref === MXC_COMMIT;
   if (!pinned) {
     return RELEASE_TAG.test(ref) ? null : `link uses "${ref}"; pin microsoft/mxc links to ${MXC_TAG}`;

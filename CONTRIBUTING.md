@@ -31,7 +31,8 @@ CI compares each pair: the sequence of heading levels, the number and languages 
 ## Sources and accuracy
 
 - Every statement of fact needs a source. The main sources are listed in [docs/en/reference/sources.md](docs/en/reference/sources.md).
-- Pin links into microsoft/mxc to the tag `v1.3.0`, with line anchors where they help, for example `https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md#L53-L55`. CI rejects links to branches such as `main`, and links to files or lines that do not exist at `v1.3.0`. Links to older release tags are allowed when you describe history, but CI does not check their files.
+- Pin links into microsoft/mxc to the tag `v1.3.0`, with line anchors where they help, for example `https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L53-L55`. CI rejects links to branches such as `main`, and links to files or lines that do not exist at `v1.3.0`. Links to older release tags are allowed when you describe history, but CI does not check their files.
+- To link to lines of a Markdown file, put `?plain=1` before the line anchor, as in the example above. Without it, GitHub shows the rendered page, which has no line numbers, so the anchor does nothing ([GitHub Docs](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-a-permanent-link-to-a-code-snippet#linking-to-markdown)). CI rejects Markdown line anchors without `?plain=1`, in links to microsoft/mxc and in links to files in this repository. Other files, such as `.rs` and `.json`, need no `?plain=1`.
 - If the documentation and the behavior you observe differ, write both, and say where each comes from and when you observed the behavior.
 - Plans and future work are statements made on a particular date. Give the date, and do not present them as commitments.
 - Label anything you could not verify as unverified.
@@ -53,16 +54,17 @@ The README has these sections: goal, audience and perspective, prerequisites, st
 
 ## MXC request files
 
-`npm run check:configs` validates MXC request JSON against the v1.3.0 schemas copied into [`schemas/mxc/`](schemas/mxc/README.md). It checks:
+`npm run check:configs` validates MXC request JSON against the v1.3.0 schemas copied into [`schemas/mxc/`](schemas/mxc/README.md): the three contracts that MXC v1.3.0 accepts, `0.9.0-alpha`, `1.0.0` and `1.1.0-alpha`. It checks:
 
-- every `.json` file in a `configs/` directory
+- every `.json` file in a `configs/` directory, and every file named `<name>.invalid.json`
 - other `.json` files that contain `version` and one of `containment`, `process` or `phase`
-- `json` code blocks in Markdown that contain `version` and either `containment` or `process`
+- `json` code blocks in Markdown that contain `version` and one of `containment`, `process` or `phase`, and code blocks with a marker that asks for a check
 
 Follow these rules:
 
-- When an executor runs a lifecycle operation (`wxc-exec <file> --operation <phase> --container-id <id>`), leave `phase` and the IDs out of the file, because the executor inserts them ([schema.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md#L53-L55)). Name such a file `<name>.<phase>.json`, for example `session.exec.json`. The validator adds the phase and a placeholder ID before it checks the file.
-- Name a file that must fail validation `<name>.invalid.json`, or put `<!-- mxc-config: invalid -->` on the line before the code block.
+- When an executor runs a lifecycle operation (`wxc-exec <file> --operation <phase> --container-id <id>`), leave `phase` and the IDs out of the file. The executor inserts them ([schema.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L53-L55)) and rejects a request that already has them with `malformed_request` ([config_parser.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/config_parser.rs#L5188-L5204)). Name such a file `<name>.<phase>.json`, for example `session.exec.json`. The validator reports `phase`, `sandboxId` and `sessionId` at the top level of such a file, and adds the phase and a placeholder ID before it checks the rest.
+- To show such a file in a code block, put `<!-- mxc-config: phase=<phase> -->` on the line before it, for example `<!-- mxc-config: phase=provision -->`. The block is then checked in the same way as a `<name>.<phase>.json` file.
+- Name a file that must fail validation `<name>.invalid.json`, or put `<!-- mxc-config: invalid -->` on the line before the code block. It passes the check when it fails for any reason: invalid JSON, an unknown `version` or a schema error. You can combine markers, for example `<!-- mxc-config: invalid phase=exec -->`.
 - Put `<!-- mxc-config: skip -->` on the line before a code block that shows only part of a request.
 
 ## Writing style
