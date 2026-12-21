@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0",
+  "containment": "processcontainer",
+  "process": {
+    "commandLine": "curl.exe -sS -o NUL -w \"%{http_code}\" https://api.github.com/zen",
+    "timeout": 30000
+  },
+  "processContainer": {
+    "capabilities": ["internetClient"]
+  },
+  "network": {
+    "egress": {
+      "default": "deny",
+      "allow": [
+        {
+          "to": [{ "cidr": "20.27.177.116/32" }],
+          "ports": [{ "protocol": "tcp", "port": 443 }]
+        }
+      ]
+    },
+    "ingress": {
+      "default": "deny",
+      "hostLoopback": "deny"
+    }
+  }
+}

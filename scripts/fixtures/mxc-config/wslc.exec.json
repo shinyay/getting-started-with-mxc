@@ -1,0 +1,6 @@
+{
+  "process": {
+    "commandLine": "echo state > /tmp/state.txt; cat /tmp/state.txt; hostname"
+  },
+  "version": "1.0.0"
+}

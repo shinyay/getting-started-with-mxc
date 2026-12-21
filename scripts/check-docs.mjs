@@ -1,0 +1,144 @@
+#!/usr/bin/env node
+// Repository checks for documentation: links and anchors, links into microsoft/mxc
+// (pinned to the release this guide covers), English/Japanese parity, unrendered bold
+// markers, publishing hygiene and npm lockfiles.
+//
+// Usage: node scripts/check-docs.mjs [--skip-upstream]
+// MXC_SRC_DIR can point at an existing clone of microsoft/mxc; otherwise a shallow,
+// blobless clone is created under .cache/.
+
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
+import { parseMarkdown } from './lib/markdown.mjs';
+import { compareDocuments, counterpartOf, isParityExempt } from './lib/parity.mjs';
+import { checkLockfile, scanHygiene } from './lib/hygiene.mjs';
+import { checkUpstreamLink, parseUpstreamUrl, UpstreamIndex, MXC_TAG } from './lib/upstream.mjs';
+
+const root = path.resolve(import.meta.dirname, '..');
+const skipUpstream = process.argv.includes('--skip-upstream');
+const BINARY = /\.(?:png|jpe?g|gif|ico|webp|woff2?|ttf|otf|zip|pdf|etl|mp4|webm)$/i;
+
+const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' })
+  .split('\0')
+  .filter((file) => file !== '' && existsSync(path.join(root, file)));
+const fileSet = new Set(files);
+const errors = [];
+const report = (file, line, rule, message) => errors.push({ file, line, rule, message });
+
+const parsed = new Map();
+function markdown(file) {
+  if (!parsed.has(file)) parsed.set(file, parseMarkdown(readFileSync(path.join(root, file), 'utf8')));
+  return parsed.get(file);
+}
+
+let upstream = null;
+if (!skipUpstream) {
+  try {
+    upstream = UpstreamIndex.load(root);
+  } catch (error) {
+    report('(upstream)', 0, 'upstream', `cannot read microsoft/mxc ${MXC_TAG}: ${error.message}`);
+  }
+}
+
+for (const file of files) {
+  if (file.startsWith('.scratch/')) report(file, 0, 'scratch', '.scratch/ must never be committed');
+}
+
+const markdownFiles = files.filter((file) => file.endsWith('.md'));
+for (const file of markdownFiles) {
+  const doc = markdown(file);
+  for (const item of doc.unrendered) {
+    report(file, item.line, 'emphasis', `"**" is shown literally: ${item.text.slice(0, 80)} (add a space or move the marker outside punctuation)`);
+  }
+  for (const link of doc.links) checkLink(file, link);
+}
+
+function checkLink(file, link) {
+  const href = link.href.trim();
+  if (href === '') {
+    report(file, link.line, 'link', 'empty link target');
+    return;
+  }
+  if (/^https?:\/\//i.test(href)) {
+    const target = parseUpstreamUrl(href);
+    if (target) {
+      const problem = checkUpstreamLink(target, upstream);
+      if (problem) report(file, link.line, 'upstream', `${problem}: ${href}`);
+    }
+    return;
+  }
+  if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return;
+  if (href.startsWith('/')) {
+    report(file, link.line, 'link', `use a relative path instead of ${href}`);
+    return;
+  }
+  const [rawTarget, anchor] = splitAnchor(href);
+  const target = rawTarget === '' ? file : path.posix.normalize(path.posix.join(path.posix.dirname(file), decode(rawTarget)));
+  if (target.startsWith('..')) {
+    report(file, link.line, 'link', `${href} points outside the repository`);
+    return;
+  }
+  const absolute = path.join(root, target);
+  if (!existsSync(absolute)) {
+    report(file, link.line, 'link', `${href} does not exist`);
+    return;
+  }
+  if (!fileSet.has(target) && statSync(absolute).isFile()) {
+    report(file, link.line, 'link', `${href} is ignored by git and will not be published`);
+    return;
+  }
+  if (anchor && target.endsWith('.md')) {
+    const doc = markdown(target);
+    const slug = decode(anchor);
+    if (!doc.headings.some((h) => h.slug === slug) && !doc.ids.has(slug)) {
+      report(file, link.line, 'anchor', `#${anchor} is not a heading in ${target}`);
+    }
+  }
+}
+
+for (const file of files) {
+  if (isParityExempt(file)) continue;
+  const pair = counterpartOf(file, (candidate) => fileSet.has(candidate));
+  if (!pair) continue;
+  if (!fileSet.has(pair.other)) {
+    report(file, 0, 'parity', `missing ${pair.lang === 'en' ? 'Japanese' : 'English'} counterpart ${pair.other}`);
+    continue;
+  }
+  if (pair.lang !== 'en' || !file.endsWith('.md')) continue;
+  for (const message of compareDocuments(file, markdown(file), pair.other, markdown(pair.other))) {
+    report(file, 0, 'parity', `${message} (vs ${pair.other})`);
+  }
+}
+
+for (const file of files) {
+  if (BINARY.test(file)) continue;
+  const text = readFileSync(path.join(root, file), 'utf8');
+  for (const finding of scanHygiene(text)) {
+    report(file, finding.line, finding.rule, `remove or replace with a placeholder: ${finding.text}`);
+  }
+  if (path.posix.basename(file) === 'package-lock.json') {
+    for (const problem of checkLockfile(JSON.parse(text))) report(file, 0, 'lockfile', problem);
+  }
+}
+
+function splitAnchor(href) {
+  const index = href.indexOf('#');
+  return index < 0 ? [href, ''] : [href.slice(0, index), href.slice(index + 1)];
+}
+
+function decode(value) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+errors.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
+for (const error of errors) {
+  console.error(`${error.file}${error.line ? `:${error.line}` : ''}: [${error.rule}] ${error.message}`);
+}
+const upstreamNote = skipUpstream ? ' (microsoft/mxc links not checked)' : '';
+console.log(`check-docs: ${markdownFiles.length} Markdown files, ${files.length} files, ${errors.length} problem(s)${upstreamNote}`);
+process.exit(errors.length > 0 ? 1 : 0);

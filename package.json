@@ -1,0 +1,25 @@
+{
+  "name": "getting-started-with-mxc",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Repository checks for the getting-started-with-mxc guide",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "check": "npm run lint:md && npm run check:docs && npm run check:configs",
+    "lint:md": "markdownlint-cli2",
+    "check:docs": "node scripts/check-docs.mjs",
+    "check:configs": "node scripts/validate-configs.mjs",
+    "test": "node --test \"scripts/test/*.test.mjs\""
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "github-slugger": "^2.0.0",
+    "markdown-it": "^15.1.1",
+    "markdownlint-cli2": "^0.25.0"
+  }
+}

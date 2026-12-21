@@ -1,0 +1,116 @@
+# Contributing
+
+English | [日本語](CONTRIBUTING.ja.md)
+
+Thank you for helping improve this guide. This page explains the rules that keep the guide accurate in both English and Japanese, and the checks to run before you open a pull request.
+
+## What this guide covers
+
+- MXC **v1.3.0**: what it is, how to set it up, hands-on labs from beginner to expert level, and how it works inside.
+- Hands-on labs for Windows and Linux. macOS (Seatbelt) is explained without hands-on labs. The experimental backends are explained in the architecture documents, and some labs let you try them on Windows as experimental features.
+- This is a community guide. It is not an official Microsoft or GitHub publication.
+
+## Two languages, one structure
+
+Every document has an English and a Japanese version with the same structure.
+
+| English | Japanese |
+|---|---|
+| `docs/en/<path>.md` | `docs/ja/<path>.md` |
+| `README.md` | `README.ja.md` |
+| `<name>.en.md` | `<name>.ja.md` |
+
+- Put a language switcher at the top of each document.
+- Update both versions in the same pull request.
+- Translate the prose, headings, table text and link text. Keep code, commands, output, JSON and link targets the same in both versions.
+- If a code block has to differ between the versions, for example because it contains Japanese sample text, put `<!-- localized -->` on the line before it.
+- Link to the same external page from both versions. For Microsoft Learn and GitHub Docs, this guide links to the English pages, which are the versions we checked.
+
+CI compares each pair: the sequence of heading levels, the number and languages of code blocks and their contents (except Mermaid diagrams and blocks marked `<!-- localized -->`), the number of tables, and the link targets.
+
+## Sources and accuracy
+
+- Every statement of fact needs a source. The main sources are listed in [docs/en/reference/sources.md](docs/en/reference/sources.md).
+- Pin links into microsoft/mxc to the tag `v1.3.0`, with line anchors where they help, for example `https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md#L53-L55`. CI rejects links to branches such as `main`, and links to files or lines that do not exist at `v1.3.0`. Links to older release tags are allowed when you describe history, but CI does not check their files.
+- If the documentation and the behavior you observe differ, write both, and say where each comes from and when you observed the behavior.
+- Plans and future work are statements made on a particular date. Give the date, and do not present them as commitments.
+- Label anything you could not verify as unverified.
+- Use the terms in the [terminology table](docs/en/reference/terminology.md).
+
+## Labs
+
+Each lab lives in `workshops/<ID>-<slug>/` and contains:
+
+- `README.md` and `README.ja.md`: the instructions
+- `configs/`: MXC request files
+- `node/`, `dotnet/` and `rust/`: the same steps in TypeScript, C# and Rust, for labs that use an SDK
+- a verify script
+
+The README has these sections: goal, audience and perspective, prerequisites, steps, expected output, checkpoints (what is allowed and what is denied), clean up, what you learned, next lab, and verification record.
+
+- The verify script checks both sides: allowed operations succeed, and denied operations fail for the expected reason. For example, a read must fail because access is denied, not because the file is missing.
+- The verification record lists the date, the OS and its build, the WSL version, the MXC and SDK versions, and how the lab was verified (on a local machine or in CI). It also lists what was not verified.
+
+## MXC request files
+
+`npm run check:configs` validates MXC request JSON against the v1.3.0 schemas copied into [`schemas/mxc/`](schemas/mxc/README.md). It checks:
+
+- every `.json` file in a `configs/` directory
+- other `.json` files that contain `version` and one of `containment`, `process` or `phase`
+- `json` code blocks in Markdown that contain `version` and either `containment` or `process`
+
+Follow these rules:
+
+- When an executor runs a lifecycle operation (`wxc-exec <file> --operation <phase> --container-id <id>`), leave `phase` and the IDs out of the file, because the executor inserts them ([schema.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md#L53-L55)). Name such a file `<name>.<phase>.json`, for example `session.exec.json`. The validator adds the phase and a placeholder ID before it checks the file.
+- Name a file that must fail validation `<name>.invalid.json`, or put `<!-- mxc-config: invalid -->` on the line before the code block.
+- Put `<!-- mxc-config: skip -->` on the line before a code block that shows only part of a request.
+
+## Writing style
+
+### English
+
+- Write short, direct sentences in the present tense, and address the reader as "you".
+- Use sentence case for headings.
+
+### Japanese
+
+- Write the body text in the です・ます style. Headings, table cells and list items can be noun phrases.
+- Put a half-width space between Japanese text and alphanumeric characters, as in `MXC の SDK`.
+- Write コンテナー, サーバー, ユーザー and フォルダー with a long vowel mark, and ディレクトリ, メモリ and リポジトリ without one.
+- Keep loanwords that are established in Japanese, such as サンドボックス, ポリシー and ボトルネック, in katakana, and keep terms usually written in Latin script, such as API and PR, as they are. Do not replace them with native Japanese words.
+- Translate for meaning, not word by word.
+
+## Publishing hygiene
+
+This repository is public. Do not commit:
+
+- personal paths, such as `C:\Users\<name>` or `/home/<name>`. Use placeholders such as `%USERPROFILE%` or `C:\mxc-lab` instead.
+- internal package feeds, internal URLs or internal information
+- tokens, keys or other credentials
+- the `.scratch/` directory, which is for local notes and experiments
+
+`npm run check:docs` looks for these. It also checks that `package-lock.json` resolves every package from registry.npmjs.org with sha512 integrity.
+
+## Running the checks
+
+```bash
+npm ci
+npm test
+npm run check
+```
+
+- `npm test` runs the tests of the check scripts.
+- `npm run check` runs markdownlint, the documentation check and the request validation.
+- The first time it runs, the documentation check makes a shallow clone of microsoft/mxc at `v1.3.0` in `.cache/` to check links. To use a clone you already have at `v1.3.0`, set `MXC_SRC_DIR` to its path. When you are offline, `node scripts/check-docs.mjs --skip-upstream` skips the checks of links into microsoft/mxc.
+
+The checks need Node.js 24 or later.
+
+## Pull requests
+
+- Keep each pull request to one topic, and update both languages in it.
+- Run the checks before you open it.
+- In the description, say what you verified and what you could not verify.
+
+## License
+
+By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).

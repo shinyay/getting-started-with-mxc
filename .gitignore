@@ -1,0 +1,25 @@
+# Local research and scratch work (never committed)
+.scratch/
+
+# Tooling caches
+.cache/
+node_modules/
+
+# .NET build output
+bin/
+obj/
+*.user
+
+# Rust build output
+target/
+
+# Output that labs write while they run
+out/
+*.etl
+
+# Editors and OS files
+.vs/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
