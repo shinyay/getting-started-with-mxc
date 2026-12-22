@@ -27,11 +27,11 @@ MXC は、SDK からも実行ツールからも使えます（[README.md](https:
 | 入手先 | npm、NuGet、crates.io | 各 GitHub リリースのアセット `mxc-release-binaries.zip` |
 | 名前 | `@microsoft/mxc-sdk`、`Microsoft.Mxc.Sdk`、`mxc-sdk` | `wxc-exec.exe`（Windows）、`lxc-exec`（Linux）、`mxc-exec-mac`（macOS） |
 | 用途 | ワークロードを実行するアプリやエージェント | リクエストのテストや、SDK をアプリに組み込めない場合 |
-| このガイドのラボ | L100-03 と、L200〜L400 のほとんどのラボ | L100-01 と、ほかのラボでの手早い実験 |
+| このガイドのラボ | [L100-03](../../workshops/L100-03-sdk-quickstart/README.ja.md) と、L200〜L400 のほとんどのラボ | [L100-01](../../workshops/L100-01-run-with-wxc-exec/README.ja.md) と、ほかのラボでの手早い実験 |
 
 どちらも、MXC のリポジトリのクローンは要りません。Node.js と .NET のパッケージにはネイティブのランタイムのアセットが含まれ、Rust のクレートは SDK、エンジン、選んだバックエンドをアプリに組み込んでビルドします（[README.md](https://github.com/microsoft/mxc/blob/v1.3.0/README.md?plain=1#L63-L74)）。両方を使うときは、SDK のパッケージと同じリリースの実行ツールを使ってください（[MXC のリリース](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/releases)）。
 
-GitHub Copilot から MXC を使うなら、どちらも要りません。GitHub Copilot のローカルサンドボックスは、MXC を基盤にしています（[GitHub Changelog、2026-10-07](https://blog.github.com/changelog/2026-10-07-local-sandboxing-for-github-copilot-now-generally-available/)）。これは「06 GitHub Copilot と MXC」のページと、ラボ L100-02 で扱います。
+GitHub Copilot から MXC を使うなら、どちらも要りません。GitHub Copilot のローカルサンドボックスは、MXC を基盤にしています（[GitHub Changelog、2026-10-07](https://blog.github.com/changelog/2026-10-07-local-sandboxing-for-github-copilot-now-generally-available/)）。これは「06 GitHub Copilot と MXC」のページと、ラボ [L100-02](../../workshops/L100-02-copilot-local-sandbox/README.ja.md) で扱います。
 
 ## 手順 1：ホストを確かめる
 
@@ -528,5 +528,5 @@ lxc-exec policy.json
 ## 次のステップ
 
 - [00 学習パス](00-learning-paths.md)：自分の役割に合うラボを選ぶ
-- ラボ L100-01：`wxc-exec.exe` で最初のリクエストを実行する
+- ラボ [L100-01](../../workshops/L100-01-run-with-wxc-exec/README.ja.md)：`wxc-exec.exe` で最初のリクエストを実行する
 - [03 封じ込め方式の選び方](03-choosing-containment.md)：ワークロードに合うバックエンドを選ぶ

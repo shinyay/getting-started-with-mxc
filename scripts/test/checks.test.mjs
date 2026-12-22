@@ -34,6 +34,14 @@ test('translated documents must keep code blocks identical unless marked', () =>
   assert.deepEqual(compareDocuments('docs/en/x.md', en, 'docs/ja/x.md', jaMarked), []);
 });
 
+test('translated tables must keep the same number of rows', () => {
+  const en = parseMarkdown('# A\n\n| Item | Value |\n|---|---|\n| Date | 2026-12-23 |\n| Where | This PC |\n');
+  const jaSame = parseMarkdown('# あ\n\n| 項目 | 内容 |\n|---|---|\n| 日付 | 2026-12-23 |\n| 場所 | この PC |\n');
+  const jaMissingRow = parseMarkdown('# あ\n\n| 項目 | 内容 |\n|---|---|\n| 日付 | 2026-12-23 |\n');
+  assert.deepEqual(compareDocuments('docs/en/x.md', en, 'docs/ja/x.md', jaSame), []);
+  assert.match(compareDocuments('docs/en/x.md', en, 'docs/ja/x.md', jaMissingRow).join('\n'), /table #1 row count differs: en 3 \(line 3\) \/ ja 2 \(line 3\)/);
+});
+
 test('links compare across languages after mapping paths and locales', () => {
   assert.equal(normalizeTarget('../01-what-is-mxc.md#用語', 'docs/ja/reference/sources.md'), 'docs/en/01-what-is-mxc.md');
   assert.equal(normalizeTarget('README.ja.md', 'README.md'), 'README.md');

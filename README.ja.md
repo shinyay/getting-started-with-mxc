@@ -51,10 +51,10 @@ MXC は、2026-10-07 の [v1.0.0](https://github.com/microsoft/mxc/releases/tag/
 
 | こんな人は | 最初に | 次に |
 |---|---|---|
-| 🟢 MXC が初めての人 | [MXC とは](docs/ja/01-what-is-mxc.md) → [基本概念](docs/ja/02-core-concepts.md) → L100-01 | L100-02、L100-03 |
-| 🤖 GitHub Copilot を使っている人 | GitHub Copilot と MXC → L100-02 | セキュリティモデル |
-| 🧑‍💻 アプリ開発者 | [基本概念](docs/ja/02-core-concepts.md) → [環境の準備](docs/ja/05-setup.md) → L100-03 | L200-01、L200-02、L200-04、L200-05 |
-| 🦾 AI エージェントの開発者 | L100-03 → L200-04 | L300-02、L300-03、L400-01、L400-02、L400-03 |
+| 🟢 MXC が初めての人 | [MXC とは](docs/ja/01-what-is-mxc.md) → [基本概念](docs/ja/02-core-concepts.md) → [L100-01](workshops/L100-01-run-with-wxc-exec/README.ja.md) | [L100-02](workshops/L100-02-copilot-local-sandbox/README.ja.md)、[L100-03](workshops/L100-03-sdk-quickstart/README.ja.md) |
+| 🤖 GitHub Copilot を使っている人 | GitHub Copilot と MXC → [L100-02](workshops/L100-02-copilot-local-sandbox/README.ja.md) | セキュリティモデル |
+| 🧑‍💻 アプリ開発者 | [基本概念](docs/ja/02-core-concepts.md) → [環境の準備](docs/ja/05-setup.md) → [L100-03](workshops/L100-03-sdk-quickstart/README.ja.md) | L200-01、L200-02、L200-04、L200-05 |
+| 🦾 AI エージェントの開発者 | [L100-03](workshops/L100-03-sdk-quickstart/README.ja.md) → L200-04 | L300-02、L300-03、L400-01、L400-02、L400-03 |
 | 🔒 セキュリティエンジニア | セキュリティモデル → L200-02、L200-03 | L300-01、L400-03 |
 | 🏗️ プラットフォームや CI のエンジニア | [封じ込め方式の選び方](docs/ja/03-choosing-containment.md) → L300-04 | L300-05、L400-06 |
 | 🏢 IT 管理者 | 企業での管理 → L400-05 | セキュリティモデル |
@@ -104,13 +104,13 @@ MXC は、2026-10-07 の [v1.0.0](https://github.com/microsoft/mxc/releases/tag/
 
 ### ハンズオンラボ
 
-SDK を使うラボでは、同じことを TypeScript、C#、Rust で行います。各ラボには検証スクリプトがあり、許可される操作が成功すること、拒否される操作が想定どおりの理由で失敗することを確かめます。
+SDK を使うラボでは、同じことを TypeScript、C#、Rust で行います。各ラボには検証スクリプトがあり、許可される操作が成功すること、拒否される操作が想定どおりの理由で失敗することを確かめます。[ラボのカタログ](workshops/README.ja.md)では、ラボをレベルと観点で整理し、各ラボの構成と検証の方法を説明しています。
 
 | ID | ラボ | 対象 | 環境 |
 |---|---|---|---|
-| L100-01 | コードを書かずに MXC を試す：`wxc-exec` で JSON のリクエストを実行し、`--probe` と、許可と拒否を確かめる | すべての人 | Windows |
-| L100-02 | GitHub Copilot のローカルサンドボックスで MXC を体験する | Copilot の利用者 | Windows、Linux |
-| L100-03 | SDK のクイックスタート：入力を読み、出力フォルダーにだけ書き込み、拒否を確かめる | アプリ開発者 | Windows、Linux |
+| [L100-01](workshops/L100-01-run-with-wxc-exec/README.ja.md) | コードを書かずに MXC を試す：`wxc-exec` で JSON のリクエストを実行し、`--probe` と、許可と拒否を確かめる | すべての人 | Windows |
+| [L100-02](workshops/L100-02-copilot-local-sandbox/README.ja.md) | GitHub Copilot のローカルサンドボックスで MXC を体験する | Copilot の利用者 | Windows、Linux |
+| [L100-03](workshops/L100-03-sdk-quickstart/README.ja.md) | SDK のクイックスタート：入力を読み、出力フォルダーにだけ書き込み、拒否を確かめる | アプリ開発者 | Windows、Linux |
 | L200-01 | ファイルシステムのポリシー | アプリ開発者 | Windows、Linux |
 | L200-02 | ネットワークのポリシーと、自作する許可リスト式の HTTP プロキシ | 開発者、セキュリティエンジニア | Windows、Linux |
 | L200-03 | UI のポリシー：ウィンドウ、クリップボード、入力の注入 | セキュリティエンジニア | Windows |
@@ -170,7 +170,7 @@ SDK を使うラボでは、同じことを TypeScript、C#、Rust で行いま�
 ├── docs/
 │   ├── en/                  # ガイド、アーキテクチャ、リファレンス（英語）
 │   └── ja/                  # 同じ文書の日本語版
-├── workshops/               # ハンズオンラボ L100〜L400（予定）
+├── workshops/               # ハンズオンラボ：L100 は公開済み、L200〜L400 は予定
 ├── slides/                  # スライド（予定）
 ├── assets/figures/          # SVG と PNG の図と、そのソース
 ├── schemas/mxc/1.3.0/       # MXC v1.3.0 からコピーしたリクエストのスキーマ

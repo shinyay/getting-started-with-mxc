@@ -16,6 +16,7 @@ target/
 # Output that labs write while they run
 out/
 *.etl
+workshops/**/workspace/
 
 # Editors and OS files
 .vs/

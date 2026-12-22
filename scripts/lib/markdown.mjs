@@ -34,7 +34,7 @@ export function parseMarkdown(source) {
   const tokens = md.parse(source, {});
   const lines = source.split(/\r?\n/);
   const slugger = new GithubSlugger();
-  const result = { headings: [], links: [], fences: [], unrendered: [], ids: new Set(), tables: 0 };
+  const result = { headings: [], links: [], fences: [], unrendered: [], ids: new Set(), tables: 0, tableRows: [] };
 
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i];
@@ -58,6 +58,10 @@ export function parseMarkdown(source) {
       }
       case 'table_open':
         result.tables++;
+        result.tableRows.push({ rows: 0, line });
+        break;
+      case 'tr_open':
+        if (result.tableRows.length > 0) result.tableRows[result.tableRows.length - 1].rows++;
         break;
       case 'html_block':
         collectHtml(token.content, line, result);

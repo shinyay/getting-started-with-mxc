@@ -114,7 +114,16 @@ export function compareDocuments(enFile, en, jaFile, ja) {
     });
   }
 
-  if (en.tables !== ja.tables) errors.push(`table count differs: en ${en.tables} / ja ${ja.tables}`);
+  if (en.tables !== ja.tables) {
+    errors.push(`table count differs: en ${en.tables} / ja ${ja.tables}`);
+  } else {
+    en.tableRows.forEach((enTable, i) => {
+      const jaTable = ja.tableRows[i];
+      if (enTable.rows !== jaTable.rows) {
+        errors.push(`table #${i + 1} row count differs: en ${enTable.rows} (line ${enTable.line}) / ja ${jaTable.rows} (line ${jaTable.line})`);
+      }
+    });
+  }
 
   const enTargets = count(en.links.map((l) => normalizeTarget(l.href, enFile)));
   const jaTargets = count(ja.links.map((l) => normalizeTarget(l.href, jaFile)));

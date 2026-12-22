@@ -12,10 +12,12 @@
 
 | レベル | このレベルを終えるとできること | 文書 | ラボ |
 |---|---|---|---|
-| L100 入門 | MXC とは何か、いつ使うかを説明できる。環境を準備し、実行ツール、GitHub Copilot、SDK のいずれかでコマンドを封じ込めて実行できる | [01 MXC とは](01-what-is-mxc.md)、[02 基本概念](02-core-concepts.md)、[03 封じ込め方式の選び方](03-choosing-containment.md)、[04 比較](04-comparison.md)、[05 環境の準備](05-setup.md) | L100-01、L100-02、L100-03 |
+| L100 入門 | MXC とは何か、いつ使うかを説明できる。環境を準備し、実行ツール、GitHub Copilot、SDK のいずれかでコマンドを封じ込めて実行できる | [01 MXC とは](01-what-is-mxc.md)、[02 基本概念](02-core-concepts.md)、[03 封じ込め方式の選び方](03-choosing-containment.md)、[04 比較](04-comparison.md)、[05 環境の準備](05-setup.md) | [L100-01](../../workshops/L100-01-run-with-wxc-exec/README.ja.md)、[L100-02](../../workshops/L100-02-copilot-local-sandbox/README.ja.md)、[L100-03](../../workshops/L100-03-sdk-quickstart/README.ja.md) |
 | L200 実践 | ファイルシステム、ネットワーク、UI のポリシーを書ける。ワークロードの実行方法を選び、実行する前にホストを確認できる | 09 ポリシーのレシピ集、10 トラブルシューティング | L200-01〜L200-05 |
 | L300 応用 | Learning Mode でワークロードに必要な最小権限を見つけられる。呼び出しをまたいでコンテナーの状態を保持し、WSLc と Linux のバックエンドを使い、1 つのポリシーをすべての OS でテストできる | 08 セキュリティモデル、[アーキテクチャの 01〜13](architecture/01-overview-and-layers.md) | L300-01〜L300-05 |
 | L400 エキスパート | AI エージェントのツールや MCP サーバーを封じ込め、資格情報をサンドボックスに入れずに済ませられる。開発用の契約と実験的なバックエンドを使い、組織で MXC を管理し、ソースコードを扱える | 06 GitHub Copilot と MXC、07 企業での管理、13 リリースと移行、14 ロードマップと今後 | L400-01〜L400-08 |
+
+[ラボのカタログ](../../workshops/README.ja.md)には、すべてのラボを、環境と状況とともに載せています。
 
 各レベルを始める前に必要なこと：
 
@@ -99,10 +101,10 @@ flowchart LR
 
 | あなたは | 最初に | 次に | さらに深めるには |
 |---|---|---|---|
-| MXC が初めての人 | [01 MXC とは](01-what-is-mxc.md) → [02 基本概念](02-core-concepts.md) → [05 環境の準備](05-setup.md) → L100-01 | L100-02、L100-03 | [03 封じ込め方式の選び方](03-choosing-containment.md)、[04 比較](04-comparison.md) |
-| GitHub Copilot を使っている人 | [01 MXC とは](01-what-is-mxc.md) → 06 GitHub Copilot と MXC → L100-02 | 08 セキュリティモデル | 09 ポリシーのレシピ集 |
-| アプリ開発者 | [02 基本概念](02-core-concepts.md) → [05 環境の準備](05-setup.md) → L100-03 | L200-01、L200-02、L200-04、L200-05 | [03 封じ込め方式の選び方](03-choosing-containment.md)、09 ポリシーのレシピ集 |
-| AI エージェントの開発者 | L100-03 → L200-04 | L300-02、L300-03 | L400-01、L400-02、L400-03 |
+| MXC が初めての人 | [01 MXC とは](01-what-is-mxc.md) → [02 基本概念](02-core-concepts.md) → [05 環境の準備](05-setup.md) → [L100-01](../../workshops/L100-01-run-with-wxc-exec/README.ja.md) | [L100-02](../../workshops/L100-02-copilot-local-sandbox/README.ja.md)、[L100-03](../../workshops/L100-03-sdk-quickstart/README.ja.md) | [03 封じ込め方式の選び方](03-choosing-containment.md)、[04 比較](04-comparison.md) |
+| GitHub Copilot を使っている人 | [01 MXC とは](01-what-is-mxc.md) → 06 GitHub Copilot と MXC → [L100-02](../../workshops/L100-02-copilot-local-sandbox/README.ja.md) | 08 セキュリティモデル | 09 ポリシーのレシピ集 |
+| アプリ開発者 | [02 基本概念](02-core-concepts.md) → [05 環境の準備](05-setup.md) → [L100-03](../../workshops/L100-03-sdk-quickstart/README.ja.md) | L200-01、L200-02、L200-04、L200-05 | [03 封じ込め方式の選び方](03-choosing-containment.md)、09 ポリシーのレシピ集 |
+| AI エージェントの開発者 | [L100-03](../../workshops/L100-03-sdk-quickstart/README.ja.md) → L200-04 | L300-02、L300-03 | L400-01、L400-02、L400-03 |
 | セキュリティエンジニア | 08 セキュリティモデル → L200-02、L200-03 | L300-01 | L400-03、[アーキテクチャの 03 ポリシーモデル](architecture/03-policy-model.md) |
 | プラットフォームや CI のエンジニア | [03 封じ込め方式の選び方](03-choosing-containment.md) → [05 環境の準備](05-setup.md) → L300-04 | L300-05 | L400-06 |
 | IT 管理者 | [01 MXC とは](01-what-is-mxc.md) → 07 企業での管理 → L400-05 | 08 セキュリティモデル | 14 ロードマップと今後 |
@@ -110,15 +112,15 @@ flowchart LR
 
 ### MXC が初めての人
 
-まず [01 MXC とは](01-what-is-mxc.md) と [02 基本概念](02-core-concepts.md) を読み、このガイド全体で使う言葉（ホスト、ワークロード、ポリシー、バックエンド、既定で拒否）を押さえてください。次に、[05 環境の準備](05-setup.md) でコンピューターを準備し、L100-01 で最初のリクエストを実行します。L100-03 までは、コードを書く必要はありません。
+まず [01 MXC とは](01-what-is-mxc.md) と [02 基本概念](02-core-concepts.md) を読み、このガイド全体で使う言葉（ホスト、ワークロード、ポリシー、バックエンド、既定で拒否）を押さえてください。次に、[05 環境の準備](05-setup.md) でコンピューターを準備し、[L100-01](../../workshops/L100-01-run-with-wxc-exec/README.ja.md) で最初のリクエストを実行します。[L100-03](../../workshops/L100-03-sdk-quickstart/README.ja.md) までは、コードを書く必要はありません。
 
 ### GitHub Copilot を使っている人
 
-GitHub Copilot CLI、GitHub Copilot app、Agent Host を使う VS Code のセッションのローカルサンドボックスは、MXC で実現されています（[GitHub Changelog、2026-10-07](https://blog.github.com/changelog/2026-10-07-local-sandboxing-for-github-copilot-now-generally-available/)）。L100-02 では、MXC のコードを書かずに、サンドボックスが何を許可し、何を拒否するかを確かめます。そのあと、セキュリティモデルで、サンドボックスが守るものと守らないものを説明します。
+GitHub Copilot CLI、GitHub Copilot app、Agent Host を使う VS Code のセッションのローカルサンドボックスは、MXC で実現されています（[GitHub Changelog、2026-10-07](https://blog.github.com/changelog/2026-10-07-local-sandboxing-for-github-copilot-now-generally-available/)）。[L100-02](../../workshops/L100-02-copilot-local-sandbox/README.ja.md) では、MXC のコードを書かずに、サンドボックスが何を許可し、何を拒否するかを確かめます。そのあと、セキュリティモデルで、サンドボックスが守るものと守らないものを説明します。
 
 ### アプリ開発者
 
-[02 基本概念](02-core-concepts.md) でリクエストの組み立て方を学び、[05 環境の準備](05-setup.md) で使う言語の SDK をインストールして、L100-03 でクイックスタートを実行します。そのあとの L200 のラボで、ポリシーの各部分と、ワークロードの各実行方法を扱います。リリースする前に、L200-05 で、実行時にホストを確認する方法を試してください。
+[02 基本概念](02-core-concepts.md) でリクエストの組み立て方を学び、[05 環境の準備](05-setup.md) で使う言語の SDK をインストールして、[L100-03](../../workshops/L100-03-sdk-quickstart/README.ja.md) でクイックスタートを実行します。そのあとの L200 のラボで、ポリシーの各部分と、ワークロードの各実行方法を扱います。リリースする前に、L200-05 で、実行時にホストを確認する方法を試してください。
 
 ### AI エージェントの開発者
 

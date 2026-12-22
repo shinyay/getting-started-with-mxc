@@ -1,0 +1,96 @@
+# Hands-on labs
+
+English | [日本語](README.ja.md)
+
+Labs at four levels, from a first contained command to the source code of MXC. Every lab has a verify script that checks both sides: what the policy allows works, and what it denies fails for the expected reason. Labs that use an SDK do the same thing in TypeScript, C# and Rust.
+
+The labs are published in stages. Labs without a link are planned and will be added in later updates.
+
+## Labs by level and perspective
+
+The levels follow the [learning paths](../docs/en/00-learning-paths.md): L100 runs contained commands, L200 writes policies, L300 covers least privilege and the differences between backends, and L400 applies MXC to agents, organizations and the source code. Each lab appears in the row of the people it is written for; the learning paths suggest an order for each role.
+
+| Perspective | L100 Basics | L200 Practitioner | L300 Advanced | L400 Expert |
+|---|---|---|---|---|
+| Everyone | [L100-01](L100-01-run-with-wxc-exec/README.md) | — | — | — |
+| GitHub Copilot users | [L100-02](L100-02-copilot-local-sandbox/README.md) | — | — | — |
+| App developers | [L100-03](L100-03-sdk-quickstart/README.md) | L200-01, L200-02, L200-04, L200-05 | L300-01 | — |
+| AI agent developers | — | — | L300-02, L300-03 | L400-01, L400-02 |
+| Security engineers | — | L200-02, L200-03 | L300-01 | L400-03 |
+| Platform and CI engineers | — | L200-05 | L300-04, L300-05 | — |
+| IT administrators | — | — | — | L400-05 |
+| Experts and contributors | — | — | — | L400-04, L400-06, L400-07, L400-08 |
+
+## All labs
+
+| ID | Lab | For | Environment | Status |
+|---|---|---|---|---|
+| [L100-01](L100-01-run-with-wxc-exec/README.md) | MXC without code: run a JSON request with `wxc-exec`, `--probe`, and see what is allowed and denied | Everyone | Windows | Verified on 2026-12-23 |
+| [L100-02](L100-02-copilot-local-sandbox/README.md) | Try MXC through the local sandboxing of GitHub Copilot | Copilot users | Windows, Linux | Verified on 2026-12-23 |
+| [L100-03](L100-03-sdk-quickstart/README.md) | SDK quickstart: read the input, write only to the output folder, and see a denial | App developers | Windows, Linux | Verified on 2026-12-23 |
+| L200-01 | Filesystem policy | App developers | Windows, Linux | Planned |
+| L200-02 | Network policy, with an allowlisting HTTP proxy you write yourself | Developers, security engineers | Windows, Linux | Planned |
+| L200-03 | UI policy: windows, the clipboard and input injection | Security engineers | Windows | Planned |
+| L200-04 | Ways to run a workload: run, spawn, PTY, combined output, inherited stdio, timeouts | Developers | Windows, Linux | Planned |
+| L200-05 | Before you run: support checks, available backends, probe, dry run and errors | Developers, platform engineers | Windows, Linux | Planned |
+| L300-01 | Least privilege with Learning Mode | Security engineers, developers | Windows | Planned |
+| L300-02 | Containers that keep their state: the IsolationSession lifecycle | AI agent developers | Windows, where IsolationSession is available | Planned |
+| L300-03 | Linux toolchains with WSLc | AI agent developers | Windows with WSL 3.0.5 or later | Planned |
+| L300-04 | Linux backends: Bubblewrap and LXC | Platform engineers | Linux | Planned |
+| L300-05 | One policy on every OS: negative tests and a CI matrix | Platform and CI engineers | Windows, Linux | Planned |
+| L400-01 | Contain the tool calls of an AI agent built with the GitHub Copilot SDK | AI agent developers | Windows, Linux | Planned |
+| L400-02 | Run a local MCP server in a sandbox | AI agent developers | Windows, Linux | Planned |
+| L400-03 | Protect credentials with a proxy that swaps placeholders for real secrets | Security engineers | Windows, Linux | Planned |
+| L400-04 | The Dev JSON API and experimental features | Experts | Windows | Planned |
+| L400-05 | For IT administrators: Copilot managed settings and a staged rollout | IT administrators | Windows | Planned |
+| L400-06 | Build MXC from source and trace its internals | Contributors | Windows, Linux | Planned |
+| L400-07 | Windows Sandbox (experimental) | Experts | Windows with the Windows Sandbox feature | Planned |
+| L400-08 | MicroVM (NVX) and Hyperlight (experimental) | Experts | Windows x64 | Planned |
+
+L100-02 needs a GitHub Copilot sign-in, and one of its steps uses AI credits.
+
+## Before you start
+
+1. Clone this repository. The labs use files from their folders, and the verify scripts share the helpers in [`_shared/verify.mjs`](_shared/verify.mjs).
+
+   ```bash
+   git clone https://github.com/shinyay/getting-started-with-mxc.git
+   cd getting-started-with-mxc
+   ```
+
+2. Prepare your computer with [05 Setup](../docs/en/05-setup.md). The [prerequisites in the README](../README.md#-prerequisites) give an overview, and each lab lists exactly what it needs.
+3. Install Node.js 22 or later to run the verify scripts. They use only the modules built into Node.js, so they need no `npm install`.
+
+## How a lab is organized
+
+Each lab is a folder named `<ID>-<slug>`, such as `L100-01-run-with-wxc-exec`, that contains:
+
+- `README.md` and `README.ja.md`: the same instructions in English and Japanese, with the same commands and outputs
+- `configs/`: MXC request files, in labs that use them
+- `node/`, `dotnet/` and `rust/`: the same program in TypeScript, C# and Rust, in labs that use an SDK
+- `verify.mjs`: the verify script
+
+Each README has the same sections:
+
+| Section | What it contains |
+|---|---|
+| Goal | What you do, and what you see happen |
+| Audience and perspective | Who the lab is for, and what it shows about MXC |
+| Prerequisites | What you need, with versions |
+| Steps | The commands, each with its output from a real run |
+| Expected output | The results of all the steps in one table |
+| Checkpoints | What is allowed, what is denied and why, and how to check them with the verify script |
+| Clean up | How to remove what the lab created |
+| What you learned | The main points |
+| Next lab | Where to go next |
+| Verification record | When and where the lab was verified, with which versions, and what was not verified |
+
+The rules for writing a lab are in [CONTRIBUTING.md](../CONTRIBUTING.md#labs).
+
+## How the labs are verified
+
+- **Both sides:** a verify script checks that allowed operations succeed and that denied operations fail for the expected reason. For example, a read must fail because access is denied, not because the file is missing.
+- **Output:** run a verify script with `node verify.mjs` in the lab's folder. It prints `PASS`, `FAIL` or `SKIP` for each check, followed by a summary, and exits with code 1 if any check failed. A skipped check gives its reason, for example a check that does not apply to the host.
+- **Checking the checks:** each verify script was also run against a setup that should fail, such as a wider policy or a stand-in for Copilot that runs commands without a sandbox, to see its checks fail.
+- **Verification record:** each lab ends with the date, the OS and its build, the versions used, where the lab ran, and what was not verified.
+- **Where:** so far, the labs have run on the PC used for this guide, with Windows 11 26H2, and in Ubuntu 24.04 on WSL2 on that PC. Each verification record gives the details. CI that runs the labs is planned. L100-02 will not run in CI, because it needs a Copilot sign-in and uses AI credits.

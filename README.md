@@ -51,10 +51,10 @@ Choose the path that matches your role. [Learning paths](docs/en/00-learning-pat
 
 | If you are… | Start with | Then |
 |---|---|---|
-| 🟢 New to MXC | [What is MXC](docs/en/01-what-is-mxc.md) → [Core concepts](docs/en/02-core-concepts.md) → L100-01 | L100-02, L100-03 |
-| 🤖 A GitHub Copilot user | GitHub Copilot and MXC → L100-02 | Security model |
-| 🧑‍💻 An app developer | [Core concepts](docs/en/02-core-concepts.md) → [Setup](docs/en/05-setup.md) → L100-03 | L200-01, L200-02, L200-04, L200-05 |
-| 🦾 An AI agent developer | L100-03 → L200-04 | L300-02, L300-03, L400-01, L400-02, L400-03 |
+| 🟢 New to MXC | [What is MXC](docs/en/01-what-is-mxc.md) → [Core concepts](docs/en/02-core-concepts.md) → [L100-01](workshops/L100-01-run-with-wxc-exec/README.md) | [L100-02](workshops/L100-02-copilot-local-sandbox/README.md), [L100-03](workshops/L100-03-sdk-quickstart/README.md) |
+| 🤖 A GitHub Copilot user | GitHub Copilot and MXC → [L100-02](workshops/L100-02-copilot-local-sandbox/README.md) | Security model |
+| 🧑‍💻 An app developer | [Core concepts](docs/en/02-core-concepts.md) → [Setup](docs/en/05-setup.md) → [L100-03](workshops/L100-03-sdk-quickstart/README.md) | L200-01, L200-02, L200-04, L200-05 |
+| 🦾 An AI agent developer | [L100-03](workshops/L100-03-sdk-quickstart/README.md) → L200-04 | L300-02, L300-03, L400-01, L400-02, L400-03 |
 | 🔒 A security engineer | Security model → L200-02, L200-03 | L300-01, L400-03 |
 | 🏗️ A platform or CI engineer | [Choosing a containment type](docs/en/03-choosing-containment.md) → L300-04 | L300-05, L400-06 |
 | 🏢 An IT administrator | Enterprise governance → L400-05 | Security model |
@@ -104,13 +104,13 @@ Choose the path that matches your role. [Learning paths](docs/en/00-learning-pat
 
 ### Hands-on labs
 
-Labs that use an SDK do the same thing in TypeScript, C# and Rust. Each lab has a verify script that checks that allowed operations succeed and denied operations fail for the expected reason.
+Labs that use an SDK do the same thing in TypeScript, C# and Rust. Each lab has a verify script that checks that allowed operations succeed and denied operations fail for the expected reason. The [lab catalog](workshops/README.md) arranges the labs by level and perspective, and explains how each lab is organized and verified.
 
 | ID | Lab | For | Environment |
 |---|---|---|---|
-| L100-01 | MXC without code: run a JSON request with `wxc-exec`, `--probe`, and see what is allowed and denied | Everyone | Windows |
-| L100-02 | Try MXC through the local sandboxing of GitHub Copilot | Copilot users | Windows, Linux |
-| L100-03 | SDK quickstart: read the input, write only to the output folder, and see a denial | App developers | Windows, Linux |
+| [L100-01](workshops/L100-01-run-with-wxc-exec/README.md) | MXC without code: run a JSON request with `wxc-exec`, `--probe`, and see what is allowed and denied | Everyone | Windows |
+| [L100-02](workshops/L100-02-copilot-local-sandbox/README.md) | Try MXC through the local sandboxing of GitHub Copilot | Copilot users | Windows, Linux |
+| [L100-03](workshops/L100-03-sdk-quickstart/README.md) | SDK quickstart: read the input, write only to the output folder, and see a denial | App developers | Windows, Linux |
 | L200-01 | Filesystem policy | App developers | Windows, Linux |
 | L200-02 | Network policy, with an allowlisting HTTP proxy you write yourself | Developers, security engineers | Windows, Linux |
 | L200-03 | UI policy: windows, the clipboard and input injection | Security engineers | Windows |
@@ -170,7 +170,7 @@ Each lab lists exactly what it needs. In general:
 ├── docs/
 │   ├── en/                  # Guides, architecture and reference in English
 │   └── ja/                  # The same documents in Japanese
-├── workshops/               # Hands-on labs L100 to L400 (planned)
+├── workshops/               # Hands-on labs: L100 is available, L200 to L400 are planned
 ├── slides/                  # Slide decks (planned)
 ├── assets/figures/          # Figures in SVG and PNG, and their sources
 ├── schemas/mxc/1.3.0/       # MXC request schemas copied from MXC v1.3.0
