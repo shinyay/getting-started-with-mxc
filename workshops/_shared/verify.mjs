@@ -251,6 +251,14 @@ export class Checks {
     this.#results.push({ status: 'SKIP', name, detail: reason });
   }
 
+  /**
+   * Records what happened in a case that the lab shows but does not check, such as a request that
+   * Windows denies for a reason outside the policy.
+   */
+  note(name, detail) {
+    this.#results.push({ status: 'NOTE', name, detail });
+  }
+
   /** Prints the results and returns the exit code: 1 if any check failed, otherwise 0. */
   report() {
     console.log(`\n${this.title}`);
@@ -258,7 +266,8 @@ export class Checks {
       console.log(`${status}  ${name}${detail ? ` — ${detail}` : ''}`);
     }
     const count = (status) => this.#results.filter((result) => result.status === status).length;
-    console.log(`\n${count('PASS')} passed, ${count('FAIL')} failed, ${count('SKIP')} skipped`);
+    const notes = count('NOTE') > 0 ? `, ${count('NOTE')} noted` : '';
+    console.log(`\n${count('PASS')} passed, ${count('FAIL')} failed, ${count('SKIP')} skipped${notes}`);
     return count('FAIL') > 0 ? 1 : 0;
   }
 }

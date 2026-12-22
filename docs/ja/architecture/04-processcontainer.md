@@ -192,17 +192,31 @@ Access is denied.
 
 ## ワークロードとしての PowerShell
 
-2026-12-21 には、`cmd.exe` は終わるのに、`powershell.exe -NoProfile -Command ...` は 60 秒のタイムアウトまで終わりませんでした。2026-12-22 に、ファイルシステムとネットワークのポリシーを持たない次のワンショットのリクエストを実行しました。
+既定の `ui.disable: true`（Win32k の禁止）のもとでは、PowerShell は起動しません。`powershell.exe` も `pwsh.exe` も `STATUS_DLL_INIT_FAILED`（0xC0000142）で失敗します。この失敗の見え方は、リクエストを送るプログラムによって変わります。Windows が「The application was unable to start correctly (0xc0000142)」というエラーダイアログを表示することがあり、そのとき失敗したプロセスはダイアログへの応答を待ちます。表示するかどうかはエラーモードで決まり、「子プロセスは親プロセスのエラーモードを継承」します（[SetErrorMode](https://learn.microsoft.com/en-us/windows/win32/api/errhandlingapi/nf-errhandlingapi-seterrormode)）。両方の経路は [L200-03](../../../workshops/L200-03-ui-policy/README.ja.md) で示します。
+
+2026-12-23 に、ファイルシステムとネットワークのポリシーを持たない次のワンショットのリクエストを、Node.js から送りました。Node.js は起動時にダイアログを止めます。libuv が `SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX)` を呼ぶためです（[Node.js v24.24.0 の core.c](https://github.com/nodejs/node/blob/v24.24.0/deps/uv/src/win/core.c#L179-L182)）。
 
 | コマンド | `ui` | タイムアウト | 結果 |
 |---|---|---|---|
-| `cmd.exe /c exit 0` | 既定 | 30 秒 | 約 2 秒で終了コード 0 |
-| `powershell.exe -NoProfile -NonInteractive -Command "exit 0"` | 既定 | 30 秒 | `backend_error`：「script timed out after 30000ms」 |
-| 同じコマンドを `pwsh.exe`（PowerShell 7）で | 既定 | 30 秒 | 同じタイムアウト |
-| `powershell.exe -NoProfile -NonInteractive -Command "exit 0"` | 既定 | 90 秒 | 90 秒でタイムアウト |
-| `powershell.exe -Version` | 既定 | 20 秒 | `STATUS_DLL_INIT_FAILED`（0xC0000142）で終了し、Win32k のヒントを表示 |
-| `powershell.exe -NoProfile -NonInteractive -Command "exit 0"` | `"disable": false` | 30 秒 | 約 27 秒で終了コード 0 |
-| `pwsh.exe` と `powershell.exe` で `Write-Output ok` | `"disable": false` | 60 秒 | `ok` を表示して終了コード 0。それぞれ約 17 秒と 22 秒 |
+| `powershell.exe -NoProfile -NonInteractive -Command "exit 0"` | 既定 | 30 秒 | 0.3 秒で 0xC0000142 で終了し、Win32k のヒントを表示 |
+| 同じコマンドを `pwsh.exe`（PowerShell 7）で | 既定 | 30 秒 | 同じ。0.2 秒 |
+| `powershell.exe -Version` | 既定 | 30 秒 | 同じ。0.3 秒 |
+| `powershell.exe -NoProfile -NonInteractive -Command "exit 0"` | `"disable": false` | 30 秒 | 1.7 秒で終了コード 0 |
+| `powershell.exe` と `pwsh.exe` での `Write-Output ok`、および `cmd.exe /c echo ok` を各 3 回 | `"disable": false` | 60 秒 | `ok` を表示して終了コード 0。それぞれ 2.4〜5.7 秒、0.9〜1.4 秒、0.3〜0.4 秒 |
+
+2026-12-21 と 2026-12-22 には、ダイアログが有効な PowerShell のウィンドウからリクエストを送りました。既定のポリシーで実行したものには、どれもリクエストから 2 秒以内に、システムログの Application Popup のイベント（イベント ID 26）が記録されています。内容は「`powershell.exe` - Application Error : The application was unable to start correctly (0xc0000142). Click OK to close the application.」です（PowerShell 7 の実行では `pwsh.exe`）。2026-12-22 の実行は次のとおりです。
+
+| コマンド | `ui` | タイムアウト | 結果 | エラーダイアログの記録 |
+|---|---|---|---|---|
+| `cmd.exe /c exit 0` | 既定 | 30 秒 | 約 2 秒で終了コード 0 | なし |
+| `powershell.exe -NoProfile -NonInteractive -Command "exit 0"` | 既定 | 30 秒 | `backend_error`：「script timed out after 30000ms」 | あり |
+| 同じコマンドを `pwsh.exe` で | 既定 | 30 秒 | 同じタイムアウト | あり |
+| `powershell.exe -NoProfile -NonInteractive -Command "exit 0"` | 既定 | 90 秒 | 90 秒でタイムアウト | あり |
+| `powershell.exe -Version` | 既定 | 20 秒 | 約 22 秒で 0xC0000142 で終了し、Win32k のヒントを表示 | あり |
+| `powershell.exe -NoProfile -NonInteractive -Command "exit 0"` | `"disable": false` | 30 秒 | 約 27 秒で終了コード 0 | なし |
+| `pwsh.exe` と `powershell.exe` で `Write-Output ok` | `"disable": false` | 60 秒 | `ok` を表示して終了コード 0。それぞれ約 17 秒と 22 秒 | なし |
+
+2026-12-21 にも、`powershell.exe -NoProfile -Command ...` が 60 秒のタイムアウトまで終わらず、同じイベントが記録されていました。
 
 成功したリクエストです。
 
@@ -218,7 +232,9 @@ Access is denied.
 }
 ```
 
-これらの実行では、既定の `ui.disable: true`（Win32k の禁止）のままでは PowerShell は終わらず、`ui.disable: false` にすると終わりましたが、`cmd.exe` よりかなり遅くなりました。原因は突き止められていません。ワークロードに PowerShell が必要なら、`ui.disable: false` を試してタイムアウトを長めに取ってください。その場合は Win32k の禁止を解くことになる点も考慮してください。
+つまり、これらのタイムアウトも同じ起動の失敗でした。プロセスがエラーダイアログへの応答を待ち、MXC のタイムアウトで実行が打ち切られました。`-Version` の実行でもダイアログが記録されましたが、タイムアウトではなく約 22 秒で 0xC0000142 で終わりました。その理由は、このページでは突き止めていません。2026-12-22 に `ui.disable: false` で起動が遅かったことは、2026-12-23 には再現しませんでした。`ui.disable: false` での PowerShell の 7 回の実行はどれも 6 秒未満で、CPU 負荷が 95〜99% と読めた直後に始めた実行も含みます。起動が遅かった原因は突き止められていません。
+
+ワークロードに PowerShell が必要なら、`ui.disable: false` を指定してください。その場合は Win32k の禁止を解くことになる点も考慮してください。PowerShell やコマンドプロンプトのウィンドウのように、エラーダイアログが有効なプログラムからリクエストを送ると、起動に失敗したプログラムがタイムアウトのように見えることがあります。Microsoft は、アプリケーションが起動時に `SEM_FAILCRITICALERRORS` を指定して `SetErrorMode` を呼び、「エラーモードのダイアログでアプリケーションが止まらないようにする」ことを勧めています（[SetErrorMode](https://learn.microsoft.com/en-us/windows/win32/api/errhandlingapi/nf-errhandlingapi-seterrormode)）。
 
 ## 検証した内容
 
@@ -226,7 +242,7 @@ Access is denied.
 |---|---|---|
 | `wxc-exec --probe`（リクエストのファイルあり、なし） | Windows 11 Enterprise 26H2, build 26300.10191, x64, wxc-exec v1.3.0 | 2026-12-22 に確認。結果は上のとおり |
 | 専用の一時フォルダー | 同じ環境 | 2026-12-22 に観察。結果は上のとおりで、リファレンスには記述がない |
-| 既定の UI と `ui.disable: false` での PowerShell | 同じ環境 | 2026-12-22 に観察。結果は上のとおりで、遅い原因は不明 |
+| 既定の UI と `ui.disable: false` での PowerShell | 同じ環境 | 2026-12-21、2026-12-22、2026-12-23 に観察。結果は上のとおり。システムログのイベントは 2026-12-23 に確認。2026-12-22 に起動が遅かった原因は不明 |
 | ファイルシステム、ネットワーク、`cwd`、`env` の動作 | 同じ環境 | 2026-12-22 に確認。[アーキテクチャ 03](03-policy-model.md) を参照 |
 | 統合したパイプ、ネイティブのキャプチャ、サービスの列挙 | — | このページでは実行していません |
 
@@ -240,7 +256,7 @@ Access is denied.
 | ファイルシステム | 明示した一覧と `ALL_APPLICATION_PACKAGES` の ACL。明示した拒否が優先する |
 | ネットワーク | WFP の外向きフィルターと WinHTTP のプロキシ。プライベートネットワークは双方向でしか許せない |
 | UI | `ui.disable` は Win32k の禁止。ほかの制限は PSEC の仕様に入るジョブオブジェクトの UI マスク |
-| 観察した動作 | 誤った `cwd` を明示しても失敗しない。`TEMP` は実行ごとのフォルダー。PowerShell には `ui.disable: false` が必要 |
+| 観察した動作 | 誤った `cwd` を明示しても失敗しない。`TEMP` は実行ごとのフォルダー。PowerShell には `ui.disable: false` が必要で、起動の失敗はエラーダイアログを待ってタイムアウトまで続くことがある |
 
 ## 次のステップ
 

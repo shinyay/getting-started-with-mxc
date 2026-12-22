@@ -1,0 +1,14 @@
+{
+  "version": "1.0.0",
+  "containment": "wslc",
+  "process": {
+    "commandLine": "/bin/true",
+    "timeout": 30000
+  },
+  "wslc": {
+    "image": "alpine:latest"
+  },
+  "ui": {
+    "disable": true
+  }
+}
