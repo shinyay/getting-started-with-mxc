@@ -64,6 +64,17 @@ sequenceDiagram
 4. 設定による拒否（キーチェーン、UI、入れ子の PTY、カスタムリスト）。
 5. `deniedPaths`。最後に置くので、衝突したときはこちらが勝ちます。
 
+<!-- figure:A08 -->
+![図 A08：Seatbelt では後の規則が勝つので、MXC は deniedPaths を最後に書く](../../../assets/figures/ja/seatbelt-profile-order.svg)
+
+<details>
+<summary>図 A08 の説明</summary>
+
+MXC が Seatbelt のプロファイルを書く順を、上から下へ 5 つの層で示した図。名前の欄の間の矢印が、書く順を示す。最初は既定で拒否する層で、プロファイルは (version 1) と (deny default) で始まり、許可しないものはすべて拒否する。captureDenials の allow モードでは、(deny default) が (allow default (with report) …) に置き換わる。次は常に入るベースラインで、どのプロセスにも要るものを許可する。fork と exec、sysctl の読み取り、5 つの Mach サービス、/System などの読み取り、4 つのデバイス。3 つ目は、設定によるものを含むポリシーの許可で、ファイル、ネットワーク、入れ子の PTY、UI、カスタムリストを許可する。ファイルは、ポリシーのパス、keychainAccess などの設定が開くフォルダー、そのフォルダーの中にあるポリシーの項目の順に書く。4 つ目は設定の拒否で、キーチェーン、UI、入れ子の PTY、カスタムリスト。最後は deniedPaths の拒否で、同じ操作では最後に一致した規則が勝つため、それより前のどの許可よりも優先する。右の破線の枠は profileOverride で、最後の手段。書くと、生成する層の代わりにその内容をそのまま使い、filesystem、network、ui は使わない。それでも MXC は後片付けの規則を 2 つ後ろに足し、接頭辞 com.microsoft.mxc.run. を使うプロファイルは拒否する。captureDenials やカスタムリストとは併用できず、--debug が出すプロファイルを出発点にできる。この図は v1.3.0 の文書とコードから描いたもので、本ガイドでは Mac で実行していない。
+
+</details>
+<!-- /figure:A08 -->
+
 ### 常に入るベースライン
 
 どのプロファイルでも、プロセスの fork と exec、同じサンドボックス内でのシグナル、`sysctl` の読み取り、フィルターなしのメタデータ読み取り、5 つのシステム Mach サービスの参照を許可します（[profile_builder.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/seatbelt/common/profile_builder.rs#L266-L284)）。さらに、システムの場所の読み取りと、4 つのデバイスの読み書きを許可します（[profile_builder.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/seatbelt/common/profile_builder.rs#L286-L316)）。
@@ -157,7 +168,7 @@ Learning Mode に対応する macOS のバックエンドは Seatbelt です。�
 
 （[seatbelt-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/seatbelt/seatbelt-backend.md?plain=1#L431-L435)）
 
-仕組みとしては、すべての拒否の規則に実行ごとの `(with message "<tag>")` が付き、`allow` モードでは `(deny default)` が `(allow default (with report) ...)` に置き換わります（[profile_builder.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/seatbelt/common/profile_builder.rs#L28-L32)、[profile_builder.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/seatbelt/common/profile_builder.rs#L146-L156)）。MXC はレポートを `log stream` で読み取ります（[seatbelt-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/seatbelt/seatbelt-backend.md?plain=1#L496-L498)）。`mxc-exec-mac --audit` は設定を一時的なレポート付きの `allow` モードで実行するもので、`captureDenials` とは併用できません（[main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/mxc_darwin/src/main.rs#L60-L68)）。
+仕組みとしては、すべての拒否の規則に実行ごとの `(with message "<tag>")` が付き、`allow` モードでは `(deny default)` が `(allow default (with report) ...)` に置き換わります（[profile_builder.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/seatbelt/common/profile_builder.rs#L28-L32)、[profile_builder.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/seatbelt/common/profile_builder.rs#L146-L156)）。MXC はレポートを `log stream` で読み取ります（[seatbelt-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/seatbelt/seatbelt-backend.md?plain=1#L496-L498)）。`mxc-exec-mac --audit` は設定を一時的なレポート付きの `allow` モードで実行するもので、`captureDenials` とは併用できません（[main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/mxc_darwin/src/main.rs#L60-L68)、[seatbelt-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/seatbelt/seatbelt-backend.md?plain=1#L466-L468)）。
 
 バックエンドのページにある上限は、異なる拒否が最大 10,000 件、詳細のグループが最大 4,096 件、64 KiB を超えるログ行は読み飛ばし、生のログは 1 GiB までです（[seatbelt-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/seatbelt/seatbelt-backend.md?plain=1#L470-L479)）。また、`profileOverride` とは使えず、ネットワークのレポートにはポートしか出ず、存在しないパスと約 900 バイトを超えるパスは報告されません（[seatbelt-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/seatbelt/seatbelt-backend.md?plain=1#L481-L498)）。
 

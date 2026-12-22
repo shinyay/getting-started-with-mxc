@@ -30,6 +30,17 @@ flowchart LR
     X -->|Required events| E[Microsoft.MXC ETW provider]
 ```
 
+<!-- figure:A12 -->
+![Figure A12: Errors, audit records and telemetry take separate paths, each turned on differently](../../../assets/figures/en/output-channels.svg)
+
+<details>
+<summary>Description of Figure A12</summary>
+
+Where wxc-exec's output goes, as wxc-exec in the middle and four frames on the left and right. The highlighted box in the middle is wxc-exec, the MXC executor; the workload's own stdout and stderr flow to the caller unchanged. On the left is what reaches the caller's streams. The first frame is structured diagnostics: one {"error":…} or {"warning":…} per line, always written, on stderr, while errors of state-aware operations go to stdout; the exit status is 1 for caller faults and -1 for host and runtime faults. The second is the diagnostic prose: with --debug, a one-shot prints it on stdout; without it, the prose is held and printed on stderr only when the request is refused before launch. On the right is what goes to a file, a pipe or ETW. The first frame is local audit records: {"event":"mxc.…"} lines, written only to the --log-file file and the diagnostic console pipe, which needs MXC\_DIAG\_PIPE\_TOKEN; they never go to stdout, and nothing leaves the host. The second is telemetry: ETW events of the Microsoft.MXC provider; required events need no consent, they are routed to Microsoft only on eligible builds, and no request setting changes that. A band at the bottom says that similar names are different things: mxc.ProcessExited is a local audit record and MXC.ProcessExited a telemetry event, and attaching a local sink does not turn on ETW.
+
+</details>
+<!-- /figure:A12 -->
+
 ## Errors that callers see
 
 ### The error envelope

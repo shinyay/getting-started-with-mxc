@@ -87,7 +87,7 @@ npm test
 | ホストのテストスクリプト | [`tests/scripts`](https://github.com/microsoft/mxc/tree/v1.3.0/tests/scripts)。`run_examples.ps1` や `run_lxc_all_tests.sh` など | ローカルでビルドしたあと |
 | スキーマのコード生成のチェック | `check-contract-codegen.js`、`validate-configs.js`、ワイヤーの適合テスト、`check-schema-versions.js` | CI で（[schema-codegen.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/build-and-test/schema-codegen.md?plain=1#L131-L154)） |
 | ファジング | [`src/testing/fuzz`](https://github.com/microsoft/mxc/tree/v1.3.0/src/testing/fuzz) | ローカルでは cargo-fuzz で。CI では [Fuzz.Build.yml](https://github.com/microsoft/mxc/blob/v1.3.0/.azure-pipelines/Fuzz.Build.yml) で毎日 |
-| 定期実行の検証 | [Validation.Tests.Scheduled.yml](https://github.com/microsoft/mxc/blob/v1.3.0/.github/workflows/Validation.Tests.Scheduled.yml#L3-L16) | 月曜から土曜は毎晩、日曜は週次。PR では実行しない |
+| 定期実行の検証 | [Validation.Tests.Scheduled.yml](https://github.com/microsoft/mxc/blob/v1.3.0/.github/workflows/Validation.Tests.Scheduled.yml#L3-L16) | 毎日 08:00（UTC）に nightly のプラン、日曜にはさらに weekly のプラン（[L60-L79](https://github.com/microsoft/mxc/blob/v1.3.0/.github/workflows/Validation.Tests.Scheduled.yml#L60-L79)）。PR では実行しない |
 
 - スキーマと SDK のワイヤー型は、Rust の契約の型から `cargo run -p mxc_schema_gen` で生成します。安定版のスキーマは変更できず、生成したファイルがコミット済みのものと違えば CI が失敗します（[schema-codegen.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/build-and-test/schema-codegen.md?plain=1#L5-L57)）。
 - ファジングの対象は `config_parser`、`base64_decode`、`validator` の 3 つです。ファジングは Windows でだけ動き、nightly のツールチェーンが必要です。たとえば `cargo +nightly fuzz run config_parser ..\..\tests\configs -- -max_total_time=30` のように実行します（[fuzzing.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/build-and-test/fuzzing.md?plain=1#L11-L59)）。パイプラインは毎日 00:00 UTC に AddressSanitizer 付きで実行され、結果を OneFuzz に送ります。PR ではこの送信を省きます（[fuzzing.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/build-and-test/fuzzing.md?plain=1#L74-L91)）。
@@ -98,9 +98,9 @@ npm test
 コントリビューター向けのガイドは、次の順序を示しています（[authoring-a-new-feature.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md?plain=1#L20-L34)）。
 
 1. Issue を作る。メンテナーが `feature-accepted` を付けますが、ガイドはこれを「not a release commitment」（リリースの約束ではない）としています。
-2. 必要に応じて設計や API のレビューを受ける。仕様は `designs/<issue>-<name>/` に置きます（[L53-L71](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md?plain=1#L53-L71)）。
+2. 必要に応じて設計や API のレビューを受ける。仕様は `designs/<issue-number>-<feature-name>/` に置きます（[L53-L71](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md?plain=1#L53-L71)）。
 3. 契約、バックエンド、SDK の順に PR を出す（[L166-L181](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md?plain=1#L166-L181)）。変更の種類ごとに既存の経路を探すための表があります（[L183-L203](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md?plain=1#L183-L203)）。
-4. 実際のホストで機能テストを行う。ガイドには「Unit or request-construction tests do not replace functional tests.」（単体テストやリクエストを組み立てるテストは、機能テストの代わりにならない）とあります（[L215-L216](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md?plain=1#L215-L216)）。
+4. 実際のホストで機能テストを行う。ガイドには「Unit or request-construction tests do not replace functional tests.」（単体テストやリクエストを組み立てるテストは、機能テストの代わりにならない）とあります（[L216-L217](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md?plain=1#L216-L217)）。
 
 v1 の SDK が実験的な機能を許可することはありません（[L158-L161](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md?plain=1#L158-L161)）。
 
@@ -129,6 +129,17 @@ flowchart TD
 6. [base_container_runner.rs L1301](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/base_container_runner.rs#L1301)：`CreateProcessW` がワークロードを起動します。[04 ProcessContainer](04-processcontainer.md) を参照してください。
 
 `wxc-exec --debug` は、これらの段階ごとにセクションを出力します。[12 診断とテレメトリ](12-diagnostics-and-telemetry.md) に例があります。
+
+<!-- figure:A13 -->
+![図 A13：1 つのリクエストは、コードの 6 か所を通って CreateProcessW に届く](../../../assets/figures/ja/first-walk.svg)
+
+<details>
+<summary>図 A13 の説明</summary>
+
+ProcessContainer のワンショットのリクエストが、wxc-exec から CreateProcessW に届くまでの 6 つの段を、上から順に表にした図。列は、段、v1.3.0 のコードのファイルと行、そこですること、詳しく説明している本ガイドのアーキテクチャ文書の番号。1 は受け取る段で、wxc/src/main.rs の 1262 行で、wxc-exec が JSON をパーサーに渡す（01）。2 は契約を選ぶ段で、config\_parser.rs の 727 行で、バージョンで契約が決まり、そのアダプターが共通のリクエストを作る（02、03）。3 はバックエンドを選ぶ段で、wxc/src/main.rs の 1497 行と mxc\_engine/run.rs の 59 行で、resolve\_runner がバックエンドを選び、実験的な機能の関門を通す（09）。4 はランナーを組む段で、base\_container\_runner.rs の 342 行で、for\_request がリクエストから ProcessContainer のランナーを作る（04）。5 は環境を作る段で、secenv.rs の 59 行で、processmodel.dll を通じてセキュリティ環境を作る（04）。6 は起動する段で、base\_container\_runner.rs の 1301 行で、CreateProcessW がワークロードを起動する（04）。
+
+</details>
+<!-- /figure:A13 -->
 
 ## 検証した内容
 

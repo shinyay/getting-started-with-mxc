@@ -64,6 +64,17 @@ The builder writes the sections in this order ([profile_builder.rs](https://gith
 4. The denies of settings (Keychain, UI, nested PTY, custom lists).
 5. `deniedPaths`, last, so they win on conflict.
 
+<!-- figure:A08 -->
+![Figure A08: Seatbelt applies the last matching rule, so MXC writes deniedPaths last](../../../assets/figures/en/seatbelt-profile-order.svg)
+
+<details>
+<summary>Description of Figure A08</summary>
+
+The order in which MXC writes a Seatbelt profile, as five layers from top to bottom; arrows between the layer names show the order. The first layer denies by default: the profile opens with (version 1) and (deny default), so anything not allowed is denied; in captureDenials allow mode, (allow default (with report) …) takes the place of (deny default). Next is the baseline, which is always present and allows what any process needs: fork and exec, sysctl reads, five Mach services, reads of /System and other system locations, and four devices. The third layer holds the policy allows, including those that settings add: files, network, nested PTY, UI and the custom lists. Files come first: the policy paths, the folders that settings such as keychainAccess open, then the policy entries inside those folders. The fourth layer holds the setting denies: Keychain, UI, nested PTY and the custom lists. The last layer holds the deniedPaths denies; because the last matching rule wins within an operation, they beat every earlier allow. A dashed frame on the right is profileOverride, a last resort: when set, its text replaces every generated layer, and filesystem, network and ui are ignored. MXC still appends its two cleanup rules and rejects overrides that use the com.microsoft.mxc.run. prefix; the override cannot be combined with captureDenials or the custom lists, and the profile that --debug prints is a starting point. The figure is drawn from the v1.3.0 documents and code; this guide did not run it on a Mac.
+
+</details>
+<!-- /figure:A08 -->
+
 ### The always-on baseline
 
 Every profile allows process fork and exec, signals within the same sandbox, `sysctl` reads, unfiltered metadata reads, and lookups of five system Mach services ([profile_builder.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/seatbelt/common/profile_builder.rs#L266-L284)). It also allows reading system locations and reading and writing four devices ([profile_builder.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/seatbelt/common/profile_builder.rs#L286-L316)):
@@ -157,7 +168,7 @@ Seatbelt is the macOS backend for Learning Mode; [Learning Mode internals](11-le
 
 ([seatbelt-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/seatbelt/seatbelt-backend.md?plain=1#L431-L435))
 
-How it works: every deny rule carries the run's `(with message "<tag>")`, and allow mode replaces `(deny default)` with `(allow default (with report) ...)` ([profile_builder.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/seatbelt/common/profile_builder.rs#L28-L32), [profile_builder.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/seatbelt/common/profile_builder.rs#L146-L156)). MXC reads the reports with `log stream` ([seatbelt-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/seatbelt/seatbelt-backend.md?plain=1#L496-L498)). `mxc-exec-mac --audit` runs a config in allow mode with a temporary report and cannot be combined with `captureDenials` ([main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/mxc_darwin/src/main.rs#L60-L68)).
+How it works: every deny rule carries the run's `(with message "<tag>")`, and allow mode replaces `(deny default)` with `(allow default (with report) ...)` ([profile_builder.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/seatbelt/common/profile_builder.rs#L28-L32), [profile_builder.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/seatbelt/common/profile_builder.rs#L146-L156)). MXC reads the reports with `log stream` ([seatbelt-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/seatbelt/seatbelt-backend.md?plain=1#L496-L498)). `mxc-exec-mac --audit` runs a config in allow mode with a temporary report and cannot be combined with `captureDenials` ([main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/mxc_darwin/src/main.rs#L60-L68), [seatbelt-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/seatbelt/seatbelt-backend.md?plain=1#L466-L468)).
 
 Limits from the backend page: at most 10,000 distinct denials and 4,096 verbose groups, log lines over 64 KiB skipped, the raw log capped at 1 GiB ([seatbelt-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/seatbelt/seatbelt-backend.md?plain=1#L470-L479)); no `profileOverride`, network reports show only the port, missing paths and paths over about 900 bytes are not reported ([seatbelt-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/seatbelt/seatbelt-backend.md?plain=1#L481-L498)).
 

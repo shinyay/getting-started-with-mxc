@@ -61,6 +61,17 @@ flowchart TD
 2. 子プロセスを回収した後、ETL を閉じてデコードし、書き出します（[base_container_runner.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/base_container_runner.rs#L1520-L1537)）。処理は `decode_and_write_denials` にあります（[base_container_runner.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/base_container_runner.rs#L1762-L1775)）。
 3. MXC は `outputPath` に実行 ID を差し込み、構造化されたポインターの行を stderr に 1 行書きます（[Learning Mode](https://github.com/microsoft/mxc/blob/v1.3.0/docs/learning-mode.md?plain=1#L567-L578)）。
 
+<!-- figure:A11 -->
+![図 A11：キャプチャは、ワークロードより前にトレースを始め、終わった後に拒否を書き出す](../../../assets/figures/ja/capture-pipeline.svg)
+
+<details>
+<summary>図 A11 の説明</summary>
+
+captureDenials を含むリクエストのネイティブのキャプチャを、左から右へ 4 つの段と成果で示した図。1 は使えるかを確かめる段で、PSEC のライフサイクルと Learning Mode のトレース API が要る。使えないとき、またはポリシー全体を守れないときは backend\_unavailable で、コンテナーは作らず、代わりの手段もない。2 はトレースを始める段で、トレースはセキュリティ環境と一緒に、ワークロードの最初のアクセスより前に始まる。ホストが扱えれば ACCESS と NETWORK、なければ ACCESS だけを記録する。3 はワークロードを動かす段で、block は拒否して記録する learningModeLogging、allow は許可して記録する permissiveLearningMode。ワークロードが終了するまで記録する。4 は ETL を閉じて読み解く段で、子プロセスの回収の後に拒否を書き出し、一意の拒否は 10,000 件まで。ETL は既定で削除し、retainEtl なら retained に移し、7 日以上前のものは後のキャプチャで消す。右端の強調した箱は成果で、denials.\<run-id\>.json と .verbose.json、stderr にポインターの行を 1 行書く。下の赤い帯は、allow は実行の間ずっと既定の拒否を止めること。wxc-exec は stderr に、Rust と C# は結果にセキュリティ警告を返す。この PC では、block が終了コード 1、allow が 0 で、拒否はどちらも 18 件だった（2026-12-22）。
+
+</details>
+<!-- /figure:A11 -->
+
 ### 出力ファイル
 
 - **対処に使うファイル** `denials.<run-id>.json` には、拒否されたリソースとその種類、アクセスの種類、そして要約が入ります。上限は一意の拒否 10,000 件と、処理するイベント 1,000,000 件です（[出力の形式](https://github.com/microsoft/mxc/blob/v1.3.0/docs/learning-mode.md?plain=1#L178-L233)）。

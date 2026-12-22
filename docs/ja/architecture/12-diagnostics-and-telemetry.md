@@ -30,6 +30,17 @@ flowchart LR
     X -->|必須イベント| E[Microsoft.MXC ETW プロバイダー]
 ```
 
+<!-- figure:A12 -->
+![図 A12：エラー、監査レコード、テレメトリは別々の経路に出て、有効にする方法も違う](../../../assets/figures/ja/output-channels.svg)
+
+<details>
+<summary>図 A12 の説明</summary>
+
+wxc-exec の出力がどこに出るかを、中央の wxc-exec と左右の 4 つの枠で示した図。中央の強調した箱は MXC の実行ツール wxc-exec で、ワークロードの stdout と stderr は、そのまま呼び出し元に流れる。左は呼び出し元のストリームに出るもの。1 つ目は構造化された診断で、{"error":…} と {"warning":…} を 1 行に 1 つ、常に出す。出る先は stderr で、状態を持つ操作のエラーは stdout。終了コードは、呼び出し側の誤りで 1、ホストと実行時の障害で -1。2 つ目は説明文で、--debug を付けるとワンショットでは stdout に出る。付けなければ保持し、起動前に断られたときだけ stderr に出す。右はファイル、パイプ、ETW に出るもの。1 つ目はローカルの監査レコードで、{"event":"mxc.…"} を、--log-file のファイルと、MXC\_DIAG\_PIPE\_TOKEN が要る診断コンソールのパイプだけに書く。stdout には出ず、ホストの外にも出ない。2 つ目はテレメトリで、Microsoft.MXC の ETW イベント。必須イベントに同意は要らず、Microsoft に送られるのは対象のビルドだけで、リクエストでは変えられない。下の帯は、似た名前でも別のものであること。mxc.ProcessExited はローカルの監査レコード、MXC.ProcessExited はテレメトリのイベントで、ローカルの出力先をつないでも ETW は有効にならない。
+
+</details>
+<!-- /figure:A12 -->
+
 ## 呼び出し元に見えるエラー
 
 ### エラーのエンベロープ

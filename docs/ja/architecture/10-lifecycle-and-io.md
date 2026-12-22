@@ -4,7 +4,7 @@
 
 > **レベル：** L300〜L400 · **読む時間：** 約 25 分 · **対象：** MXC v1.3.0
 
-このページでは、3 つのことを説明します。MXC が複数の呼び出しに分けてコンテナーをプロビジョニングし、起動し、実行し、停止し、削除するしくみ、`wxc-exec` がライフサイクルのフェーズを受け取る方法、そしてワークロードの入出力のつなぎ方（キャプチャした出力、ストリーミング出力、PTY（疑似端末）、継承、統合）です。[02 基本概念](../02-core-concepts.md#ライフサイクルワンショットと状態を持つもの)で 2 つのライフサイクルと入出力のモードを知っている読者を想定しています。実際のライフサイクルの実行は [05 IsolationSession](05-isolationsession.md) と [06 WSLc](06-wslc.md) にあるので、このページでは繰り返さずにそちらを参照します。
+このページでは、3 つのことを説明します。MXC が複数の呼び出しに分けてコンテナーをプロビジョニングし、起動し、実行し、停止し、削除する仕組み、`wxc-exec` がライフサイクルのフェーズを受け取る方法、そしてワークロードの入出力のつなぎ方（キャプチャした出力、ストリーミング出力、PTY（疑似端末）、継承、統合）です。[02 基本概念](../02-core-concepts.md#ライフサイクルワンショットと状態を持つもの)で 2 つのライフサイクルと入出力のモードを知っている読者を想定しています。実際のライフサイクルの実行は [05 IsolationSession](05-isolationsession.md) と [06 WSLc](06-wslc.md) にあるので、このページでは繰り返さずにそちらを参照します。
 
 ## ワンショットとライフサイクル
 
@@ -35,7 +35,18 @@ stateDiagram-v2
 
 MXC は呼び出しと呼び出しの間に状態を持ちません。呼び出し側がコンテナー ID を保存し、後のフェーズのたびに渡します（[ライフサイクルの設計](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/container-lifecycle.md?plain=1#L59-L63)）。形式としては正しくても、バックエンドがもう知らないリソースを指す ID は `stale_id` になります（[ライフサイクルの設計](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/container-lifecycle.md?plain=1#L232-L242)）。呼び出しが失敗したときにコンテナーがどの状態に残るかはフェーズごとに決まっていて、呼び出しの途中でプロセスが終了した場合の回復方法も設計に書かれています（[失敗の後](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/container-lifecycle.md?plain=1#L1942-L1950)、[回復](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/container-lifecycle.md?plain=1#L1957-L1973)）。ID をなくすとコンテナーが残ったままになるので、失敗した後も必ずプロビジョニング解除してください。
 
-コンテナー全体のタイムアウトはありません。`process.timeout` が制限するのは個々のワークロードだけです（[ライフサイクルの設計](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/container-lifecycle.md?plain=1#L2063-L2065)）。
+MXC は、コンテナー全体のタイムアウトを強制しません。呼び出しをまたいで経過時間を追うには状態が要るため、タイムアウトの扱いは各バックエンドが下位の API で決めます（[ライフサイクルの設計](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/container-lifecycle.md?plain=1#L2063-L2065)）。`process.timeout` は `exec` ごとに渡し、その回のワークロードだけを制限します（[ライフサイクルの設計](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/container-lifecycle.md?plain=1#L900-L901)）。
+
+<!-- figure:A10 -->
+![図 A10：ライフサイクルは実行を 5 つの呼び出しに分け、その間の ID は呼び出し側が持つ](../../../assets/figures/ja/lifecycle-phases.svg)
+
+<details>
+<summary>図 A10 の説明</summary>
+
+ライフサイクルの 5 つのフェーズを、状態のレーンと、順に並べた呼び出しで示した図。レーンは上から、実行中（ワークロードを受け入れる）、プロビジョニング済み（リソースがある）、未プロビジョニング（ID はどこにも届かない）。各呼び出しの丸は、その呼び出しの後の状態のレーンに置き、矢印が順につなぐ。（1）provision で、プロビジョニング済みになり、ID が返る。（2）start で実行中になる。（3）exec と（4）もう一度の exec は、実行中のまま。exec は何度でも呼べる。（5）stop でプロビジョニング済みに戻り、リソースは残る。（6）deprovision で未プロビジョニングになり、ID は無効になる。下の赤い帯は、ライフサイクルを持つのが一部のバックエンドだけであること。V1 の SDK では IsolationSession と WSLc。この PC では、ProcessContainer の provision が malformed\_request、終了コード 1 になった（2026-12-22）。いちばん下の強調した帯は、状態を呼び出し側が持つこと。MXC は呼び出しの間に何も持たないので、コンテナー ID を保存して毎回渡し、失敗した後も必ず deprovision する。
+
+</details>
+<!-- /figure:A10 -->
 
 ### ライフサイクルに対応するバックエンド
 
@@ -46,10 +57,10 @@ MXC は呼び出しと呼び出しの間に状態を持ちません。呼び出�
 | V1 の SDK（`provision`） | IsolationSession と WSLc（[ライフサイクルの設計](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/container-lifecycle.md?plain=1#L296-L299)） |
 | `schema.md` | `isolation_session`、`windows_sandbox`、`wslc`。Windows Sandbox には実験的な機能の許可が必要で、IsolationSession には不要（[スキーマ](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L791-L793)） |
 | 開発用スキーマ 1.1.0-alpha | `windows_sandbox`、`isolation_session`、`microvm`、`wslc`、`w365_agents`（[開発用スキーマ](https://github.com/microsoft/mxc/blob/v1.3.0/schemas/dev/mxc-config.schema.1.1.0-alpha.json#L201-L286)） |
-| エンジンの振り分け | 同じ 5 つ。それ以外は `unsupported_phase`（[state_aware.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/state_aware.rs#L101-L163)） |
+| エンジンの振り分け | 同じ 5 つ。`provision` のリクエストでそれ以外の封じ込めを指定すると、振り分けの前にパーサーが `malformed_request` として拒否します（[config_parser.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/config_parser.rs#L224-L234)、[containment.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_contract/dev/state_aware/provision/containment.rs#L6-L41)）。ライフサイクルの実装を持たないバックエンドが振り分けまで届いた場合は `unsupported_phase` です（[state_aware.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/state_aware.rs#L101-L163)） |
 | エンジン内の型付き SDK の経路 | WindowsSandbox、IsolationSession、WSLc のみ（[state_aware.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/state_aware.rs#L345-L351)） |
 
-`schema.md` には MicroVM と Windows 365 for Agents が載っていません。しかし開発用スキーマとエンジンはこの 2 つを扱っていて、v1.1.0 では MicroVM にライフサイクルの操作が加わりました（[v1.1.0](https://github.com/microsoft/mxc/releases/tag/v1.1.0)）。これらのバックエンドには開発用の契約と明示的な許可が必要です（[02 基本概念](../02-core-concepts.md#実験的なバックエンドと許可)）。[09 実験的なバックエンド](09-experimental-backends.md)も見てください。セッションのフェーズ（`provision-session` と `deprovision-session`）を持つのは WSLc だけです。コンテナーが参加するセッションを持つバックエンドが、ほかにないためです（[スキーマ](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L786-L789)）。
+`schema.md` には MicroVM と Windows 365 for Agents が載っていません。しかし開発用スキーマとエンジンはこの 2 つを扱っていて、v1.1.0 では MicroVM にライフサイクルの操作が加わりました（[v1.1.0](https://github.com/microsoft/mxc/releases/tag/v1.1.0)）。これらのバックエンドには開発用の契約と明示的な許可が必要です（[02 基本概念](../02-core-concepts.md#実験的なバックエンドと許可)）。[09 実験的なバックエンド](09-experimental-backends.md)も見てください。セッションのフェーズ（`provision-session` と `deprovision-session`）を持つのは WSLc だけです。コンテナーが参加するセッションを持つバックエンドが、ほかにないためです（[スキーマ](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L776-L789)）。
 
 ## 実行ツールがフェーズを受け取る方法
 
@@ -132,7 +143,7 @@ exit code 1
 exit code 1
 ```
 
-つまり、ProcessContainer の `provision` は、設計がワンショット専用のバックエンドについて書いている `unsupported_phase` ではなく、`malformed_request` として拒否されます。また、どのライフサイクルのバックエンドも持たない ID のプレフィックスは `unsupported_containment` になります。どちらも、設計が拒否されたリクエストについて書いているとおり `1` で終了します。
+つまり、ProcessContainer の `provision` は、設計がワンショット専用のバックエンドについて書いている `unsupported_phase` ではなく、`malformed_request` として拒否されます。provision の契約が受け付ける封じ込めはライフサイクルの 5 つだけなので、リクエストはバックエンドに届く前にパーサーで拒否されます（上の表を参照）。また、どのライフサイクルのバックエンドも持たない ID のプレフィックスは `unsupported_containment` になります。どちらも、設計が拒否されたリクエストについて書いているとおり `1` で終了します。
 
 ## 入出力
 
@@ -150,7 +161,7 @@ SDK は、名前は違っても同じ起動のモードを提供しています�
 
 - **キャプチャした出力。** キャプチャする実行ではワークロードの stdin が EOF になり、生きたプロセスは wait、kill、dispose を自分で持ちます（[ライフサイクルの設計](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/container-lifecycle.md?plain=1#L325-L329)）。
 - **ストリーミング出力。** IsolationSession と WSLc は、生きたパイプでの実行に stdin、stdout、stderr を用意します（同じ情報源）。Rust では WSLc の `spawn` で stdin に書き込めます（[Rust API](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/rust/v1/api.md?plain=1#L255-L259)）。.NET では stdin を破棄すると EOF が届きます（[.NET API](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/dotnet/v1/api.md?plain=1#L144-L145)）。WSLc のプロセスを kill すると、約 1 分後にそのコンテナーが削除されます（[Rust API](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/rust/v1/api.md?plain=1#L266-L272)）。
-- **PTY。** 作成して実行（ワンショット）の PTY は IsolationSession、Bubblewrap、LXC、Seatbelt で使えます。既存のコンテナーでの PTY は IsolationSession だけです（[Rust API](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/rust/v1/api.md?plain=1#L24-L30)）。エンジンの中では、ライフサイクルの PTY 実行は Windows 365 for Agents と IsolationSession につながっています（[state_aware.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/state_aware.rs#L460-L499)）。Node の SDK は `wxc-exec` を起動して ProcessContainer の PTY も開けます。v1.3.0 からは、リクエストはコマンドラインではなく環境変数 `MXC_CONFIG_BASE64`（`--config-env`）で `wxc-exec` に渡ります（[Node API](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/node/v1/api.md?plain=1#L38-L42)、[v1.3.0](https://github.com/microsoft/mxc/releases/tag/v1.3.0)）。
+- **PTY。** 作成して実行（ワンショット）の PTY は IsolationSession、Bubblewrap、LXC、Seatbelt で使えます。既存のコンテナーでの PTY は IsolationSession だけです（[Rust API](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/rust/v1/api.md?plain=1#L24-L30)）。エンジンの中では、ライフサイクルの PTY 実行は Windows 365 for Agents と IsolationSession につながっています（[state_aware.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/state_aware.rs#L460-L499)）。Node の SDK は `wxc-exec` を起動して ProcessContainer の PTY も開けます。v1.3.0 からは、リクエストはコマンドラインではなく環境変数 `MXC_CONFIG_BASE64`（`--config-env`）で `wxc-exec` に渡ります（[Node API](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/node/v1/api.md?plain=1#L38-L42)、[main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/main.rs#L51-L52)、[v1.3.0](https://github.com/microsoft/mxc/releases/tag/v1.3.0)）。
 - **継承した stdio。** ProcessContainer、Bubblewrap、Seatbelt で使えます（[Rust API](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/rust/v1/api.md?plain=1#L36-L42)、[v1.1.0](https://github.com/microsoft/mxc/releases/tag/v1.1.0)）。
 - **stdout と stderr の統合パイプ。** `MergedPipes` は 2 つのストリームを 1 本のパイプにまとめます。Rust では `take_stderr()` が `None` を返し、ほかのバックエンドでは `UnsupportedContainment` になります（[Rust API](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/rust/v1/api.md?plain=1#L44-L48)）。.NET には `SpawnStdio.MergedPipes` があります（[.NET API](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/dotnet/v1/api.md?plain=1#L36-L39)）。Node の V1 SDK にはなく、`SpawnStdio` は `'pipes' | 'inherit'` だけです（[Node の型](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/node/v1/types.md?plain=1#L856-L864)、[Rust の型](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/rust/v1/types.md?plain=1#L807-L817)、[v1.2.0](https://github.com/microsoft/mxc/releases/tag/v1.2.0)）。
 

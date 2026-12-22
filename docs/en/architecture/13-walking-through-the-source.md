@@ -87,7 +87,7 @@ npm test
 | Host test scripts | [`tests/scripts`](https://github.com/microsoft/mxc/tree/v1.3.0/tests/scripts), such as `run_examples.ps1` and `run_lxc_all_tests.sh` | After a local build |
 | Schema code generation checks | `check-contract-codegen.js`, `validate-configs.js`, wire conformance tests and `check-schema-versions.js` | In CI ([schema-codegen.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/build-and-test/schema-codegen.md?plain=1#L131-L154)) |
 | Fuzzing | [`src/testing/fuzz`](https://github.com/microsoft/mxc/tree/v1.3.0/src/testing/fuzz) | Locally with cargo-fuzz; daily in [Fuzz.Build.yml](https://github.com/microsoft/mxc/blob/v1.3.0/.azure-pipelines/Fuzz.Build.yml) |
-| Scheduled validation | [Validation.Tests.Scheduled.yml](https://github.com/microsoft/mxc/blob/v1.3.0/.github/workflows/Validation.Tests.Scheduled.yml#L3-L16) | Nightly Monday to Saturday and weekly on Sunday; not on PRs |
+| Scheduled validation | [Validation.Tests.Scheduled.yml](https://github.com/microsoft/mxc/blob/v1.3.0/.github/workflows/Validation.Tests.Scheduled.yml#L3-L16) | The nightly plan every day at 08:00 UTC, plus the weekly plan on Sunday ([L60-L79](https://github.com/microsoft/mxc/blob/v1.3.0/.github/workflows/Validation.Tests.Scheduled.yml#L60-L79)); not on PRs |
 
 - Schemas and SDK wire types are generated from the Rust contract types with `cargo run -p mxc_schema_gen`; stable schemas are immutable, and CI fails if the generated files differ from the committed ones ([schema-codegen.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/build-and-test/schema-codegen.md?plain=1#L5-L57)).
 - There are three fuzz targets: `config_parser`, `base64_decode` and `validator`. Fuzzing runs on Windows only and needs the nightly toolchain, for example `cargo +nightly fuzz run config_parser ..\..\tests\configs -- -max_total_time=30` ([fuzzing.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/build-and-test/fuzzing.md?plain=1#L11-L59)). The pipeline runs every day at 00:00 UTC with AddressSanitizer and submits to OneFuzz, which it skips for PRs ([fuzzing.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/build-and-test/fuzzing.md?plain=1#L74-L91)).
@@ -98,9 +98,9 @@ npm test
 The guide for contributors describes this order ([authoring-a-new-feature.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md?plain=1#L20-L34)):
 
 1. An issue. Maintainers add `feature-accepted`, which the guide says is "not a release commitment".
-2. A design or API review when needed, with specs in `designs/<issue>-<name>/` ([L53-L71](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md?plain=1#L53-L71)).
+2. A design or API review when needed, with specs in `designs/<issue-number>-<feature-name>/` ([L53-L71](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md?plain=1#L53-L71)).
 3. Pull requests in order: contract, then backend, then SDK ([L166-L181](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md?plain=1#L166-L181)). A table helps find the existing path for each kind of change ([L183-L203](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md?plain=1#L183-L203)).
-4. Functional tests on real hosts. "Unit or request-construction tests do not replace functional tests." ([L215-L216](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md?plain=1#L215-L216)).
+4. Functional tests on real hosts. "Unit or request-construction tests do not replace functional tests." ([L216-L217](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md?plain=1#L216-L217)).
 
 The v1 SDKs never authorize experimental features ([L158-L161](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md?plain=1#L158-L161)).
 
@@ -129,6 +129,17 @@ flowchart TD
 6. [base_container_runner.rs L1301](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/base_container_runner.rs#L1301): `CreateProcessW` starts the workload. See [04 ProcessContainer](04-processcontainer.md).
 
 `wxc-exec --debug` prints a section for each of these steps, as shown in [12 Diagnostics and telemetry](12-diagnostics-and-telemetry.md).
+
+<!-- figure:A13 -->
+![Figure A13: One request passes six places in the code on its way to CreateProcessW](../../../assets/figures/en/first-walk.svg)
+
+<details>
+<summary>Description of Figure A13</summary>
+
+The six steps of a one-shot ProcessContainer request from wxc-exec to CreateProcessW, as a table read from top to bottom. The columns are the step, the file and line of the code at v1.3.0, what happens there, and the number of this guide's architecture document that explains it. Step 1, receive: at line 1262 of wxc/src/main.rs, wxc-exec hands the JSON to the parser (01). Step 2, pick the contract: at line 727 of config\_parser.rs, the version picks a contract, and its adapter builds the common request (02, 03). Step 3, pick a backend: at line 1497 of wxc/src/main.rs and line 59 of mxc\_engine/run.rs, resolve\_runner picks a backend and applies the experimental gate (09). Step 4, build the runner: at line 342 of base\_container\_runner.rs, for\_request builds the ProcessContainer runner from the request (04). Step 5, create the environment: at line 59 of secenv.rs, the security environment is created through processmodel.dll (04). Step 6, launch: at line 1301 of base\_container\_runner.rs, CreateProcessW starts the workload (04).
+
+</details>
+<!-- /figure:A13 -->
 
 ## What was verified
 

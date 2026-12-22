@@ -61,6 +61,17 @@ In the runner:
 2. After the child is reaped, the ETL is sealed, decoded and written ([base_container_runner.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/base_container_runner.rs#L1520-L1537)), in `decode_and_write_denials` ([base_container_runner.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/base_container_runner.rs#L1762-L1775)).
 3. MXC inserts a run ID into `outputPath` and writes one structured pointer line to stderr ([Learning Mode](https://github.com/microsoft/mxc/blob/v1.3.0/docs/learning-mode.md?plain=1#L567-L578)).
 
+<!-- figure:A11 -->
+![Figure A11: Capture starts the trace before the workload and writes the denials after it exits](../../../assets/figures/en/capture-pipeline.svg)
+
+<details>
+<summary>Description of Figure A11</summary>
+
+The native capture of a request with captureDenials, as four stages and an outcome from left to right. Stage 1 checks native capture, which needs the PSEC lifecycle and the Learning Mode trace API. If it is unavailable, or cannot honor the whole policy, the request gets backend\_unavailable: no container is created, and there is no fallback. Stage 2 starts the trace: it begins with the security environment, before the workload's first access, and records ACCESS and NETWORK when the host supports it, otherwise ACCESS only. Stage 3 runs the workload: block denies and records (learningModeLogging), allow allows and records (permissiveLearningMode). Recording lasts until the workload exits. Stage 4 seals and decodes the ETL: after the child is reaped, the denials are written, up to 10,000 unique ones. The ETL is deleted by default; retainEtl moves it to retained, and ones 7 or more days old are deleted at a later capture. The highlighted box on the right is the outcome: denials.\<run-id\>.json plus .verbose.json, and one pointer line on stderr. A red band at the bottom says that allow turns off deny-by-default for the whole run: wxc-exec prints a security warning on stderr, and Rust and C# return it with the result. On this PC, block exited 1 and allow exited 0, with 18 denials each (2026-12-22).
+
+</details>
+<!-- /figure:A11 -->
+
 ### The output files
 
 - **The actionable file**, `denials.<run-id>.json`, lists the denied resources with their type and access, plus a summary. It is capped at 10,000 unique denials and 1,000,000 processed events ([output format](https://github.com/microsoft/mxc/blob/v1.3.0/docs/learning-mode.md?plain=1#L178-L233)).

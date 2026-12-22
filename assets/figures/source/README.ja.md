@@ -21,6 +21,12 @@
 | A05 | isolationsession-lifecycle | [アーキテクチャ 05 IsolationSession](../../../docs/ja/architecture/05-isolationsession.md) |
 | A06 | wslc-proxy | [アーキテクチャ 06 WSLc](../../../docs/ja/architecture/06-wslc.md) |
 | A07 | bubblewrap-network-modes | [アーキテクチャ 07 Linux のバックエンド](../../../docs/ja/architecture/07-linux-backends.md) |
+| A08 | seatbelt-profile-order | [アーキテクチャ 08 macOS のバックエンド](../../../docs/ja/architecture/08-macos-backend.md) |
+| A09 | experimental-opt-in | [アーキテクチャ 09 実験的なバックエンド](../../../docs/ja/architecture/09-experimental-backends.md) |
+| A10 | lifecycle-phases | [アーキテクチャ 10 ライフサイクルと入出力](../../../docs/ja/architecture/10-lifecycle-and-io.md) |
+| A11 | capture-pipeline | [アーキテクチャ 11 Learning Mode の内部](../../../docs/ja/architecture/11-learning-mode-internals.md) |
+| A12 | output-channels | [アーキテクチャ 12 診断とテレメトリ](../../../docs/ja/architecture/12-diagnostics-and-telemetry.md) |
+| A13 | first-walk | [アーキテクチャ 13 ソースコードの歩き方](../../../docs/ja/architecture/13-walking-through-the-source.md) |
 
 ## ファイル
 

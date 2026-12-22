@@ -1455,6 +1455,625 @@
         "warnings": 0,
         "r05": 0
       }
+    },
+    {
+      "id": "A08",
+      "slug": "seatbelt-profile-order",
+      "file": "seatbelt-profile-order.svg",
+      "title": "Seatbelt applies the last matching rule, so MXC writes deniedPaths last",
+      "desc": "The order in which MXC writes a Seatbelt profile, as five layers from top to bottom; arrows between the layer names show the order. The first layer denies by default: the profile opens with (version 1) and (deny default), so anything not allowed is denied; in captureDenials allow mode, (allow default (with report) …) takes the place of (deny default). Next is the baseline, which is always present and allows what any process needs: fork and exec, sysctl reads, five Mach services, reads of /System and other system locations, and four devices. The third layer holds the policy allows, including those that settings add: files, network, nested PTY, UI and the custom lists. Files come first: the policy paths, the folders that settings such as keychainAccess open, then the policy entries inside those folders. The fourth layer holds the setting denies: Keychain, UI, nested PTY and the custom lists. The last layer holds the deniedPaths denies; because the last matching rule wins within an operation, they beat every earlier allow. A dashed frame on the right is profileOverride, a last resort: when set, its text replaces every generated layer, and filesystem, network and ui are ignored. MXC still appends its two cleanup rules and rejects overrides that use the com.microsoft.mxc.run. prefix; the override cannot be combined with captureDenials or the custom lists, and the profile that --debug prints is a starting point. The figure is drawn from the v1.3.0 documents and code; this guide did not run it on a Mac.",
+      "archetype": "layers",
+      "anchor": "none",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "ad0e5c5a43c58994a7eba50dd424b2848c5956504c12c5dda7a5a8c26db23988",
+      "densitySvgSha256": "ad0e5c5a43c58994a7eba50dd424b2848c5956504c12c5dda7a5a8c26db23988",
+      "bytes": 51174,
+      "fontsEmbedded": true,
+      "fontBytes": 28792,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 43,
+          "bytes": 6244
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 44,
+          "bytes": 6356
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 28,
+          "bytes": 4524
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 18,
+          "characters": 10,
+          "bytes": 2568
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 35,
+          "bytes": 5200
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 25,
+          "bytes": 3900
+        }
+      ],
+      "texts": 43,
+      "counts": {
+        "texts": 43,
+        "icons": 0,
+        "lines": 5,
+        "data": 0
+      },
+      "anchors": 0,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "seatbelt-profile-order.png",
+      "render": {
+        "svgSha256": "ad0e5c5a43c58994a7eba50dd424b2848c5956504c12c5dda7a5a8c26db23988",
+        "pngSha256": "13014aa415b6a8744405523b87cc9c5bcec1c0ef2485e453aec6c2fd43763f48",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.0822,
+          "chars": 1331,
+          "texts": 43,
+          "elements": 67
+        },
+        "widthDelta": 0.00106,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "A09",
+      "slug": "experimental-opt-in",
+      "file": "experimental-opt-in.svg",
+      "title": "Only two entry points can authorize an experimental backend",
+      "desc": "The entry points that can authorize an experimental backend, as a table with entry points in rows and backends in columns. A mark says whether a request passes the engine's opt-in check. The columns are the production ProcessContainer (like every production backend) and the experimental MicroVM (NVX), Hyperlight, Windows Sandbox and W365 for Agents (lifecycle only). In the wxc-exec row without --experimental, only ProcessContainer passes, and the four experimental backends get backend_unavailable. In the row with --experimental, MicroVM, Hyperlight and Windows Sandbox pass, and W365 for Agents passes for approved tenants only. The V1.Dev JSON APIs behave the same way: without the experimental option the four experimental backends get backend_unavailable, and with it they pass (W365 for Agents for approved tenants only). In the typed V1 APIs row (every operation, create-and-run and lifecycle alike), only ProcessContainer passes, and the four experimental backends get backend_unavailable. Three notes are on the right. Note 1 frames MicroVM and Hyperlight in the two wxc-exec rows and gives this PC's results: without --experimental they got backend_unavailable, and with it both ran with exit code 0 (2026-12-22). Note 2 frames Windows Sandbox with --experimental: it passed the check, but because the feature is disabled, the host check returned backend_unavailable with exit code -1. Note 3 is a red frame around the four experimental columns of the typed V1 row: the typed V1 APIs always pass experimental as off, so they never authorize. The V1.Dev and typed V1 rows come from the v1.3.0 documents and code; this page did not run them. The highlighted band at the bottom says that four checks line up: the registry marks the backend experimental, its settings are in the 1.1.0-alpha contract, the caller opts in, and the engine checks before any work.",
+      "archetype": "matrix",
+      "anchor": "dark-band",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "ed3d1dc9c5077214eb9f23217742a79c5ec69abff24d05ef04be045cd5cc767e",
+      "densitySvgSha256": "ed3d1dc9c5077214eb9f23217742a79c5ec69abff24d05ef04be045cd5cc767e",
+      "bytes": 76169,
+      "fontsEmbedded": true,
+      "fontBytes": 34328,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 50,
+          "bytes": 7108
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 38,
+          "bytes": 5588
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 27,
+          "bytes": 4336
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 18,
+          "characters": 44,
+          "bytes": 6212
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 33,
+          "bytes": 5096
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 14,
+          "bytes": 2492
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 23,
+          "bytes": 3496
+        }
+      ],
+      "texts": 48,
+      "counts": {
+        "texts": 48,
+        "icons": 29,
+        "lines": 34,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "experimental-opt-in.png",
+      "render": {
+        "svgSha256": "ed3d1dc9c5077214eb9f23217742a79c5ec69abff24d05ef04be045cd5cc767e",
+        "pngSha256": "ad091b346b47582d48dcff4145c24a578cb7262bd5c88493403ec067e0507a41",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.2671,
+          "chars": 1179,
+          "texts": 48,
+          "elements": 176
+        },
+        "widthDelta": 0.00151,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "A10",
+      "slug": "lifecycle-phases",
+      "file": "lifecycle-phases.svg",
+      "title": "A lifecycle splits a run into five calls; the caller holds the ID between them",
+      "desc": "The five lifecycle phases, shown as lanes for the states and calls in order. The lanes are, from the top, Running (can host workloads), Provisioned (the resource exists) and Not provisioned (the ID routes nowhere). Each call's circle sits in the lane of the state it leaves, and arrows join them in order. Call 1, provision, leaves the container provisioned and returns the ID. Call 2, start, makes it running. Calls 3 and 4, exec and exec once more, keep it running; exec can be called any number of times. Call 5, stop, returns it to provisioned, and the resource stays. Call 6, deprovision, leaves it not provisioned, and the ID becomes invalid. A red band says that only some backends have a lifecycle: in the V1 SDKs, IsolationSession and WSLc. On this PC, provision on ProcessContainer got malformed_request with exit code 1 (2026-12-22). The highlighted band at the bottom says that the caller keeps the state: MXC keeps nothing between calls, so store the container ID, pass it every time, and always deprovision, even after a failure.",
+      "archetype": "lanes",
+      "anchor": "dark-band",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "cb5db413c5bede018170f2eae1a75fa395b4bce6f002155170a89b815f59390f",
+      "densitySvgSha256": "cb5db413c5bede018170f2eae1a75fa395b4bce6f002155170a89b815f59390f",
+      "bytes": 50569,
+      "fontsEmbedded": true,
+      "fontBytes": 26780,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 46,
+          "bytes": 6516
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 48,
+          "bytes": 6732
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 20,
+          "bytes": 3396
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 6,
+          "bytes": 1816
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 27,
+          "bytes": 4236
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 25,
+          "bytes": 4084
+        }
+      ],
+      "texts": 36,
+      "counts": {
+        "texts": 36,
+        "icons": 5,
+        "lines": 8,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "lifecycle-phases.png",
+      "render": {
+        "svgSha256": "cb5db413c5bede018170f2eae1a75fa395b4bce6f002155170a89b815f59390f",
+        "pngSha256": "b563955b206f61df52129b41a55584bef2b905cb883925d5e0c2923bf864ba52",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.2563,
+          "chars": 919,
+          "texts": 36,
+          "elements": 81
+        },
+        "widthDelta": 0.00151,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "A11",
+      "slug": "capture-pipeline",
+      "file": "capture-pipeline.svg",
+      "title": "Capture starts the trace before the workload and writes the denials after it exits",
+      "desc": "The native capture of a request with captureDenials, as four stages and an outcome from left to right. Stage 1 checks native capture, which needs the PSEC lifecycle and the Learning Mode trace API. If it is unavailable, or cannot honor the whole policy, the request gets backend_unavailable: no container is created, and there is no fallback. Stage 2 starts the trace: it begins with the security environment, before the workload's first access, and records ACCESS and NETWORK when the host supports it, otherwise ACCESS only. Stage 3 runs the workload: block denies and records (learningModeLogging), allow allows and records (permissiveLearningMode). Recording lasts until the workload exits. Stage 4 seals and decodes the ETL: after the child is reaped, the denials are written, up to 10,000 unique ones. The ETL is deleted by default; retainEtl moves it to retained, and ones 7 or more days old are deleted at a later capture. The highlighted box on the right is the outcome: denials.<run-id>.json plus .verbose.json, and one pointer line on stderr. A red band at the bottom says that allow turns off deny-by-default for the whole run: wxc-exec prints a security warning on stderr, and Rust and C# return it with the result. On this PC, block exited 1 and allow exited 0, with 18 denials each (2026-12-22).",
+      "archetype": "pipeline",
+      "anchor": "dark-hub",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "bb1f3df595c152b8d5e5566b0a59ea1cd8d489ef473a11484f0b1c3d2caf1ebc",
+      "densitySvgSha256": "bb1f3df595c152b8d5e5566b0a59ea1cd8d489ef473a11484f0b1c3d2caf1ebc",
+      "bytes": 59300,
+      "fontsEmbedded": true,
+      "fontBytes": 31080,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 46,
+          "bytes": 6336
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 57,
+          "bytes": 7876
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 28,
+          "bytes": 4444
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 4,
+          "bytes": 1580
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 17,
+          "bytes": 3000
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 24,
+          "characters": 29,
+          "bytes": 4180
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 21,
+          "bytes": 3664
+        }
+      ],
+      "texts": 59,
+      "counts": {
+        "texts": 59,
+        "icons": 7,
+        "lines": 4,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "capture-pipeline.png",
+      "render": {
+        "svgSha256": "bb1f3df595c152b8d5e5566b0a59ea1cd8d489ef473a11484f0b1c3d2caf1ebc",
+        "pngSha256": "0a61afb5af4549f0385db52276de2f44f1b2712e43df04106af350b288af4475",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.2547,
+          "chars": 1373,
+          "texts": 59,
+          "elements": 97
+        },
+        "widthDelta": 0.00151,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "A12",
+      "slug": "output-channels",
+      "file": "output-channels.svg",
+      "title": "Errors, audit records and telemetry take separate paths, each turned on differently",
+      "desc": "Where wxc-exec's output goes, as wxc-exec in the middle and four frames on the left and right. The highlighted box in the middle is wxc-exec, the MXC executor; the workload's own stdout and stderr flow to the caller unchanged. On the left is what reaches the caller's streams. The first frame is structured diagnostics: one {\"error\":…} or {\"warning\":…} per line, always written, on stderr, while errors of state-aware operations go to stdout; the exit status is 1 for caller faults and -1 for host and runtime faults. The second is the diagnostic prose: with --debug, a one-shot prints it on stdout; without it, the prose is held and printed on stderr only when the request is refused before launch. On the right is what goes to a file, a pipe or ETW. The first frame is local audit records: {\"event\":\"mxc.…\"} lines, written only to the --log-file file and the diagnostic console pipe, which needs MXC_DIAG_PIPE_TOKEN; they never go to stdout, and nothing leaves the host. The second is telemetry: ETW events of the Microsoft.MXC provider; required events need no consent, they are routed to Microsoft only on eligible builds, and no request setting changes that. A band at the bottom says that similar names are different things: mxc.ProcessExited is a local audit record and MXC.ProcessExited a telemetry event, and attaching a local sink does not turn on ETW.",
+      "archetype": "hub",
+      "anchor": "dark-hub",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "6e0944e284ffa0471b21d486a52bc839888757f1a706a1738125995ecb3b3d1f",
+      "densitySvgSha256": "6e0944e284ffa0471b21d486a52bc839888757f1a706a1738125995ecb3b3d1f",
+      "bytes": 51535,
+      "fontsEmbedded": true,
+      "fontBytes": 27640,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 36,
+          "bytes": 5336
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 54,
+          "bytes": 7308
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 25,
+          "bytes": 4216
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 16,
+          "bytes": 3256
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 24,
+          "characters": 24,
+          "bytes": 3832
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 21,
+          "bytes": 3692
+        }
+      ],
+      "texts": 32,
+      "counts": {
+        "texts": 32,
+        "icons": 6,
+        "lines": 8,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "output-channels.png",
+      "render": {
+        "svgSha256": "6e0944e284ffa0471b21d486a52bc839888757f1a706a1738125995ecb3b3d1f",
+        "pngSha256": "8f682996f5cd220e9196f7de5e1b698d2cb192536889722879a7d5feb6603f72",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.1575,
+          "chars": 1314,
+          "texts": 32,
+          "elements": 73
+        },
+        "widthDelta": 0.00012,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "A13",
+      "slug": "first-walk",
+      "file": "first-walk.svg",
+      "title": "One request passes six places in the code on its way to CreateProcessW",
+      "desc": "The six steps of a one-shot ProcessContainer request from wxc-exec to CreateProcessW, as a table read from top to bottom. The columns are the step, the file and line of the code at v1.3.0, what happens there, and the number of this guide's architecture document that explains it. Step 1, receive: at line 1262 of wxc/src/main.rs, wxc-exec hands the JSON to the parser (01). Step 2, pick the contract: at line 727 of config_parser.rs, the version picks a contract, and its adapter builds the common request (02, 03). Step 3, pick a backend: at line 1497 of wxc/src/main.rs and line 59 of mxc_engine/run.rs, resolve_runner picks a backend and applies the experimental gate (09). Step 4, build the runner: at line 342 of base_container_runner.rs, for_request builds the ProcessContainer runner from the request (04). Step 5, create the environment: at line 59 of secenv.rs, the security environment is created through processmodel.dll (04). Step 6, launch: at line 1301 of base_container_runner.rs, CreateProcessW starts the workload (04).",
+      "archetype": "rows",
+      "anchor": "dark-band",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "3347d3fdfb9d8aaa631bd273c52221f5865d4a6a519118911514669a0f490db6",
+      "densitySvgSha256": "3347d3fdfb9d8aaa631bd273c52221f5865d4a6a519118911514669a0f490db6",
+      "bytes": 44417,
+      "fontsEmbedded": true,
+      "fontBytes": 24440,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 39,
+          "bytes": 5700
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 51,
+          "bytes": 7228
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 28,
+          "bytes": 4472
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 21,
+          "bytes": 3448
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 23,
+          "bytes": 3592
+        }
+      ],
+      "texts": 35,
+      "counts": {
+        "texts": 35,
+        "icons": 0,
+        "lines": 0,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "first-walk.png",
+      "render": {
+        "svgSha256": "3347d3fdfb9d8aaa631bd273c52221f5865d4a6a519118911514669a0f490db6",
+        "pngSha256": "0d85f1c48b161c20fc73559226159e144502cef1d5b1af9092efadae02b62b44",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.1339,
+          "chars": 1028,
+          "texts": 35,
+          "elements": 69
+        },
+        "widthDelta": 0.00059,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
     }
   ]
 }

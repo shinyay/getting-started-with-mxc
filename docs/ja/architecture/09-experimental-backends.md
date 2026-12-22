@@ -17,6 +17,17 @@ MXC v1.3.0 のドキュメントには、本番用ではないバックエンド
 
 型付きの V1 API は、決して許可を出しません。作成して実行する操作もライフサイクルの操作も、ネイティブの `experimental` 引数を常にオフで渡すので、実験的なバックエンドを要求すると `backend_unavailable` で失敗します（[versioning.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/versioning.md?plain=1#L584-L588)）。同じページは、フラグで許可されるバックエンドとして MicroVM、Hyperlight、Windows Sandbox だけを挙げています（[versioning.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/versioning.md?plain=1#L575)）。ただし、レジストリと Windows 365 のページを見ると、Windows 365 for Agents にもこのフラグが必要です（[w365agents-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/w365agents/w365agents-backend.md?plain=1#L23-L25)）。
 
+<!-- figure:A09 -->
+![図 A09：実験的なバックエンドを許可できる入口は、2 つだけ](../../../assets/figures/ja/experimental-opt-in.svg)
+
+<details>
+<summary>図 A09 の説明</summary>
+
+実験的なバックエンドを許可できる入口を、行に入口、列にバックエンドを置いた表で示した図。印は、エンジンの許可の確認を通るかどうか。列は、本番の ProcessContainer（ほかの本番のバックエンドも同じ）と、実験的な MicroVM（NVX）、Hyperlight、Windows Sandbox、W365 for Agents（ライフサイクル専用）。wxc-exec の --experimental なしの行は、ProcessContainer だけが通り、実験的な 4 つは backend\_unavailable。--experimental ありの行は、MicroVM、Hyperlight、Windows Sandbox が通り、W365 for Agents は承認されたテナントだけ。V1.Dev の JSON API も同じで、実験用のオプションがなければ実験的な 4 つは backend\_unavailable、あれば通る（W365 for Agents は承認されたテナントだけ）。型付きの V1 API の行（作成と実行もライフサイクルも含む、すべての操作）は、ProcessContainer だけが通り、実験的な 4 つは backend\_unavailable。右の注は 3 つ。注 1 は wxc-exec の 2 行の MicroVM と Hyperlight の枠で、この PC で確かめた結果。--experimental なしでは backend\_unavailable、ありではどちらも終了コード 0 で動いた（2026-12-22）。注 2 は --experimental ありの Windows Sandbox の枠で、確認を通っても、機能が無効なため、ホストの確認で backend\_unavailable、終了コード -1 になった。注 3 は型付きの V1 API の実験的な 4 列を囲む赤い枠で、型付きの V1 API は experimental を常にオフで渡すので、許可を出さない。V1.Dev と型付きの V1 の行は v1.3.0 の文書とコードによるもので、このページでは実行していない。下の強調した帯は、4 つがそろって動くこと。レジストリが実験的と分類し、設定は 1.1.0-alpha の契約にあり、呼び出し側が許可し、エンジンが処理の前に確かめる。
+
+</details>
+<!-- /figure:A09 -->
+
 ## MicroVM（NVX）
 
 **概要。** `microvm` バックエンドは、署名済みの NVX エージェントバンドルを使い、Windows x64 ホスト上の Linux ゲストでコマンドを実行します（[nvx.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/nvx/nvx.md?plain=1#L5-L8)）。Windows ARM64 と Linux のホストには、いま使える実行経路がありません（[nvx.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/nvx/nvx.md?plain=1#L10-L12)）。

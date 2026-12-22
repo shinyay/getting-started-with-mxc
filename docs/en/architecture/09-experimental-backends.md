@@ -17,6 +17,17 @@ Four checks have to line up before an experimental backend runs.
 
 The typed V1 APIs never authorize. Their create-and-run and lifecycle operations always pass the native `experimental` argument as off, so a request for an experimental backend fails with `backend_unavailable` ([versioning.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/versioning.md?plain=1#L584-L588)). The same page lists only MicroVM, Hyperlight and Windows Sandbox as authorized by the flag ([versioning.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/versioning.md?plain=1#L575)); the registry and the Windows 365 page show that Windows 365 for Agents needs it too ([w365agents-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/w365agents/w365agents-backend.md?plain=1#L23-L25)).
 
+<!-- figure:A09 -->
+![Figure A09: Only two entry points can authorize an experimental backend](../../../assets/figures/en/experimental-opt-in.svg)
+
+<details>
+<summary>Description of Figure A09</summary>
+
+The entry points that can authorize an experimental backend, as a table with entry points in rows and backends in columns. A mark says whether a request passes the engine's opt-in check. The columns are the production ProcessContainer (like every production backend) and the experimental MicroVM (NVX), Hyperlight, Windows Sandbox and W365 for Agents (lifecycle only). In the wxc-exec row without --experimental, only ProcessContainer passes, and the four experimental backends get backend\_unavailable. In the row with --experimental, MicroVM, Hyperlight and Windows Sandbox pass, and W365 for Agents passes for approved tenants only. The V1.Dev JSON APIs behave the same way: without the experimental option the four experimental backends get backend\_unavailable, and with it they pass (W365 for Agents for approved tenants only). In the typed V1 APIs row (every operation, create-and-run and lifecycle alike), only ProcessContainer passes, and the four experimental backends get backend\_unavailable. Three notes are on the right. Note 1 frames MicroVM and Hyperlight in the two wxc-exec rows and gives this PC's results: without --experimental they got backend\_unavailable, and with it both ran with exit code 0 (2026-12-22). Note 2 frames Windows Sandbox with --experimental: it passed the check, but because the feature is disabled, the host check returned backend\_unavailable with exit code -1. Note 3 is a red frame around the four experimental columns of the typed V1 row: the typed V1 APIs always pass experimental as off, so they never authorize. The V1.Dev and typed V1 rows come from the v1.3.0 documents and code; this page did not run them. The highlighted band at the bottom says that four checks line up: the registry marks the backend experimental, its settings are in the 1.1.0-alpha contract, the caller opts in, and the engine checks before any work.
+
+</details>
+<!-- /figure:A09 -->
+
 ## MicroVM (NVX)
 
 **What it is.** The `microvm` backend runs a command in a Linux guest on a Windows x64 host, using the signed NVX agent bundle ([nvx.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/nvx/nvx.md?plain=1#L5-L8)). Windows ARM64 and Linux hosts have no active execution path ([nvx.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/nvx/nvx.md?plain=1#L10-L12)).
