@@ -891,18 +891,18 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "b4fbc0d5382065f629c63729afd8226c0d2df8c3b7360543a3ad3fa4e357c345",
-      "densitySvgSha256": "b4fbc0d5382065f629c63729afd8226c0d2df8c3b7360543a3ad3fa4e357c345",
-      "bytes": 76363,
+      "svgSha256": "92d656dc24cfb0844cd1b1b87effd824171913c540368de619794dc83d862f75",
+      "densitySvgSha256": "92d656dc24cfb0844cd1b1b87effd824171913c540368de619794dc83d862f75",
+      "bytes": 76893,
       "fontsEmbedded": true,
-      "fontBytes": 43320,
+      "fontBytes": 43712,
       "faces": [
         {
           "family": "ja",
           "weight": 400,
           "opsz": null,
-          "characters": 111,
-          "bytes": 19820
+          "characters": 113,
+          "bytes": 20212
         },
         {
           "family": "ja",
@@ -951,12 +951,12 @@
       "errors": [],
       "png": "request-checks.png",
       "render": {
-        "svgSha256": "b4fbc0d5382065f629c63729afd8226c0d2df8c3b7360543a3ad3fa4e357c345",
-        "pngSha256": "7932256e7335e2569d6b465615e8a77c357644faa7abbbc37d789aa5a26df3c2",
+        "svgSha256": "92d656dc24cfb0844cd1b1b87effd824171913c540368de619794dc83d862f75",
+        "pngSha256": "393deef95d94c9f086d5e63e74cb1d7a88ade67a23ae083a610771a6d2f60815",
         "browser": "159.0.4402.78",
         "density": {
-          "ink": 0.1994,
-          "chars": 906,
+          "ink": 0.1996,
+          "chars": 908,
           "texts": 53,
           "elements": 95
         },

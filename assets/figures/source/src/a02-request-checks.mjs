@@ -39,7 +39,7 @@ export default [
             blocks: [
               { text: text("resolve_runner が containment を解決する", "resolve_runner resolves containment") },
               { items: [
-                refuse({ ja: "実験的で許可がない、\nWindows のビルドにない MicroVM", en: "Experimental without opt-in, or MicroVM not in a Windows build" }, "backend_unavailable"),
+                refuse({ ja: "実験的で許可がない、\nMicroVM を含まない\nWindows のビルド", en: "Experimental without opt-in, or MicroVM not in a Windows build" }, "backend_unavailable"),
                 refuse({ ja: "ビルドにない、ほかの OS のもの", en: "Not built in, or another OS" }, "unsupported_containment")] }] },
           { number: 5, title: text("このホストで強制する", "Enforce on this host"),
             blocks: [
