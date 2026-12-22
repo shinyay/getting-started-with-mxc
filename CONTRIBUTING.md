@@ -26,7 +26,7 @@ Every document has an English and a Japanese version with the same structure.
 - If a code block has to differ between the versions, for example because it contains Japanese sample text, put `<!-- localized -->` on the line before it.
 - Link to the same external page from both versions. For Microsoft Learn and GitHub Docs, this guide links to the English pages, which are the versions we checked.
 
-CI compares each pair: the sequence of heading levels, the number and languages of code blocks and their contents (except Mermaid diagrams and blocks marked `<!-- localized -->`), the number of tables, and the link targets.
+CI compares each pair: the sequence of heading levels, the number and languages of code blocks and their contents (except Mermaid diagrams and blocks marked `<!-- localized -->`), the number of tables and the number of rows in each, and the link targets.
 
 ## Sources and accuracy
 

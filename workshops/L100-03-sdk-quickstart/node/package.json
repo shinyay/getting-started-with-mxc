@@ -1,0 +1,11 @@
+{
+  "name": "l100-03-sdk-quickstart",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node quickstart.ts"
+  },
+  "dependencies": {
+    "@microsoft/mxc-sdk": "1.3.0"
+  }
+}

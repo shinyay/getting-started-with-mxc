@@ -127,7 +127,7 @@ The results on Windows 11 26H2 (build 26300.10191) with MXC v1.3.0, on 2026-12-2
 | Read `C:\mxc-lab\secret.txt` | Not granted, so denied | `Access is denied.` | 1 |
 | Download a web page | Outbound traffic denied | `curl: (6) Could not resolve host: example.com` | 6 |
 
-The lab L100-01 walks through these steps in detail.
+The lab [L100-01](../../workshops/L100-01-run-with-wxc-exec/README.md) walks through these steps in detail.
 
 ## Who uses MXC
 

@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "containment": "processcontainer",
+  "process": {
+    "commandLine": "cmd.exe /c type C:\\mxc-lab\\input\\hello.txt",
+    "cwd": "C:\\mxc-lab\\output",
+    "timeout": 30000
+  },
+  "filesystem": {
+    "readonlyPaths": ["mxc-lab\\input"],
+    "readwritePaths": ["C:\\mxc-lab\\output"]
+  },
+  "network": {
+    "egress": { "default": "deny" }
+  }
+}

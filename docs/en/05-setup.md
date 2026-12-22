@@ -27,11 +27,11 @@ You can use MXC through an SDK or through an executor ([README.md](https://githu
 | Where to get it | npm, NuGet or crates.io | The `mxc-release-binaries.zip` asset of each GitHub release |
 | Names | `@microsoft/mxc-sdk`, `Microsoft.Mxc.Sdk`, `mxc-sdk` | `wxc-exec.exe` (Windows), `lxc-exec` (Linux), `mxc-exec-mac` (macOS) |
 | Use it for | Apps and agents that run workloads | Testing requests, and cases where the SDK cannot be embedded in your app |
-| Labs in this guide | L100-03 and most L200 to L400 labs | L100-01, and quick experiments in other labs |
+| Labs in this guide | [L100-03](../../workshops/L100-03-sdk-quickstart/README.md) and most L200 to L400 labs | [L100-01](../../workshops/L100-01-run-with-wxc-exec/README.md), and quick experiments in other labs |
 
 Neither needs a clone of the MXC repository. The Node.js and .NET packages include the native runtime assets, and the Rust crate builds the SDK, the engine and the selected backends into your app ([README.md](https://github.com/microsoft/mxc/blob/v1.3.0/README.md?plain=1#L63-L74)). If you use both, take the executors from the same release as your SDK package ([MXC releases](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/releases)).
 
-To use MXC through GitHub Copilot, you need neither: local sandboxing in GitHub Copilot is powered by MXC ([GitHub Changelog, 2026-10-07](https://blog.github.com/changelog/2026-10-07-local-sandboxing-for-github-copilot-now-generally-available/)). The page *06 GitHub Copilot and MXC* and lab L100-02 cover it.
+To use MXC through GitHub Copilot, you need neither: local sandboxing in GitHub Copilot is powered by MXC ([GitHub Changelog, 2026-10-07](https://blog.github.com/changelog/2026-10-07-local-sandboxing-for-github-copilot-now-generally-available/)). The page *06 GitHub Copilot and MXC* and lab [L100-02](../../workshops/L100-02-copilot-local-sandbox/README.md) cover it.
 
 ## Step 1: Check the host
 
@@ -528,5 +528,5 @@ Denials look different on each OS. On Windows, reading an ungranted file fails w
 ## Next steps
 
 - [00 Learning paths](00-learning-paths.md): choose the labs for your role
-- Lab L100-01: run your first requests with `wxc-exec.exe`
+- Lab [L100-01](../../workshops/L100-01-run-with-wxc-exec/README.md): run your first requests with `wxc-exec.exe`
 - [03 Choosing a containment type](03-choosing-containment.md): which backend fits your workload

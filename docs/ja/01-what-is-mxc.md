@@ -127,7 +127,7 @@ wxc-exec.exe policy.json -- curl.exe -sS -m 8 https://example.com -o NUL
 | `C:\mxc-lab\secret.txt` を読む | 許可していないので拒否 | `Access is denied.` | 1 |
 | Web ページをダウンロードする | 外向きの通信を拒否 | `curl: (6) Could not resolve host: example.com` | 6 |
 
-ラボ L100-01 では、この手順を詳しくたどります。
+ラボ [L100-01](../../workshops/L100-01-run-with-wxc-exec/README.ja.md) では、この手順を詳しくたどります。
 
 ## MXC を使っているもの
 
