@@ -15,8 +15,12 @@ The architecture documents:
 - [05 IsolationSession](05-isolationsession.md): running workloads in Windows isolation sessions.
 - [06 WSLc](06-wslc.md): Linux containers on Windows through WSL.
 - [07 Linux backends](07-linux-backends.md): Bubblewrap and LXC.
-
-Six more documents follow: architecture 08 (macOS backend), 09 (Experimental backends), 10 (Lifecycle and I/O), 11 (Learning Mode internals), 12 (Diagnostics and telemetry) and 13 (Walking through the source).
+- [08 macOS backend](08-macos-backend.md): Seatbelt sandbox profiles on macOS, and Learning Mode on Seatbelt.
+- [09 Experimental backends](09-experimental-backends.md): MicroVM (NVX), Windows Sandbox, Hyperlight, Windows 365 for Agents and Nanvix, and what "experimental" means in the code.
+- [10 Lifecycle and I/O](10-lifecycle-and-io.md): container lifecycles across calls, and how a workload's input and output are wired.
+- [11 Learning Mode internals](11-learning-mode-internals.md): how denied access is recorded and turned into an adjusted policy.
+- [12 Diagnostics and telemetry](12-diagnostics-and-telemetry.md): JSON errors and warnings, `--debug` output, audit records and Windows telemetry.
+- [13 Walking through the source](13-walking-through-the-source.md): a map of the source tree, and how MXC is built and tested.
 
 ## Repository layout
 
@@ -61,7 +65,7 @@ flowchart TD
 | Choose a streaming runner | [`spawn_runner`](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/dispatch.rs#L50-L99) |
 | Refuse experimental backends without opt-in | [`require_experimental_optin`](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/experimental.rs#L19-L33) |
 
-`ExecutionRequest` is the normalized, version-neutral request that every backend receives ([models.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/models.rs#L1068-L1116)). Parsing is shared, but enforcement belongs to each backend ([repository-architecture.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/repository-architecture.md?plain=1#L55-L56)). The parsing half of this flow is covered in depth in [02 Contracts and schemas](02-contracts-and-schemas.md). Requests with a lifecycle `phase` take a separate state-aware path, described in architecture 10 (Lifecycle and I/O).
+`ExecutionRequest` is the normalized, version-neutral request that every backend receives ([models.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/models.rs#L1068-L1116)). Parsing is shared, but enforcement belongs to each backend ([repository-architecture.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/repository-architecture.md?plain=1#L55-L56)). The parsing half of this flow is covered in depth in [02 Contracts and schemas](02-contracts-and-schemas.md). Requests with a lifecycle `phase` take a separate state-aware path, described in [10 Lifecycle and I/O](10-lifecycle-and-io.md).
 
 ## How each client reaches the engine
 
@@ -100,16 +104,16 @@ The engine keeps one table of backends, [`BACKENDS`](https://github.com/microsof
 
 So a backend can be stable in the registry and still fail on a host. Each check gives a different error:
 
-- **Experimental without opt-in:** `resolve_runner` calls `require_experimental_optin` before anything host-specific, and the result is `backend_unavailable` ([run.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L48-L74)).
+- **Experimental without opt-in:** `resolve_runner` calls `require_experimental_optin` before anything host-specific, and the result is `backend_unavailable` ([run.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L48-L74)). [09 Experimental backends](09-experimental-backends.md#what-experimental-means-in-v130) explains how to opt in.
 - **Not compiled in:** WSLc and IsolationSession need the `wslc` and `isolation_session` features, and return `unsupported_containment` with a "Rebuild with --features …" message when they are missing ([run.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L204-L223), [L267-L281](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L267-L281)).
 - **MicroVM is the exception:** on Windows, a build without the `microvm` feature, or for a CPU other than x64, returns `backend_unavailable` instead, with "MicroVM requires Windows x64 and a build with --features microvm" ([run.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L236-L248)).
 - **Wrong host:** LXC, Bubblewrap and Seatbelt on Windows return `unsupported_containment`; MXC never falls back to another backend ([run.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L224-L235)).
 
-The abstract intents resolve per host ([models.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/models.rs#L99-L137)): `process` becomes ProcessContainer on Windows, Bubblewrap on Linux and Seatbelt on macOS, and `vm` becomes Windows Sandbox on Windows. On Windows, [`resolve_runner_inner_windows`](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L185-L283) then builds the runner: `BaseContainerRunner` for ProcessContainer, the WSLc runner, the NVX runner for MicroVM (x64 builds with `microvm` only), the Windows Sandbox runner, or the IsolationSession runner. The Linux and macOS selections are at [L290-L320](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L290-L320) and [L327-L346](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L327-L346), and [07 Linux backends](07-linux-backends.md) walks through the Linux one. The default backend per OS is also listed in the [MXC README](https://github.com/microsoft/mxc/blob/v1.3.0/README.md?plain=1#L53-L59).
+The abstract intents resolve per host ([models.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/models.rs#L99-L137)): `process` becomes ProcessContainer on Windows, Bubblewrap on Linux and Seatbelt on macOS, and `vm` becomes Windows Sandbox on Windows. On Windows, [`resolve_runner_inner_windows`](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L185-L283) then builds the runner: `BaseContainerRunner` for ProcessContainer, the WSLc runner, the NVX runner for MicroVM (x64 builds with `microvm` only), the Windows Sandbox runner, or the IsolationSession runner. The Linux and macOS selections are at [L290-L320](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L290-L320) and [L327-L346](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L327-L346). [07 Linux backends](07-linux-backends.md) and [08 macOS backend](08-macos-backend.md#how-a-run-works) follow a run on each of those systems. The default backend per OS is also listed in the [MXC README](https://github.com/microsoft/mxc/blob/v1.3.0/README.md?plain=1#L53-L59).
 
 ## Build features
 
-The backends that need extra dependencies sit behind Cargo features of `mxc-sdk` ([Cargo.toml](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/Cargo.toml#L43-L58)): the default set is empty, and the optional features are `wslc`, `isolation_session`, `microvm`, `hyperlight` and `schema-gen`. The executors forward these features to `mxc-sdk` ([wxc Cargo.toml](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/Cargo.toml#L31-L39)), and the Rust SDK documents which backends need which feature ([lib.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/lib.rs#L34-L55)). A feature makes a backend possible; it does not make it stable, and it does not authorize an experimental backend. The build commands and every feature are covered in architecture 13 (Walking through the source).
+The backends that need extra dependencies sit behind Cargo features of `mxc-sdk` ([Cargo.toml](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/Cargo.toml#L43-L58)): the default set is empty, and the optional features are `wslc`, `isolation_session`, `microvm`, `hyperlight` and `schema-gen`. The executors forward these features to `mxc-sdk` ([wxc Cargo.toml](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/Cargo.toml#L31-L39)), and the Rust SDK documents which backends need which feature ([lib.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/lib.rs#L34-L55)). A feature makes a backend possible; it does not make it stable, and it does not authorize an experimental backend. The build commands and every feature are covered in [13 Walking through the source](13-walking-through-the-source.md).
 
 ## What the executors show
 
@@ -189,7 +193,7 @@ Runner completed in 6498ms
 Exit code: 0 (0x00000000)
 ```
 
-The sections follow the layers. "Request simplified" is printed by `wxc-exec` after parsing and normalization, just before it calls `resolve_runner` ([main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/main.rs#L1470-L1497)). "Backend runner 'BaseContainer'" is the runner that `resolve_runner` chose, and "Build sandbox spec" is where `BaseContainerRunner` turns the request into a PSEC specification ([base_container_runner.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/base_container_runner.rs#L702)). The PID and the time differ on every run. With `--log-file`, `wxc-exec` also writes the redacted input JSON and the full redacted `ExecutionRequest` ([main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/main.rs#L1457-L1490)). Adding `--dry-run` stops after "Request simplified" and prints `Dry run completed. Result: validation passed`. Architecture 12 (Diagnostics and telemetry) covers this output in detail.
+The sections follow the layers. "Request simplified" is printed by `wxc-exec` after parsing and normalization, just before it calls `resolve_runner` ([main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/main.rs#L1470-L1497)). "Backend runner 'BaseContainer'" is the runner that `resolve_runner` chose, and "Build sandbox spec" is where `BaseContainerRunner` turns the request into a PSEC specification ([base_container_runner.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/base_container_runner.rs#L702)). The PID and the time differ on every run. With `--log-file`, `wxc-exec` also writes the redacted input JSON and the full redacted `ExecutionRequest` ([main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/main.rs#L1457-L1490)). Adding `--dry-run` stops after "Request simplified" and prints `Dry run completed. Result: validation passed`. [12 Diagnostics and telemetry](12-diagnostics-and-telemetry.md) covers this output in detail.
 
 On Linux, `lxc-exec --help` lists no `--probe` and no `--operation`. It has `--available-backends` instead, which reports the host's backends as JSON:
 
@@ -212,7 +216,7 @@ LXC is not listed because the LXC tools are not installed in this WSL distributi
 
 ## Where the tests live
 
-Rust unit and contract tests live under `src/mxc-sdk/src/` and `src/mxc-sdk/tests/`, the executor end-to-end tests are `src/mxc-sdk/tests/wxc_e2e_tests_*`, host-dependent backend suites are under `tests/scripts/`, and scheduled backend validation runs in CI ([repository-architecture.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/repository-architecture.md?plain=1#L135-L142)). Architecture 13 (Walking through the source) shows how to run them.
+Rust unit and contract tests live under `src/mxc-sdk/src/` and `src/mxc-sdk/tests/`, the executor end-to-end tests are `src/mxc-sdk/tests/wxc_e2e_tests_*`, host-dependent backend suites are under `tests/scripts/`, and scheduled backend validation runs in CI ([repository-architecture.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/repository-architecture.md?plain=1#L135-L142)). [13 Walking through the source](13-walking-through-the-source.md) shows how to run them.
 
 ## What was verified
 

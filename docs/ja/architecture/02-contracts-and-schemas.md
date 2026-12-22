@@ -205,7 +205,7 @@ wxc-exec.exe phase-in-file.json --operation exec --container-id processcontainer
 {"error":{"code":"malformed_request","message":"Invalid phase declaration: duplicate field `phase` at line 5 column 63"}}
 ```
 
-どちらも終了コードは `1` で、何も作成されません。2 つ目のエラーは標準エラー出力ではなく標準出力に出ます。`wxc-exec` は、状態を持つ処理のエラーを標準出力に、ワンショットのエラーを標準エラー出力に書き出すからです（[main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/main.rs#L784-L802)）。この規則は単体テストで固定されています（[config_parser.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/config_parser.rs#L5188-L5204)）。ProcessContainer にはライフサイクルがないので、このページでは実際のライフサイクルの操作は実行しません。それはアーキテクチャ 10（ライフサイクルと入出力）で行います。
+どちらも終了コードは `1` で、何も作成されません。2 つ目のエラーは標準エラー出力ではなく標準出力に出ます。`wxc-exec` は、状態を持つ処理のエラーを標準出力に、ワンショットのエラーを標準エラー出力に書き出すからです（[main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/main.rs#L784-L802)）。この規則は単体テストで固定されています（[config_parser.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/config_parser.rs#L5188-L5204)）。ProcessContainer にはライフサイクルがないので、このページでは実際のライフサイクルの操作は実行しません。それは [10 ライフサイクルと入出力](10-lifecycle-and-io.md)で行います。
 
 ## 契約の変え方
 

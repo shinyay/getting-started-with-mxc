@@ -69,7 +69,7 @@ The WSLC SDK has no cross-process re-attach: a session belongs to the process th
 | stop | `WslcStopContainer` |
 | deprovision | `WslcDeleteContainer`, then deletes the sandbox's proxy container and networks; the session stays for the next provision |
 
-Source: [wslc-state-aware.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wslc-state-aware.md?plain=1#L441-L450). The ID has the form `wslc:<32 hex digits>` ([wslc-state-aware.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wslc-state-aware.md?plain=1#L428)). Lifecycles across backends are covered in architecture 10 (Lifecycle and I/O).
+Source: [wslc-state-aware.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wslc-state-aware.md?plain=1#L441-L450). The ID has the form `wslc:<32 hex digits>` ([wslc-state-aware.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wslc-state-aware.md?plain=1#L428)). Lifecycles across backends are covered in [10 Lifecycle and I/O](10-lifecycle-and-io.md).
 
 ### Store slots
 

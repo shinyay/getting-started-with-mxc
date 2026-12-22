@@ -95,7 +95,7 @@ Microsoft Windows [Version 10.0.26300.10191]
 
 ## Lifecycle: provision, start, exec, stop, deprovision
 
-The lifecycle splits the same steps into separate calls, so one account and one session can serve several `exec` calls. Each phase is a `wxc-exec --operation` call or a Rust SDK function ([state-aware-rust.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/backends/isolation-session/state-aware-rust.md?plain=1#L35-L41)). How lifecycles, streaming and PTYs work across backends is covered in architecture 10 (Lifecycle and I/O); this section covers what each phase does here.
+The lifecycle splits the same steps into separate calls, so one account and one session can serve several `exec` calls. Each phase is a `wxc-exec --operation` call or a Rust SDK function ([state-aware-rust.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/backends/isolation-session/state-aware-rust.md?plain=1#L35-L41)). How lifecycles, streaming and PTYs work across backends is covered in [10 Lifecycle and I/O](10-lifecycle-and-io.md); this section covers what each phase does here.
 
 | Phase | What IsolationSession does | Returns |
 |---|---|---|

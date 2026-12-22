@@ -205,7 +205,7 @@ wxc-exec.exe phase-in-file.json --operation exec --container-id processcontainer
 {"error":{"code":"malformed_request","message":"Invalid phase declaration: duplicate field `phase` at line 5 column 63"}}
 ```
 
-Both exit with `1`, and nothing is provisioned. The second error goes to stdout, not stderr: `wxc-exec` writes state-aware errors to stdout and one-shot errors to stderr ([main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/main.rs#L784-L802)). A unit test pins this rule ([config_parser.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/config_parser.rs#L5188-L5204)). ProcessContainer has no lifecycle, so this page does not run a real lifecycle operation; architecture 10 (Lifecycle and I/O) does.
+Both exit with `1`, and nothing is provisioned. The second error goes to stdout, not stderr: `wxc-exec` writes state-aware errors to stdout and one-shot errors to stderr ([main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/main.rs#L784-L802)). A unit test pins this rule ([config_parser.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/config_parser.rs#L5188-L5204)). ProcessContainer has no lifecycle, so this page does not run a real lifecycle operation; [10 Lifecycle and I/O](10-lifecycle-and-io.md) does.
 
 ## How contracts evolve
 

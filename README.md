@@ -95,12 +95,12 @@ Choose the path that matches your role. [Learning paths](docs/en/00-learning-pat
 | [05 IsolationSession](docs/en/architecture/05-isolationsession.md) | Running workloads in Windows isolation sessions |
 | [06 WSLc](docs/en/architecture/06-wslc.md) | Linux containers on Windows through WSL |
 | [07 Linux backends](docs/en/architecture/07-linux-backends.md) | Bubblewrap and LXC |
-| 08 macOS backend | Seatbelt |
-| 09 Experimental backends | MicroVM (NVX), Windows Sandbox, Hyperlight, Windows 365 for Agents and Nanvix |
-| 10 Lifecycle and I/O | Provisioning, running and stopping containers, and capturing, streaming and PTY output |
-| 11 Learning Mode internals | How denied access is captured and turned into an adjusted policy |
-| 12 Diagnostics and telemetry | Structured diagnostics, debugging output and the required diagnostic events |
-| 13 Walking through the source | Where to find things in the MXC source code |
+| [08 macOS backend](docs/en/architecture/08-macos-backend.md) | Seatbelt |
+| [09 Experimental backends](docs/en/architecture/09-experimental-backends.md) | MicroVM (NVX), Windows Sandbox, Hyperlight, Windows 365 for Agents and Nanvix |
+| [10 Lifecycle and I/O](docs/en/architecture/10-lifecycle-and-io.md) | Provisioning, running and stopping containers, and capturing, streaming and PTY output |
+| [11 Learning Mode internals](docs/en/architecture/11-learning-mode-internals.md) | How denied access is captured and turned into an adjusted policy |
+| [12 Diagnostics and telemetry](docs/en/architecture/12-diagnostics-and-telemetry.md) | Structured diagnostics, debugging output and the required diagnostic events |
+| [13 Walking through the source](docs/en/architecture/13-walking-through-the-source.md) | Where to find things in the MXC source code |
 
 ### Hands-on labs
 
@@ -143,7 +143,7 @@ Labs that use an SDK do the same thing in TypeScript, C# and Rust. Each lab has 
 
 - Facilitator guide and knowledge checks for running the workshop (planned)
 - Slides: an introduction to MXC, and a deck for the workshop (planned)
-- Figures in SVG and PNG for documents 00 to 05, and their [sources](assets/figures/source/README.md). Figures for the other documents are planned
+- Figures in SVG and PNG for documents 00 to 05 and architecture 01 to 13, and their [sources](assets/figures/source/README.md). Figures for the other documents are planned
 - CI that runs the labs, and Agent Skills for working with MXC (planned)
 
 ---

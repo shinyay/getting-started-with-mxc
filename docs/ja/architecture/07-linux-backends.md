@@ -19,7 +19,7 @@
 | `microvm` | — | 拒否：「the NVX MicroVM backend is available only on Windows x64」 |
 | `vm`、`wslc`、`processcontainer`、`isolation_session`、`windows_sandbox`、`seatbelt` | — | 拒否：「the '…' backend is not available on Linux」 |
 
-拒否は安全側に倒れます。MXC がほかのバックエンドに切り替えて実行することはありません。Linux のランナーを持つ 2 つの実験的なバックエンドは、アーキテクチャ 09（実験的なバックエンド）で扱います（[run.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L415-L451)）。LXC のガイドも SDK の利用者向けに同じ規則を書いています。`process` は Bubblewrap になるので、LXC は明示的に選んでください（[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L356-L357)）。
+拒否は安全側に倒れます。MXC がほかのバックエンドに切り替えて実行することはありません。Linux のランナーを持つ 2 つの実験的なバックエンドは、[09 実験的なバックエンド](09-experimental-backends.md)で扱います（[run.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L415-L451)）。LXC のガイドも SDK の利用者向けに同じ規則を書いています。`process` は Bubblewrap になるので、LXC は明示的に選んでください（[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L356-L357)）。
 
 ## Bubblewrap
 
@@ -273,7 +273,7 @@ LXC には LXC 5.0 以上が必要で、特権なしで動かすにはカーネ�
 | ネットワークの経路 | 専用の名前空間の slirp4netns と iptables | ブリッジ、DHCP の予約、コンテナーの名前空間の iptables |
 | プロキシのホスト | `127.0.0.1` か `localhost`。ゲートウェイは IPv4 にしか届かないため、`[::1]` は拒否される（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L981-L983)） | `localhost`、`127.0.0.1`、`::1`（[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L284)） |
 
-Bubblewrap のガイドの比較表は、今も LXC には root が必要と書いています（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L1210-L1217)）。LXC のガイドには、上に書いたより狭い条件が書かれています。ストリーミング、PTY、コンテナーのライフサイクルは、アーキテクチャ 10（ライフサイクルと入出力）で扱います。
+Bubblewrap のガイドの比較表は、今も LXC には root が必要と書いています（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L1210-L1217)）。LXC のガイドには、上に書いたより狭い条件が書かれています。ストリーミング、PTY、コンテナーのライフサイクルは、[10 ライフサイクルと入出力](10-lifecycle-and-io.md)で扱います。
 
 ## 最初の計画
 

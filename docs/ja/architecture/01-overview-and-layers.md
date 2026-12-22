@@ -15,8 +15,12 @@
 - [05 IsolationSession](05-isolationsession.md)：Windows の分離セッションでワークロードを実行する仕組み。
 - [06 WSLc](06-wslc.md)：WSL を使って Windows 上で動かす Linux のコンテナー。
 - [07 Linux のバックエンド](07-linux-backends.md)：Bubblewrap と LXC。
-
-このあとに、アーキテクチャ 08（macOS のバックエンド）、09（実験的なバックエンド）、10（ライフサイクルと入出力）、11（Learning Mode の内部）、12（診断とテレメトリ）、13（ソースコードの歩き方）の 6 つが続きます。
+- [08 macOS のバックエンド](08-macos-backend.md)：macOS の Seatbelt のサンドボックスのプロファイルと、Seatbelt での Learning Mode。
+- [09 実験的なバックエンド](09-experimental-backends.md)：MicroVM（NVX）、Windows Sandbox、Hyperlight、Windows 365 for Agents、Nanvix と、コードの上で「実験的」が意味すること。
+- [10 ライフサイクルと入出力](10-lifecycle-and-io.md)：複数の呼び出しにまたがるコンテナーのライフサイクルと、ワークロードの入出力のつなぎ方。
+- [11 Learning Mode の内部](11-learning-mode-internals.md)：拒否されたアクセスを記録し、調整済みのポリシーに変える仕組み。
+- [12 診断とテレメトリ](12-diagnostics-and-telemetry.md)：JSON のエラーと警告、`--debug` の出力、監査レコード、Windows のテレメトリ。
+- [13 ソースコードの歩き方](13-walking-through-the-source.md)：ソースツリーの地図と、MXC のビルドとテストの方法。
 
 ## リポジトリの構成
 
@@ -61,7 +65,7 @@ flowchart TD
 | ストリーミング用のランナーを選ぶ | [`spawn_runner`](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/dispatch.rs#L50-L99) |
 | オプトインのない実験的なバックエンドを拒否する | [`require_experimental_optin`](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/experimental.rs#L19-L33) |
 
-`ExecutionRequest` は、正規化されてバージョンに依存しなくなったリクエストで、すべてのバックエンドがこれを受け取ります（[models.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/models.rs#L1068-L1116)）。解析は共通ですが、適用は各バックエンドの役割です（[repository-architecture.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/repository-architecture.md?plain=1#L55-L56)）。流れの前半にあたる解析は [02 契約とスキーマ](02-contracts-and-schemas.md) で詳しく説明します。ライフサイクルの `phase` を持つリクエストは状態を持つ処理の別の経路を通ります。こちらはアーキテクチャ 10（ライフサイクルと入出力）で説明します。
+`ExecutionRequest` は、正規化されてバージョンに依存しなくなったリクエストで、すべてのバックエンドがこれを受け取ります（[models.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/models.rs#L1068-L1116)）。解析は共通ですが、適用は各バックエンドの役割です（[repository-architecture.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/repository-architecture.md?plain=1#L55-L56)）。流れの前半にあたる解析は [02 契約とスキーマ](02-contracts-and-schemas.md) で詳しく説明します。ライフサイクルの `phase` を持つリクエストは状態を持つ処理の別の経路を通ります。こちらは [10 ライフサイクルと入出力](10-lifecycle-and-io.md)で説明します。
 
 ## 各クライアントがエンジンに届くまで
 
@@ -100,16 +104,16 @@ Node の SDK は、いくつかの場面で実行ツールを自分で実行し�
 
 つまり、レジストリで安定版のバックエンドでも、ホストによっては失敗します。どの確認で止まるかによって、エラーが変わります。
 
-- **実験的なバックエンドでオプトインがない場合：** `resolve_runner` はホストごとの処理より先に `require_experimental_optin` を呼び、結果は `backend_unavailable` になります（[run.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L48-L74)）。
+- **実験的なバックエンドでオプトインがない場合：** `resolve_runner` はホストごとの処理より先に `require_experimental_optin` を呼び、結果は `backend_unavailable` になります（[run.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L48-L74)）。オプトインのしかたは [09 実験的なバックエンド](09-experimental-backends.md#v130-での実験的の意味)で説明します。
 - **ビルドに含まれていない場合：** WSLc と IsolationSession には `wslc` と `isolation_session` の機能が必要で、ないときは "Rebuild with --features …" というメッセージとともに `unsupported_containment` を返します（[run.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L204-L223)、[L267-L281](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L267-L281)）。
 - **MicroVM は例外：** Windows で、`microvm` の機能を付けずにビルドした場合や、x64 以外の CPU 向けにビルドした場合は、代わりに `backend_unavailable` を返します。メッセージは "MicroVM requires Windows x64 and a build with --features microvm" です（[run.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L236-L248)）。
 - **ホストが違う場合：** Windows で LXC、Bubblewrap、Seatbelt を選ぶと `unsupported_containment` になります。MXC がほかのバックエンドに切り替えて実行することはありません（[run.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L224-L235)）。
 
-抽象的なインテントは、ホストごとに解決されます（[models.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/models.rs#L99-L137)）。`process` は Windows では ProcessContainer、Linux では Bubblewrap、macOS では Seatbelt になり、`vm` は Windows では Windows Sandbox になります。Windows ではそのあと [`resolve_runner_inner_windows`](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L185-L283) がランナーを作ります。ProcessContainer のランナーは `BaseContainerRunner` です。ほかに、WSLc、Windows Sandbox、IsolationSession のランナーと、MicroVM 用の NVX のランナーがあります。NVX のランナーは、`microvm` の機能を付けた x64 のビルドにだけ含まれます。Linux と macOS の選択は [L290-L320](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L290-L320) と [L327-L346](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L327-L346) にあり、Linux の流れは [07 Linux のバックエンド](07-linux-backends.md) で追っています。OS ごとの既定のバックエンドは [MXC の README](https://github.com/microsoft/mxc/blob/v1.3.0/README.md?plain=1#L53-L59) にも載っています。
+抽象的なインテントは、ホストごとに解決されます（[models.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/models.rs#L99-L137)）。`process` は Windows では ProcessContainer、Linux では Bubblewrap、macOS では Seatbelt になり、`vm` は Windows では Windows Sandbox になります。Windows ではそのあと [`resolve_runner_inner_windows`](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L185-L283) がランナーを作ります。ProcessContainer のランナーは `BaseContainerRunner` です。ほかに、WSLc、Windows Sandbox、IsolationSession のランナーと、MicroVM 用の NVX のランナーがあります。NVX のランナーは、`microvm` の機能を付けた x64 のビルドにだけ含まれます。Linux と macOS の選択は [L290-L320](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L290-L320) と [L327-L346](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L327-L346) にあります。Linux と macOS での実行の流れは、それぞれ [07 Linux のバックエンド](07-linux-backends.md) と [08 macOS のバックエンド](08-macos-backend.md#実行の流れ)で追っています。OS ごとの既定のバックエンドは [MXC の README](https://github.com/microsoft/mxc/blob/v1.3.0/README.md?plain=1#L53-L59) にも載っています。
 
 ## ビルドの機能
 
-追加の依存関係が必要なバックエンドは、`mxc-sdk` の Cargo の機能で切り替えます（[Cargo.toml](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/Cargo.toml#L43-L58)）。既定の機能は空で、任意の機能は `wslc`、`isolation_session`、`microvm`、`hyperlight`、`schema-gen` です。実行ツールはこれらの機能を `mxc-sdk` に引き渡し（[wxc の Cargo.toml](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/Cargo.toml#L31-L39)）、Rust の SDK はどのバックエンドにどの機能が必要かを説明しています（[lib.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/lib.rs#L34-L55)）。機能を有効にするとバックエンドを使えるようになりますが、それで安定版になるわけではなく、実験的なバックエンドが許可されるわけでもありません。ビルドのコマンドと機能の一覧は、アーキテクチャ 13（ソースコードの歩き方）で扱います。
+追加の依存関係が必要なバックエンドは、`mxc-sdk` の Cargo の機能で切り替えます（[Cargo.toml](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/Cargo.toml#L43-L58)）。既定の機能は空で、任意の機能は `wslc`、`isolation_session`、`microvm`、`hyperlight`、`schema-gen` です。実行ツールはこれらの機能を `mxc-sdk` に引き渡し（[wxc の Cargo.toml](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/Cargo.toml#L31-L39)）、Rust の SDK はどのバックエンドにどの機能が必要かを説明しています（[lib.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/lib.rs#L34-L55)）。機能を有効にするとバックエンドを使えるようになりますが、それで安定版になるわけではなく、実験的なバックエンドが許可されるわけでもありません。ビルドのコマンドと機能の一覧は、[13 ソースコードの歩き方](13-walking-through-the-source.md)で扱います。
 
 ## 実行ツールで見えること
 
@@ -189,7 +193,7 @@ Runner completed in 6498ms
 Exit code: 0 (0x00000000)
 ```
 
-セクションはレイヤーの順に並んでいます。"Request simplified" は、`wxc-exec` が解析と正規化を終え、`resolve_runner` を呼ぶ直前に出力します（[main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/main.rs#L1470-L1497)）。"Backend runner 'BaseContainer'" は `resolve_runner` が選んだランナーで、"Build sandbox spec" は `BaseContainerRunner` がリクエストを PSEC の仕様に変換する段階です（[base_container_runner.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/base_container_runner.rs#L702)）。PID と時間は実行のたびに変わります。`--log-file` を付けると、`wxc-exec` は秘密情報を伏せた入力の JSON と、同じく伏せた `ExecutionRequest` の全体も書き出します（[main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/main.rs#L1457-L1490)）。`--dry-run` を加えると "Request simplified" のあとで止まり、`Dry run completed. Result: validation passed` と出力します。この出力の詳細は、アーキテクチャ 12（診断とテレメトリ）で扱います。
+セクションはレイヤーの順に並んでいます。"Request simplified" は、`wxc-exec` が解析と正規化を終え、`resolve_runner` を呼ぶ直前に出力します（[main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/main.rs#L1470-L1497)）。"Backend runner 'BaseContainer'" は `resolve_runner` が選んだランナーで、"Build sandbox spec" は `BaseContainerRunner` がリクエストを PSEC の仕様に変換する段階です（[base_container_runner.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/base_container_runner.rs#L702)）。PID と時間は実行のたびに変わります。`--log-file` を付けると、`wxc-exec` は秘密情報を伏せた入力の JSON と、同じく伏せた `ExecutionRequest` の全体も書き出します（[main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/main.rs#L1457-L1490)）。`--dry-run` を加えると "Request simplified" のあとで止まり、`Dry run completed. Result: validation passed` と出力します。この出力の詳細は、[12 診断とテレメトリ](12-diagnostics-and-telemetry.md)で扱います。
 
 Linux の `lxc-exec --help` には、`--probe` も `--operation` もありません。代わりに `--available-backends` があり、ホストのバックエンドを JSON で報告します。
 
@@ -212,7 +216,7 @@ LXC が表示されないのは、この WSL のディストリビューショ�
 
 ## テストの場所
 
-Rust の単体テストと契約のテストは `src/mxc-sdk/src/` と `src/mxc-sdk/tests/` の下に、実行ツールのエンドツーエンドのテストは `src/mxc-sdk/tests/wxc_e2e_tests_*` にあります。ホストに依存するバックエンドのテスト群は `tests/scripts/` の下にあり、定期的なバックエンドの検証は CI で動きます（[repository-architecture.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/repository-architecture.md?plain=1#L135-L142)）。実行のしかたは、アーキテクチャ 13（ソースコードの歩き方）で説明します。
+Rust の単体テストと契約のテストは `src/mxc-sdk/src/` と `src/mxc-sdk/tests/` の下に、実行ツールのエンドツーエンドのテストは `src/mxc-sdk/tests/wxc_e2e_tests_*` にあります。ホストに依存するバックエンドのテスト群は `tests/scripts/` の下にあり、定期的なバックエンドの検証は CI で動きます（[repository-architecture.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/repository-architecture.md?plain=1#L135-L142)）。実行のしかたは、[13 ソースコードの歩き方](13-walking-through-the-source.md)で説明します。
 
 ## 検証した内容
 
