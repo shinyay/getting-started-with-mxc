@@ -95,7 +95,7 @@ Microsoft Windows [Version 10.0.26300.10191]
 
 ## ライフサイクル：provision、start、exec、stop、deprovision
 
-ライフサイクルでは、同じ手順を別々の呼び出しに分けます。そのため、1 つのアカウントと 1 つのセッションで `exec` を何度も実行できます。各フェーズは `wxc-exec --operation` の呼び出し、または Rust SDK の関数です（[state-aware-rust.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/backends/isolation-session/state-aware-rust.md?plain=1#L35-L41)）。バックエンドをまたいだライフサイクル、ストリーミング、PTY の仕組みはアーキテクチャ 10（ライフサイクルと入出力）で扱います。この節では、各フェーズがこのバックエンドで何をするかを説明します。
+ライフサイクルでは、同じ手順を別々の呼び出しに分けます。そのため、1 つのアカウントと 1 つのセッションで `exec` を何度も実行できます。各フェーズは `wxc-exec --operation` の呼び出し、または Rust SDK の関数です（[state-aware-rust.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/backends/isolation-session/state-aware-rust.md?plain=1#L35-L41)）。バックエンドをまたいだライフサイクル、ストリーミング、PTY の仕組みは [10 ライフサイクルと入出力](10-lifecycle-and-io.md)で扱います。この節では、各フェーズがこのバックエンドで何をするかを説明します。
 
 | フェーズ | IsolationSession が行うこと | 返す値 |
 |---|---|---|

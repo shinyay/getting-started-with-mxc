@@ -95,12 +95,12 @@ MXC は、2026-10-07 の [v1.0.0](https://github.com/microsoft/mxc/releases/tag/
 | [05 IsolationSession](docs/ja/architecture/05-isolationsession.md) | Windows の分離セッション（isolation session）でワークロードを実行する仕組み |
 | [06 WSLc](docs/ja/architecture/06-wslc.md) | WSL を使って Windows 上で動かす Linux のコンテナー |
 | [07 Linux のバックエンド](docs/ja/architecture/07-linux-backends.md) | Bubblewrap と LXC |
-| 08 macOS のバックエンド | Seatbelt |
-| 09 実験的なバックエンド | MicroVM（NVX）、Windows Sandbox、Hyperlight、Windows 365 for Agents、Nanvix |
-| 10 ライフサイクルと入出力 | コンテナーのプロビジョニング、実行、停止と、出力のキャプチャ、ストリーミング、PTY |
-| 11 Learning Mode の内部 | 拒否されたアクセスを記録し、調整済みのポリシーに変える仕組み |
-| 12 診断とテレメトリ | 構造化された診断、デバッグ用の出力、必須の診断イベント |
-| 13 ソースコードの歩き方 | MXC のソースコードのどこに何があるか |
+| [08 macOS のバックエンド](docs/ja/architecture/08-macos-backend.md) | Seatbelt |
+| [09 実験的なバックエンド](docs/ja/architecture/09-experimental-backends.md) | MicroVM（NVX）、Windows Sandbox、Hyperlight、Windows 365 for Agents、Nanvix |
+| [10 ライフサイクルと入出力](docs/ja/architecture/10-lifecycle-and-io.md) | コンテナーのプロビジョニング、実行、停止と、出力のキャプチャ、ストリーミング、PTY |
+| [11 Learning Mode の内部](docs/ja/architecture/11-learning-mode-internals.md) | 拒否されたアクセスを記録し、調整済みのポリシーに変える仕組み |
+| [12 診断とテレメトリ](docs/ja/architecture/12-diagnostics-and-telemetry.md) | 構造化された診断、デバッグ用の出力、必須の診断イベント |
+| [13 ソースコードの歩き方](docs/ja/architecture/13-walking-through-the-source.md) | MXC のソースコードのどこに何があるか |
 
 ### ハンズオンラボ
 
@@ -143,7 +143,7 @@ SDK を使うラボでは、同じことを TypeScript、C#、Rust で行いま�
 
 - ワークショップを進めるための講師用ガイドと理解度チェック（予定）
 - スライド：MXC の紹介用と、ワークショップ用（予定）
-- 文書 00〜05 の SVG と PNG の図と、その[ソース](assets/figures/source/README.ja.md)。ほかの文書の図は予定
+- 文書 00〜05 とアーキテクチャ 01〜13 の SVG と PNG の図と、その[ソース](assets/figures/source/README.ja.md)。ほかの文書の図は予定
 - ラボを実行する CI と、MXC の作業のための Agent Skills（予定）
 
 ---

@@ -96,6 +96,8 @@
 | [`docs/development/guides/diagnostics.md`](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/diagnostics.md) | 診断出力と `--debug` |
 | [`docs/development/guides/process-container-adding-os-features.md`](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/process-container-adding-os-features.md) | ProcessContainer に OS の機能を加える方法と、フォールバックを禁じる規則 |
 | [`docs/development/build-and-test/`](https://github.com/microsoft/mxc/tree/v1.3.0/docs/development/build-and-test) | ビルド、テスト、ファジング、CI での検証 |
+| [`docs/development/guides/authoring-a-new-feature.md`](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md) | 新しい機能を提案からリリースまで進める手順。設計のレビュー、PR の順序、テスト |
+| [`CONTRIBUTING.md`](https://github.com/microsoft/mxc/blob/v1.3.0/CONTRIBUTING.md) | コントリビューター向けのビルドとテストのコマンド |
 
 ### ソースコード
 
@@ -109,6 +111,9 @@
 | [`src/tools/`](https://github.com/microsoft/mxc/tree/v1.3.0/src/tools) | 実行ツールの `wxc-exec`、`lxc-exec`、`mxc-exec-mac` と、WSLc のゲートウェイやスキーマの生成ツールなどの補助ツール |
 | [`sdk/node/src/`](https://github.com/microsoft/mxc/tree/v1.3.0/sdk/node/src) | Node SDK |
 | [`sdk/dotnet/Microsoft.Mxc.Sdk/`](https://github.com/microsoft/mxc/tree/v1.3.0/sdk/dotnet/Microsoft.Mxc.Sdk) | .NET SDK |
+| [`tests/scripts/`](https://github.com/microsoft/mxc/tree/v1.3.0/tests/scripts) | ローカルでビルドしたあと、実際のホストでバックエンドをテストするスクリプト |
+| [`.github/workflows/`](https://github.com/microsoft/mxc/tree/v1.3.0/.github/workflows) | GitHub Actions のワークフロー。定期実行の検証を含む |
+| [`.azure-pipelines/`](https://github.com/microsoft/mxc/tree/v1.3.0/.azure-pipelines) | Azure Pipelines の定義。毎日のファジングのビルドを含む |
 
 ## パッケージ
 

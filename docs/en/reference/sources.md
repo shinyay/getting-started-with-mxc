@@ -96,6 +96,8 @@ This guide covers **MXC v1.3.0**, released on 2026-12-19. Every statement of fac
 | [`docs/development/guides/diagnostics.md`](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/diagnostics.md) | Diagnostic output and `--debug` |
 | [`docs/development/guides/process-container-adding-os-features.md`](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/process-container-adding-os-features.md) | Adding an OS feature to ProcessContainer, and the rule against fallbacks |
 | [`docs/development/build-and-test/`](https://github.com/microsoft/mxc/tree/v1.3.0/docs/development/build-and-test) | Building, testing, fuzzing and CI validation |
+| [`docs/development/guides/authoring-a-new-feature.md`](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md) | How a new feature goes from proposal to release: design review, the order of pull requests, and tests |
+| [`CONTRIBUTING.md`](https://github.com/microsoft/mxc/blob/v1.3.0/CONTRIBUTING.md) | Build and test commands for contributors |
 
 ### Source code
 
@@ -109,6 +111,9 @@ The architecture documents link to the lines of code that implement what they de
 | [`src/tools/`](https://github.com/microsoft/mxc/tree/v1.3.0/src/tools) | The executors `wxc-exec`, `lxc-exec` and `mxc-exec-mac`, and helper tools such as the WSLc gateway and the schema generator |
 | [`sdk/node/src/`](https://github.com/microsoft/mxc/tree/v1.3.0/sdk/node/src) | The Node SDK |
 | [`sdk/dotnet/Microsoft.Mxc.Sdk/`](https://github.com/microsoft/mxc/tree/v1.3.0/sdk/dotnet/Microsoft.Mxc.Sdk) | The .NET SDK |
+| [`tests/scripts/`](https://github.com/microsoft/mxc/tree/v1.3.0/tests/scripts) | Scripts that test the backends on real hosts after a local build |
+| [`.github/workflows/`](https://github.com/microsoft/mxc/tree/v1.3.0/.github/workflows) | GitHub Actions workflows, including the scheduled validation |
+| [`.azure-pipelines/`](https://github.com/microsoft/mxc/tree/v1.3.0/.azure-pipelines) | Azure Pipelines definitions, including the daily fuzzing build |
 
 ## Packages
 

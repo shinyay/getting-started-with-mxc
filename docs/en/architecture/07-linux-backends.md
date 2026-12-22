@@ -19,7 +19,7 @@ This page explains how MXC contains a workload on Linux: how `lxc-exec` picks Bu
 | `microvm` | — | Refused: "the NVX MicroVM backend is available only on Windows x64" |
 | `vm`, `wslc`, `processcontainer`, `isolation_session`, `windows_sandbox`, `seatbelt` | — | Refused: "the '…' backend is not available on Linux" |
 
-A refusal fails closed: MXC never falls back to another backend. Architecture 09 (Experimental backends) covers the two experimental backends that have Linux runners ([run.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L415-L451)). The LXC guide repeats the rule for SDK users: select LXC explicitly, because `process` resolves to Bubblewrap ([LXC guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L356-L357)).
+A refusal fails closed: MXC never falls back to another backend. [09 Experimental backends](09-experimental-backends.md) covers the two experimental backends that have Linux runners ([run.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L415-L451)). The LXC guide repeats the rule for SDK users: select LXC explicitly, because `process` resolves to Bubblewrap ([LXC guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L356-L357)).
 
 ## Bubblewrap
 
@@ -273,7 +273,7 @@ A loopback proxy works differently from Bubblewrap: MXC listens on the container
 | Network path | slirp4netns and iptables in a private namespace | Bridge, DHCP reservation and iptables in the container's namespace |
 | Proxy host | `127.0.0.1` or `localhost`; `[::1]` is refused, because the gateway reaches only IPv4 ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L981-L983)) | `localhost`, `127.0.0.1` or `::1` ([LXC guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L284)) |
 
-The comparison table in the Bubblewrap guide still says LXC needs root ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L1210-L1217)); the LXC guide describes the narrower rule above. Streaming, PTYs and container lifecycles are covered in architecture 10 (Lifecycle and I/O).
+The comparison table in the Bubblewrap guide still says LXC needs root ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L1210-L1217)); the LXC guide describes the narrower rule above. Streaming, PTYs and container lifecycles are covered in [10 Lifecycle and I/O](10-lifecycle-and-io.md).
 
 ## The original plan
 

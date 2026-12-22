@@ -21,6 +21,12 @@ The figures in this guide's docs are built from this folder. Each figure exists 
 | A05 | isolationsession-lifecycle | [Architecture 05 IsolationSession](../../../docs/en/architecture/05-isolationsession.md) |
 | A06 | wslc-proxy | [Architecture 06 WSLc](../../../docs/en/architecture/06-wslc.md) |
 | A07 | bubblewrap-network-modes | [Architecture 07 Linux backends](../../../docs/en/architecture/07-linux-backends.md) |
+| A08 | seatbelt-profile-order | [Architecture 08 macOS backend](../../../docs/en/architecture/08-macos-backend.md) |
+| A09 | experimental-opt-in | [Architecture 09 Experimental backends](../../../docs/en/architecture/09-experimental-backends.md) |
+| A10 | lifecycle-phases | [Architecture 10 Lifecycle and I/O](../../../docs/en/architecture/10-lifecycle-and-io.md) |
+| A11 | capture-pipeline | [Architecture 11 Learning Mode internals](../../../docs/en/architecture/11-learning-mode-internals.md) |
+| A12 | output-channels | [Architecture 12 Diagnostics and telemetry](../../../docs/en/architecture/12-diagnostics-and-telemetry.md) |
+| A13 | first-walk | [Architecture 13 Walking through the source](../../../docs/en/architecture/13-walking-through-the-source.md) |
 
 ## Files
 

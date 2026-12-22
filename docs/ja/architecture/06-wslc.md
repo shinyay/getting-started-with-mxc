@@ -69,7 +69,7 @@ WSLC SDK には、別のプロセスからセッションにつなぎ直す仕�
 | stop | `WslcStopContainer` |
 | deprovision | `WslcDeleteContainer` の後、サンドボックスのプロキシのコンテナーとネットワークを削除する。セッションは次の provision のために残る |
 
-出典：[wslc-state-aware.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wslc-state-aware.md?plain=1#L441-L450)。ID の形式は `wslc:<16 進数 32 桁>` です（[wslc-state-aware.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wslc-state-aware.md?plain=1#L428)）。バックエンドをまたいだライフサイクルはアーキテクチャ 10（ライフサイクルと入出力）で扱います。
+出典：[wslc-state-aware.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wslc-state-aware.md?plain=1#L441-L450)。ID の形式は `wslc:<16 進数 32 桁>` です（[wslc-state-aware.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wslc-state-aware.md?plain=1#L428)）。バックエンドをまたいだライフサイクルは [10 ライフサイクルと入出力](10-lifecycle-and-io.md)で扱います。
 
 ### ストアのスロット
 
