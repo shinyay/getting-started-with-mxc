@@ -70,11 +70,11 @@
 <text x="953.06" y="272.2" class="s20" font-size="20" fill="#1f2328" data-w="224.6" data-box="933.06 136 280.94 521.16">After the child is reaped,</text>
 <text x="953.06" y="300.2" class="s20" font-size="20" fill="#1f2328" data-w="208.08" data-box="933.06 136 280.94 521.16">the denials are written,</text>
 <text x="953.06" y="328.2" class="s20" font-size="20" fill="#1f2328" data-w="231.82" data-box="933.06 136 280.94 521.16">up to 10,000 unique ones</text>
-<text x="953.06" y="390.2" class="s20" font-size="20" fill="#1f2328" data-w="170.44" data-box="933.06 136 280.94 521.16">The ETL is deleted</text>
-<text x="953.06" y="418.2" class="s20" font-size="20" fill="#1f2328" data-w="178.6" data-box="933.06 136 280.94 521.16">by default; retainEtl</text>
-<text x="953.06" y="446.2" class="s20" font-size="20" fill="#1f2328" data-w="187.74" data-box="933.06 136 280.94 521.16">moves it to retained,</text>
-<text x="953.06" y="474.2" class="s20" font-size="20" fill="#1f2328" data-w="227.48" data-box="933.06 136 280.94 521.16">and ones 7 or more days</text>
-<text x="953.06" y="502.2" class="s20" font-size="20" fill="#1f2328" data-w="221.94" data-box="933.06 136 280.94 521.16">old go at a later capture</text>
+<text x="953.06" y="390.2" class="s20" font-size="20" fill="#1f2328" data-w="197.46" data-box="933.06 136 280.94 521.16">The ETL is deleted by</text>
+<text x="953.06" y="418.2" class="s20" font-size="20" fill="#1f2328" data-w="218.2" data-box="933.06 136 280.94 521.16">default; retainEtl moves</text>
+<text x="953.06" y="446.2" class="s20" font-size="20" fill="#1f2328" data-w="211.74" data-box="933.06 136 280.94 521.16">it to retained, and ones</text>
+<text x="953.06" y="474.2" class="s20" font-size="20" fill="#1f2328" data-w="205.06" data-box="933.06 136 280.94 521.16">7 or more days old are</text>
+<text x="953.06" y="502.2" class="s20" font-size="20" fill="#1f2328" data-w="233.82" data-box="933.06 136 280.94 521.16">deleted at a later capture</text>
 <rect x="1250" y="256.58" width="290" height="280" rx="14" fill="#1f2328"/>
 <svg x="1375" y="319.78" width="40" height="40" viewBox="0 0 24 24" fill="#f0f6fc" color="#f0f6fc" data-icon="file"><path d="M3 3a2 2 0 0 1 2-2h9.982a2 2 0 0 1 1.414.586l4.018 4.018A2 2 0 0 1 21 7.018V21a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm2-.5a.5.5 0 0 0-.5.5v18a.5.5 0 0 0 .5.5h14a.5.5 0 0 0 .5-.5V8.5h-4a2 2 0 0 1-2-2v-4Zm10 0v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 0-.146-.336l-4.018-4.018A.5.5 0 0 0 15 2.5Z"/></svg>
 <text x="1395" y="400.98" class="s24" font-size="24" font-weight="700" fill="#f0f6fc" text-anchor="middle" data-w="239.78" data-box="1250 256.58 290 280">denials.&lt;run-id&gt;.json</text>

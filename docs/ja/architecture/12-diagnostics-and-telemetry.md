@@ -13,7 +13,7 @@ MXC には、出力の仕組みが 3 つあります。それぞれ使う経路�
 | | 構造化された診断 | ローカルの監査レコード | テレメトリ |
 |---|---|---|---|
 | 内容 | 1 行に 1 つの JSON オブジェクト（`{"error":…}` または `{"warning":…}`） | `{"event":"mxc.` で始まる 1 行に 1 つの JSON オブジェクト | `Microsoft.MXC` TraceLogging プロバイダーの ETW イベント |
-| 出力先 | 実行ツールの stderr（状態を持つ操作のエラーは stdout。後述） | `--log-file` のファイルと `MXC_DIAG_CONSOLE` のパイプだけ。stdout には出ない | Windows の ETW。Microsoft に送られるのは対象のビルドだけ |
+| 出力先 | 実行ツールの stderr（状態を持つ操作のエラーは、`exec` を除いて stdout。後述） | `--log-file` のファイルと `MXC_DIAG_CONSOLE` のパイプだけ。stdout には出ない | Windows の ETW。対象のビルドでだけ Microsoft に送られる |
 | 有効にする方法 | 常に有効 | 出力先をつなぐ | ビルドで決まる。リクエストでは変えられない |
 | 同意 | 該当しない | 同意は不要。ホストの外には出ない | 必須の診断データは同意が不要 |
 | 出典 | [v1.1.0 リリース](https://github.com/microsoft/mxc/releases/tag/v1.1.0)、[script_runner.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/script_runner.rs#L198-L224) | [audit.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/audit.rs#L4-L10)、[diagnostics.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/diagnostics.md?plain=1#L227-L236) | [telemetry.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/telemetry.md?plain=1#L13-L22) |
@@ -36,7 +36,7 @@ flowchart LR
 <details>
 <summary>図 A12 の説明</summary>
 
-wxc-exec の出力がどこに出るかを、中央の wxc-exec と左右の 4 つの枠で示した図。中央の強調した箱は MXC の実行ツール wxc-exec で、ワークロードの stdout と stderr は、そのまま呼び出し元に流れる。左は呼び出し元のストリームに出るもの。1 つ目は構造化された診断で、{"error":…} と {"warning":…} を 1 行に 1 つ、常に出す。出る先は stderr で、状態を持つ操作のエラーは stdout。終了コードは、呼び出し側の誤りで 1、ホストと実行時の障害で -1。2 つ目は説明文で、--debug を付けるとワンショットでは stdout に出る。付けなければ保持し、起動前に断られたときだけ stderr に出す。右はファイル、パイプ、ETW に出るもの。1 つ目はローカルの監査レコードで、{"event":"mxc.…"} を、--log-file のファイルと、MXC\_DIAG\_PIPE\_TOKEN が要る診断コンソールのパイプだけに書く。stdout には出ず、ホストの外にも出ない。2 つ目はテレメトリで、Microsoft.MXC の ETW イベント。必須イベントに同意は要らず、Microsoft に送られるのは対象のビルドだけで、リクエストでは変えられない。下の帯は、似た名前でも別のものであること。mxc.ProcessExited はローカルの監査レコード、MXC.ProcessExited はテレメトリのイベントで、ローカルの出力先をつないでも ETW は有効にならない。
+wxc-exec の出力がどこに出るかを、中央の wxc-exec と左右の 4 つの枠で示した図。中央の強調した箱は MXC の実行ツール wxc-exec で、ワークロードの stdout と stderr は、そのまま呼び出し元に流れる。左は呼び出し元のストリームに出るもの。1 つ目は構造化された診断で、常に有効。{"error":…} と {"warning":…} を 1 行に 1 つ、stderr に出す。状態を持つ操作のエラーは stdout で、exec のエラーは stderr。終了コードは、呼び出し側の誤りで 1、ホストと実行時の障害で -1。2 つ目は説明文で、--debug を付けるとワンショットでは stdout に出る。付けなければ保持し、起動前に断られたときだけ stderr に出す。右はファイル、パイプ、ETW に出るもの。1 つ目はローカルの監査レコードで、{"event":"mxc.…"} を、--log-file のファイルと、診断コンソールのパイプ（MXC\_DIAG\_CONSOLE=1 と MXC\_DIAG\_PIPE\_TOKEN が要る）だけに書く。stdout には出ず、ホストの外にも出ない。2 つ目はテレメトリで、Microsoft.MXC の ETW イベント。必須イベントに同意は要らず、対象のビルドでだけ Microsoft に送られ、リクエストでは変えられない。下の帯は、似た名前でも別のものであること。mxc.ProcessExited はローカルの監査レコード、MXC.ProcessExited はテレメトリのイベントで、ローカルの出力先をつないでも ETW は有効にならない。
 
 </details>
 <!-- /figure:A12 -->
@@ -63,7 +63,7 @@ Configuration parse error: Unsupported contract version. Registered versions are
 {"error":{"code":"malformed_request","message":"Configuration parse error: Unsupported contract version. Registered versions are: 0.9.0-alpha, 1.0.0, 1.1.0-alpha"}}
 ```
 
-1 行目はエンベロープではありません。`wxc-exec` は、ワークロードを起動する前にワンショットのリクエストを拒否すると、まずバッファーにためた診断ログを stderr に出し、そのあとでエンベロープを出します。リクエストの解析に失敗したとき（[main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/main.rs#L1267-L1285)）と、エンジンがランナーを選ぶ段階で拒否したとき（[main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/main.rs#L1497-L1510)）がこれにあたります。ProcessContainer は、この段階でポリシーを強制できるかを確かめます（[run.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L196-L203)）。2026-12-22 には、`readonlyPaths` に完全修飾でないパスを書いたリクエストが、stderr にホストのパスの警告と "SECTION: Request simplified" の行を出してから、`policy_validation` のエンベロープを出しました。そのため、stderr を解析するときは、ストリーム全体を JSON として読むのではなく、`{"error":` で始まる行を探してください。型が間違ったポリシーでも同じコードになり、フィールドのパスが付きました。``Invalid configuration at `filesystem.readwritePaths`: invalid type: string "notalist", expected a sequence``。
+1 行目はエンベロープではありません。`wxc-exec` は、ワークロードを起動する前にワンショットのリクエストを拒否すると、まずバッファーにためた診断ログを stderr に出し、そのあとでエンベロープを出します。リクエストの解析に失敗したとき（[main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/main.rs#L1267-L1285)）と、エンジンがランナーを選ぶ段階で拒否したとき（[main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/main.rs#L1497-L1510)）がこれにあたります。ProcessContainer は、この段階でポリシーを強制できるかを確かめます（[run.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L196-L203)）。2026-12-22 には、`readonlyPaths` に完全修飾でないパスを書いたリクエストが、stderr にホストのパスの警告と "SECTION: Request simplified" の行を出してから、`policy_validation` のエンベロープを出しました。そのため、stderr を解析するときは、ストリーム全体を JSON として読むのではなく、`{"error":` で始まる行を探してください。型が間違ったポリシーは JSON を読み込む段階で失敗し、`malformed_request` にフィールドのパスが付きました（[main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/main.rs#L373-L380)、[config_deserialize.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/config_deserialize.rs#L147-L152)）。``Invalid configuration at `filesystem.readwritePaths`: invalid type: string "notalist", expected a sequence``。
 
 ### エンベロープの出力先
 
@@ -190,7 +190,7 @@ v1.1.0 のリリースで、この 4 つのイベントはサポートされる�
 | 見えるもの | 出力先 | 有効にする方法 | 出典 |
 |---|---|---|---|
 | ワークロードの出力 | stdout と stderr | 常に | [README.md](https://github.com/microsoft/mxc/blob/v1.3.0/README.md?plain=1#L109-L116) |
-| `{"error":…}` と `{"warning":…}` | stderr。状態を持つ操作のエラーは stdout | 常に | [main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/main.rs#L526-L532) |
+| `{"error":…}` と `{"warning":…}` | stderr。状態を持つ操作のエラーは、`exec` を除いて stdout | 常に | [main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/main.rs#L526-L532) |
 | 診断の説明文 | stdout（ワンショット） | `--debug` | [main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/main.rs#L383-L393) |
 | 説明文と監査レコード | ファイル | `--log-file <path>` | [diagnostics.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/diagnostics.md?plain=1#L35-L41) |
 | 説明文、監査レコード、リアルタイムの拒否 | `mxc-diagnostic-console.exe` | `MXC_DIAG_CONSOLE=1` と `MXC_DIAG_PIPE_TOKEN` | [diagnostics.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/diagnostics.md?plain=1#L16-L33) |

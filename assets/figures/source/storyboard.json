@@ -29,16 +29,16 @@
     { "id": "A07", "chapter": "architecture", "archetype": "columns", "anchor": "dark-band", "density": "high", "tone": null,
       "message": { "ja": "Bubblewrap はホストのネットワークを共有せず、中に作るものをモードで決める", "en": "Bubblewrap never shares the host network; the mode decides what MXC builds" } },
     { "id": "A08", "chapter": "architecture", "archetype": "layers", "anchor": "none", "density": "low", "tone": null,
-      "message": { "ja": "Seatbelt では後の規則が勝つので、MXC は deniedPaths を最後に書く", "en": "Seatbelt applies the last matching rule, so MXC writes deniedPaths last" } },
-    { "id": "A09", "chapter": "architecture", "archetype": "matrix", "anchor": "dark-band", "density": "mid", "tone": null,
-      "message": { "ja": "実験的なバックエンドを許可できる入口は、2 つだけ", "en": "Only two entry points can authorize an experimental backend" } },
+      "message": { "ja": "Seatbelt では最後に一致した規則が勝つので、MXC は deniedPaths を最後に書く", "en": "Seatbelt applies the last matching rule, so MXC writes deniedPaths last" } },
+    { "id": "A09", "chapter": "architecture", "archetype": "matrix", "anchor": "dark-band", "density": "high", "tone": null,
+      "message": { "ja": "実験的なバックエンドを許可できる入口は、2 種類だけ", "en": "Only two kinds of entry point can authorize an experimental backend" } },
     { "id": "A10", "chapter": "architecture", "archetype": "lanes", "anchor": "dark-band", "density": "mid", "tone": null,
-      "message": { "ja": "ライフサイクルは実行を 5 つの呼び出しに分け、その間の ID は呼び出し側が持つ", "en": "A lifecycle splits a run into five calls; the caller holds the ID between them" } },
+      "message": { "ja": "ライフサイクルは実行を 5 つのフェーズに分け、その間の ID は呼び出し側が持つ", "en": "A lifecycle splits a run into five phases; the caller holds the ID between them" } },
     { "id": "A11", "chapter": "architecture", "archetype": "pipeline", "anchor": "dark-hub", "density": "high", "tone": null,
       "message": { "ja": "キャプチャは、ワークロードより前にトレースを始め、終わった後に拒否を書き出す", "en": "Capture starts the trace before the workload and writes the denials after it exits" } },
     { "id": "A12", "chapter": "architecture", "archetype": "hub", "anchor": "dark-hub", "density": "mid", "tone": null,
       "message": { "ja": "エラー、監査レコード、テレメトリは別々の経路に出て、有効にする方法も違う", "en": "Errors, audit records and telemetry take separate paths, each turned on differently" } },
     { "id": "A13", "chapter": "architecture", "archetype": "rows", "anchor": "dark-band", "density": "low", "tone": null,
-      "message": { "ja": "1 つのリクエストは、コードの 6 か所を通って CreateProcessW に届く", "en": "One request passes six places in the code on its way to CreateProcessW" } }
+      "message": { "ja": "1 つのリクエストは、コードの 6 つの段を通って CreateProcessW に届く", "en": "One request passes six steps in the code on its way to CreateProcessW" } }
   ]
 }

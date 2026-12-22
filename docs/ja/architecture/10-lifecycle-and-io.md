@@ -35,10 +35,10 @@ stateDiagram-v2
 
 MXC は呼び出しと呼び出しの間に状態を持ちません。呼び出し側がコンテナー ID を保存し、後のフェーズのたびに渡します（[ライフサイクルの設計](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/container-lifecycle.md?plain=1#L59-L63)）。形式としては正しくても、バックエンドがもう知らないリソースを指す ID は `stale_id` になります（[ライフサイクルの設計](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/container-lifecycle.md?plain=1#L232-L242)）。呼び出しが失敗したときにコンテナーがどの状態に残るかはフェーズごとに決まっていて、呼び出しの途中でプロセスが終了した場合の回復方法も設計に書かれています（[失敗の後](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/container-lifecycle.md?plain=1#L1942-L1950)、[回復](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/container-lifecycle.md?plain=1#L1957-L1973)）。ID をなくすとコンテナーが残ったままになるので、失敗した後も必ずプロビジョニング解除してください。
 
-MXC は、コンテナー全体のタイムアウトを強制しません。呼び出しをまたいで経過時間を追うには状態が要るため、タイムアウトの扱いは各バックエンドが下位の API で決めます（[ライフサイクルの設計](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/container-lifecycle.md?plain=1#L2063-L2065)）。`process.timeout` は `exec` ごとに渡し、その回のワークロードだけを制限します（[ライフサイクルの設計](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/container-lifecycle.md?plain=1#L900-L901)）。
+MXC は、コンテナー全体のタイムアウトを強制しません。呼び出しをまたいで経過時間を追うには状態が要るため、タイムアウトの扱いは各バックエンドが下位の API で決めます（[ライフサイクルの設計](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/container-lifecycle.md?plain=1#L2063-L2065)）。`process.timeout` は `exec` ごとに渡し、その回のワークロードだけを制限します（[ライフサイクルの設計](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/container-lifecycle.md?plain=1#L901-L902)）。
 
 <!-- figure:A10 -->
-![図 A10：ライフサイクルは実行を 5 つの呼び出しに分け、その間の ID は呼び出し側が持つ](../../../assets/figures/ja/lifecycle-phases.svg)
+![図 A10：ライフサイクルは実行を 5 つのフェーズに分け、その間の ID は呼び出し側が持つ](../../../assets/figures/ja/lifecycle-phases.svg)
 
 <details>
 <summary>図 A10 の説明</summary>

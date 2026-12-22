@@ -113,7 +113,7 @@ Node の SDK は、いくつかの場面で実行ツールを自分で実行し�
 
 ## ビルドの機能
 
-追加の依存関係が必要なバックエンドは、`mxc-sdk` の Cargo の機能で切り替えます（[Cargo.toml](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/Cargo.toml#L43-L58)）。既定の機能は空で、任意の機能は `wslc`、`isolation_session`、`microvm`、`hyperlight`、`schema-gen` です。実行ツールはこれらの機能を `mxc-sdk` に引き渡し（[wxc の Cargo.toml](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/Cargo.toml#L31-L39)）、Rust の SDK はどのバックエンドにどの機能が必要かを説明しています（[lib.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/lib.rs#L34-L55)）。機能を有効にするとバックエンドを使えるようになりますが、それで安定版になるわけではなく、実験的なバックエンドが許可されるわけでもありません。ビルドのコマンドと機能の一覧は、[13 ソースコードの歩き方](13-walking-through-the-source.md)で扱います。
+追加の依存関係が必要なバックエンドは、`mxc-sdk` の Cargo の機能で切り替えます（[Cargo.toml](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/Cargo.toml#L43-L58)）。既定の機能は空で、任意の機能は `wslc`、`isolation_session`、`microvm`、`hyperlight`、`schema-gen` です。Windows の実行ツールは、バックエンドの 4 つの機能を `mxc-sdk` に引き渡し（[wxc の Cargo.toml](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/Cargo.toml#L31-L39)）、Rust の SDK はどのバックエンドにどの機能が必要かを説明しています（[lib.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/lib.rs#L34-L55)）。機能を有効にするとバックエンドを使えるようになりますが、それで安定版になるわけではなく、実験的なバックエンドが許可されるわけでもありません。ビルドのコマンドと機能の一覧は、[13 ソースコードの歩き方](13-walking-through-the-source.md)で扱います。
 
 ## 実行ツールで見えること
 

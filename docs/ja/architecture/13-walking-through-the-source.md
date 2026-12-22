@@ -51,11 +51,11 @@
 | Learning Mode | [`learning_mode_core`](https://github.com/microsoft/mxc/tree/v1.3.0/src/mxc-sdk/src/core/learning_mode_core)、[`learning_mode_windows`](https://github.com/microsoft/mxc/tree/v1.3.0/src/mxc-sdk/src/core/learning_mode_windows) | `wxc-exec --audit` は [`src/tools/wxc/src/audit.rs`](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/audit.rs) にある。[11 Learning Mode の内部](11-learning-mode-internals.md) を参照 |
 | スキーマの生成ツール | [`src/tools/mxc_schema_gen`](https://github.com/microsoft/mxc/tree/v1.3.0/src/tools/mxc_schema_gen) | `schemas/` と SDK のワイヤー型を書き出す |
 
-上流のリポジトリのアーキテクチャ文書は、`backend_registry.rs` を `mxc_common` の下に置いています（[repository-architecture.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/repository-architecture.md?plain=1#L58)）。`v1.3.0` では、上のリンクのとおり `core/mxc_engine` にあります。
+上流のリポジトリのアーキテクチャ文書は、このファイルのパスを `mxc_engine/src/backend_registry.rs` と書いています（[repository-architecture.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/repository-architecture.md?plain=1#L58)）。`v1.3.0` での実際のパスは、上のリンクのとおり `src/mxc-sdk/src/core/mxc_engine/backend_registry.rs` です。
 
 ## ビルド
 
-リポジトリの直下にある `build.bat` は、Windows ですべてをビルドします。Rust のワークスペースをビルドし、バイナリを SDK のフォルダーにコピーし、.NET SDK をビルドしてパッケージにし、Node SDK をビルドしてテストします（[build.bat](https://github.com/microsoft/mxc/blob/v1.3.0/build.bat#L71-L216)）。フラグは次のとおりです（[build.bat](https://github.com/microsoft/mxc/blob/v1.3.0/build.bat#L273-L290)）。
+リポジトリの直下にある `build.bat` は、Windows ですべてをビルドします。Rust のワークスペースをビルドし、バイナリを SDK のフォルダーにコピーし、.NET SDK をビルドしてパッケージにし、Node SDK をビルドして、その統合テストを実行せずにコンパイルします（[build.bat](https://github.com/microsoft/mxc/blob/v1.3.0/build.bat#L71-L216)）。フラグは次のとおりです（[build.bat](https://github.com/microsoft/mxc/blob/v1.3.0/build.bat#L273-L290)）。
 
 | フラグ | 効果 |
 |---|---|
@@ -66,7 +66,7 @@
 | `--with-isolation-session` | `isolation_session` feature を加える |
 | `--with-hyperlight` | `hyperlight` feature を加える（x86_64 のみ） |
 
-フラグと Cargo の feature や .NET のビルドプロパティとの対応は [build.bat](https://github.com/microsoft/mxc/blob/v1.3.0/build.bat#L40-L51) にあります。feature は [src/mxc-sdk/Cargo.toml](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/Cargo.toml#L43-L58) で定義されています。`default` は空で、`wslc`、`isolation_session`、`microvm`、`hyperlight` はそれぞれ 1 つのバックエンドの依存関係を取り込みます。`test-support`、`isosession-test-support`、`schema-gen` はテストとコード生成のためのものです。実行ツールと FFI のクレートは、これらの feature をそのまま引き継ぎます（[wxc](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/Cargo.toml#L31-L39)、[mxc_ffi](https://github.com/microsoft/mxc/blob/v1.3.0/src/ffi/mxc_ffi/Cargo.toml#L22-L39)）。Linux と macOS では、`build.sh` と `build-mac.sh` が同じ役割を担います（[CONTRIBUTING.md](https://github.com/microsoft/mxc/blob/v1.3.0/CONTRIBUTING.md?plain=1#L206-L250)）。
+フラグと Cargo の feature や .NET のビルドプロパティとの対応は [build.bat](https://github.com/microsoft/mxc/blob/v1.3.0/build.bat#L40-L51) にあります。feature は [src/mxc-sdk/Cargo.toml](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/Cargo.toml#L43-L58) で定義されています。`default` は空で、`wslc`、`isolation_session`、`microvm`、`hyperlight` はそれぞれ 1 つのバックエンドの依存関係を取り込みます。`test-support`、`isosession-test-support`、`schema-gen` はテストとコード生成のためのものです。実行ツールと FFI のクレートは、これらの feature の一部だけを引き継ぎます。`wxc` には `schema-gen` がなく、`mxc_ffi` には `microvm`、`hyperlight`、`schema-gen` がありません（[wxc](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/Cargo.toml#L31-L39)、[mxc_ffi](https://github.com/microsoft/mxc/blob/v1.3.0/src/ffi/mxc_ffi/Cargo.toml#L22-L39)）。Linux と macOS では、`build.sh` と `build-mac.sh` が同じ役割を担います（[CONTRIBUTING.md](https://github.com/microsoft/mxc/blob/v1.3.0/CONTRIBUTING.md?plain=1#L206-L250)）。
 
 ツールチェーンは [src/rust-toolchain.toml](https://github.com/microsoft/mxc/blob/v1.3.0/src/rust-toolchain.toml#L28-L31) で Rust 1.93 に固定されています。これより新しい Rust では、`wslc` feature を使うと `wslcsdk.dll` が実行ファイルの隣ではなくビルド用のフォルダーに残ることが確認されています。この問題と回避策は [05 セットアップ](../05-setup.md#rustバックエンドはビルド時の-feature-で選ぶ) で説明しています。`build.bat` は、ローカル用の SDK パッケージも `output\packages` に作ります（[sdk/dotnet/README.md](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/dotnet/README.md?plain=1#L364-L369)）。
 
@@ -102,7 +102,7 @@ npm test
 3. 契約、バックエンド、SDK の順に PR を出す（[L166-L181](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md?plain=1#L166-L181)）。変更の種類ごとに既存の経路を探すための表があります（[L183-L203](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md?plain=1#L183-L203)）。
 4. 実際のホストで機能テストを行う。ガイドには「Unit or request-construction tests do not replace functional tests.」（単体テストやリクエストを組み立てるテストは、機能テストの代わりにならない）とあります（[L216-L217](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md?plain=1#L216-L217)）。
 
-v1 の SDK が実験的な機能を許可することはありません（[L158-L161](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md?plain=1#L158-L161)）。
+ガイドは、公開済みの v1 SDK は実験的な機能を許可せず、ネイティブの `experimental` 引数を常にオフで渡すとしています（[L155-L158](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md?plain=1#L155-L158)）。これは型付きの V1 API に当てはまります。同じパッケージにある V1.Dev の JSON API には、別に実験用オプションがあります（[09](09-experimental-backends.md)）。
 
 ### OS の機能が ProcessContainer に届くまで
 
@@ -125,18 +125,18 @@ flowchart TD
 2. [config_parser.rs L727](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/config_parser.rs#L727)：バージョンから契約が決まり、そのアダプターが共通のリクエストを作ります。[02 契約とスキーマ](02-contracts-and-schemas.md) と [03 ポリシーモデル](03-policy-model.md) を参照してください。
 3. [main.rs L1497](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/main.rs#L1497) と [run.rs L59](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L59-L64)：エンジンがバックエンドを選び、実験的な機能の関門を通します。
 4. [base_container_runner.rs L342](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/base_container_runner.rs#L342)：リクエストから ProcessContainer のランナーを組み立てます。
-5. [secenv.rs L59](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/secenv.rs#L59)：`processmodel.dll` を通じてセキュリティ環境を作ります。
+5. [base_container_runner.rs L981](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/base_container_runner.rs#L981-L984) と [secenv.rs L759](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/secenv.rs#L754-L765)：`secenv` が `processmodel.dll` の `CreateProcessSecurityEnvironment`（[secenv.rs L477](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/secenv.rs#L477)）を呼び、セキュリティ環境を作ります。
 6. [base_container_runner.rs L1301](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/base_container_runner.rs#L1301)：`CreateProcessW` がワークロードを起動します。[04 ProcessContainer](04-processcontainer.md) を参照してください。
 
 `wxc-exec --debug` は、これらの段階ごとにセクションを出力します。[12 診断とテレメトリ](12-diagnostics-and-telemetry.md) に例があります。
 
 <!-- figure:A13 -->
-![図 A13：1 つのリクエストは、コードの 6 か所を通って CreateProcessW に届く](../../../assets/figures/ja/first-walk.svg)
+![図 A13：1 つのリクエストは、コードの 6 つの段を通って CreateProcessW に届く](../../../assets/figures/ja/first-walk.svg)
 
 <details>
 <summary>図 A13 の説明</summary>
 
-ProcessContainer のワンショットのリクエストが、wxc-exec から CreateProcessW に届くまでの 6 つの段を、上から順に表にした図。列は、段、v1.3.0 のコードのファイルと行、そこですること、詳しく説明している本ガイドのアーキテクチャ文書の番号。1 は受け取る段で、wxc/src/main.rs の 1262 行で、wxc-exec が JSON をパーサーに渡す（01）。2 は契約を選ぶ段で、config\_parser.rs の 727 行で、バージョンで契約が決まり、そのアダプターが共通のリクエストを作る（02、03）。3 はバックエンドを選ぶ段で、wxc/src/main.rs の 1497 行と mxc\_engine/run.rs の 59 行で、resolve\_runner がバックエンドを選び、実験的な機能の関門を通す（09）。4 はランナーを組む段で、base\_container\_runner.rs の 342 行で、for\_request がリクエストから ProcessContainer のランナーを作る（04）。5 は環境を作る段で、secenv.rs の 59 行で、processmodel.dll を通じてセキュリティ環境を作る（04）。6 は起動する段で、base\_container\_runner.rs の 1301 行で、CreateProcessW がワークロードを起動する（04）。
+ProcessContainer のワンショットのリクエストが、wxc-exec から CreateProcessW に届くまでの 6 つの段を、上から順に表にした図。列は、段、v1.3.0 のコードのファイルと行、そこですること、詳しく説明している本ガイドのアーキテクチャ文書の番号。1 は受け取る段で、wxc/src/main.rs の 1262 行で、wxc-exec が JSON をパーサーに渡す（01）。2 は契約を選ぶ段で、config\_parser.rs の 727 行で、版で契約が決まり、そのアダプターが共通のリクエストを作る（02、03）。3 はバックエンドを選ぶ段で、wxc/src/main.rs の 1497 行と mxc\_engine/run.rs の 59 行で、resolve\_runner がバックエンドを選び、実験的な機能の関門を通す（09）。4 はランナーを組む段で、base\_container\_runner.rs の 342 行で、for\_request がリクエストから ProcessContainer のランナーを作る（04）。5 は環境を作る段で、base\_container\_runner.rs の 981 行と secenv.rs の 759 行で、secenv が processmodel.dll の CreateProcessSecurityEnvironment を呼び、セキュリティ環境を作る（04）。6 は起動する段で、base\_container\_runner.rs の 1301 行で、CreateProcessW がワークロードを起動する（04）。
 
 </details>
 <!-- /figure:A13 -->

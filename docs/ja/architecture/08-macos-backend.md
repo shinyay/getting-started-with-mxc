@@ -65,12 +65,12 @@ sequenceDiagram
 5. `deniedPaths`。最後に置くので、衝突したときはこちらが勝ちます。
 
 <!-- figure:A08 -->
-![図 A08：Seatbelt では後の規則が勝つので、MXC は deniedPaths を最後に書く](../../../assets/figures/ja/seatbelt-profile-order.svg)
+![図 A08：Seatbelt では最後に一致した規則が勝つので、MXC は deniedPaths を最後に書く](../../../assets/figures/ja/seatbelt-profile-order.svg)
 
 <details>
 <summary>図 A08 の説明</summary>
 
-MXC が Seatbelt のプロファイルを書く順を、上から下へ 5 つの層で示した図。名前の欄の間の矢印が、書く順を示す。最初は既定で拒否する層で、プロファイルは (version 1) と (deny default) で始まり、許可しないものはすべて拒否する。captureDenials の allow モードでは、(deny default) が (allow default (with report) …) に置き換わる。次は常に入るベースラインで、どのプロセスにも要るものを許可する。fork と exec、sysctl の読み取り、5 つの Mach サービス、/System などの読み取り、4 つのデバイス。3 つ目は、設定によるものを含むポリシーの許可で、ファイル、ネットワーク、入れ子の PTY、UI、カスタムリストを許可する。ファイルは、ポリシーのパス、keychainAccess などの設定が開くフォルダー、そのフォルダーの中にあるポリシーの項目の順に書く。4 つ目は設定の拒否で、キーチェーン、UI、入れ子の PTY、カスタムリスト。最後は deniedPaths の拒否で、同じ操作では最後に一致した規則が勝つため、それより前のどの許可よりも優先する。右の破線の枠は profileOverride で、最後の手段。書くと、生成する層の代わりにその内容をそのまま使い、filesystem、network、ui は使わない。それでも MXC は後片付けの規則を 2 つ後ろに足し、接頭辞 com.microsoft.mxc.run. を使うプロファイルは拒否する。captureDenials やカスタムリストとは併用できず、--debug が出すプロファイルを出発点にできる。この図は v1.3.0 の文書とコードから描いたもので、本ガイドでは Mac で実行していない。
+MXC が Seatbelt のプロファイルを書く順を、上から下へ 5 つの層で示した図。名前の欄の間の矢印が、書く順を示す。最初は既定で拒否する層で、プロファイルは (version 1) と (deny default) で始まり、許可しないものはすべて拒否する。captureDenials の allow モードでは、(deny default) が (allow default (with report) …) に置き換わる。次は常に入るベースラインで、どのプロセスにも要るものを許可する。fork と exec、sysctl の読み取り、5 つの Mach サービス、/System などの読み取り、4 つのデバイス。3 つ目は、設定によるものを含むポリシーの許可で、ファイル、ネットワーク、入れ子の PTY、UI、カスタムリストを許可する。ファイルが先で、ポリシーのパス、keychainAccess などの設定が開くフォルダー、そのフォルダーの中にあるポリシーの項目の順に書く。4 つ目は設定の拒否で、キーチェーン、UI、入れ子の PTY、カスタムリスト。最後は deniedPaths の拒否で、同じ操作では最後に一致した規則が勝つため、それより前のどの許可よりも優先する。右の破線の枠は profileOverride で、最後の手段。書くと、生成する層の代わりにその内容をそのまま使い、filesystem、network、ui はプロファイルの生成に使わない。それでも MXC は後片付けの規則を 2 つ後ろに足し、接頭辞 com.microsoft.mxc.run. を使うプロファイルは拒否する。captureDenials やカスタムリストとは併用できず、--debug が出すプロファイルを出発点にできる。この図は v1.3.0 の文書とコードから描いたもので、本ガイドでは Mac で実行していない。
 
 </details>
 <!-- /figure:A08 -->
@@ -108,7 +108,7 @@ Seatbelt で切り替えられるのは外向き通信のオンとオフ、そ�
 - `localhost` は LAN のアドレスも含め、このマシンのすべてのアドレスを指します。`127.0.0.1` のような IP をそのまま書くと、プロファイルの構文エラーになります（[seatbelt-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/seatbelt/seatbelt-backend.md?plain=1#L258-L265)）。
 - 内向きのアクセスは全部許すか全部拒むかのどちらかです。`ingress.default: "deny"` で `hostLoopback: "allow"` を指定すると拒否されます。`0.0.0.0` にバインドしたワークロードには LAN から到達できます（[seatbelt-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/seatbelt/seatbelt-backend.md?plain=1#L267-L292)）。
 
-プロキシ（`runtimeConfig.networkProxy`）は、外向きの既定が拒否のときだけ受け付けます。このときカーネルは外向き通信をプロキシのポートに限りますが、クライアントがプロキシを使うかどうかはクライアントの協力次第です。MXC は `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY` を設定しますが、macOS には WinHTTP のようなプロセス単位のプロキシポリシーがありません（[seatbelt-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/seatbelt/seatbelt-backend.md?plain=1#L297-L338)）。宛先の規則は要求ではなくプロキシ側で設定します（[seatbelt-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/seatbelt/seatbelt-backend.md?plain=1#L340-L344)）。
+プロキシ（`runtimeConfig.networkProxy`）は、外向きの既定が拒否のときだけ受け付けます。`ingress.hostLoopback` が `"deny"` のままなら、カーネルは外向き通信をプロキシのポートに限ります。`"allow"` にすると、このホストのすべてのポートへ外向きに接続できます。クライアントがプロキシを使うかどうかは、クライアントの協力次第です。MXC は `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY` を設定しますが、macOS には WinHTTP のようなプロセス単位のプロキシポリシーがありません（[seatbelt-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/seatbelt/seatbelt-backend.md?plain=1#L297-L338)）。宛先の規則は要求ではなくプロキシ側で設定します（[seatbelt-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/seatbelt/seatbelt-backend.md?plain=1#L340-L344)）。
 
 ### UI、設定、カスタムリスト
 

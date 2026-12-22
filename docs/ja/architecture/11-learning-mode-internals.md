@@ -67,7 +67,7 @@ flowchart TD
 <details>
 <summary>図 A11 の説明</summary>
 
-captureDenials を含むリクエストのネイティブのキャプチャを、左から右へ 4 つの段と成果で示した図。1 は使えるかを確かめる段で、PSEC のライフサイクルと Learning Mode のトレース API が要る。使えないとき、またはポリシー全体を守れないときは backend\_unavailable で、コンテナーは作らず、代わりの手段もない。2 はトレースを始める段で、トレースはセキュリティ環境と一緒に、ワークロードの最初のアクセスより前に始まる。ホストが扱えれば ACCESS と NETWORK、なければ ACCESS だけを記録する。3 はワークロードを動かす段で、block は拒否して記録する learningModeLogging、allow は許可して記録する permissiveLearningMode。ワークロードが終了するまで記録する。4 は ETL を閉じて読み解く段で、子プロセスの回収の後に拒否を書き出し、一意の拒否は 10,000 件まで。ETL は既定で削除し、retainEtl なら retained に移し、7 日以上前のものは後のキャプチャで消す。右端の強調した箱は成果で、denials.\<run-id\>.json と .verbose.json、stderr にポインターの行を 1 行書く。下の赤い帯は、allow は実行の間ずっと既定の拒否を止めること。wxc-exec は stderr に、Rust と C# は結果にセキュリティ警告を返す。この PC では、block が終了コード 1、allow が 0 で、拒否はどちらも 18 件だった（2026-12-22）。
+captureDenials を含むリクエストのネイティブのキャプチャを、左から右へ 4 つの段と成果で示した図。1 は使えるかを確かめる段で、PSEC のライフサイクルと Learning Mode のトレース API が要る。使えないとき、またはポリシー全体を守れないときは backend\_unavailable で、コンテナーは作らず、代わりの手段もない。2 はトレースを始める段で、トレースはセキュリティ環境と一緒に、ワークロードの最初のアクセスより前に始まる。ホストが扱えれば ACCESS と NETWORK、なければ ACCESS だけを記録する。3 はワークロードを動かす段で、block は拒否して記録する learningModeLogging、allow は許可して記録する permissiveLearningMode。ワークロードが終了するまで記録する。4 は ETL を閉じて読み解く段で、子プロセスの回収の後に拒否を書き出し、一意の拒否は 10,000 件まで。ETL は既定で削除し、retainEtl なら retained に移し、7 日以上前のものは後のキャプチャで消す。右端の強調した箱は成果で、denials.\<run-id\>.json と .verbose.json、stderr にポインターの行を 1 行書く。下の赤い帯は、allow は実行の間ずっと既定の拒否を止めること。セキュリティ警告は、wxc-exec が stderr に出し、Rust と C# は結果と一緒に返す。この PC では、block が終了コード 1、allow が 0 で、拒否はどちらも 18 件だった（2026-12-22）。
 
 </details>
 <!-- /figure:A11 -->

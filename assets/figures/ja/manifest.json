@@ -1530,8 +1530,8 @@
       "id": "A08",
       "slug": "seatbelt-profile-order",
       "file": "seatbelt-profile-order.svg",
-      "title": "Seatbelt では後の規則が勝つので、MXC は deniedPaths を最後に書く",
-      "desc": "MXC が Seatbelt のプロファイルを書く順を、上から下へ 5 つの層で示した図。名前の欄の間の矢印が、書く順を示す。最初は既定で拒否する層で、プロファイルは (version 1) と (deny default) で始まり、許可しないものはすべて拒否する。captureDenials の allow モードでは、(deny default) が (allow default (with report) …) に置き換わる。次は常に入るベースラインで、どのプロセスにも要るものを許可する。fork と exec、sysctl の読み取り、5 つの Mach サービス、/System などの読み取り、4 つのデバイス。3 つ目は、設定によるものを含むポリシーの許可で、ファイル、ネットワーク、入れ子の PTY、UI、カスタムリストを許可する。ファイルは、ポリシーのパス、keychainAccess などの設定が開くフォルダー、そのフォルダーの中にあるポリシーの項目の順に書く。4 つ目は設定の拒否で、キーチェーン、UI、入れ子の PTY、カスタムリスト。最後は deniedPaths の拒否で、同じ操作では最後に一致した規則が勝つため、それより前のどの許可よりも優先する。右の破線の枠は profileOverride で、最後の手段。書くと、生成する層の代わりにその内容をそのまま使い、filesystem、network、ui は使わない。それでも MXC は後片付けの規則を 2 つ後ろに足し、接頭辞 com.microsoft.mxc.run. を使うプロファイルは拒否する。captureDenials やカスタムリストとは併用できず、--debug が出すプロファイルを出発点にできる。この図は v1.3.0 の文書とコードから描いたもので、本ガイドでは Mac で実行していない。",
+      "title": "Seatbelt では最後に一致した規則が勝つので、MXC は deniedPaths を最後に書く",
+      "desc": "MXC が Seatbelt のプロファイルを書く順を、上から下へ 5 つの層で示した図。名前の欄の間の矢印が、書く順を示す。最初は既定で拒否する層で、プロファイルは (version 1) と (deny default) で始まり、許可しないものはすべて拒否する。captureDenials の allow モードでは、(deny default) が (allow default (with report) …) に置き換わる。次は常に入るベースラインで、どのプロセスにも要るものを許可する。fork と exec、sysctl の読み取り、5 つの Mach サービス、/System などの読み取り、4 つのデバイス。3 つ目は、設定によるものを含むポリシーの許可で、ファイル、ネットワーク、入れ子の PTY、UI、カスタムリストを許可する。ファイルが先で、ポリシーのパス、keychainAccess などの設定が開くフォルダー、そのフォルダーの中にあるポリシーの項目の順に書く。4 つ目は設定の拒否で、キーチェーン、UI、入れ子の PTY、カスタムリスト。最後は deniedPaths の拒否で、同じ操作では最後に一致した規則が勝つため、それより前のどの許可よりも優先する。右の破線の枠は profileOverride で、最後の手段。書くと、生成する層の代わりにその内容をそのまま使い、filesystem、network、ui はプロファイルの生成に使わない。それでも MXC は後片付けの規則を 2 つ後ろに足し、接頭辞 com.microsoft.mxc.run. を使うプロファイルは拒否する。captureDenials やカスタムリストとは併用できず、--debug が出すプロファイルを出発点にできる。この図は v1.3.0 の文書とコードから描いたもので、本ガイドでは Mac で実行していない。",
       "archetype": "layers",
       "anchor": "none",
       "profile": "document",
@@ -1545,11 +1545,11 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "1fb629d3c959c9b56db668f648629626bb0f28a95d40c74e339ba9b979920df7",
-      "densitySvgSha256": "1fb629d3c959c9b56db668f648629626bb0f28a95d40c74e339ba9b979920df7",
-      "bytes": 88535,
+      "svgSha256": "0dd0def2f4a2509fb0220dcfed830cd2b36ed96eb540236c023a34e45592ec80",
+      "densitySvgSha256": "0dd0def2f4a2509fb0220dcfed830cd2b36ed96eb540236c023a34e45592ec80",
+      "bytes": 89373,
       "fontsEmbedded": true,
-      "fontBytes": 56248,
+      "fontBytes": 56708,
       "faces": [
         {
           "family": "ja",
@@ -1562,8 +1562,8 @@
           "family": "ja",
           "weight": 700,
           "opsz": null,
-          "characters": 65,
-          "bytes": 12004
+          "characters": 68,
+          "bytes": 12464
         },
         {
           "family": "latin",
@@ -1608,9 +1608,9 @@
           "bytes": 3028
         }
       ],
-      "texts": 41,
+      "texts": 42,
       "counts": {
-        "texts": 41,
+        "texts": 42,
         "icons": 0,
         "lines": 5,
         "data": 0
@@ -1626,14 +1626,14 @@
       "errors": [],
       "png": "seatbelt-profile-order.png",
       "render": {
-        "svgSha256": "1fb629d3c959c9b56db668f648629626bb0f28a95d40c74e339ba9b979920df7",
-        "pngSha256": "11df39071ecd0f6a60042b9f5cc9f4a281c67cc70ecb3a7bce432d012cf66d44",
+        "svgSha256": "0dd0def2f4a2509fb0220dcfed830cd2b36ed96eb540236c023a34e45592ec80",
+        "pngSha256": "7b68b4225bfd06328374e50f67c7fa92264bb8238f30d3e67b33392080ef09b6",
         "browser": "159.0.4402.78",
         "density": {
-          "ink": 0.0827,
-          "chars": 870,
-          "texts": 41,
-          "elements": 65
+          "ink": 0.0853,
+          "chars": 887,
+          "texts": 42,
+          "elements": 66
         },
         "widthDelta": 0.00013,
         "minTextPx": 18,
@@ -1646,8 +1646,8 @@
       "id": "A09",
       "slug": "experimental-opt-in",
       "file": "experimental-opt-in.svg",
-      "title": "実験的なバックエンドを許可できる入口は、2 つだけ",
-      "desc": "実験的なバックエンドを許可できる入口を、行に入口、列にバックエンドを置いた表で示した図。印は、エンジンの許可の確認を通るかどうか。列は、本番の ProcessContainer（ほかの本番のバックエンドも同じ）と、実験的な MicroVM（NVX）、Hyperlight、Windows Sandbox、W365 for Agents（ライフサイクル専用）。wxc-exec の --experimental なしの行は、ProcessContainer だけが通り、実験的な 4 つは backend_unavailable。--experimental ありの行は、MicroVM、Hyperlight、Windows Sandbox が通り、W365 for Agents は承認されたテナントだけ。V1.Dev の JSON API も同じで、実験用のオプションがなければ実験的な 4 つは backend_unavailable、あれば通る（W365 for Agents は承認されたテナントだけ）。型付きの V1 API の行（作成と実行もライフサイクルも含む、すべての操作）は、ProcessContainer だけが通り、実験的な 4 つは backend_unavailable。右の注は 3 つ。注 1 は wxc-exec の 2 行の MicroVM と Hyperlight の枠で、この PC で確かめた結果。--experimental なしでは backend_unavailable、ありではどちらも終了コード 0 で動いた（2026-12-22）。注 2 は --experimental ありの Windows Sandbox の枠で、確認を通っても、機能が無効なため、ホストの確認で backend_unavailable、終了コード -1 になった。注 3 は型付きの V1 API の実験的な 4 列を囲む赤い枠で、型付きの V1 API は experimental を常にオフで渡すので、許可を出さない。V1.Dev と型付きの V1 の行は v1.3.0 の文書とコードによるもので、このページでは実行していない。下の強調した帯は、4 つがそろって動くこと。レジストリが実験的と分類し、設定は 1.1.0-alpha の契約にあり、呼び出し側が許可し、エンジンが処理の前に確かめる。",
+      "title": "実験的なバックエンドを許可できる入口は、2 種類だけ",
+      "desc": "実験的なバックエンドを許可できる 2 種類の入口を、行に入口、列にバックエンドを置いた表で示した図。印は、エンジンの許可の確認を通るかどうか。列は、本番の ProcessContainer（ほかの本番のバックエンドも同じ）と、実験的な MicroVM（NVX）、Hyperlight、Windows Sandbox、W365 for Agents。W365 for Agents の列の見出しには、使えるのは承認されたテナントだけと添えてある。行は 3 つの組に分かれ、実行ツール（Windows の wxc-exec）、V1.Dev の JSON API、型付きの V1 API の順。wxc-exec の --experimental なしの行は、ProcessContainer だけが通り、実験的な 4 つは backend_unavailable。--experimental ありの行は、5 つとも通る。V1.Dev の JSON API も同じで、実験用のオプションがなければ実験的な 4 つは backend_unavailable、あれば 5 つとも通る。型付きの V1 API の行（作成と実行もライフサイクルも含む、すべての操作）は、ProcessContainer だけが通り、実験的な 4 つは backend_unavailable。右の注は 3 つ。注 1 は wxc-exec の 2 行の MicroVM と Hyperlight の枠で、この PC で確かめた結果。--experimental なしでは backend_unavailable、ありではどちらも終了コード 0 で動いた（2026-12-22）。注 2 は --experimental ありの Windows Sandbox の枠で、確認を通っても、この PC では機能が無効なので、ホストの確認で backend_unavailable、終了コード -1 になった（2026-12-22）。注 3 は型付きの V1 API の実験的な 4 列を囲む赤い枠で、型付きの V1 API は experimental を常にオフで渡すので、許可を出さない。V1.Dev と型付きの V1 の行は v1.3.0 の文書とコードによるもので、このページでは実行していない。下の強調した帯は、4 つがそろって動くこと。レジストリが実験的と分類し、設定は 1.1.0-alpha の契約にあり、呼び出し側が許可し、エンジンが処理の前に確かめる。",
       "archetype": "matrix",
       "anchor": "dark-band",
       "profile": "document",
@@ -1661,39 +1661,39 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "c33446284359807774f4246ad4bd3494b98a2eee20af60e28cb2d30d1cd510e3",
-      "densitySvgSha256": "c33446284359807774f4246ad4bd3494b98a2eee20af60e28cb2d30d1cd510e3",
-      "bytes": 103762,
+      "svgSha256": "b1134a039c87a6acaea9a5a5bcdbf9729c71c7fd237e1a1980f2506bcfc20d19",
+      "densitySvgSha256": "b1134a039c87a6acaea9a5a5bcdbf9729c71c7fd237e1a1980f2506bcfc20d19",
+      "bytes": 104119,
       "fontsEmbedded": true,
-      "fontBytes": 54412,
+      "fontBytes": 56128,
       "faces": [
         {
           "family": "ja",
           "weight": 400,
           "opsz": null,
-          "characters": 102,
-          "bytes": 19296
+          "characters": 101,
+          "bytes": 19132
         },
         {
           "family": "ja",
           "weight": 700,
           "opsz": null,
-          "characters": 61,
-          "bytes": 11500
+          "characters": 67,
+          "bytes": 12552
         },
         {
           "family": "latin",
           "weight": 400,
           "opsz": 18,
-          "characters": 40,
-          "bytes": 5796
+          "characters": 45,
+          "bytes": 6364
         },
         {
           "family": "latin",
           "weight": 400,
           "opsz": 20,
-          "characters": 25,
-          "bytes": 3700
+          "characters": 27,
+          "bytes": 3960
         },
         {
           "family": "latin",
@@ -1731,10 +1731,10 @@
           "bytes": 1336
         }
       ],
-      "texts": 48,
+      "texts": 47,
       "counts": {
-        "texts": 48,
-        "icons": 29,
+        "texts": 47,
+        "icons": 28,
         "lines": 34,
         "data": 0
       },
@@ -1749,14 +1749,14 @@
       "errors": [],
       "png": "experimental-opt-in.png",
       "render": {
-        "svgSha256": "c33446284359807774f4246ad4bd3494b98a2eee20af60e28cb2d30d1cd510e3",
-        "pngSha256": "d03e14d5a4746e5a477d53ea1b5d2b32be0afa5c3c306e9c424026cef29c3f93",
+        "svgSha256": "b1134a039c87a6acaea9a5a5bcdbf9729c71c7fd237e1a1980f2506bcfc20d19",
+        "pngSha256": "9ca9f81f65ca2dc6edf59d2030753cf8e966c70645d129bee35555fba69354db",
         "browser": "159.0.4402.78",
         "density": {
-          "ink": 0.2325,
-          "chars": 801,
-          "texts": 48,
-          "elements": 176
+          "ink": 0.2339,
+          "chars": 819,
+          "texts": 47,
+          "elements": 170
         },
         "widthDelta": 0.00151,
         "minTextPx": 18,
@@ -1769,7 +1769,7 @@
       "id": "A10",
       "slug": "lifecycle-phases",
       "file": "lifecycle-phases.svg",
-      "title": "ライフサイクルは実行を 5 つの呼び出しに分け、その間の ID は呼び出し側が持つ",
+      "title": "ライフサイクルは実行を 5 つのフェーズに分け、その間の ID は呼び出し側が持つ",
       "desc": "ライフサイクルの 5 つのフェーズを、状態のレーンと、順に並べた呼び出しで示した図。レーンは上から、実行中（ワークロードを受け入れる）、プロビジョニング済み（リソースがある）、未プロビジョニング（ID はどこにも届かない）。各呼び出しの丸は、その呼び出しの後の状態のレーンに置き、矢印が順につなぐ。（1）provision で、プロビジョニング済みになり、ID が返る。（2）start で実行中になる。（3）exec と（4）もう一度の exec は、実行中のまま。exec は何度でも呼べる。（5）stop でプロビジョニング済みに戻り、リソースは残る。（6）deprovision で未プロビジョニングになり、ID は無効になる。下の赤い帯は、ライフサイクルを持つのが一部のバックエンドだけであること。V1 の SDK では IsolationSession と WSLc。この PC では、ProcessContainer の provision が malformed_request、終了コード 1 になった（2026-12-22）。いちばん下の強調した帯は、状態を呼び出し側が持つこと。MXC は呼び出しの間に何も持たないので、コンテナー ID を保存して毎回渡し、失敗した後も必ず deprovision する。",
       "archetype": "lanes",
       "anchor": "dark-band",
@@ -1784,11 +1784,11 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "108fe642f3a6c1b6f806b3b0701223c4737d0626c1c958881d6cfa99ddd43420",
-      "densitySvgSha256": "108fe642f3a6c1b6f806b3b0701223c4737d0626c1c958881d6cfa99ddd43420",
-      "bytes": 69932,
+      "svgSha256": "91467f462ddf95dc6367eee5f1052432d10142b6b4fe2ebe91aef079df7ffb74",
+      "densitySvgSha256": "91467f462ddf95dc6367eee5f1052432d10142b6b4fe2ebe91aef079df7ffb74",
+      "bytes": 70396,
       "fontsEmbedded": true,
-      "fontBytes": 40552,
+      "fontBytes": 40900,
       "faces": [
         {
           "family": "ja",
@@ -1801,8 +1801,8 @@
           "family": "ja",
           "weight": 700,
           "opsz": null,
-          "characters": 46,
-          "bytes": 9100
+          "characters": 49,
+          "bytes": 9448
         },
         {
           "family": "latin",
@@ -1858,11 +1858,11 @@
       "errors": [],
       "png": "lifecycle-phases.png",
       "render": {
-        "svgSha256": "108fe642f3a6c1b6f806b3b0701223c4737d0626c1c958881d6cfa99ddd43420",
-        "pngSha256": "ddd933807fb48b30918229be4b9c97f7d5e6f2f5b1ff8eb19cfdd51ed95e459f",
+        "svgSha256": "91467f462ddf95dc6367eee5f1052432d10142b6b4fe2ebe91aef079df7ffb74",
+        "pngSha256": "ed6cdec2258818eb7e70afa559a405be63c0f63bf66d21cd51185cbc28ec976b",
         "browser": "159.0.4402.78",
         "density": {
-          "ink": 0.2619,
+          "ink": 0.2613,
           "chars": 627,
           "texts": 37,
           "elements": 82
@@ -1879,7 +1879,7 @@
       "slug": "capture-pipeline",
       "file": "capture-pipeline.svg",
       "title": "キャプチャは、ワークロードより前にトレースを始め、終わった後に拒否を書き出す",
-      "desc": "captureDenials を含むリクエストのネイティブのキャプチャを、左から右へ 4 つの段と成果で示した図。1 は使えるかを確かめる段で、PSEC のライフサイクルと Learning Mode のトレース API が要る。使えないとき、またはポリシー全体を守れないときは backend_unavailable で、コンテナーは作らず、代わりの手段もない。2 はトレースを始める段で、トレースはセキュリティ環境と一緒に、ワークロードの最初のアクセスより前に始まる。ホストが扱えれば ACCESS と NETWORK、なければ ACCESS だけを記録する。3 はワークロードを動かす段で、block は拒否して記録する learningModeLogging、allow は許可して記録する permissiveLearningMode。ワークロードが終了するまで記録する。4 は ETL を閉じて読み解く段で、子プロセスの回収の後に拒否を書き出し、一意の拒否は 10,000 件まで。ETL は既定で削除し、retainEtl なら retained に移し、7 日以上前のものは後のキャプチャで消す。右端の強調した箱は成果で、denials.<run-id>.json と .verbose.json、stderr にポインターの行を 1 行書く。下の赤い帯は、allow は実行の間ずっと既定の拒否を止めること。wxc-exec は stderr に、Rust と C# は結果にセキュリティ警告を返す。この PC では、block が終了コード 1、allow が 0 で、拒否はどちらも 18 件だった（2026-12-22）。",
+      "desc": "captureDenials を含むリクエストのネイティブのキャプチャを、左から右へ 4 つの段と成果で示した図。1 は使えるかを確かめる段で、PSEC のライフサイクルと Learning Mode のトレース API が要る。使えないとき、またはポリシー全体を守れないときは backend_unavailable で、コンテナーは作らず、代わりの手段もない。2 はトレースを始める段で、トレースはセキュリティ環境と一緒に、ワークロードの最初のアクセスより前に始まる。ホストが扱えれば ACCESS と NETWORK、なければ ACCESS だけを記録する。3 はワークロードを動かす段で、block は拒否して記録する learningModeLogging、allow は許可して記録する permissiveLearningMode。ワークロードが終了するまで記録する。4 は ETL を閉じて読み解く段で、子プロセスの回収の後に拒否を書き出し、一意の拒否は 10,000 件まで。ETL は既定で削除し、retainEtl なら retained に移し、7 日以上前のものは後のキャプチャで消す。右端の強調した箱は成果で、denials.<run-id>.json と .verbose.json、stderr にポインターの行を 1 行書く。下の赤い帯は、allow は実行の間ずっと既定の拒否を止めること。セキュリティ警告は、wxc-exec が stderr に出し、Rust と C# は結果と一緒に返す。この PC では、block が終了コード 1、allow が 0 で、拒否はどちらも 18 件だった（2026-12-22）。",
       "archetype": "pipeline",
       "anchor": "dark-hub",
       "profile": "document",
@@ -1893,9 +1893,9 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "36bff70898a61a752b87d40c08c9c32f22823478cbc72626eb907e566ebc4afa",
-      "densitySvgSha256": "36bff70898a61a752b87d40c08c9c32f22823478cbc72626eb907e566ebc4afa",
-      "bytes": 91101,
+      "svgSha256": "8d70119deca3398722bab51daa76c7ddba1ec083741de99d240cc3b9bf632291",
+      "densitySvgSha256": "8d70119deca3398722bab51daa76c7ddba1ec083741de99d240cc3b9bf632291",
+      "bytes": 91137,
       "fontsEmbedded": true,
       "fontBytes": 54624,
       "faces": [
@@ -1974,12 +1974,12 @@
       "errors": [],
       "png": "capture-pipeline.png",
       "render": {
-        "svgSha256": "36bff70898a61a752b87d40c08c9c32f22823478cbc72626eb907e566ebc4afa",
-        "pngSha256": "7588478d40b02a2a9f8858af42803c009a8a4fa48957cb0e4e266e943f3764b3",
+        "svgSha256": "8d70119deca3398722bab51daa76c7ddba1ec083741de99d240cc3b9bf632291",
+        "pngSha256": "5f5fdd227f044594c18cd07493946c2169fca5cb7b9e937385e997b4f7b1cf2d",
         "browser": "159.0.4402.78",
         "density": {
           "ink": 0.2557,
-          "chars": 879,
+          "chars": 885,
           "texts": 55,
           "elements": 93
         },
@@ -1995,7 +1995,7 @@
       "slug": "output-channels",
       "file": "output-channels.svg",
       "title": "エラー、監査レコード、テレメトリは別々の経路に出て、有効にする方法も違う",
-      "desc": "wxc-exec の出力がどこに出るかを、中央の wxc-exec と左右の 4 つの枠で示した図。中央の強調した箱は MXC の実行ツール wxc-exec で、ワークロードの stdout と stderr は、そのまま呼び出し元に流れる。左は呼び出し元のストリームに出るもの。1 つ目は構造化された診断で、{\"error\":…} と {\"warning\":…} を 1 行に 1 つ、常に出す。出る先は stderr で、状態を持つ操作のエラーは stdout。終了コードは、呼び出し側の誤りで 1、ホストと実行時の障害で -1。2 つ目は説明文で、--debug を付けるとワンショットでは stdout に出る。付けなければ保持し、起動前に断られたときだけ stderr に出す。右はファイル、パイプ、ETW に出るもの。1 つ目はローカルの監査レコードで、{\"event\":\"mxc.…\"} を、--log-file のファイルと、MXC_DIAG_PIPE_TOKEN が要る診断コンソールのパイプだけに書く。stdout には出ず、ホストの外にも出ない。2 つ目はテレメトリで、Microsoft.MXC の ETW イベント。必須イベントに同意は要らず、Microsoft に送られるのは対象のビルドだけで、リクエストでは変えられない。下の帯は、似た名前でも別のものであること。mxc.ProcessExited はローカルの監査レコード、MXC.ProcessExited はテレメトリのイベントで、ローカルの出力先をつないでも ETW は有効にならない。",
+      "desc": "wxc-exec の出力がどこに出るかを、中央の wxc-exec と左右の 4 つの枠で示した図。中央の強調した箱は MXC の実行ツール wxc-exec で、ワークロードの stdout と stderr は、そのまま呼び出し元に流れる。左は呼び出し元のストリームに出るもの。1 つ目は構造化された診断で、常に有効。{\"error\":…} と {\"warning\":…} を 1 行に 1 つ、stderr に出す。状態を持つ操作のエラーは stdout で、exec のエラーは stderr。終了コードは、呼び出し側の誤りで 1、ホストと実行時の障害で -1。2 つ目は説明文で、--debug を付けるとワンショットでは stdout に出る。付けなければ保持し、起動前に断られたときだけ stderr に出す。右はファイル、パイプ、ETW に出るもの。1 つ目はローカルの監査レコードで、{\"event\":\"mxc.…\"} を、--log-file のファイルと、診断コンソールのパイプ（MXC_DIAG_CONSOLE=1 と MXC_DIAG_PIPE_TOKEN が要る）だけに書く。stdout には出ず、ホストの外にも出ない。2 つ目はテレメトリで、Microsoft.MXC の ETW イベント。必須イベントに同意は要らず、対象のビルドでだけ Microsoft に送られ、リクエストでは変えられない。下の帯は、似た名前でも別のものであること。mxc.ProcessExited はローカルの監査レコード、MXC.ProcessExited はテレメトリのイベントで、ローカルの出力先をつないでも ETW は有効にならない。",
       "archetype": "hub",
       "anchor": "dark-hub",
       "profile": "document",
@@ -2009,18 +2009,18 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "262c23e39c6f0e1598477866048f8092e487ca12b5f96177bd1bc853b2d49b4d",
-      "densitySvgSha256": "262c23e39c6f0e1598477866048f8092e487ca12b5f96177bd1bc853b2d49b4d",
-      "bytes": 74009,
+      "svgSha256": "67ac5fd3831c2054d2bf3bbddd05b2d0701db29032f9b8ec09233936ebe567dd",
+      "densitySvgSha256": "67ac5fd3831c2054d2bf3bbddd05b2d0701db29032f9b8ec09233936ebe567dd",
+      "bytes": 74580,
       "fontsEmbedded": true,
-      "fontBytes": 43920,
+      "fontBytes": 44200,
       "faces": [
         {
           "family": "ja",
           "weight": 400,
           "opsz": null,
           "characters": 112,
-          "bytes": 19868
+          "bytes": 19820
         },
         {
           "family": "ja",
@@ -2040,8 +2040,8 @@
           "family": "latin",
           "weight": 400,
           "opsz": 20,
-          "characters": 43,
-          "bytes": 6088
+          "characters": 46,
+          "bytes": 6416
         },
         {
           "family": "latin",
@@ -2058,9 +2058,9 @@
           "bytes": 1744
         }
       ],
-      "texts": 33,
+      "texts": 34,
       "counts": {
-        "texts": 33,
+        "texts": 34,
         "icons": 6,
         "lines": 8,
         "data": 0
@@ -2076,14 +2076,14 @@
       "errors": [],
       "png": "output-channels.png",
       "render": {
-        "svgSha256": "262c23e39c6f0e1598477866048f8092e487ca12b5f96177bd1bc853b2d49b4d",
-        "pngSha256": "4b9acaefa18f809793484f3f7fd37185bf288932e9d92c537fb299105adae8bf",
+        "svgSha256": "67ac5fd3831c2054d2bf3bbddd05b2d0701db29032f9b8ec09233936ebe567dd",
+        "pngSha256": "93aa4a4d640e00752fc4f38fc73f8d1bbee9a2699d04543ce9652bfa30ff647c",
         "browser": "159.0.4402.78",
         "density": {
-          "ink": 0.1556,
-          "chars": 850,
-          "texts": 33,
-          "elements": 74
+          "ink": 0.1562,
+          "chars": 875,
+          "texts": 34,
+          "elements": 75
         },
         "widthDelta": 0.00012,
         "minTextPx": 18,
@@ -2096,8 +2096,8 @@
       "id": "A13",
       "slug": "first-walk",
       "file": "first-walk.svg",
-      "title": "1 つのリクエストは、コードの 6 か所を通って CreateProcessW に届く",
-      "desc": "ProcessContainer のワンショットのリクエストが、wxc-exec から CreateProcessW に届くまでの 6 つの段を、上から順に表にした図。列は、段、v1.3.0 のコードのファイルと行、そこですること、詳しく説明している本ガイドのアーキテクチャ文書の番号。1 は受け取る段で、wxc/src/main.rs の 1262 行で、wxc-exec が JSON をパーサーに渡す（01）。2 は契約を選ぶ段で、config_parser.rs の 727 行で、バージョンで契約が決まり、そのアダプターが共通のリクエストを作る（02、03）。3 はバックエンドを選ぶ段で、wxc/src/main.rs の 1497 行と mxc_engine/run.rs の 59 行で、resolve_runner がバックエンドを選び、実験的な機能の関門を通す（09）。4 はランナーを組む段で、base_container_runner.rs の 342 行で、for_request がリクエストから ProcessContainer のランナーを作る（04）。5 は環境を作る段で、secenv.rs の 59 行で、processmodel.dll を通じてセキュリティ環境を作る（04）。6 は起動する段で、base_container_runner.rs の 1301 行で、CreateProcessW がワークロードを起動する（04）。",
+      "title": "1 つのリクエストは、コードの 6 つの段を通って CreateProcessW に届く",
+      "desc": "ProcessContainer のワンショットのリクエストが、wxc-exec から CreateProcessW に届くまでの 6 つの段を、上から順に表にした図。列は、段、v1.3.0 のコードのファイルと行、そこですること、詳しく説明している本ガイドのアーキテクチャ文書の番号。1 は受け取る段で、wxc/src/main.rs の 1262 行で、wxc-exec が JSON をパーサーに渡す（01）。2 は契約を選ぶ段で、config_parser.rs の 727 行で、版で契約が決まり、そのアダプターが共通のリクエストを作る（02、03）。3 はバックエンドを選ぶ段で、wxc/src/main.rs の 1497 行と mxc_engine/run.rs の 59 行で、resolve_runner がバックエンドを選び、実験的な機能の関門を通す（09）。4 はランナーを組む段で、base_container_runner.rs の 342 行で、for_request がリクエストから ProcessContainer のランナーを作る（04）。5 は環境を作る段で、base_container_runner.rs の 981 行と secenv.rs の 759 行で、secenv が processmodel.dll の CreateProcessSecurityEnvironment を呼び、セキュリティ環境を作る（04）。6 は起動する段で、base_container_runner.rs の 1301 行で、CreateProcessW がワークロードを起動する（04）。",
       "archetype": "rows",
       "anchor": "dark-band",
       "profile": "document",
@@ -2111,25 +2111,25 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "b96e7c3292742794ad8186861b020d5ae1201031b8bb2bbdfda1ceece1cdf9bd",
-      "densitySvgSha256": "b96e7c3292742794ad8186861b020d5ae1201031b8bb2bbdfda1ceece1cdf9bd",
-      "bytes": 67445,
+      "svgSha256": "90c2b7fec2a00e5d2b5f73aaaa99996cebaadb2fa8a6be95598ccf1dab908dd9",
+      "densitySvgSha256": "90c2b7fec2a00e5d2b5f73aaaa99996cebaadb2fa8a6be95598ccf1dab908dd9",
+      "bytes": 68021,
       "fontsEmbedded": true,
-      "fontBytes": 41320,
+      "fontBytes": 41328,
       "faces": [
         {
           "family": "ja",
           "weight": 400,
           "opsz": null,
-          "characters": 90,
-          "bytes": 16760
+          "characters": 89,
+          "bytes": 16716
         },
         {
           "family": "ja",
           "weight": 700,
           "opsz": null,
-          "characters": 30,
-          "bytes": 6052
+          "characters": 28,
+          "bytes": 5676
         },
         {
           "family": "latin",
@@ -2142,8 +2142,8 @@
           "family": "latin",
           "weight": 400,
           "opsz": 20,
-          "characters": 43,
-          "bytes": 6256
+          "characters": 46,
+          "bytes": 6684
         },
         {
           "family": "latin",
@@ -2167,9 +2167,9 @@
           "bytes": 2620
         }
       ],
-      "texts": 33,
+      "texts": 36,
       "counts": {
-        "texts": 33,
+        "texts": 36,
         "icons": 0,
         "lines": 0,
         "data": 0
@@ -2185,14 +2185,14 @@
       "errors": [],
       "png": "first-walk.png",
       "render": {
-        "svgSha256": "b96e7c3292742794ad8186861b020d5ae1201031b8bb2bbdfda1ceece1cdf9bd",
-        "pngSha256": "cda281ba7788ba39caf037723f622f7e494df740d0f20032a5273cf0b385f4aa",
+        "svgSha256": "90c2b7fec2a00e5d2b5f73aaaa99996cebaadb2fa8a6be95598ccf1dab908dd9",
+        "pngSha256": "61b5cc08278d474d23d310ec43ebdb453d8890ed379e9f4c967199ef146b4fbd",
         "browser": "159.0.4402.78",
         "density": {
-          "ink": 0.1309,
-          "chars": 744,
-          "texts": 33,
-          "elements": 67
+          "ink": 0.1336,
+          "chars": 817,
+          "texts": 36,
+          "elements": 70
         },
         "widthDelta": 0.00059,
         "minTextPx": 18,
