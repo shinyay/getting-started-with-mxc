@@ -94,7 +94,21 @@
 | [`docs/development/architecture/designs/`](https://github.com/microsoft/mxc/tree/v1.3.0/docs/development/architecture/designs) | 設計提案 1462、1591、1615、1634、1763、1821、1874、1900 |
 | [`docs/development/plans/`](https://github.com/microsoft/mxc/tree/v1.3.0/docs/development/plans) | 計画：NVX、Nanvix、バックエンド対応の probe API、SDK V2 のエラーコード、Bubblewrap |
 | [`docs/development/guides/diagnostics.md`](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/diagnostics.md) | 診断出力と `--debug` |
+| [`docs/development/guides/process-container-adding-os-features.md`](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/process-container-adding-os-features.md) | ProcessContainer に OS の機能を加える方法と、フォールバックを禁じる規則 |
 | [`docs/development/build-and-test/`](https://github.com/microsoft/mxc/tree/v1.3.0/docs/development/build-and-test) | ビルド、テスト、ファジング、CI での検証 |
+
+### ソースコード
+
+アーキテクチャの文書は、説明している動作を実装したコードの行にリンクしています。そのコードは次のフォルダーにあります。
+
+| 出典 | 内容 |
+|---|---|
+| [`src/Cargo.toml`](https://github.com/microsoft/mxc/blob/v1.3.0/src/Cargo.toml) | Rust のワークスペースとそのメンバー |
+| [`src/mxc-sdk/`](https://github.com/microsoft/mxc/tree/v1.3.0/src/mxc-sdk) | Rust SDK の crate。リクエストの解析と契約（`src/core/mxc_common`、`src/core/mxc_contract`）、エンジン（`src/core/mxc_engine`）、バックエンド（`src/backends/`） |
+| [`src/ffi/mxc_ffi/`](https://github.com/microsoft/mxc/tree/v1.3.0/src/ffi/mxc_ffi) | Node と .NET の SDK が読み込む C ABI |
+| [`src/tools/`](https://github.com/microsoft/mxc/tree/v1.3.0/src/tools) | 実行ツールの `wxc-exec`、`lxc-exec`、`mxc-exec-mac` と、WSLc のゲートウェイやスキーマの生成ツールなどの補助ツール |
+| [`sdk/node/src/`](https://github.com/microsoft/mxc/tree/v1.3.0/sdk/node/src) | Node SDK |
+| [`sdk/dotnet/Microsoft.Mxc.Sdk/`](https://github.com/microsoft/mxc/tree/v1.3.0/sdk/dotnet/Microsoft.Mxc.Sdk) | .NET SDK |
 
 ## パッケージ
 

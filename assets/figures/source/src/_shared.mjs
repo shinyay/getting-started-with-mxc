@@ -1,4 +1,6 @@
 // Helpers shared by the figure definitions. Files whose names start with "_" are helpers, not definitions.
-// Every fact in these figures was checked against MXC v1.3.0 and its documentation on this date.
+// Every fact in these figures was checked against MXC v1.3.0 and its documentation on these dates.
 export const checked = "2026-12-21";
+export const checkedArchitecture = "2026-12-22";
 export const footer = (t, ...sources) => ({ sources: sources.map(source => t(source)), asOf: checked });
+export const footerAt = (asOf, t, ...sources) => ({ sources: sources.map(source => t(source)), asOf });

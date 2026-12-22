@@ -94,7 +94,21 @@ This guide covers **MXC v1.3.0**, released on 2026-12-19. Every statement of fac
 | [`docs/development/architecture/designs/`](https://github.com/microsoft/mxc/tree/v1.3.0/docs/development/architecture/designs) | Design proposals 1462, 1591, 1615, 1634, 1763, 1821, 1874 and 1900 |
 | [`docs/development/plans/`](https://github.com/microsoft/mxc/tree/v1.3.0/docs/development/plans) | Plans: NVX, Nanvix, backend support probe API, SDK V2 error codes, Bubblewrap |
 | [`docs/development/guides/diagnostics.md`](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/diagnostics.md) | Diagnostic output and `--debug` |
+| [`docs/development/guides/process-container-adding-os-features.md`](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/process-container-adding-os-features.md) | Adding an OS feature to ProcessContainer, and the rule against fallbacks |
 | [`docs/development/build-and-test/`](https://github.com/microsoft/mxc/tree/v1.3.0/docs/development/build-and-test) | Building, testing, fuzzing and CI validation |
+
+### Source code
+
+The architecture documents link to the lines of code that implement what they describe. These folders contain them:
+
+| Source | What it covers |
+|---|---|
+| [`src/Cargo.toml`](https://github.com/microsoft/mxc/blob/v1.3.0/src/Cargo.toml) | The Rust workspace and its members |
+| [`src/mxc-sdk/`](https://github.com/microsoft/mxc/tree/v1.3.0/src/mxc-sdk) | The Rust SDK crate: request parsing and contracts (`src/core/mxc_common`, `src/core/mxc_contract`), the engine (`src/core/mxc_engine`) and the backends (`src/backends/`) |
+| [`src/ffi/mxc_ffi/`](https://github.com/microsoft/mxc/tree/v1.3.0/src/ffi/mxc_ffi) | The C ABI that the Node and .NET SDKs load |
+| [`src/tools/`](https://github.com/microsoft/mxc/tree/v1.3.0/src/tools) | The executors `wxc-exec`, `lxc-exec` and `mxc-exec-mac`, and helper tools such as the WSLc gateway and the schema generator |
+| [`sdk/node/src/`](https://github.com/microsoft/mxc/tree/v1.3.0/sdk/node/src) | The Node SDK |
+| [`sdk/dotnet/Microsoft.Mxc.Sdk/`](https://github.com/microsoft/mxc/tree/v1.3.0/sdk/dotnet/Microsoft.Mxc.Sdk) | The .NET SDK |
 
 ## Packages
 

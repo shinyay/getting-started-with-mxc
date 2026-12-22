@@ -14,7 +14,7 @@ The guide is published in stages. Items without a link are planned and will be a
 |---|---|---|---|
 | L100 Basics | Explain what MXC is and when to use it, set it up, and run a contained command with an executor, with GitHub Copilot or with an SDK | [01 What is MXC](01-what-is-mxc.md), [02 Core concepts](02-core-concepts.md), [03 Choosing a containment type](03-choosing-containment.md), [04 Comparison](04-comparison.md), [05 Setup](05-setup.md) | L100-01, L100-02, L100-03 |
 | L200 Practitioner | Write filesystem, network and UI policies, choose how to run a workload, and check a host before you run anything | 09 Policy cookbook, 10 Troubleshooting | L200-01 to L200-05 |
-| L300 Advanced | Find the least privilege a workload needs with Learning Mode, keep a container's state between calls, use WSLc and the Linux backends, and test one policy on every OS | 08 Security model, Architecture 01 to 13 | L300-01 to L300-05 |
+| L300 Advanced | Find the least privilege a workload needs with Learning Mode, keep a container's state between calls, use WSLc and the Linux backends, and test one policy on every OS | 08 Security model, [Architecture 01 to 13](architecture/01-overview-and-layers.md) | L300-01 to L300-05 |
 | L400 Expert | Contain the tools of AI agents and MCP servers, keep credentials out of the sandbox, use the development contract and experimental backends, manage MXC in an organization, and work with the source code | 06 GitHub Copilot and MXC, 07 Enterprise governance, 13 Releases and migration, 14 Roadmap and future | L400-01 to L400-08 |
 
 What you need before each level:
@@ -103,10 +103,10 @@ The [README](../../README.md#%EF%B8%8F-learning-paths) has a short version of th
 | A GitHub Copilot user | [01 What is MXC](01-what-is-mxc.md) → 06 GitHub Copilot and MXC → L100-02 | 08 Security model | 09 Policy cookbook |
 | An app developer | [02 Core concepts](02-core-concepts.md) → [05 Setup](05-setup.md) → L100-03 | L200-01, L200-02, L200-04, L200-05 | [03 Choosing a containment type](03-choosing-containment.md), 09 Policy cookbook |
 | An AI agent developer | L100-03 → L200-04 | L300-02, L300-03 | L400-01, L400-02, L400-03 |
-| A security engineer | 08 Security model → L200-02, L200-03 | L300-01 | L400-03, Architecture 03 Policy model |
+| A security engineer | 08 Security model → L200-02, L200-03 | L300-01 | L400-03, [Architecture 03 Policy model](architecture/03-policy-model.md) |
 | A platform or CI engineer | [03 Choosing a containment type](03-choosing-containment.md) → [05 Setup](05-setup.md) → L300-04 | L300-05 | L400-06 |
 | An IT administrator | [01 What is MXC](01-what-is-mxc.md) → 07 Enterprise governance → L400-05 | 08 Security model | 14 Roadmap and future |
-| An expert or contributor | Architecture 01 to 13 | L400-04, L400-06 | L400-07, L400-08 |
+| An expert or contributor | [Architecture 01 to 13](architecture/01-overview-and-layers.md) | L400-04, L400-06 | L400-07, L400-08 |
 
 ### New to MXC
 
@@ -138,7 +138,7 @@ Enterprise governance covers Intune, Copilot managed settings and a staged rollo
 
 ### An expert or contributor
 
-The architecture documents follow a request from JSON to a backend and describe each backend in detail. L400-04 uses the development contract and experimental features, L400-06 traces the internals in the source code, and L400-07 and L400-08 try the experimental backends where the host supports them.
+The [architecture documents](architecture/01-overview-and-layers.md) follow a request from JSON to a backend and describe each backend in detail. L400-04 uses the development contract and experimental features, L400-06 traces the internals in the source code, and L400-07 and L400-08 try the experimental backends where the host supports them.
 
 ## Which labs run where
 

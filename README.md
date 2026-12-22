@@ -88,13 +88,13 @@ Choose the path that matches your role. [Learning paths](docs/en/00-learning-pat
 
 | Document | What it covers |
 |---|---|
-| 01 Overview and layers | The crates, executors and SDKs, and how a request flows through them |
-| 02 Contracts and schemas | The request JSON and how contracts are versioned |
-| 03 Policy model | Filesystem, network and UI policy, and how each backend enforces it |
-| 04 ProcessContainer | Windows process isolation with BaseContainer |
-| 05 IsolationSession | Running workloads in Windows isolation sessions |
-| 06 WSLc | Linux containers on Windows through WSL |
-| 07 Linux backends | Bubblewrap and LXC |
+| [01 Overview and layers](docs/en/architecture/01-overview-and-layers.md) | The crates, executors and SDKs, and how a request flows through them |
+| [02 Contracts and schemas](docs/en/architecture/02-contracts-and-schemas.md) | The request JSON and how contracts are versioned |
+| [03 Policy model](docs/en/architecture/03-policy-model.md) | Filesystem, network and UI policy, and how each backend enforces it |
+| [04 ProcessContainer](docs/en/architecture/04-processcontainer.md) | Windows process isolation with BaseContainer |
+| [05 IsolationSession](docs/en/architecture/05-isolationsession.md) | Running workloads in Windows isolation sessions |
+| [06 WSLc](docs/en/architecture/06-wslc.md) | Linux containers on Windows through WSL |
+| [07 Linux backends](docs/en/architecture/07-linux-backends.md) | Bubblewrap and LXC |
 | 08 macOS backend | Seatbelt |
 | 09 Experimental backends | MicroVM (NVX), Windows Sandbox, Hyperlight, Windows 365 for Agents and Nanvix |
 | 10 Lifecycle and I/O | Provisioning, running and stopping containers, and capturing, streaming and PTY output |

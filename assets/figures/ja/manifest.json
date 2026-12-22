@@ -762,6 +762,762 @@
         "warnings": 0,
         "r05": 0
       }
+    },
+    {
+      "id": "A01",
+      "slug": "clients-and-engine",
+      "file": "clients-and-engine.svg",
+      "title": "4 種類のクライアントは、入り口が違っても同じエンジンに届く",
+      "desc": "4 種類のクライアントが、左から中央の 1 つの箱へ集まる図。左には入口を 4 つ積んである。いちばん上の Rust SDK（mxc-sdk クレート）はプロセス内で動き、run、spawn、spawn_with_pty がエンジンを直接呼ぶ。Node SDK（@microsoft/mxc-sdk）は mxc_ffi を読み込み、対応状況の確認と ProcessContainer の PTY では同梱の実行ツールも起動する。.NET SDK（Microsoft.Mxc.Sdk）も mxc_ffi を読み込む。型付きの V1 は experimental に 0 を渡し、V1.Dev は呼び出し側の指定を渡す。いちばん下の実行ツール（wxc-exec、lxc-exec、mxc-exec-mac）は、JSON ファイルを読み、--experimental や --operation を受け取る別のプログラム。4 本の矢印が集まる中央の強調した箱は、1 つのパーサーと 1 つのエンジンで、mxc-sdk の中の mxc_common と mxc_engine にあたる。中の流れは probe_version、版ごとのパーサー、アダプター、CommonRequestIR、ExecutionRequest の順。resolve_runner は、実験的なバックエンドの許可を確かめてから、ホストのバックエンドを選ぶ。中央から右へ出る矢印の先はバックエンドのランナーで、Windows は ProcessContainer、IsolationSession、WSLc、Linux は Bubblewrap と LXC、macOS は Seatbelt。実験的なバックエンドは許可したときだけ使われる。その下の注は、リクエストは自分を許可できないこと。mxc_ffi は experimental と dry-run を、リクエストの JSON とは別の引数で受け取る。",
+      "archetype": "fanIn",
+      "anchor": "dark-hub",
+      "profile": "document",
+      "lang": "ja",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "ff62d6241f542e6a97973d617f5c3527ae68bec786a095bdabda11b43186ff09",
+      "densitySvgSha256": "ff62d6241f542e6a97973d617f5c3527ae68bec786a095bdabda11b43186ff09",
+      "bytes": 82283,
+      "fontsEmbedded": true,
+      "fontBytes": 48348,
+      "faces": [
+        {
+          "family": "ja",
+          "weight": 400,
+          "opsz": null,
+          "characters": 98,
+          "bytes": 17860
+        },
+        {
+          "family": "ja",
+          "weight": 700,
+          "opsz": null,
+          "characters": 53,
+          "bytes": 9248
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 37,
+          "bytes": 5532
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 48,
+          "bytes": 6512
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 18,
+          "bytes": 3468
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 24,
+          "characters": 27,
+          "bytes": 4452
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 2,
+          "bytes": 1276
+        }
+      ],
+      "texts": 45,
+      "counts": {
+        "texts": 45,
+        "icons": 7,
+        "lines": 5,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "clients-and-engine.png",
+      "render": {
+        "svgSha256": "ff62d6241f542e6a97973d617f5c3527ae68bec786a095bdabda11b43186ff09",
+        "pngSha256": "5ba9e61c7283c55be30df6869d4acf452549e2bbcfa18a85e72cf11ff3cbef0b",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.2023,
+          "chars": 1022,
+          "texts": 45,
+          "elements": 81
+        },
+        "widthDelta": 0.00007,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "A02",
+      "slug": "request-checks",
+      "file": "request-checks.svg",
+      "title": "リクエストがどこで止まるかで、返るエラーが決まる",
+      "desc": "リクエストの JSON がプロセスとして動くまでの 5 つの確認を、左から右へ並べた図。各段の下に、そこで止まったときに返るエラーのコードと終了コードを書いた。1 は版を読む段で、probe_version は version だけを読み、version がない、または登録されていなければ malformed_request（終了コード 1）。2 は版どおりに解析する段で、版ごとの閉じた型で解析し、1.0.0 の services のような未知のフィールドは malformed_request（1）。3 は正規化の段で、CommonRequestIR を ExecutionRequest にする。ワンショットのリクエストに phase があると malformed_request（1）。4 はバックエンドを選ぶ段で、resolve_runner が containment を解決する。実験的なバックエンドを許可なしで使うと backend_unavailable（-1）、ビルドに含まれないものやほかの OS のものは unsupported_containment（1）。5 はこのホストで強制する段で、ランナーがサンドボックスを作る。ホストが強制できなければ backend_unavailable（-1）、実行中に失敗すれば backend_error（-1）。通れば封じ込めたプロセスが動き、終了コードはワークロードのものになる。下の赤い帯は、スキーマに合っていても強制できるとは限らないこと。この PC では、1.1.0-alpha で processContainer.services を指定したリクエストが 1〜4 を通り、5 で backend_unavailable になった。PSEC 1.3 がないためで、2026-12-22 に確かめた。",
+      "archetype": "pipeline",
+      "anchor": "none",
+      "profile": "document",
+      "lang": "ja",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "a573b21b30be3f16f57ced91ebe12b2b56d1b209dfe61f10ff2a134fbe12946d",
+      "densitySvgSha256": "a573b21b30be3f16f57ced91ebe12b2b56d1b209dfe61f10ff2a134fbe12946d",
+      "bytes": 76225,
+      "fontsEmbedded": true,
+      "fontBytes": 43116,
+      "faces": [
+        {
+          "family": "ja",
+          "weight": 400,
+          "opsz": null,
+          "characters": 112,
+          "bytes": 19824
+        },
+        {
+          "family": "ja",
+          "weight": 700,
+          "opsz": null,
+          "characters": 54,
+          "bytes": 11004
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 38,
+          "bytes": 5464
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 38,
+          "bytes": 5132
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 5,
+          "bytes": 1692
+        }
+      ],
+      "texts": 54,
+      "counts": {
+        "texts": 54,
+        "icons": 9,
+        "lines": 4,
+        "data": 0
+      },
+      "anchors": 0,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "request-checks.png",
+      "render": {
+        "svgSha256": "a573b21b30be3f16f57ced91ebe12b2b56d1b209dfe61f10ff2a134fbe12946d",
+        "pngSha256": "f373623255dbec995c8d7602aa07e709abaf5a839569c171f2f1aaea6ef4b1aa",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.1989,
+          "chars": 906,
+          "texts": 54,
+          "elements": 96
+        },
+        "widthDelta": 0.00151,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "A03",
+      "slug": "policy-rules",
+      "file": "policy-rules.svg",
+      "title": "ポリシーは拒否から始まるが、何を強制するかはバックエンドが決める",
+      "desc": "ポリシーを読むための 6 つの決まりを、3 列 2 段のカードに並べた図。各カードは、アイコン、見出し、決まりの説明と、このガイドが ProcessContainer で確かめた結果でできている。1 省略は強制の証拠ではない：既定は拒否を求めるが、何を強制するかはバックエンドが決める。IsolationSession は ui を省くと UI を制限しない。2 パスは最初に確かめる：ProcessContainer は完全修飾のパスを求め、Bubblewrap と LXC は .. を拒否する。readwritePaths に \"work\" を書くと policy_validation（終了コード 1）になった。3 重なりはバックエンドで違う：Bubblewrap、LXC、WSLc、Seatbelt は、同じものの別名を最も厳しい指定にそろえる。同じフォルダーを ro と rw の両方に入れると、ProcessContainer では読み取り専用になった。4 3 つの向きはどれも既定で拒否：egress、ingress、hostLoopback は省くと deny で、規則は CIDR とポートで書き、deny が勝つ。1.1.1.1:443 だけを許可すると HTTP 301 が返り、同じ規則を deny にも書くと接続できなかった。5 プロキシは協力に頼る：プロキシを使わないプログラムは、バックエンドの強制だけが止める。WSLc のほかでは、プロキシをループバックに置く。6 env は既定を置き換える：既定に重ねるには inheritDefaultEnv: true にし、IsolationSession ではこれが必須。SYSTEMROOT と LOCALAPPDATA がない env は policy_validation（1）になった。下の赤い帯は、文書と違った結果。ProcessContainer では、存在しない cwd も相対の cwd も失敗せず、C:\\WINDOWS\\System32 で始まった（2026-12-22）。契約では失敗する。",
+      "archetype": "cards",
+      "anchor": "none",
+      "profile": "document",
+      "lang": "ja",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "a9de8e60e943f8e68f90a040f2b42bd800d7650258b8dc67ba56c67cbef2e6f4",
+      "densitySvgSha256": "a9de8e60e943f8e68f90a040f2b42bd800d7650258b8dc67ba56c67cbef2e6f4",
+      "bytes": 92040,
+      "fontsEmbedded": true,
+      "fontBytes": 55080,
+      "faces": [
+        {
+          "family": "ja",
+          "weight": 400,
+          "opsz": null,
+          "characters": 126,
+          "bytes": 22272
+        },
+        {
+          "family": "ja",
+          "weight": 700,
+          "opsz": null,
+          "characters": 69,
+          "bytes": 13576
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 40,
+          "bytes": 5816
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 52,
+          "bytes": 7344
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 13,
+          "bytes": 2780
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 4,
+          "bytes": 1584
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 24,
+          "characters": 5,
+          "bytes": 1708
+        }
+      ],
+      "texts": 35,
+      "counts": {
+        "texts": 35,
+        "icons": 11,
+        "lines": 0,
+        "data": 0
+      },
+      "anchors": 0,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "policy-rules.png",
+      "render": {
+        "svgSha256": "a9de8e60e943f8e68f90a040f2b42bd800d7650258b8dc67ba56c67cbef2e6f4",
+        "pngSha256": "8b0416a7ab5a34c8f80e8f44ff963fbb0e345a97c42d56a3811e62bb084914c2",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.1876,
+          "chars": 988,
+          "texts": 35,
+          "elements": 81
+        },
+        "widthDelta": 0.00006,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "A04",
+      "slug": "processcontainer-launch",
+      "file": "processcontainer-launch.svg",
+      "title": "ProcessContainer は、PSEC の環境を付けて Windows のプロセスを作る",
+      "desc": "ProcessContainer のリクエストがプロセスになるまでの 7 つの手順を、担い手ごとのレーンに置いた図。レーンは上から、MXC のランナー（wxc-exec か SDK の中）、processmodel.dll（PSEC の関数）、Windows（プロセスを作って動かす）。矢印が番号の順に丸をつなぐ。（1）ランナーが強制できるか確かめる。（2）processmodel.dll が PSEC の版を確かめる。（3）ランナーが FlatBuffer を組み立てる。（4）processmodel.dll がセキュリティ環境を作る。（5）Windows がプロセスを停止した状態で作る。（6）ランナーがプロセスをジョブに入れる。（7）Windows が再開してプロセスを動かす。下の赤い帯は、ジョブに入れられなければ止めること。プロセスは停止した状態で作り、kill-on-close のジョブに入れてから再開する。ジョブに入れられなければ、プロセスを終了して起動を拒否する。いちばん下の強調した帯は、代わりの手段がないこと。v1.1.0 から、PSEC が強制できない要求はコンテナーを作る前に拒否し、AppContainer や DACL の変更には切り替えない。",
+      "archetype": "lanes",
+      "anchor": "dark-band",
+      "profile": "document",
+      "lang": "ja",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "60e73d24cb35b247fcf00b3073a9a695dad1d8ea03b5d92c83b22206badcaafc",
+      "densitySvgSha256": "60e73d24cb35b247fcf00b3073a9a695dad1d8ea03b5d92c83b22206badcaafc",
+      "bytes": 75466,
+      "fontsEmbedded": true,
+      "fontBytes": 44016,
+      "faces": [
+        {
+          "family": "ja",
+          "weight": 400,
+          "opsz": null,
+          "characters": 86,
+          "bytes": 16124
+        },
+        {
+          "family": "ja",
+          "weight": 700,
+          "opsz": null,
+          "characters": 36,
+          "bytes": 7520
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 40,
+          "bytes": 5752
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 25,
+          "bytes": 3876
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 15,
+          "bytes": 2684
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 7,
+          "bytes": 1896
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 18,
+          "bytes": 3008
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 17,
+          "bytes": 3156
+        }
+      ],
+      "texts": 40,
+      "counts": {
+        "texts": 40,
+        "icons": 5,
+        "lines": 9,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "processcontainer-launch.png",
+      "render": {
+        "svgSha256": "60e73d24cb35b247fcf00b3073a9a695dad1d8ea03b5d92c83b22206badcaafc",
+        "pngSha256": "f05dadbc65dade56288bda7ea4c05bd4f013eb5ddf47a876e6b13ad3d87f3b19",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.2368,
+          "chars": 666,
+          "texts": 40,
+          "elements": 89
+        },
+        "widthDelta": 0.00151,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "A05",
+      "slug": "isolationsession-lifecycle",
+      "file": "isolationsession-lifecycle.svg",
+      "title": "IsolationSession は、サンドボックスごとに専用のアカウントとセッションを作る",
+      "desc": "IsolationSession のライフサイクルの 5 つのフェーズを行にし、Windows のアカウント、OS のセッション、この PC での結果を列にした表の図。provision：アカウントを作り、名前は OS が決める。セッションはまだない。この PC では 11 秒かかり、アカウントは M2-H2 だった。start：アカウントは変わらず、そのアカウントでセッションが始まる。42 秒。exec：1 つのプロセスを動かし、セッションは動いていて stdout を流す。15 秒で、whoami は m2-h2 と表示した。stop：アカウントは残り、セッションは止まる。22 秒。deprovision：アカウントはプロファイルごと消え、ID は stale_id になる。セッションがまだ動いていれば終わる。12 秒かかり、M2-H2 は消えていた。下の赤い帯は作れない場所。Session 0 では provision が通り、start が 0x80040233 で失敗するので、アカウントを deprovision する。サインインなしで動くスケジュールタスクは ActivateInstance が 0x80070005 で失敗する。これは文書によるもので、このガイドでは実行していない。",
+      "archetype": "rows",
+      "anchor": "dark-band",
+      "profile": "document",
+      "lang": "ja",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "02de7d828c4e772f7c30d0e981993a3d3a0ed559c65de29f91304b4dd65459d3",
+      "densitySvgSha256": "02de7d828c4e772f7c30d0e981993a3d3a0ed559c65de29f91304b4dd65459d3",
+      "bytes": 74220,
+      "fontsEmbedded": true,
+      "fontBytes": 44108,
+      "faces": [
+        {
+          "family": "ja",
+          "weight": 400,
+          "opsz": null,
+          "characters": 93,
+          "bytes": 16652
+        },
+        {
+          "family": "ja",
+          "weight": 700,
+          "opsz": null,
+          "characters": 36,
+          "bytes": 7144
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 34,
+          "bytes": 5004
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 36,
+          "bytes": 5080
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 12,
+          "bytes": 2388
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 12,
+          "bytes": 2532
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 24,
+          "characters": 13,
+          "bytes": 2768
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 11,
+          "bytes": 2540
+        }
+      ],
+      "texts": 31,
+      "counts": {
+        "texts": 31,
+        "icons": 6,
+        "lines": 0,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "isolationsession-lifecycle.png",
+      "render": {
+        "svgSha256": "02de7d828c4e772f7c30d0e981993a3d3a0ed559c65de29f91304b4dd65459d3",
+        "pngSha256": "864adf5234bd054cf598d8b320bbc82d86b8c8eef8681632133c240877c19a24",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.2541,
+          "chars": 712,
+          "texts": 31,
+          "elements": 77
+        },
+        "widthDelta": 0.00032,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "A06",
+      "slug": "wslc-proxy",
+      "file": "wslc-proxy.svg",
+      "title": "プロキシのモードでは、ワークロードの出口はゲートウェイだけになる",
+      "desc": "WSLc の組み込みプロキシを、左のワークロード、中央のゲートウェイ、右の外向きのネットワークの 3 つで示した図。左のワークロードのコンテナーは、内部ネットワーク 10.231.1.0/24 だけにつながる。外への経路がなく、NET_RAW を外してあり、HTTP_PROXY と HTTPS_PROXY は 10.231.1.254:3128、読み取り専用の resolv.conf はゲートウェイを指す。hostLoopback が allow なら、host.wslc.internal（10.231.1.3）でゲートウェイ経由で Windows の 127.0.0.1 に届く。左から中央へ「CONNECT で頼む」の矢印。中央の強調した箱はゲートウェイのコンテナーで、10.231.1.254:3128 のプロキシと DNS。IPv4 の CIDR とポートで TCP を絞り、deny が allow に勝ち、ループバック、リンクローカル、マルチキャスト、10.231.0.0/16 は常に拒否する。中央から右へ「許可した先だけ」の矢印。右の外向きのネットワークは 10.231.0.0/24 で、NAT でインターネットにつながる。ここにつながるのはゲートウェイだけで、DNS は何かを許可したときだけ転送し、送信の規則の外にある。この PC では curl が、許可した先で 200、拒否した先で 000 を返した。下の赤い帯は、プロキシを通らないものは届かないこと。この PC では、許可したアドレスへの nc も止まり、BusyBox の wget は HTTP 400 を受け取った（2026-12-22）。DNS の問い合わせからデータが漏れうることは既知の問題。",
+      "archetype": "split",
+      "anchor": "dark-hub",
+      "profile": "document",
+      "lang": "ja",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "25463fc59269abda2792e3f219956aa4586af970e7f68b24c900214eafb58c64",
+      "densitySvgSha256": "25463fc59269abda2792e3f219956aa4586af970e7f68b24c900214eafb58c64",
+      "bytes": 77672,
+      "fontsEmbedded": true,
+      "fontBytes": 46720,
+      "faces": [
+        {
+          "family": "ja",
+          "weight": 400,
+          "opsz": null,
+          "characters": 120,
+          "bytes": 20680
+        },
+        {
+          "family": "ja",
+          "weight": 700,
+          "opsz": null,
+          "characters": 48,
+          "bytes": 9128
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 37,
+          "bytes": 5532
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 54,
+          "bytes": 7744
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 10,
+          "bytes": 1960
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 18,
+          "characters": 6,
+          "bytes": 1676
+        }
+      ],
+      "texts": 45,
+      "counts": {
+        "texts": 45,
+        "icons": 4,
+        "lines": 2,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "wslc-proxy.png",
+      "render": {
+        "svgSha256": "25463fc59269abda2792e3f219956aa4586af970e7f68b24c900214eafb58c64",
+        "pngSha256": "fed446d4b42387f2a30b686e74239fabace3551008f3f4efca0082ca52ba4986",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.2877,
+          "chars": 911,
+          "texts": 45,
+          "elements": 69
+        },
+        "widthDelta": 0.00008,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "A07",
+      "slug": "bubblewrap-network-modes",
+      "file": "bubblewrap-network-modes.svg",
+      "title": "Bubblewrap はホストのネットワークを共有せず、中に作るものをモードで決める",
+      "desc": "Bubblewrap の 3 つのネットワークモードを列に並べ、同じ問いに答える行で比べた表の図。どのモードも専用のネットワーク名前空間を使い、ホストのネットワークは共有しない。列は、隔離、プロキシだけ、ファイアウォールで強制。選ばれる条件：隔離は egress がないか規則のない deny で、プロキシもないとき。プロキシだけは、実行時のプロキシと規則のない egress の deny があるとき。ファイアウォールで強制は、allow か deny の規則があるか、egress が allow のとき。MXC が作るもの：隔離はループバックだけで、ほかのインターフェイスはない。プロキシだけは tap0 の slirp4netns と、プロキシだけを開ける既定 DROP のチェーン。ファイアウォールで強制は slirp4netns と、ポリシーから作る外向きと内向きのチェーン。ホストに要るもの：隔離は bwrap 0.5.0 以上、ほかの 2 つは bwrap、slirp4netns、iptables、unshare、nsenter。この PC での結果：隔離では lo だけがあり、1.1.1.1 への curl は失敗した（終了コード 7）。プロキシだけは、ホストのループバックにプロキシが要るため実行していない。ファイアウォールで強制では、1.1.1.1:443 は許可されて 301 を返し、8.8.8.8 は時間切れになった（終了コード 28）。下の赤い帯は、どのモードでも拒否されるもの。ingress.default と ingress.hostLoopback の allow と、egress の allow や規則と組み合わせたプロキシ。",
+      "archetype": "columns",
+      "anchor": "dark-band",
+      "profile": "document",
+      "lang": "ja",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "9da7a0fa693017ab943e7f6e002fc8f719ebd67d8dbed572c49b2bafddc5ffae",
+      "densitySvgSha256": "9da7a0fa693017ab943e7f6e002fc8f719ebd67d8dbed572c49b2bafddc5ffae",
+      "bytes": 73770,
+      "fontsEmbedded": true,
+      "fontBytes": 44556,
+      "faces": [
+        {
+          "family": "ja",
+          "weight": 400,
+          "opsz": null,
+          "characters": 91,
+          "bytes": 15900
+        },
+        {
+          "family": "ja",
+          "weight": 700,
+          "opsz": null,
+          "characters": 55,
+          "bytes": 11168
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 37,
+          "bytes": 5496
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 36,
+          "bytes": 5420
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 14,
+          "bytes": 2828
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 5,
+          "bytes": 1644
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 10,
+          "bytes": 2100
+        }
+      ],
+      "texts": 38,
+      "counts": {
+        "texts": 38,
+        "icons": 4,
+        "lines": 0,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "bubblewrap-network-modes.png",
+      "render": {
+        "svgSha256": "9da7a0fa693017ab943e7f6e002fc8f719ebd67d8dbed572c49b2bafddc5ffae",
+        "pngSha256": "0a8121553170f5cc46a2849c7d7ec97aec297eca892cc4ab8ba4662f0b7d716f",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.226,
+          "chars": 871,
+          "texts": 38,
+          "elements": 73
+        },
+        "widthDelta": 0.00008,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
     }
   ]
 }

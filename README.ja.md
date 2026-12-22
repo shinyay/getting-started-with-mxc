@@ -88,13 +88,13 @@ MXC は、2026-10-07 の [v1.0.0](https://github.com/microsoft/mxc/releases/tag/
 
 | 文書 | 内容 |
 |---|---|
-| 01 全体像とレイヤー | crate、実行ツール、SDK の構成と、リクエストがそれらを通る流れ |
-| 02 契約とスキーマ | リクエストの JSON と、契約のバージョン管理 |
-| 03 ポリシーモデル | ファイルシステム、ネットワーク、UI のポリシーと、各バックエンドでの適用のしかた |
-| 04 ProcessContainer | BaseContainer による Windows のプロセスの分離 |
-| 05 IsolationSession | Windows の分離セッション（isolation session）でワークロードを実行する仕組み |
-| 06 WSLc | WSL を使って Windows 上で動かす Linux のコンテナー |
-| 07 Linux のバックエンド | Bubblewrap と LXC |
+| [01 全体像とレイヤー](docs/ja/architecture/01-overview-and-layers.md) | crate、実行ツール、SDK の構成と、リクエストがそれらを通る流れ |
+| [02 契約とスキーマ](docs/ja/architecture/02-contracts-and-schemas.md) | リクエストの JSON と、契約のバージョン管理 |
+| [03 ポリシーモデル](docs/ja/architecture/03-policy-model.md) | ファイルシステム、ネットワーク、UI のポリシーと、各バックエンドでの適用のしかた |
+| [04 ProcessContainer](docs/ja/architecture/04-processcontainer.md) | BaseContainer による Windows のプロセスの分離 |
+| [05 IsolationSession](docs/ja/architecture/05-isolationsession.md) | Windows の分離セッション（isolation session）でワークロードを実行する仕組み |
+| [06 WSLc](docs/ja/architecture/06-wslc.md) | WSL を使って Windows 上で動かす Linux のコンテナー |
+| [07 Linux のバックエンド](docs/ja/architecture/07-linux-backends.md) | Bubblewrap と LXC |
 | 08 macOS のバックエンド | Seatbelt |
 | 09 実験的なバックエンド | MicroVM（NVX）、Windows Sandbox、Hyperlight、Windows 365 for Agents、Nanvix |
 | 10 ライフサイクルと入出力 | コンテナーのプロビジョニング、実行、停止と、出力のキャプチャ、ストリーミング、PTY |
