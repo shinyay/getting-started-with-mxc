@@ -1,0 +1,57 @@
+# 図のソース
+
+[English](README.md) | 日本語
+
+このガイドの文書にある図は、このフォルダーから作ります。図は英語と日本語の両方があり、文書で使う SVG ファイルと、ほかの用途に使う 2 倍の大きさの PNG ファイルがあります。
+
+## 図
+
+| ID | 名前 | 使っている文書 |
+|---|---|---|
+| F00 | learning-paths | [00 学習パス](../../../docs/ja/00-learning-paths.md) |
+| F01 | what-mxc-changes | [01 MXC とは](../../../docs/ja/01-what-is-mxc.md) |
+| F02 | four-layers | [02 基本概念](../../../docs/ja/02-core-concepts.md) |
+| F03 | backend-controls | [03 封じ込め方式の選び方](../../../docs/ja/03-choosing-containment.md) |
+| F04 | isolation-comparison | [04 比較](../../../docs/ja/04-comparison.md) |
+| F05 | setup-steps | [05 環境の準備](../../../docs/ja/05-setup.md) |
+
+## ファイル
+
+| パス | 内容 |
+|---|---|
+| `figures.config.json` | 言語、document のプロファイル、色のカテゴリ（Windows と Linux）、禁止語、フォントの埋め込み |
+| `storyboard.json` | 図ごとのメッセージ、型、錨（目を引く要素）、予定した密度 |
+| `registry.json` | 状況のバッジを付ける機能の一覧。これらの図はバッジを使わないので空 |
+| `src/*.mjs` | 図ごとのファイル。両方の言語の文言と、脚注の出典を書く。`_shared.mjs` には、共通の部品と、事実を確かめた日付がある |
+| `out/` | 生成物。git では無視する |
+| `../en/`、`../ja/` | 公開する図。SVG と PNG のファイル、各図の題と詳しい説明を持つ `manifest.json`、`licenses/` |
+
+## 図を変える
+
+図は、`github-brand-svg-figures` という Agent Skill で作っています。この Skill は文字を配置し、文字がはみ出すとビルドを止め、SVG にフォントを埋め込み、PNG を描きます。下のコマンドの `<SKILL>` は、その Skill のフォルダーです。
+
+1. `src/<NN>-<名前>.mjs` を、両方の言語で編集します。事実は、図を使っている文書と食い違わないようにし、脚注の出典と状況の日付を残します。事実を確かめ直したら、`src/_shared.mjs` の日付も更新します。
+2. 図をビルドして描き、`out/en/` と `out/ja/` の PNG ファイルをすべて見ます。
+
+   ```text
+   node <SKILL>/scripts/figures.mjs build --dir assets/figures/source
+   node <SKILL>/scripts/figures.mjs render --dir assets/figures/source
+   node <SKILL>/scripts/figures.mjs sheet --dir assets/figures/source
+   node <SKILL>/scripts/figures.mjs export-text --dir assets/figures/source
+   ```
+
+3. 図を公開します。
+
+   ```text
+   node scripts/publish-figures.mjs
+   ```
+
+   スクリプトは、図を `assets/figures/en/` と `assets/figures/ja/` にコピーし、図を使っている文書の `<!-- figure:F01 -->` から `<!-- /figure:F01 -->` までにある、画像と詳しい説明を更新します。
+
+文書に図を置くには、`<!-- figure:F01 -->` のようなマーカーを、両方の言語で 1 行に置いてから、手順 3 を実行します。書き込まれた部分は手で編集しないでください。マニフェストと違うと、`npm run check:figures` が失敗します。
+
+Skill がなくても、文書を変えてチェックを実行することはできますが、図は作り直せません。pull request で、どの図をなぜ変える必要があるかを書いてください。
+
+## ライセンス
+
+SVG ファイルには、Mona Sans のフォントのサブセットと、日本語の図では Noto Sans JP のサブセット（どちらも SIL Open Font License 1.1）、Octicons のアイコン（MIT License）が埋め込まれています。ライセンスの全文は、`assets/figures/en/licenses/` と `assets/figures/ja/licenses/` にあります。

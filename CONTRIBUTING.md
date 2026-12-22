@@ -82,6 +82,10 @@ Follow these rules:
 - Keep loanwords that are established in Japanese, such as サンドボックス, ポリシー and ボトルネック, in katakana, and keep terms usually written in Latin script, such as API and PR, as they are. Do not replace them with native Japanese words.
 - Translate for meaning, not word by word.
 
+## Figures
+
+The figures in the docs are built from [assets/figures/source](assets/figures/source/README.md), which explains how to change one. To place a figure, put a marker such as `<!-- figure:F01 -->` on its own line in both languages and run `node scripts/publish-figures.mjs`. The script writes the image and its long description from the figure's manifest. Do not edit that block by hand; `npm run check:figures` fails when it differs from the manifest.
+
 ## Publishing hygiene
 
 This repository is public. Do not commit:
@@ -102,7 +106,7 @@ npm run check
 ```
 
 - `npm test` runs the tests of the check scripts.
-- `npm run check` runs markdownlint, the documentation check and the request validation.
+- `npm run check` runs markdownlint, the documentation check, the request validation and the figure check.
 - The first time it runs, the documentation check makes a shallow clone of microsoft/mxc at `v1.3.0` in `.cache/` to check links. To use a clone you already have at `v1.3.0`, set `MXC_SRC_DIR` to its path. When you are offline, `node scripts/check-docs.mjs --skip-upstream` skips the checks of links into microsoft/mxc.
 
 The checks need Node.js 24 or later.

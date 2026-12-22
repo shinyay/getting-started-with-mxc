@@ -42,3 +42,6 @@ jobs:
 
       - name: Validate MXC request files
         run: npm run check:configs
+
+      - name: Check figures in the docs
+        run: npm run check:figures

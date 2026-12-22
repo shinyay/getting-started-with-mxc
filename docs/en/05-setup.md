@@ -6,6 +6,17 @@ English | [日本語](../ja/05-setup.md)
 
 This page prepares a Windows or Linux computer for the labs in this guide. You check that the host can run MXC, install an SDK or the executor programs, and confirm that MXC runs a contained command. macOS appears only in short notes, because this guide has no macOS labs.
 
+<!-- figure:F05 -->
+![Figure F05: Four steps prepare a host for the labs](../../assets/figures/en/setup-steps.svg)
+
+<details>
+<summary>Description of Figure F05</summary>
+
+Four steps from left to right that end ready for your first lab. Windows and Linux items are in small boxes headed Windows or Linux, in their category colours. Step 1, check the main prerequisites: on Windows, ProcessContainer on 24H2 needs build 26100.9278 or later, and WSLc needs WSL 3.0.5 or later; on Linux, with Bubblewrap, bwrap 0.5.0 or later and, if the policy allows traffic, slirp4netns and other tools. Step 2, install an SDK if needed: Node.js 24 or later for TypeScript, .NET 8 or later for C#, and for Rust some backends need crate features; a Linux box says that Rust also needs pkg-config and the OpenSSL headers. Step 3, get executors if needed: download the release zip, check it against the published SHA-256 and, with an SDK, use the same release; a Linux box says that lxc-exec from the zip needs chmod +x. Step 4, check that MXC runs: a Windows box shows the ProcessContainer probe, wxc-exec.exe --probe, and a Linux box lxc-exec --available-backends, which lists the available backends; neither starts a workload. Or ask the SDK, and try one allowed and one denied action. A red band at the bottom shows where ProcessContainer runs: Windows 11 at or above the minimum build, with the native process security environment (PSEC) enabled (this guide's PC: 26H2, build 26300.10191). On the GitHub-hosted windows-latest runner that we tested (image windows-2025-vs2026), on 2026-12-21, the build passed, but the SDK reported that ProcessContainer was unavailable.
+
+</details>
+<!-- /figure:F05 -->
+
 ## Two ways to use MXC
 
 You can use MXC through an SDK or through an executor ([README.md](https://github.com/microsoft/mxc/blob/v1.3.0/README.md?plain=1#L61-L79)):
@@ -66,14 +77,14 @@ wsl --version
 On the PC used for this guide, the first line of the output was `WSL version: 3.1.0.0`.
 
 > [!NOTE]
-> ProcessContainer needs the native process security environment (PSEC) of Windows 11. On a GitHub Actions `windows-latest` runner (image `windows-2025-vs2026`), the SDK reported `supported: false` with the reason `No supported Windows containment backend is available; ProcessContainer requires PSEC` (2026-12-21). You can build Windows code there, but you cannot run ProcessContainer workloads.
+> ProcessContainer requires native Windows support for the process security environment (PSEC) ([Rust API reference](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/rust/v1/api.md?plain=1#L207-L214)). If PSEC is unavailable, MXC rejects a request before it creates a container ([networking.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/process-container/networking.md?plain=1#L283-L286)). On a GitHub Actions `windows-latest` runner (Windows Server 2025, image `windows-2025-vs2026`), the Rust SDK's `platform_support()` returned `supported: false` with the reason `No supported Windows containment backend is available; ProcessContainer requires PSEC` (2026-12-21). The Rust API reference says that this availability is advisory, and we did not try to run a workload there. Use such a runner to build Windows code, and run ProcessContainer workloads on a Windows 11 PC that meets the requirements above.
 
 ### Linux
 
 Bubblewrap, the default Linux backend, uses Linux user namespaces and needs neither root privileges nor a container runtime ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L5-L10)). It needs ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L24-L47)):
 
 - Linux kernel 3.8 or later, or 5.3 or later when the caller is root, on x86-64 or AArch64
-- Bubblewrap (`bwrap`) 0.5.0 or later. Denied paths that do not exist beneath a read-only grant need 0.11.0 or later.
+- Bubblewrap (`bwrap`) 0.5.0 or later. Denied paths that do not exist beneath a read-only grant need 0.11.0 or later and unprivileged OverlayFS support.
 
 Network policies other than "deny all outbound traffic" also need `slirp4netns`, iproute2, util-linux, iptables and the `nf_conntrack` kernel module. A policy that only denies outbound traffic needs none of them ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L65-L97)). On Debian and Ubuntu:
 
@@ -318,7 +329,7 @@ supported: true
 bubblewrap (tier: -) capabilities: proxyEnforcement
 ```
 
-#### C#
+#### C# (.NET)
 
 ```bash
 dotnet new console -n CheckHost -o dotnet
@@ -493,6 +504,7 @@ Denials look different on each OS. On Windows, reading an ungranted file fails w
 | Windows build check, `wxc-exec.exe --probe`, the TypeScript and C# programs, and the requests in *What is MXC?* | Windows 11 Enterprise 26H2, build 26300.10191, x64. Node.js 24.24.0, .NET SDK 10.0.405 | Verified on 2026-12-21 |
 | The C# program with `net8.0` | The same PC, .NET SDK 9.0.321 | Verified on 2026-12-21 |
 | The Rust program on Windows | Built on GitHub Actions (`windows-latest`, image `windows-2025-vs2026`) with Rust 1.100.1, with and without the `wslc` and `isolation_session` features, and run on the PC above. The location of `wslcsdk.dll` was compared with Rust 1.93.1 | Verified on 2026-12-21 |
+| The Rust SDK's `platform_support()` on a GitHub-hosted runner | GitHub Actions `windows-latest` (Windows Server 2025, image `windows-2025-vs2026` version 20261213.340.1), Rust 1.100.1, crate `mxc-sdk` 1.3.0 | Observed on 2026-12-21: `supported: false` with the reason `No supported Windows containment backend is available; ProcessContainer requires PSEC`. We did not try to run a workload there |
 | Version checks, `lxc-exec`, the three programs and the Bubblewrap requests | Ubuntu 24.04.1 on WSL2 (kernel 6.18.64.2-microsoft-standard-WSL2, WSL 3.1.0.0), bwrap 0.9.0, slirp4netns 1.2.1. Node.js 24.13.1, .NET SDK 10.0.107, Rust 1.100.1 | Verified on 2026-12-21. `sudo` was not available, so instead of `sudo apt install pkg-config libssl-dev` we unpacked the `libssl-dev` package without installing it and passed its headers to the build through `OPENSSL_INCLUDE_DIR` and `OPENSSL_LIB_DIR` |
 | LXC | — | Not verified on this page. Lab L300-04 covers it |
 | macOS | — | Not verified |

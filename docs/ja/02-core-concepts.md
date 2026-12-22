@@ -18,6 +18,15 @@ Microsoft Learn は、MXC を組み込んだ構成を 4 つの層で説明して
 | 封じ込めのバックエンド | 環境を作り、プラットフォームとバックエンドが対応するポリシーの機能を強制する |
 
 <!-- figure:F02 -->
+![図 F02：4 つの層：ホストが決め、バックエンドが強制する](../../assets/figures/ja/four-layers.svg)
+
+<details>
+<summary>図 F02 の説明</summary>
+
+MXC を組み込んだアプリの 4 つの層を、上から下へ積んだ図。名前の欄の間の下向きの矢印は、リクエストがホストからバックエンドへ下りていくことを示す。列は役割と例。いちばん上のホストのアプリ（エージェントのランタイムも。信頼される側）はポリシーを決める層で、作業を分類し、既定値を選び、入力を渡し、出力と承認を扱う。例は GitHub Copilot やあなたのアプリで、ワークロードに権限を選ばせない。2 段目の SDK とポリシーの契約（契約には版がある）は、ワークロードをリクエストにする層で、対応状況を調べ、版のあるリクエストを作り、サンドボックスを起動する。例は @microsoft/mxc-sdk、Microsoft.Mxc.Sdk、mxc-sdk で、SDK 1.3.0 の型付き V1 API は契約 1.0.0 を使う。3 段目の MXC の実行層（エンジン）は、検証してバックエンドを選び、契約をプラットフォームの操作に変換する。主にアプリのプロセスの中で動き、Rust は直接、Node と .NET は mxc\_ffi 経由で使う。Node は一部の場面で実行ツールを起動する。いちばん下の封じ込めのバックエンド（OS のしくみ）は、環境を作ってポリシーを強制する層で、対応する範囲で強制し、形の正しいリクエストでも断ることがある。例は ProcessContainer、Bubblewrap、Seatbelt などで、強制できる範囲はバックエンドごとに違う。
+
+</details>
+<!-- /figure:F02 -->
 
 Rust の SDK は、エンジンをあなたのプロセスの中で動かします。Node と .NET の SDK は、C のライブラリ `mxc_ffi` をプロセスに読み込み、それを通して同じエンジンを呼び出します（[repository-architecture.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/repository-architecture.md?plain=1#L103-L130)）。`wxc-exec.exe` などの実行ツールは、同じエンジンで作られた別のプログラムです。npm のパッケージには実行ツールも入っていて、Node の SDK はいくつかの場面でそれを実行します。たとえば、Windows の `getPlatformSupport()` は `wxc-exec --probe` を実行します（[platform.ts](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/src/v1/platform.ts#L152-L161)）。
 
@@ -94,7 +103,7 @@ MXC のリクエスト JSON は、どれも契約の `version` を正確に宣�
 
 - **リクエストは閉じたオブジェクトです。** 知らないフィールドは拒否されます。契約のフィールドのほかに使えるのは、エディターでの検証に使う `$schema` と、`_comment` だけです（[1.0.0 のポリシー](https://github.com/microsoft/mxc/blob/v1.3.0/docs/containment-policy/1.0.0/policy.md?plain=1#L11-L16)）。
 - **正しいリクエストでも、拒否されることがあります。** スキーマの検証が確かめるのは形だけです。そのあと、選ばれたバックエンドが、このホストでポリシーを強制できるかを確かめます（[containment-policy/README.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/containment-policy/README.md?plain=1#L13-L16)）。
-- **3 つのバージョンは独立しています。** 契約のバージョン、SDK と製品のリリース、ホストの能力は、別々の問題です（[versioning.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/versioning.md?plain=1#L107-L153)）。たとえば、SDK のリリース 1.3.0 が書き出すのは、引き続き契約 `1.0.0` です。
+- **3 つのバージョンは独立しています。** 契約のバージョン、SDK と製品のリリース、ホストの能力は、別々の問題です（[versioning.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/versioning.md?plain=1#L107-L153)）。たとえば、SDK のリリース 1.3.0 でも、型付きの V1 API が使うのは契約 `1.0.0` です。
 - **型付きの SDK が契約を選びます。** V1 の SDK は内部で `1.0.0` を対象にしているので、`ContainerRequest` でバージョンを指定することはありません（[MXC のポリシーを作成して検証する](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/policy)）。
 
 ## 封じ込め：インテントとバックエンド
@@ -182,7 +191,17 @@ stateDiagram-v2
 
 ## 既定で拒否と、バックエンドが用意するもの
 
-ポリシーで許可していないものはすべて拒否されますが、プロセスの起動に必要な OS のリソースはバックエンドが用意します（[MXC のポリシーを作成して検証する](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/policy)）。次のプロセスの設定は、初めての人が戸惑いやすいところです。
+ポリシーで許可していないものはすべて拒否されますが、プロセスの起動に必要な OS のリソースはバックエンドが用意します（[MXC のポリシーを作成して検証する](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/policy)）。
+
+ワークロードが許可なしで書ける場所は、バックエンドによって違います。
+
+- **ProcessContainer**：ネイティブの PSEC は、`LOCALAPPDATA` をコンテナーのプロファイルの中のパスに置き換えることがあります（[schema.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L531-L533)）。2026-12-21 に既定の環境で確かめたところ、`LOCALAPPDATA` と `TEMP` は、実行ごとに新しいフォルダーを指していました。ワークロードはそこにファイルを書いて読み戻せましたが、一覧の表示と削除はできず、フォルダーは実行の後に残りませんでした。
+- **Bubblewrap**：サンドボックスには最小限の `/tmp` が用意されます（[bubblewrap-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L242-L262)）。同じ日に確かめたところ、`/tmp` は空の状態で始まり、`/dev/shm` にも書けました。どちらに書いたファイルも、ホストには現れませんでした。
+- **Seatbelt**：どのサンドボックスにも、ポリシーに関係なく基本の許可が入り、それによって `/dev/null`、`/dev/zero`、`/dev/random`、`/dev/urandom` の 4 つのデバイスに書き込めます（[seatbelt-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/seatbelt/seatbelt-backend.md?plain=1#L165-L182)）。設定によっては、書き込めるパスが増えます。たとえば `guiAccess`（UI を有効にする必要があり、契約 `1.1.0-alpha` で非推奨）は、`/private/tmp` と `/private/var/folders` への書き込みも許可します。ただし、その中で読み取り専用にしたパスは読み取り専用のまま、拒否したパスは拒否されたままです（[seatbelt-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/seatbelt/seatbelt-backend.md?plain=1#L374-L389)）。Mac では確かめていません。
+
+残したい結果は、読み書きを許可したパスに書いてください。
+
+次のプロセスの設定は、初めての人が戸惑いやすいところです。
 
 - **作業ディレクトリを指定しても、アクセスは許可されません。** `cwd` を設定しても、そのフォルダーにはアクセスできません。フォルダーをファイルシステムのリストに加えてください（[MXC のポリシーを作成して検証する](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/policy)）。`cwd` を省略すると、各バックエンドが使えるディレクトリを選びます。ProcessContainer は、存在する最初の読み書き可能なパス、次に最初の読み取り専用のパス、最後にシステムドライブのルートを使います（[schema.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L468-L486)）。
 - **環境変数は、決まった表に従います。** 環境を省略するとバックエンドの既定値になり、空のリストを渡すと何も渡されません。ただし、`inheritDefaultEnv` も設定した場合は別です（[schema.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L506-L521)）。ProcessContainer では、自分でリストを渡すときに `SYSTEMROOT` と `LOCALAPPDATA` が必要です。IsolationSession では、既定の環境を置き換えられません（[schema.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L523-L529)）。

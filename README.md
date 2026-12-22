@@ -47,16 +47,16 @@ The backends in the last column are not part of the stable contract `1.0.0` ([sc
 
 ## 🗺️ Learning paths
 
-Choose the path that matches your role. The full guide to the paths will be in *Learning paths* (planned).
+Choose the path that matches your role. [Learning paths](docs/en/00-learning-paths.md) explains each path, by level and by role.
 
 | If you are… | Start with | Then |
 |---|---|---|
-| 🟢 New to MXC | What is MXC → Core concepts → L100-01 | L100-02, L100-03 |
+| 🟢 New to MXC | [What is MXC](docs/en/01-what-is-mxc.md) → [Core concepts](docs/en/02-core-concepts.md) → L100-01 | L100-02, L100-03 |
 | 🤖 A GitHub Copilot user | GitHub Copilot and MXC → L100-02 | Security model |
-| 🧑‍💻 An app developer | Core concepts → Setup → L100-03 | L200-01, L200-02, L200-04, L200-05 |
+| 🧑‍💻 An app developer | [Core concepts](docs/en/02-core-concepts.md) → [Setup](docs/en/05-setup.md) → L100-03 | L200-01, L200-02, L200-04, L200-05 |
 | 🦾 An AI agent developer | L100-03 → L200-04 | L300-02, L300-03, L400-01, L400-02, L400-03 |
 | 🔒 A security engineer | Security model → L200-02, L200-03 | L300-01, L400-03 |
-| 🏗️ A platform or CI engineer | Choosing a containment model → L300-04 | L300-05, L400-06 |
+| 🏗️ A platform or CI engineer | [Choosing a containment type](docs/en/03-choosing-containment.md) → L300-04 | L300-05, L400-06 |
 | 🏢 An IT administrator | Enterprise governance → L400-05 | Security model |
 | 🔬 An expert or contributor | Architecture 01 to 13 | L400-04, L400-06, L400-07, L400-08 |
 
@@ -68,12 +68,12 @@ Choose the path that matches your role. The full guide to the paths will be in *
 
 | Document | What it covers |
 |---|---|
-| 00 Learning paths | The recommended order, by level and by role |
-| 01 What is MXC | MXC for readers who have never heard of it |
-| 02 Core concepts | Host app, workload, policy, backend, lifecycle, I/O and deny by default |
-| 03 Choosing a containment model | The backends and how to choose one |
-| 04 Comparison | Docker, Dev Containers, Windows Sandbox, VMs, AppContainer, gVisor and Firecracker, and Copilot's cloud sandboxes |
-| 05 Setup | Requirements for each OS, installing the SDKs and `wxc-exec`, and checking that everything works |
+| [00 Learning paths](docs/en/00-learning-paths.md) | The recommended order, by level and by role |
+| [01 What is MXC](docs/en/01-what-is-mxc.md) | MXC for readers who have never heard of it |
+| [02 Core concepts](docs/en/02-core-concepts.md) | Host app, workload, policy, backend, lifecycle, I/O and deny by default |
+| [03 Choosing a containment type](docs/en/03-choosing-containment.md) | The backends and how to choose one |
+| [04 Comparison](docs/en/04-comparison.md) | Docker, Dev Containers, Windows Sandbox, VMs, AppContainer, gVisor and Firecracker, and Copilot's cloud sandboxes |
+| [05 Setup](docs/en/05-setup.md) | Requirements for each OS, installing the SDKs and `wxc-exec`, and checking that everything works |
 | 06 GitHub Copilot and MXC | Local sandboxing in Copilot CLI, the GitHub Copilot app and VS Code |
 | 07 Enterprise governance | Intune, Copilot managed settings, staged rollout, Microsoft Entra Agent ID, Defender, Purview, Agent 365 and Windows 365 |
 | 08 Security model | The threat model, what MXC protects and what it does not, remaining risks and defense in depth |
@@ -143,7 +143,7 @@ Labs that use an SDK do the same thing in TypeScript, C# and Rust. Each lab has 
 
 - Facilitator guide and knowledge checks for running the workshop (planned)
 - Slides: an introduction to MXC, and a deck for the workshop (planned)
-- Figures in SVG and PNG (planned)
+- Figures in SVG and PNG for documents 00 to 05, and their [sources](assets/figures/source/README.md). Figures for the other documents are planned
 - CI that runs the labs, and Agent Skills for working with MXC (planned)
 
 ---
@@ -172,7 +172,7 @@ Each lab lists exactly what it needs. In general:
 │   └── ja/                  # The same documents in Japanese
 ├── workshops/               # Hands-on labs L100 to L400 (planned)
 ├── slides/                  # Slide decks (planned)
-├── assets/figures/          # Figures in SVG and PNG (planned)
+├── assets/figures/          # Figures in SVG and PNG, and their sources
 ├── schemas/mxc/1.3.0/       # MXC request schemas copied from MXC v1.3.0
 ├── scripts/                 # Checks for this repository
 └── .github/workflows/       # CI

@@ -18,6 +18,15 @@ Microsoft Learn describes an MXC integration as four layers ([MXC architecture](
 | Containment backend | Creates the environment and enforces the policy features that the platform and backend support |
 
 <!-- figure:F02 -->
+![Figure F02: Four layers: the host decides, the backend enforces](../../assets/figures/en/four-layers.svg)
+
+<details>
+<summary>Description of Figure F02</summary>
+
+The four layers of an app that uses MXC, stacked from top to bottom. Down arrows between the name boxes show that a request goes down from the host to the backend. The columns are the responsibility and examples. The top layer, the host app (or agent runtime, the trusted side), decides the policy: it classifies tasks, picks defaults, supplies input, and handles output and approval. Examples are GitHub Copilot and your app, and the workload never picks its own access. The second layer, the SDK and policy contract (a versioned contract), turns the workload into a request: it discovers support, builds a versioned request and starts the sandbox. Examples are @microsoft/mxc-sdk, Microsoft.Mxc.Sdk and mxc-sdk, and typed V1 requests in SDK 1.3.0 use contract 1.0.0. The third layer, the MXC execution layer (the engine), validates the request, resolves a backend and translates the contract into platform operations. It mostly runs in your app's process: Rust directly, Node and .NET through mxc\_ffi, and Node runs an executor in a few cases. The bottom layer, the containment backend (an OS mechanism), creates the environment and enforces the policy: it enforces what it supports, and can refuse even a well-formed request. Examples are ProcessContainer, Bubblewrap and Seatbelt, and what each can enforce differs.
+
+</details>
+<!-- /figure:F02 -->
 
 The Rust SDK runs the engine in your process. The Node and .NET SDKs load a C library, `mxc_ffi`, into your process and call the same engine through it ([repository-architecture.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/repository-architecture.md?plain=1#L103-L130)). The executors, such as `wxc-exec.exe`, are separate programs built on the same engine. The npm package also contains the executors, and the Node SDK runs them in a few cases. For example, `getPlatformSupport()` runs `wxc-exec --probe` on Windows ([platform.ts](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/src/v1/platform.ts#L152-L161)).
 
@@ -94,7 +103,7 @@ A few rules follow from this design:
 
 - **The request is a closed object.** Unknown fields are rejected. Only `$schema`, for editor validation, and `_comment` are allowed in addition to the contract's fields ([1.0.0 policy](https://github.com/microsoft/mxc/blob/v1.3.0/docs/containment-policy/1.0.0/policy.md?plain=1#L11-L16)).
 - **A valid request can still be refused.** Schema validation checks the shape. The selected backend then checks whether it can enforce the policy on this host ([containment-policy/README.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/containment-policy/README.md?plain=1#L13-L16)).
-- **Three versions are independent.** The contract version, the SDK and product release, and the capabilities of the host are separate questions ([versioning.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/versioning.md?plain=1#L107-L153)). For example, the SDK release 1.3.0 still writes contract `1.0.0`.
+- **Three versions are independent.** The contract version, the SDK and product release, and the capabilities of the host are separate questions ([versioning.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/versioning.md?plain=1#L107-L153)). For example, the typed V1 API in SDK release 1.3.0 still uses contract `1.0.0`.
 - **The typed SDKs choose the contract.** The V1 SDKs target `1.0.0` internally, so you do not set a version in a `ContainerRequest` ([Author and validate an MXC policy](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/policy)).
 
 ## Containment: intents and backends
@@ -180,7 +189,17 @@ Not every backend supports every model. For example, create-and-run PTY covers I
 
 ## Deny by default, and what the backend provides
 
-Anything the policy does not grant is denied, but the backend still provides the operating system resources that a process needs to start ([Author and validate an MXC policy](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/policy)). These process settings often surprise new users:
+Anything the policy does not grant is denied, but the backend still provides the operating system resources that a process needs to start ([Author and validate an MXC policy](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/policy)).
+
+What a workload can write without a grant depends on the backend:
+
+- **ProcessContainer**: native PSEC can replace `LOCALAPPDATA` with a path in a container profile ([schema.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L531-L533)). When we checked on 2026-12-21 with the default environment, `LOCALAPPDATA` and `TEMP` pointed to a new folder for each run. The workload could write files there and read them back, but could not list or delete them, and the folder was gone after the run.
+- **Bubblewrap**: the sandbox gets a minimal `/tmp` ([bubblewrap-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L242-L262)). In our check on the same day, `/tmp` started empty and `/dev/shm` was also writable. Files written to either did not appear on the host.
+- **Seatbelt**: every sandbox gets an always-on baseline, whatever the policy, and that baseline makes four devices writable: `/dev/null`, `/dev/zero`, `/dev/random` and `/dev/urandom` ([seatbelt-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/seatbelt/seatbelt-backend.md?plain=1#L165-L182)). Some settings add writable paths. For example, `guiAccess`, which needs UI to be enabled and is deprecated in contract `1.1.0-alpha`, also grants write access to `/private/tmp` and `/private/var/folders`, but read-only and denied paths inside them still apply ([seatbelt-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/seatbelt/seatbelt-backend.md?plain=1#L374-L389)). We did not check this on a Mac.
+
+Write the results you need to keep to a granted read-write path.
+
+These process settings often surprise new users:
 
 - **The working directory is not a grant.** Setting `cwd` does not give access to it; add the folder to a filesystem list ([Author and validate an MXC policy](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/policy)). When you omit `cwd`, each backend picks a usable directory. ProcessContainer uses the first existing read-write path, then the first read-only path, and then the system drive root ([schema.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L468-L486)).
 - **Environment variables follow a table.** An omitted environment gives the backend default. An empty list gives nothing, unless you also set `inheritDefaultEnv` ([schema.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L506-L521)). ProcessContainer requires `SYSTEMROOT` and `LOCALAPPDATA` when you supply your own list, and IsolationSession cannot replace the default environment ([schema.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L523-L529)).

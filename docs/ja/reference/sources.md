@@ -5,7 +5,7 @@
 このガイドは、2026-12-19 にリリースされた **MXC v1.3.0** を対象にしています。ガイドに書く事実には、ここに挙げた出典か、その中のより具体的な箇所へのリンクを付けます。
 
 - [microsoft/mxc](https://github.com/microsoft/mxc) へのリンクは、タグ [`v1.3.0`](https://github.com/microsoft/mxc/tree/v1.3.0)（コミット `6ed7dd96129b1acce9abcf612a353e5ef93cf20c`、2026-12-18）に固定しています。`main` などのブランチを指すリンクや、このタグに存在しないファイル・行を指すリンクがあると、CI の文書チェックが失敗します。
-- 外部のページは 2026-12-21 に確認しました。各ページの日付は、ページに表示された公開日か更新日です。GitHub Docs のページには日付が表示されません。
+- 外部のページは 2026-12-21 と 2026-12-22 に確認しました。各ページの日付は、ページに表示された公開日か更新日です。GitHub Docs などのページには日付が表示されないので、「—」にしています。
 - 文書の記述と、私たちが確認した実際の動作が違う場合は、両方を書き、それぞれの出どころを示します。
 - 出典に書かれた計画や今後の作業は、記載の日付の時点での記述です。実現が約束されたものではありません。
 
@@ -123,6 +123,10 @@
 | [AgentGovernance CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/agentgovernance-csp)（Windows Insider Preview） | 2026-12-07 |
 | [Windows 365 support for MXC](https://learn.microsoft.com/en-us/windows-365/process-isolation-on-cloud-pcs) | 2026-10-28 |
 | [How does Microsoft Intune support Agent 365?](https://learn.microsoft.com/en-us/microsoft-agent-365/guidance/intune-agent-365) | 2026-10-23 |
+| [Windows Sandbox](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/) | 2026-03-29 |
+| [Use and configure Windows Sandbox](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-configure-using-wsb-file) | 2026-03-29 |
+| [Hyper-V virtualization in Windows Server and Windows](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/overview) | 2025-08-05 |
+| [AppContainer isolation](https://learn.microsoft.com/en-us/windows/win32/secauthz/appcontainer-isolation) | 2025-07-08 |
 
 これらのページには日本語版もあります（アドレスの `en-us` を `ja-jp` に置き換えます）。このガイドでは、内容を確認した英語版を出典にしています。
 
@@ -154,4 +158,19 @@
 | GitHub Changelog：[Local sandboxing in the GitHub Copilot app](https://blog.github.com/changelog/2026-09-23-local-sandboxing-in-the-github-copilot-app/) | 2026-09-23 |
 | GitHub Changelog：[Local sandboxing for GitHub Copilot now generally available](https://blog.github.com/changelog/2026-10-07-local-sandboxing-for-github-copilot-now-generally-available/) | 2026-10-07 |
 | GitHub Changelog：[Enterprise managed settings enforcement updates](https://blog.github.com/changelog/2026-10-13-enterprise-managed-settings-enforcement-updates/) | 2026-10-13 |
-| VS Code：[Configure agent sandboxing](https://code.visualstudio.com/docs/agents/run/agent-sandboxing) | 2026-12-15 |
+| VS Code：[Sandbox Copilot agent sessions](https://code.visualstudio.com/docs/agents/run/agent-sandboxing) | 2026-12-15 |
+
+## ほかの分離技術とツール
+
+[比較](../04-comparison.md)と[環境の準備](../05-setup.md)では、次のページも出典にしています。
+
+| 出典 | 日付 |
+|---|---|
+| Docker Docs：[Docker Engine](https://docs.docker.com/engine/) | — |
+| Docker Docs：[Networking overview](https://docs.docker.com/engine/network/) | — |
+| Docker Learn：[What is a container?](https://docs.docker.com/learn/content/what-is-a-container/) | — |
+| [Development Containers](https://containers.dev/) | — |
+| VS Code：[Developing inside a Container](https://code.visualstudio.com/docs/devcontainers/containers) | 2026-12-15 |
+| gVisor：[What is gVisor?](https://gvisor.dev/docs/) | — |
+| [Firecracker](https://firecracker-microvm.github.io/) | — |
+| Node.js：[Modules: TypeScript](https://nodejs.org/docs/latest-v24.x/api/typescript.html) | — |

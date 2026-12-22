@@ -10,9 +10,18 @@ This page explains what Microsoft eXecution Container (MXC) is, which problem it
 
 Apps, AI agents and developer tools often run code that they did not write and cannot fully control: commands that a model generates, third-party tools and plugins, and scripts that users supply. Without containment, that code can inherit broad access to files, credentials, network services and other resources ([Microsoft Learn: MXC overview](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/)).
 
-Think of a coding agent that runs `npm test` in your repository. As an ordinary process, the test command runs with your user account. It can read every file you can read, including SSH keys and cloud credentials, it can change files outside the repository, and it can connect to any host on the internet. Usually nothing bad happens. But a model can misread a request, and a tool or a dependency can do something you did not expect. MXC lets the agent run the command with only the access that the task needs.
+Think of a coding agent that runs `npm test` in your repository. As an ordinary process, the test command runs with your user account. It can read every file you can read, including SSH keys and cloud credentials, it can change files outside the repository, and it can connect to any host on the internet. Usually nothing bad happens. But a model can misread a request, and a tool or a dependency can do something you did not expect. With MXC, the agent can narrow what the command can access, without changing the command.
 
 <!-- figure:F01 -->
+![Figure F01: MXC narrows what a command can reach, without changing the command](../../assets/figures/en/what-mxc-changes.svg)
+
+<details>
+<summary>Description of Figure F01</summary>
+
+An example showing that MXC narrows what a command can reach, without changing the command: a coding agent runs npm test, compared as an ordinary process and in one of MXC's process backends. Four cards at the top show what changes, namely what the workload can reach: each gives the ordinary process first and, after a down arrow, the result with MXC. Reading files goes from every file you can read, including SSH keys and cloud credentials, to the granted host paths, plus the files that the backend allows by default. Writing files goes from anywhere you can write, even outside the repository, to the read-write paths. Scratch space varies by backend: in a check on 2026-12-21, ProcessContainer with the default environment, and Bubblewrap, let the workload write to a temporary folder for each run. The network goes from any host on the internet to denied unless the policy grants it. The user interface goes from your desktop's windows, clipboard and synthetic input to all locked down when the policy has no ui section, on ProcessContainer and Seatbelt. A divider says that a denied file operation fails with an OS error, such as Access is denied on Windows. A highlighted band at the bottom lists what stays: the same npm test command, the repository used in place rather than copied, the output and exit code returned to the host, and the host app as the one that sets the policy.
+
+</details>
+<!-- /figure:F01 -->
 
 ## MXC in one sentence
 

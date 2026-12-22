@@ -1,0 +1,767 @@
+{
+  "schemaVersion": 1,
+  "skill": "0.16.0",
+  "generator": {
+    "node": "24.24.0",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "zlib": "1.4-02826db",
+    "harfbuzz": "15.0.0"
+  },
+  "lang": "ja",
+  "profile": "document",
+  "fontsEmbedded": true,
+  "palette": {
+    "theme": "primary",
+    "name": {
+      "ja": "primary",
+      "en": "primary"
+    },
+    "appearance": "light",
+    "anchor": "ink",
+    "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+    "location": "built-in",
+    "derived": false,
+    "notes": [],
+    "roles": {
+      "ink": "#1f2328",
+      "sub": "#59636e",
+      "background": "#ffffff",
+      "paper": "#f6f8fa",
+      "edge": "#57606a",
+      "arrow": "#57606a",
+      "stop": "#cf222e",
+      "blue.fill": "#e6f0fb",
+      "blue.stroke": "#0969da",
+      "purple.fill": "#f3eefc",
+      "purple.stroke": "#8250df",
+      "green.fill": "#e8f2eb",
+      "green.stroke": "#1a7f37",
+      "orange.fill": "#f8ede6",
+      "orange.stroke": "#bc4c00",
+      "red.fill": "#fae9ea",
+      "red.stroke": "#cf222e",
+      "teal.fill": "#e7f2f3",
+      "teal.stroke": "#0e7c86",
+      "yellow.fill": "#f5f0e6",
+      "yellow.stroke": "#9a6700",
+      "blue.text": "#0969da",
+      "blue.solid": "#0969da",
+      "blue.onSolid": "#ffffff",
+      "purple.text": "#8250df",
+      "purple.solid": "#8250df",
+      "purple.onSolid": "#ffffff",
+      "green.text": "#1a7f37",
+      "green.solid": "#1a7f37",
+      "green.onSolid": "#ffffff",
+      "orange.text": "#bc4c00",
+      "orange.solid": "#bc4c00",
+      "orange.onSolid": "#ffffff",
+      "red.text": "#cf222e",
+      "red.solid": "#cf222e",
+      "red.onSolid": "#ffffff",
+      "teal.text": "#0e7c86",
+      "teal.solid": "#0e7c86",
+      "teal.onSolid": "#ffffff",
+      "yellow.text": "#9a6700",
+      "yellow.solid": "#9a6700",
+      "yellow.onSolid": "#ffffff",
+      "edge.text": "#57606a",
+      "edge.solid": "#57606a",
+      "edge.onSolid": "#ffffff",
+      "stop.text": "#cf222e",
+      "stop.solid": "#cf222e",
+      "stop.onSolid": "#ffffff",
+      "anchor": "#1f2328",
+      "onAnchor": "#f0f6fc",
+      "onAnchorSub": "#b1bac4",
+      "anchorMark": "#ffffff",
+      "hairline": "#d0d7de",
+      "frame": "#8c959f",
+      "onAnchorRule": "#8c959f"
+    }
+  },
+  "licenses": [
+    "licenses/mona-sans-OFL.txt",
+    "licenses/noto-sans-jp-OFL.txt",
+    "licenses/octicons-MIT.txt"
+  ],
+  "figures": [
+    {
+      "id": "F00",
+      "slug": "learning-paths",
+      "file": "learning-paths.svg",
+      "title": "4 つのレベルで、最初の 1 コマンドからエージェントとソースコードまで進む",
+      "desc": "本ガイドの 4 つのレベルを、左から右へ上がる階段で示した図。レベルごとにラボがあり、SDK を使うラボは TypeScript、C#、Rust で同じことをする。L100（入門）は封じ込めて実行する段で、L100-01 wxc-exec で実行、L100-02 GitHub Copilot のローカルサンドボックス、L100-03 SDK のクイックスタートのラボがある。L200（実践）はポリシーを書く段で、L200-01〜03 ファイル、ネットワーク、UI、L200-04 実行のしかた、L200-05 実行前の確認。L300（応用）は最小権限とバックエンドの使い分けの段で、L300-01 Learning Mode、L300-02 と 03 状態の保持と WSLc、L300-04 Linux のバックエンド、L300-05 同じポリシーを各 OS で。最後の L400（エキスパート）はゴールで、見出しを強調した。エージェント、組織、内部の段で、L400-01〜03 エージェント、MCP、資格情報、L400-04 と 06 開発用 API とソース、L400-05 IT 管理者、L400-07 と 08 実験的なバックエンド。階段の上の矢印は、各レベルが前のレベルを前提にし、知っていることは飛ばしてよいことを示す。階段の下の右へ広がる帯は、レベルごとに合わせて読む文書で、L100 は 01〜05、L200 は 09 と 10、L300 は 08 とアーキテクチャ、L400 は 06、07、13、14。いちばん下の帯に、どのレベルでも両方を確かめる、つまり許可したことは成功し、拒否したことは正しい理由で失敗することを確かめると書いた。",
+      "archetype": "stairs",
+      "anchor": "dark-band",
+      "profile": "document",
+      "lang": "ja",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "beaa691fa53f2b0efb4e990e69145bd952966d5d04b7a54738507ccbbe45b63d",
+      "densitySvgSha256": "beaa691fa53f2b0efb4e990e69145bd952966d5d04b7a54738507ccbbe45b63d",
+      "bytes": 76610,
+      "fontsEmbedded": true,
+      "fontBytes": 46232,
+      "faces": [
+        {
+          "family": "ja",
+          "weight": 400,
+          "opsz": null,
+          "characters": 115,
+          "bytes": 19244
+        },
+        {
+          "family": "ja",
+          "weight": 700,
+          "opsz": null,
+          "characters": 61,
+          "bytes": 11596
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 31,
+          "bytes": 4744
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 44,
+          "bytes": 6096
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 17,
+          "bytes": 3216
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 3,
+          "bytes": 1336
+        }
+      ],
+      "texts": 56,
+      "counts": {
+        "texts": 56,
+        "icons": 1,
+        "lines": 6,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 1,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "learning-paths.png",
+      "render": {
+        "svgSha256": "beaa691fa53f2b0efb4e990e69145bd952966d5d04b7a54738507ccbbe45b63d",
+        "pngSha256": "d1965e4a019fee8ee8b445c3fae4de7be89c1205b3f8ab4dbaec78ae7b0a6166",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.1023,
+          "chars": 716,
+          "texts": 56,
+          "elements": 78
+        },
+        "widthDelta": 0.00036,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "F01",
+      "slug": "what-mxc-changes",
+      "file": "what-mxc-changes.svg",
+      "title": "MXC なら、コマンドを変えずに、届く範囲を絞れる",
+      "desc": "例として、コーディングエージェントが npm test を実行する場合を、ふつうのプロセスと、MXC のプロセスのバックエンドで比べ、MXC ならコマンドを変えずに、コマンドが届く範囲を絞れることを示す図。上の 4 枚のカードが変わること（ワークロードが届く範囲）で、それぞれ上にふつうのプロセス、下矢印の後に MXC で実行した場合を書いた。ファイルの読み取りは、読めるすべてのファイル（SSH の鍵やクラウドの資格情報も）から、許可したホスト側のパスと、バックエンドが既定で許可するファイルになる。ファイルの書き込みは、リポジトリの外も含めて書き込める場所ならどこでもから、読み書きを許可したパスになる。一時領域はバックエンド次第で、2026-12-21 の確認では、既定の環境の ProcessContainer と、Bubblewrap で、実行ごとの一時フォルダーに書けた。ネットワークは、インターネットのどのホストにも接続できる状態から、ポリシーで許可しない限り拒否になる。UI は、デスクトップのウィンドウ、クリップボード、合成した入力に届く状態から、ui の指定がなければすべて禁止になる（ProcessContainer と Seatbelt の場合）。中ほどの区切りの文は、拒否されたファイル操作が OS のエラー（Windows では Access is denied など）で失敗することを示す。下の強調した帯は変わらないことで、コマンドは同じ npm test、リポジトリはコピーせずにそのまま使い、出力と終了コードはホストに返り、ポリシーを決めるのはホストのアプリである。",
+      "archetype": "beforeAfter",
+      "anchor": "dark-band",
+      "profile": "document",
+      "lang": "ja",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "9742c4289ddbce4d69030fb4fd32e40df7f2a93b36043da5e702a6e8a10fd25a",
+      "densitySvgSha256": "9742c4289ddbce4d69030fb4fd32e40df7f2a93b36043da5e702a6e8a10fd25a",
+      "bytes": 92866,
+      "fontsEmbedded": true,
+      "fontBytes": 54068,
+      "faces": [
+        {
+          "family": "ja",
+          "weight": 400,
+          "opsz": null,
+          "characters": 115,
+          "bytes": 19628
+        },
+        {
+          "family": "ja",
+          "weight": 700,
+          "opsz": null,
+          "characters": 93,
+          "bytes": 16660
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 40,
+          "bytes": 5932
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 21,
+          "bytes": 3484
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 10,
+          "bytes": 2320
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 18,
+          "characters": 4,
+          "bytes": 1560
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 3,
+          "bytes": 1556
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 24,
+          "characters": 2,
+          "bytes": 1372
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 4,
+          "bytes": 1556
+        }
+      ],
+      "texts": 44,
+      "counts": {
+        "texts": 44,
+        "icons": 10,
+        "lines": 10,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "what-mxc-changes.png",
+      "render": {
+        "svgSha256": "9742c4289ddbce4d69030fb4fd32e40df7f2a93b36043da5e702a6e8a10fd25a",
+        "pngSha256": "daf63e7057bde76d1f63377ecaaa7819af5c4a22cdbb32d46a10831e870cc98a",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.2233,
+          "chars": 781,
+          "texts": 44,
+          "elements": 95
+        },
+        "widthDelta": 0.0001,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "F02",
+      "slug": "four-layers",
+      "file": "four-layers.svg",
+      "title": "4 つの層：ホストが決め、バックエンドが強制する",
+      "desc": "MXC を組み込んだアプリの 4 つの層を、上から下へ積んだ図。名前の欄の間の下向きの矢印は、リクエストがホストからバックエンドへ下りていくことを示す。列は役割と例。いちばん上のホストのアプリ（エージェントのランタイムも。信頼される側）はポリシーを決める層で、作業を分類し、既定値を選び、入力を渡し、出力と承認を扱う。例は GitHub Copilot やあなたのアプリで、ワークロードに権限を選ばせない。2 段目の SDK とポリシーの契約（契約には版がある）は、ワークロードをリクエストにする層で、対応状況を調べ、版のあるリクエストを作り、サンドボックスを起動する。例は @microsoft/mxc-sdk、Microsoft.Mxc.Sdk、mxc-sdk で、SDK 1.3.0 の型付き V1 API は契約 1.0.0 を使う。3 段目の MXC の実行層（エンジン）は、検証してバックエンドを選び、契約をプラットフォームの操作に変換する。主にアプリのプロセスの中で動き、Rust は直接、Node と .NET は mxc_ffi 経由で使う。Node は一部の場面で実行ツールを起動する。いちばん下の封じ込めのバックエンド（OS のしくみ）は、環境を作ってポリシーを強制する層で、対応する範囲で強制し、形の正しいリクエストでも断ることがある。例は ProcessContainer、Bubblewrap、Seatbelt などで、強制できる範囲はバックエンドごとに違う。",
+      "archetype": "layers",
+      "anchor": "none",
+      "profile": "document",
+      "lang": "ja",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "0ad260cb19ac0469ab5a1acd944988a9c8519bab95c9d318f5d0e757e4c92caa",
+      "densitySvgSha256": "0ad260cb19ac0469ab5a1acd944988a9c8519bab95c9d318f5d0e757e4c92caa",
+      "bytes": 77675,
+      "fontsEmbedded": true,
+      "fontBytes": 49192,
+      "faces": [
+        {
+          "family": "ja",
+          "weight": 400,
+          "opsz": null,
+          "characters": 127,
+          "bytes": 23016
+        },
+        {
+          "family": "ja",
+          "weight": 700,
+          "opsz": null,
+          "characters": 62,
+          "bytes": 12152
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 43,
+          "bytes": 6068
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 31,
+          "bytes": 4820
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 7,
+          "bytes": 1860
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 2,
+          "bytes": 1276
+        }
+      ],
+      "texts": 35,
+      "counts": {
+        "texts": 35,
+        "icons": 0,
+        "lines": 3,
+        "data": 0
+      },
+      "anchors": 0,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "four-layers.png",
+      "render": {
+        "svgSha256": "0ad260cb19ac0469ab5a1acd944988a9c8519bab95c9d318f5d0e757e4c92caa",
+        "pngSha256": "43e76180f5a565e2351248e3b825e2395b0c478a1d7ccf706b796e16137dd658",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.0753,
+          "chars": 740,
+          "texts": 35,
+          "elements": 58
+        },
+        "widthDelta": 0.00008,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "F03",
+      "slug": "backend-controls",
+      "file": "backend-controls.svg",
+      "title": "境界が強いほど、制御できることが多いわけではない",
+      "desc": "境界が強いバックエンドほど、ポリシーで制御できることが多いわけではないことを示す表。MXC v1.3.0 のバックエンドのうち 9 つを行に、境界（何がワークロードを分けるか）と、強制できるポリシー（ファイル、ネットワーク、UI）を列に並べた。印は、チェックが強制する、? が一部か条件つき、赤い × が指定すると拒否。印で表せないセルは文で書いた。ProcessContainer（Windows のプロセス）は、ファイルが一部か条件つきで、ネットワークと UI を強制する。IsolationSession（専用のセッションを持つ、別の Windows のユーザーアカウント）は、ファイルや UI の節を指定すると拒否し、ネットワークはすべて許可が必須。この行を赤い枠と注 1 で囲み、IsolationSession は境界だけを作り、ファイル、ネットワーク、UI は MXC で制限できないと書いた。WSLc（WSL VM 内のコンテナー）は、ファイルとネットワークが一部か条件つきで、UI は指定すると拒否。Bubblewrap（Linux のプロセス）は、ファイルが一部か条件つきで、読み取り専用でバインドした場所の下にある、存在しないパスを拒否するには、bwrap 0.11.0 以降と、特権なしで使える OverlayFS が要る。ネットワークも一部か条件つきで、UI は強制しない。LXC（Linux のコンテナー）は、ファイルを強制し、ネットワークは一部か条件つき、UI は強制しない。Bubblewrap と LXC の UI を囲む枠と注 2 に、この 2 つは UI を制限せず、Bubblewrap は ui の有無にかかわらずエラーなく動いた（2026-12-21 に確認）と書いた。Seatbelt（macOS のプロセス）は、ファイルと UI を強制し、ネットワークは一部か条件つき。表に載せた実験的な 3 つのバックエンドを、枠と注 3 で囲んだ。Windows Sandbox（Windows の VM）は、ファイルが一部か条件つきで、外部との通信を遮断し、ネットワークの節を指定すると拒否する。UI は、ライフサイクルの操作では ui の節を拒否し、作成して実行する場合については記載がない。MicroVM (NVX)（Windows x64 上の Linux のマイクロ VM）は、ファイルとネットワークが一部か条件つきで、UI は指定すると拒否。Hyperlight（Windows と Linux のマイクロ VM）は、ファイルが一部か条件つき、ネットワークはなく指定すると拒否、UI は強制しない。注 3 には、契約 1.1.0-alpha と明示的な許可が必要で、本番には使わないと書いた。列の見出しを強調した。",
+      "archetype": "matrix",
+      "anchor": "dark-band",
+      "profile": "document",
+      "lang": "ja",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "921809b3a97a2e6b89f2ad99217129a55069123a937331a57f1cc4af93ccdb27",
+      "densitySvgSha256": "921809b3a97a2e6b89f2ad99217129a55069123a937331a57f1cc4af93ccdb27",
+      "bytes": 97000,
+      "fontsEmbedded": true,
+      "fontBytes": 47612,
+      "faces": [
+        {
+          "family": "ja",
+          "weight": 400,
+          "opsz": null,
+          "characters": 114,
+          "bytes": 19508
+        },
+        {
+          "family": "ja",
+          "weight": 700,
+          "opsz": null,
+          "characters": 47,
+          "bytes": 9608
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 44,
+          "bytes": 6200
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 23,
+          "bytes": 3448
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 10,
+          "bytes": 2236
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 18,
+          "characters": 2,
+          "bytes": 1376
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 38,
+          "bytes": 5236
+        }
+      ],
+      "texts": 62,
+      "counts": {
+        "texts": 62,
+        "icons": 23,
+        "lines": 24,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "backend-controls.png",
+      "render": {
+        "svgSha256": "921809b3a97a2e6b89f2ad99217129a55069123a937331a57f1cc4af93ccdb27",
+        "pngSha256": "dcb235f9c14d3120daf3e5449b6b395d0410d91187ea1725c510281430e994d1",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.1703,
+          "chars": 791,
+          "texts": 62,
+          "elements": 167
+        },
+        "widthDelta": 0.00151,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "F04",
+      "slug": "isolation-comparison",
+      "file": "isolation-comparison.svg",
+      "title": "MXC はコンテナーや VM の代わりではなく、ワークロードごとにポリシーを適用する",
+      "desc": "MXC はコンテナーや VM の代わりではなく、ワークロードごとにポリシーを適用することを示す、本ガイドによる比較（解釈）の表で、優劣ではない。Docker のコンテナー（イメージから動かす）、単体の Windows Sandbox（使い捨ての Windows の VM）、process インテントの MXC（各 OS のプロセスのバックエンド。Windows は ProcessContainer、Linux は Bubblewrap、macOS は Seatbelt）の 3 つを列に並べ、5 つの行で比べた。何が動くかは、Docker がイメージにまとめたアプリ、Windows Sandbox が Windows のデスクトップ全体、MXC がホストのアプリが起動するコマンドやツール。見えるファイルは、Docker がイメージのファイルと追加したマウント、Windows Sandbox がまっさらな Windows と共有したフォルダー、MXC が、許可したホスト側のパスと、バックエンドが既定で許可するファイル。既定のネットワークは、Docker が有効で外向きの接続もでき、Windows Sandbox が有効で .wsb ファイルで無効にでき、MXC はポリシーで許可しない限り拒否。規則を決める人は、Docker が動かす人（イメージ、オプション、マウントで）、Windows Sandbox が利用者（.wsb の構成ファイルで）、MXC がホストのアプリ（ワークロードごとに）。MXC との関係は、Docker は使わず、WSLc と LXC は Docker なしで動く。Windows Sandbox は、実験的なバックエンド windows_sandbox が使う。MXC の列には、バックエンドごとの違いは図 F03 という参照を置いた。",
+      "archetype": "columns",
+      "anchor": "none",
+      "profile": "document",
+      "lang": "ja",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "9e3fa224fe8d6256e480d4b9550026b8461a43d5e322eec5b5e2aa9ac62d2f6c",
+      "densitySvgSha256": "9e3fa224fe8d6256e480d4b9550026b8461a43d5e322eec5b5e2aa9ac62d2f6c",
+      "bytes": 80045,
+      "fontsEmbedded": true,
+      "fontBytes": 48204,
+      "faces": [
+        {
+          "family": "ja",
+          "weight": 400,
+          "opsz": null,
+          "characters": 128,
+          "bytes": 22228
+        },
+        {
+          "family": "ja",
+          "weight": 700,
+          "opsz": null,
+          "characters": 56,
+          "bytes": 10688
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 48,
+          "bytes": 6880
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 22,
+          "bytes": 3444
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 21,
+          "bytes": 3340
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 5,
+          "bytes": 1624
+        }
+      ],
+      "texts": 38,
+      "counts": {
+        "texts": 38,
+        "icons": 4,
+        "lines": 0,
+        "data": 0
+      },
+      "anchors": 0,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [
+        "F03"
+      ],
+      "tags": [],
+      "errors": [],
+      "png": "isolation-comparison.png",
+      "render": {
+        "svgSha256": "9e3fa224fe8d6256e480d4b9550026b8461a43d5e322eec5b5e2aa9ac62d2f6c",
+        "pngSha256": "3b663433eabe7afb80b7c049e1e6d4e1cdbc6b10b15e98aa42b1c60af232707a",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.0843,
+          "chars": 804,
+          "texts": 38,
+          "elements": 76
+        },
+        "widthDelta": 0.00007,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "F05",
+      "slug": "setup-steps",
+      "file": "setup-steps.svg",
+      "title": "4 つの手順で、ラボを動かすホストを準備する",
+      "desc": "4 つの手順を左から右へ進み、最後に最初のラボへ進める状態になる流れの図。Windows の項目と Linux の項目は、Windows か Linux の見出しを付けた、それぞれの区分の色の小箱に入れた。手順 1 は主な前提を確かめる。Windows では、ProcessContainer は 24H2 ならビルド 26100.9278 以上、WSLc は WSL 3.0.5 以上。Linux（Bubblewrap）では、bwrap 0.5.0 以上と、通信を許可するなら slirp4netns などのツールも要る。手順 2 は、必要なら SDK を入れる。TypeScript は Node.js 24 以上、C# は .NET 8 以上、Rust は一部のバックエンドに feature が必要。Linux の小箱に、Rust は pkg-config と OpenSSL のヘッダーも要ると書いた。手順 3 では、実行ツールを必要なら入手する。リリースの zip を取り、公開の SHA-256 と照合し、SDK も使うなら同じリリースにそろえる。Linux の小箱に、zip の lxc-exec には chmod +x が必要と書いた。手順 4 は動くことを確かめる。Windows の小箱は ProcessContainer の対応確認の wxc-exec.exe --probe、Linux の小箱は lxc-exec --available-backends（使えるバックエンドの一覧）で、どちらもワークロードは起動しない。または SDK で確かめ、許可と拒否を 1 つずつ試す。下の赤い帯は ProcessContainer が動く場所で、最低ビルド以上で、ネイティブのプロセスのセキュリティ環境（PSEC）が有効な Windows 11 では動く（本ガイドの PC は 26H2、ビルド 26300.10191）。検証した GitHub ホストの windows-latest（イメージ windows-2025-vs2026）では、2026-12-21 に、ビルドは成功したが、SDK は ProcessContainer を利用できないと判定した。",
+      "archetype": "pipeline",
+      "anchor": "dark-hub",
+      "profile": "document",
+      "lang": "ja",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "8951d67c23596406595ac37297c23bd0be88a9bef6dec22f3b50271c65a8f5f0",
+      "densitySvgSha256": "8951d67c23596406595ac37297c23bd0be88a9bef6dec22f3b50271c65a8f5f0",
+      "bytes": 95815,
+      "fontsEmbedded": true,
+      "fontBytes": 56480,
+      "faces": [
+        {
+          "family": "ja",
+          "weight": 400,
+          "opsz": null,
+          "characters": 93,
+          "bytes": 15584
+        },
+        {
+          "family": "ja",
+          "weight": 700,
+          "opsz": null,
+          "characters": 66,
+          "bytes": 12532
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 43,
+          "bytes": 6144
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 54,
+          "bytes": 7604
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 4,
+          "bytes": 1572
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 18,
+          "characters": 12,
+          "bytes": 2652
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 25,
+          "bytes": 4012
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 22,
+          "bytes": 3532
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 24,
+          "characters": 4,
+          "bytes": 1572
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 2,
+          "bytes": 1276
+        }
+      ],
+      "texts": 66,
+      "counts": {
+        "texts": 66,
+        "icons": 4,
+        "lines": 4,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [
+        "blue",
+        "orange"
+      ],
+      "toneAreas": {
+        "orange": 137607,
+        "blue": 86369
+      },
+      "mainTone": "orange",
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "setup-steps.png",
+      "render": {
+        "svgSha256": "8951d67c23596406595ac37297c23bd0be88a9bef6dec22f3b50271c65a8f5f0",
+        "pngSha256": "83df4f05f59e2d3fb4250dad01d2af01b44cf08bbd0037369067eb6d00238aba",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.3417,
+          "chars": 865,
+          "texts": 66,
+          "elements": 107
+        },
+        "widthDelta": 0.00151,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    }
+  ]
+}

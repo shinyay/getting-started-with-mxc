@@ -24,6 +24,17 @@ What you need before each level:
 - **L300:** you are comfortable with the command line on Windows and on Linux. Some labs need a specific host, such as a Windows build with IsolationSession or WSL 3.0.5 or later.
 - **L400:** you have built apps, agents or CI pipelines, or you manage devices in an organization.
 
+<!-- figure:F00 -->
+![Figure F00: Four levels lead from a first contained command to agents and source code](../../assets/figures/en/learning-paths.svg)
+
+<details>
+<summary>Description of Figure F00</summary>
+
+The four levels of this guide as stairs that rise from left to right. Each level has its labs, and every SDK lab does the same thing in TypeScript, C# and Rust. L100, Basics, is about running contained commands, with the labs L100-01 Run with wxc-exec, L100-02 GitHub Copilot local sandboxing and L100-03 SDK quickstart. L200, Practitioner, is about writing policies: L200-01 to 03 on files, network and UI, L200-04 on ways to run and L200-05 on checks before you run. L300, Advanced, is about least privilege and backend differences: L300-01 Learning Mode, L300-02 and 03 on keeping state and WSLc, L300-04 on the Linux backends and L300-05 on one policy for every OS. The last step, L400, Expert, is the goal and has a highlighted header: agents, organizations and internals, with L400-01 to 03 on agents, MCP and secrets, L400-04 and 06 on the development API and the source, L400-05 for IT administrators and L400-07 and 08 on the experimental backends. An arrow above the stairs says that each level builds on the one before and that you can skip what you already know. A band under the stairs that widens to the right lists the documents to read alongside each level: 01 to 05 for L100, 09 and 10 for L200, 08 and the architecture series for L300, and 06, 07, 13 and 14 for L400. A band at the bottom says to test both sides at every level: what is granted works, and what is denied fails for the right reason.
+
+</details>
+<!-- /figure:F00 -->
+
 ## The whole map
 
 Each arrow points to a good next step. You do not have to follow every arrow, and you can skip what you already know.

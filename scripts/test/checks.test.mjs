@@ -6,6 +6,7 @@ import { compareDocuments, counterpartOf, normalizeTarget } from '../lib/parity.
 import { checkLockfile, scanHygiene } from '../lib/hygiene.mjs';
 import { checkUpstreamLink, parseUpstreamUrl } from '../lib/upstream.mjs';
 import { loadValidators, parseMarker, requestFailures, unexpectedOutcome } from '../lib/configs.mjs';
+import { updateFigureBlocks } from '../lib/figures.mjs';
 
 const validators = loadValidators(path.resolve(import.meta.dirname, '..', '..'));
 
@@ -97,4 +98,18 @@ test('personal folders, internal feeds and lockfiles from internal feeds are rep
   assert.equal(scanHygiene(`https://example.${'pkgs.visualstudio'}.com/npm`).length, 1);
   const lock = { packages: { '': {}, 'node_modules/a': { resolved: 'https://registry.npmjs.org/a/-/a-1.0.0.tgz', integrity: 'sha512-x' }, 'node_modules/b': { resolved: 'https://feed.example/b.tgz', integrity: 'sha1-y' } } };
   assert.deepEqual(checkLockfile(lock), ['node_modules/b: resolved is not on https://registry.npmjs.org/', 'node_modules/b: integrity is not sha512']);
+});
+
+test('figure markers become blocks that are refreshed in place, outside code blocks only', () => {
+  const figures = new Map([['F01', { id: 'F01', file: 'one.svg', title: 'One', desc: 'Files appear at /host/<name> in mxc_ffi.' }]]);
+  const doc = 'Intro.\r\n\r\n<!-- figure:F01 -->\r\n\r\n```text\r\n<!-- figure:F01 -->\r\n```\r\n\r\n<!-- figure:F09 -->\r\n';
+  const first = updateFigureBlocks(doc, 'ja', 'docs/ja/arch/x.md', figures);
+  assert.deepEqual([first.placed, first.unknown], [['F01'], ['F09']]);
+  assert.match(first.text, /!\[図 F01：One\]\(\.\.\/\.\.\/\.\.\/assets\/figures\/ja\/one\.svg\)\r\n/);
+  assert.match(first.text, /\/host\/\\<name\\> in mxc\\_ffi\./);
+  assert.match(first.text, /```text\r\n<!-- figure:F01 -->\r\n```/);
+  const stale = first.text.replace('One', 'Old');
+  assert.notEqual(stale, first.text);
+  assert.equal(updateFigureBlocks(stale, 'ja', 'docs/ja/arch/x.md', figures).text, first.text);
+  assert.equal(updateFigureBlocks(first.text, 'ja', 'docs/ja/arch/x.md', figures).text, first.text);
 });

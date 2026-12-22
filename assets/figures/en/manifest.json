@@ -1,0 +1,746 @@
+{
+  "schemaVersion": 1,
+  "skill": "0.16.0",
+  "generator": {
+    "node": "24.24.0",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "zlib": "1.4-02826db",
+    "harfbuzz": "15.0.0"
+  },
+  "lang": "en",
+  "profile": "document",
+  "fontsEmbedded": true,
+  "palette": {
+    "theme": "primary",
+    "name": {
+      "ja": "primary",
+      "en": "primary"
+    },
+    "appearance": "light",
+    "anchor": "ink",
+    "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+    "location": "built-in",
+    "derived": false,
+    "notes": [],
+    "roles": {
+      "ink": "#1f2328",
+      "sub": "#59636e",
+      "background": "#ffffff",
+      "paper": "#f6f8fa",
+      "edge": "#57606a",
+      "arrow": "#57606a",
+      "stop": "#cf222e",
+      "blue.fill": "#e6f0fb",
+      "blue.stroke": "#0969da",
+      "purple.fill": "#f3eefc",
+      "purple.stroke": "#8250df",
+      "green.fill": "#e8f2eb",
+      "green.stroke": "#1a7f37",
+      "orange.fill": "#f8ede6",
+      "orange.stroke": "#bc4c00",
+      "red.fill": "#fae9ea",
+      "red.stroke": "#cf222e",
+      "teal.fill": "#e7f2f3",
+      "teal.stroke": "#0e7c86",
+      "yellow.fill": "#f5f0e6",
+      "yellow.stroke": "#9a6700",
+      "blue.text": "#0969da",
+      "blue.solid": "#0969da",
+      "blue.onSolid": "#ffffff",
+      "purple.text": "#8250df",
+      "purple.solid": "#8250df",
+      "purple.onSolid": "#ffffff",
+      "green.text": "#1a7f37",
+      "green.solid": "#1a7f37",
+      "green.onSolid": "#ffffff",
+      "orange.text": "#bc4c00",
+      "orange.solid": "#bc4c00",
+      "orange.onSolid": "#ffffff",
+      "red.text": "#cf222e",
+      "red.solid": "#cf222e",
+      "red.onSolid": "#ffffff",
+      "teal.text": "#0e7c86",
+      "teal.solid": "#0e7c86",
+      "teal.onSolid": "#ffffff",
+      "yellow.text": "#9a6700",
+      "yellow.solid": "#9a6700",
+      "yellow.onSolid": "#ffffff",
+      "edge.text": "#57606a",
+      "edge.solid": "#57606a",
+      "edge.onSolid": "#ffffff",
+      "stop.text": "#cf222e",
+      "stop.solid": "#cf222e",
+      "stop.onSolid": "#ffffff",
+      "anchor": "#1f2328",
+      "onAnchor": "#f0f6fc",
+      "onAnchorSub": "#b1bac4",
+      "anchorMark": "#ffffff",
+      "hairline": "#d0d7de",
+      "frame": "#8c959f",
+      "onAnchorRule": "#8c959f"
+    }
+  },
+  "licenses": [
+    "licenses/mona-sans-OFL.txt",
+    "licenses/noto-sans-jp-OFL.txt",
+    "licenses/octicons-MIT.txt"
+  ],
+  "figures": [
+    {
+      "id": "F00",
+      "slug": "learning-paths",
+      "file": "learning-paths.svg",
+      "title": "Four levels lead from a first contained command to agents and source code",
+      "desc": "The four levels of this guide as stairs that rise from left to right. Each level has its labs, and every SDK lab does the same thing in TypeScript, C# and Rust. L100, Basics, is about running contained commands, with the labs L100-01 Run with wxc-exec, L100-02 GitHub Copilot local sandboxing and L100-03 SDK quickstart. L200, Practitioner, is about writing policies: L200-01 to 03 on files, network and UI, L200-04 on ways to run and L200-05 on checks before you run. L300, Advanced, is about least privilege and backend differences: L300-01 Learning Mode, L300-02 and 03 on keeping state and WSLc, L300-04 on the Linux backends and L300-05 on one policy for every OS. The last step, L400, Expert, is the goal and has a highlighted header: agents, organizations and internals, with L400-01 to 03 on agents, MCP and secrets, L400-04 and 06 on the development API and the source, L400-05 for IT administrators and L400-07 and 08 on the experimental backends. An arrow above the stairs says that each level builds on the one before and that you can skip what you already know. A band under the stairs that widens to the right lists the documents to read alongside each level: 01 to 05 for L100, 09 and 10 for L200, 08 and the architecture series for L300, and 06, 07, 13 and 14 for L400. A band at the bottom says to test both sides at every level: what is granted works, and what is denied fails for the right reason.",
+      "archetype": "stairs",
+      "anchor": "dark-band",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "fe106119df545bdb637030d76bc19c24f64216c610311dff678d43b7f5ad2caf",
+      "densitySvgSha256": "fe106119df545bdb637030d76bc19c24f64216c610311dff678d43b7f5ad2caf",
+      "bytes": 56198,
+      "fontsEmbedded": true,
+      "fontBytes": 31240,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 41,
+          "bytes": 6056
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 59,
+          "bytes": 8000
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 29,
+          "bytes": 4260
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 11,
+          "bytes": 2380
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 15,
+          "bytes": 2904
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 24,
+          "characters": 26,
+          "bytes": 4252
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 18,
+          "bytes": 3388
+        }
+      ],
+      "texts": 54,
+      "counts": {
+        "texts": 54,
+        "icons": 1,
+        "lines": 6,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 1,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "learning-paths.png",
+      "render": {
+        "svgSha256": "fe106119df545bdb637030d76bc19c24f64216c610311dff678d43b7f5ad2caf",
+        "pngSha256": "c43b44592dceefeebde5c8eb6189af22b3d60bf966e4442a9f2be3b2cfa7525e",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.1054,
+          "chars": 1099,
+          "texts": 54,
+          "elements": 76
+        },
+        "widthDelta": 0.00106,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "F01",
+      "slug": "what-mxc-changes",
+      "file": "what-mxc-changes.svg",
+      "title": "MXC narrows what a command can reach, without changing the command",
+      "desc": "An example showing that MXC narrows what a command can reach, without changing the command: a coding agent runs npm test, compared as an ordinary process and in one of MXC's process backends. Four cards at the top show what changes, namely what the workload can reach: each gives the ordinary process first and, after a down arrow, the result with MXC. Reading files goes from every file you can read, including SSH keys and cloud credentials, to the granted host paths, plus the files that the backend allows by default. Writing files goes from anywhere you can write, even outside the repository, to the read-write paths. Scratch space varies by backend: in a check on 2026-12-21, ProcessContainer with the default environment, and Bubblewrap, let the workload write to a temporary folder for each run. The network goes from any host on the internet to denied unless the policy grants it. The user interface goes from your desktop's windows, clipboard and synthetic input to all locked down when the policy has no ui section, on ProcessContainer and Seatbelt. A divider says that a denied file operation fails with an OS error, such as Access is denied on Windows. A highlighted band at the bottom lists what stays: the same npm test command, the repository used in place rather than copied, the output and exit code returned to the host, and the host app as the one that sets the policy.",
+      "archetype": "beforeAfter",
+      "anchor": "dark-band",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "8de3c9dc8b71a60471285081ece20d48d0d9d18d017c3e858e993081b6d415f7",
+      "densitySvgSha256": "8de3c9dc8b71a60471285081ece20d48d0d9d18d017c3e858e993081b6d415f7",
+      "bytes": 66694,
+      "fontsEmbedded": true,
+      "fontBytes": 35176,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 46,
+          "bytes": 6688
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 33,
+          "bytes": 5092
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 28,
+          "bytes": 4516
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 18,
+          "characters": 21,
+          "bytes": 3504
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 29,
+          "bytes": 4652
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 21,
+          "bytes": 3412
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 24,
+          "characters": 22,
+          "bytes": 3856
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 20,
+          "bytes": 3456
+        }
+      ],
+      "texts": 45,
+      "counts": {
+        "texts": 45,
+        "icons": 10,
+        "lines": 10,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "what-mxc-changes.png",
+      "render": {
+        "svgSha256": "8de3c9dc8b71a60471285081ece20d48d0d9d18d017c3e858e993081b6d415f7",
+        "pngSha256": "396e81af64990324584f5ab776a9633999470ec71c501ea7b6616d60e66e8701",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.2267,
+          "chars": 1288,
+          "texts": 45,
+          "elements": 96
+        },
+        "widthDelta": 0.00011,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "F02",
+      "slug": "four-layers",
+      "file": "four-layers.svg",
+      "title": "Four layers: the host decides, the backend enforces",
+      "desc": "The four layers of an app that uses MXC, stacked from top to bottom. Down arrows between the name boxes show that a request goes down from the host to the backend. The columns are the responsibility and examples. The top layer, the host app (or agent runtime, the trusted side), decides the policy: it classifies tasks, picks defaults, supplies input, and handles output and approval. Examples are GitHub Copilot and your app, and the workload never picks its own access. The second layer, the SDK and policy contract (a versioned contract), turns the workload into a request: it discovers support, builds a versioned request and starts the sandbox. Examples are @microsoft/mxc-sdk, Microsoft.Mxc.Sdk and mxc-sdk, and typed V1 requests in SDK 1.3.0 use contract 1.0.0. The third layer, the MXC execution layer (the engine), validates the request, resolves a backend and translates the contract into platform operations. It mostly runs in your app's process: Rust directly, Node and .NET through mxc_ffi, and Node runs an executor in a few cases. The bottom layer, the containment backend (an OS mechanism), creates the environment and enforces the policy: it enforces what it supports, and can refuse even a well-formed request. Examples are ProcessContainer, Bubblewrap and Seatbelt, and what each can enforce differs.",
+      "archetype": "layers",
+      "anchor": "none",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "53458184a3272cd60a28b795118f0b93d03acc879d7122b1e68183d918b7edcc",
+      "densitySvgSha256": "53458184a3272cd60a28b795118f0b93d03acc879d7122b1e68183d918b7edcc",
+      "bytes": 54009,
+      "fontsEmbedded": true,
+      "fontBytes": 31792,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 49,
+          "bytes": 6920
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 29,
+          "bytes": 4436
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 24,
+          "bytes": 3732
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 18,
+          "characters": 15,
+          "bytes": 2996
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 34,
+          "bytes": 5176
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 33,
+          "bytes": 4800
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 21,
+          "bytes": 3732
+        }
+      ],
+      "texts": 36,
+      "counts": {
+        "texts": 36,
+        "icons": 0,
+        "lines": 3,
+        "data": 0
+      },
+      "anchors": 0,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "four-layers.png",
+      "render": {
+        "svgSha256": "53458184a3272cd60a28b795118f0b93d03acc879d7122b1e68183d918b7edcc",
+        "pngSha256": "42f2110084f31740d273af0836c7d318c045c7d117126a3c42b837e9ba36cc9c",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.0771,
+          "chars": 1199,
+          "texts": 36,
+          "elements": 59
+        },
+        "widthDelta": 0.00016,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "F03",
+      "slug": "backend-controls",
+      "file": "backend-controls.svg",
+      "title": "A stronger boundary does not mean more control",
+      "desc": "A table showing that a backend with a stronger boundary does not necessarily give more control through policy. The rows are nine of the backends in MXC v1.3.0. The columns are the boundary, which is what isolates the workload, and the parts of a policy the backend can enforce: files, network and UI. A check means enforced, a question mark means partly or conditional, and a red cross means that a request that specifies it is rejected. Cells that no mark describes are written as text. ProcessContainer (a process on Windows) enforces files partly or with conditions, and enforces the network and the UI. IsolationSession (a separate Windows user and session) rejects a filesystem or UI section and must allow all network traffic; a red outline and note 1 say that IsolationSession only adds a boundary, and that MXC cannot restrict its files, network or UI. WSLc (a container in a WSL VM) enforces files and network partly or with conditions, and rejects UI if specified. Bubblewrap (a process on Linux) enforces files partly or with conditions: denying a path that does not exist beneath a read-only bind needs bwrap 0.11.0 or later and unprivileged OverlayFS. It also enforces the network partly or with conditions, and does not enforce the UI. LXC (a container on Linux) enforces files, enforces the network partly or with conditions, and does not enforce the UI. An outline around the UI cells of Bubblewrap and LXC and note 2 say that these two do not restrict the UI, and that on 2026-12-21 Bubblewrap ran without an error with or without a ui section. Seatbelt (a process on macOS) enforces files and UI, and the network partly or with conditions. The three experimental backends in this table are outlined together with note 3. Windows Sandbox (a Windows VM) enforces files partly or with conditions; external traffic is blocked and a network section is rejected; lifecycle calls reject a ui section, and the guide does not say what create-and-run does with one. MicroVM (NVX) (a Linux micro-VM on a Windows x64 host) enforces files and network partly or with conditions, and rejects UI if specified. Hyperlight (a micro-VM on Windows and Linux) enforces files partly or with conditions, has no network and rejects a network section, and does not enforce the UI. Note 3 says they need the 1.1.0-alpha contract and explicit authorization, and are not for production use. The column headers are highlighted.",
+      "archetype": "matrix",
+      "anchor": "dark-band",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "51ecc39d50250e0a7b4da7daa2062322634a00c91721a1fd65a1b313b9e3e377",
+      "densitySvgSha256": "51ecc39d50250e0a7b4da7daa2062322634a00c91721a1fd65a1b313b9e3e377",
+      "bytes": 71342,
+      "fontsEmbedded": true,
+      "fontBytes": 29000,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 56,
+          "bytes": 7720
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 37,
+          "bytes": 5292
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 27,
+          "bytes": 4368
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 18,
+          "characters": 19,
+          "bytes": 3236
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 41,
+          "bytes": 5492
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 17,
+          "bytes": 2892
+        }
+      ],
+      "texts": 63,
+      "counts": {
+        "texts": 63,
+        "icons": 23,
+        "lines": 24,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "backend-controls.png",
+      "render": {
+        "svgSha256": "51ecc39d50250e0a7b4da7daa2062322634a00c91721a1fd65a1b313b9e3e377",
+        "pngSha256": "2e71b86beb55ca4298c05661093de7badd8821da2692bbf26850df9ec50d15a4",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.1747,
+          "chars": 1213,
+          "texts": 63,
+          "elements": 168
+        },
+        "widthDelta": 0.00151,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "F04",
+      "slug": "isolation-comparison",
+      "file": "isolation-comparison.svg",
+      "title": "MXC does not replace containers or VMs; it applies a policy to each workload",
+      "desc": "A table with this guide's own comparison (interpretation), not a ranking, showing that MXC does not replace containers or VMs but applies a policy to each workload. The three columns are a Docker container (runs from an image), standalone Windows Sandbox (a disposable Windows VM) and MXC with the process intent (the process backend on each OS: ProcessContainer on Windows, Bubblewrap on Linux, Seatbelt on macOS), compared on five rows. What runs: an app packaged as an image, a whole Windows desktop, and one command or tool that a host app starts. Files it sees: the image's filesystem plus the mounts you add, a clean Windows plus folders that you share, and the granted host paths, plus the files that the backend allows by default. Network by default: enabled including outgoing connections, enabled but a .wsb file can turn it off, and denied unless the policy grants it. Who sets the rules: whoever runs it, with the image, options and mounts; the user, with a .wsb configuration file; and the host app, for each workload. Relation to MXC: Docker is not used, and WSLc and LXC run Linux containers without Docker; the experimental windows_sandbox backend runs workloads in Windows Sandbox; the MXC column points to Fig. F03 for how backends differ.",
+      "archetype": "columns",
+      "anchor": "none",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "72bdb00cf92de119d5568360ac6687ec247eb95dd3c73006505e25024cea931f",
+      "densitySvgSha256": "72bdb00cf92de119d5568360ac6687ec247eb95dd3c73006505e25024cea931f",
+      "bytes": 49884,
+      "fontsEmbedded": true,
+      "fontBytes": 26112,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 52,
+          "bytes": 7376
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 42,
+          "bytes": 5988
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 26,
+          "bytes": 4264
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 32,
+          "bytes": 4880
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 22,
+          "bytes": 3604
+        }
+      ],
+      "texts": 41,
+      "counts": {
+        "texts": 41,
+        "icons": 4,
+        "lines": 0,
+        "data": 0
+      },
+      "anchors": 0,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [
+        "F03"
+      ],
+      "tags": [],
+      "errors": [],
+      "png": "isolation-comparison.png",
+      "render": {
+        "svgSha256": "72bdb00cf92de119d5568360ac6687ec247eb95dd3c73006505e25024cea931f",
+        "pngSha256": "f23c5b5ae549405e570fbb4ce57e012610231e7daa1cfa1f35d520378f45f26f",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.0896,
+          "chars": 1297,
+          "texts": 41,
+          "elements": 79
+        },
+        "widthDelta": 0.0002,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "F05",
+      "slug": "setup-steps",
+      "file": "setup-steps.svg",
+      "title": "Four steps prepare a host for the labs",
+      "desc": "Four steps from left to right that end ready for your first lab. Windows and Linux items are in small boxes headed Windows or Linux, in their category colours. Step 1, check the main prerequisites: on Windows, ProcessContainer on 24H2 needs build 26100.9278 or later, and WSLc needs WSL 3.0.5 or later; on Linux, with Bubblewrap, bwrap 0.5.0 or later and, if the policy allows traffic, slirp4netns and other tools. Step 2, install an SDK if needed: Node.js 24 or later for TypeScript, .NET 8 or later for C#, and for Rust some backends need crate features; a Linux box says that Rust also needs pkg-config and the OpenSSL headers. Step 3, get executors if needed: download the release zip, check it against the published SHA-256 and, with an SDK, use the same release; a Linux box says that lxc-exec from the zip needs chmod +x. Step 4, check that MXC runs: a Windows box shows the ProcessContainer probe, wxc-exec.exe --probe, and a Linux box lxc-exec --available-backends, which lists the available backends; neither starts a workload. Or ask the SDK, and try one allowed and one denied action. A red band at the bottom shows where ProcessContainer runs: Windows 11 at or above the minimum build, with the native process security environment (PSEC) enabled (this guide's PC: 26H2, build 26300.10191). On the GitHub-hosted windows-latest runner that we tested (image windows-2025-vs2026), on 2026-12-21, the build passed, but the SDK reported that ProcessContainer was unavailable.",
+      "archetype": "pipeline",
+      "anchor": "dark-hub",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "c2f83d0321f7d2b437317ff44482783b0301f480c96f0e8cbc5be8a3845e9a1c",
+      "densitySvgSha256": "c2f83d0321f7d2b437317ff44482783b0301f480c96f0e8cbc5be8a3845e9a1c",
+      "bytes": 70221,
+      "fontsEmbedded": true,
+      "fontBytes": 37532,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 48,
+          "bytes": 6772
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 59,
+          "bytes": 8124
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 25,
+          "bytes": 3924
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 18,
+          "characters": 14,
+          "bytes": 2844
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 32,
+          "bytes": 4692
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 25,
+          "bytes": 3856
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 24,
+          "characters": 31,
+          "bytes": 4612
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 14,
+          "bytes": 2708
+        }
+      ],
+      "texts": 69,
+      "counts": {
+        "texts": 69,
+        "icons": 4,
+        "lines": 4,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [
+        "blue",
+        "orange"
+      ],
+      "toneAreas": {
+        "orange": 140086,
+        "blue": 86348
+      },
+      "mainTone": "orange",
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "setup-steps.png",
+      "render": {
+        "svgSha256": "c2f83d0321f7d2b437317ff44482783b0301f480c96f0e8cbc5be8a3845e9a1c",
+        "pngSha256": "48c10df4fb64f27715a103084bca8b4702fb0c6c5d65ef1d68f045b86544a669",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.3433,
+          "chars": 1268,
+          "texts": 69,
+          "elements": 110
+        },
+        "widthDelta": 0.00151,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    }
+  ]
+}

@@ -20,6 +20,17 @@ Three differences matter most when you compare MXC with the technologies below:
 
 MXC is also not a single kind of boundary. Depending on the backend, the workload runs as a restricted process on the host (ProcessContainer, Bubblewrap, Seatbelt), as a freshly provisioned user account in its own session (IsolationSession), in a Linux container (WSLc, LXC) or, with experimental backends, in a virtual machine ([schema.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L716-L726)). Whether MXC or a VM fits better depends on which MXC backend you mean. [Choosing a containment type](03-choosing-containment.md) explains how to choose.
 
+<!-- figure:F04 -->
+![Figure F04: MXC does not replace containers or VMs; it applies a policy to each workload](../../assets/figures/en/isolation-comparison.svg)
+
+<details>
+<summary>Description of Figure F04</summary>
+
+A table with this guide's own comparison (interpretation), not a ranking, showing that MXC does not replace containers or VMs but applies a policy to each workload. The three columns are a Docker container (runs from an image), standalone Windows Sandbox (a disposable Windows VM) and MXC with the process intent (the process backend on each OS: ProcessContainer on Windows, Bubblewrap on Linux, Seatbelt on macOS), compared on five rows. What runs: an app packaged as an image, a whole Windows desktop, and one command or tool that a host app starts. Files it sees: the image's filesystem plus the mounts you add, a clean Windows plus folders that you share, and the granted host paths, plus the files that the backend allows by default. Network by default: enabled including outgoing connections, enabled but a .wsb file can turn it off, and denied unless the policy grants it. Who sets the rules: whoever runs it, with the image, options and mounts; the user, with a .wsb configuration file; and the host app, for each workload. Relation to MXC: Docker is not used, and WSLc and LXC run Linux containers without Docker; the experimental windows\_sandbox backend runs workloads in Windows Sandbox; the MXC column points to Fig. F03 for how backends differ.
+
+</details>
+<!-- /figure:F04 -->
+
 ## At a glance
 
 | Technology | What it is | Where the boundary is | Network by default | Relation to MXC |
@@ -44,12 +55,12 @@ The table compares a Docker container with the MXC backends that contain a proce
 
 | | Docker container | MXC with ProcessContainer, Bubblewrap or Seatbelt |
 |---|---|---|
-| Files the workload sees | Its own filesystem from an image, plus the volumes and mounts you add | The host's own files: the paths that the policy grants, plus the operating system resources that a process needs to start |
+| Files the workload sees | Its own filesystem from an image, plus the volumes and mounts you add | The host paths that the policy grants, plus files that the backend allows by default so that a process can start |
 | Network | Enabled by default | Denied unless the policy grants it |
 | Resource settings | Memory and CPU limits | `process.timeout` for every backend; CPU and memory settings only for WSLc |
 | What runs it | The Docker daemon, controlled through the CLI or the API | The host app, through the SDK, or an executor program |
 
-Sources for the MXC column: [Author and validate an MXC policy](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/policy), the [policy fields](https://github.com/microsoft/mxc/blob/v1.3.0/docs/containment-policy/1.0.0/policy.md?plain=1#L48-L59) and [backend settings](https://github.com/microsoft/mxc/blob/v1.3.0/docs/containment-policy/1.0.0/policy.md?plain=1#L133-L139) of the stable 1.0.0 contract, and [README.md](https://github.com/microsoft/mxc/blob/v1.3.0/README.md?plain=1#L61-L79).
+Sources for the MXC column: [Author and validate an MXC policy](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/policy), the [policy fields](https://github.com/microsoft/mxc/blob/v1.3.0/docs/containment-policy/1.0.0/policy.md?plain=1#L48-L59) and [backend settings](https://github.com/microsoft/mxc/blob/v1.3.0/docs/containment-policy/1.0.0/policy.md?plain=1#L133-L139) of the stable 1.0.0 contract, and [README.md](https://github.com/microsoft/mxc/blob/v1.3.0/README.md?plain=1#L61-L79). For the files that each backend allows by default: the [ProcessContainer](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/process-container/filesystem.md?plain=1#L5-L9), [Bubblewrap](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L248-L254) and [Seatbelt](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/seatbelt/seatbelt-backend.md?plain=1#L165-L182) guides.
 
 The first row matters most for agents. An agent that runs `npm test` needs your repository, not a copy of it. With ProcessContainer, Bubblewrap or Seatbelt, the workload runs against the host's files, and the policy can grant, for example, read access to the repository and write access to one output folder. With Docker, you mount the repository into the container, and the mount decides what the container can change.
 
@@ -61,7 +72,7 @@ The Development Container Specification is "an open specification for enriching 
 
 A dev container separates the development environment from the host, as far as its container runtime does. Inside the container, a command that an agent runs has the same access as the other processes there, unless something inside the container restricts it. MXC works at a finer grain: the host app chooses a policy for each command.
 
-The two can be combined. VS Code documents that its agent sandboxing for Copilot sessions can run inside a Dev Container that uses Docker. When sandboxing is on, VS Code adds Docker options such as `--security-opt seccomp=unconfined` and `--security-opt apparmor=unconfined`, and it warns that "these Docker options relax the container's isolation from the host": the agent's commands still run inside the sandbox, but "other processes in the container don't gain that protection automatically". Terminal sandboxing is not supported inside WSL containers or Apple containers ([Configure agent sandboxing](https://code.visualstudio.com/docs/agents/run/agent-sandboxing)).
+The two can be combined. VS Code documents that its agent sandboxing for Copilot sessions can run inside a Dev Container that uses Docker. When sandboxing is on, VS Code adds Docker options such as `--security-opt seccomp=unconfined` and `--security-opt apparmor=unconfined`, and it warns that "these Docker options relax the container's isolation from the host": the agent's commands still run inside the sandbox, but "other processes in the container don't gain that protection automatically". Terminal sandboxing is not supported inside WSL containers or Apple containers ([Sandbox Copilot agent sessions](https://code.visualstudio.com/docs/agents/run/agent-sandboxing)).
 
 ## MXC and Windows Sandbox
 
