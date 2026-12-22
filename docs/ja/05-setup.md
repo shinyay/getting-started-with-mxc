@@ -517,7 +517,11 @@ lxc-exec policy.json
 | `net8.0` を対象にした C# のプログラム | 同じ PC、.NET SDK 9.0.321 | 2026-12-21 に検証 |
 | Windows の Rust のプログラム | GitHub Actions（`windows-latest`、イメージ `windows-2025-vs2026`）で Rust 1.100.1 を使い、`wslc` と `isolation_session` の feature の有無の両方でビルドして、上の PC で実行。`wslcsdk.dll` の場所は Rust 1.93.1 と比べた | 2026-12-21 に検証 |
 | GitHub ホストのランナーでの、Rust の SDK の `platform_support()` | GitHub Actions の `windows-latest`（Windows Server 2025、イメージ `windows-2025-vs2026` のバージョン 20261213.340.1）、Rust 1.100.1、クレート `mxc-sdk` 1.3.0 | 2026-12-21 に確認。`supported: false` と、理由 `No supported Windows containment backend is available; ProcessContainer requires PSEC` が返った。ワークロードの実行は試していない |
+| ProcessContainer のワークロードが書き込める一時フォルダー（「基本概念」と図 F01） | 上の Windows の PC、`wxc-exec.exe` v1.3.0、既定の環境（`process.env` なし） | 2026-12-21 に検証 |
+| Hyperlight での、`ui` セクションのあるリクエスト（「封じ込め方式の選び方」） | 上の Windows の PC、`wxc-exec.exe --experimental` v1.3.0 | 2026-12-21 に検証し、2026-12-22 にも確認。セクションのない同じリクエストと同じく、エラーなしで動いた |
+| Windows Sandbox のバックエンドを動かせるか（「MXC とほかの分離技術の比較」） | 上の Windows の PC | 2026-12-21 と 2026-12-22 に確認。オプション機能 `Containers-DisposableClientVM` が有効になっていなかった（`Win32_OptionalFeature` のインストール状態が 2）ので、このバックエンドは動かしていない |
 | バージョンの確認、`lxc-exec`、3 つのプログラム、Bubblewrap のリクエスト | WSL2 の Ubuntu 24.04.1（カーネル 6.18.64.2-microsoft-standard-WSL2、WSL 3.1.0.0）、bwrap 0.9.0、slirp4netns 1.2.1、iptables 1.8.10（nf_tables）。Node.js 24.13.1、.NET SDK 10.0.107、Rust 1.100.1 | 2026-12-21 に検証。`iptables --version` と `nf_conntrack` の確認は 2026-12-22。`sudo` が使えなかったので、`sudo apt install pkg-config libssl-dev` の代わりに、`libssl-dev` のパッケージをインストールせずに展開し、そのヘッダーを `OPENSSL_INCLUDE_DIR` と `OPENSSL_LIB_DIR` でビルドに渡した |
+| Bubblewrap のサンドボックスの `/tmp` と `/dev/shm`（「基本概念」と図 F01）、Bubblewrap での `ui` セクションのあるリクエスト（「封じ込め方式の選び方」） | 上の WSL2 の環境、`lxc-exec` v1.3.0 | 2026-12-21 に検証 |
 | LXC | — | このページでは検証していない。ラボ L300-04 で扱う |
 | macOS | — | 検証していない |
 

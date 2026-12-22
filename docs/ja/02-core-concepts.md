@@ -103,7 +103,7 @@ MXC のリクエスト JSON は、どれも契約の `version` を正確に宣�
 
 - **リクエストは閉じたオブジェクトです。** 知らないフィールドは拒否されます。契約のフィールドのほかに使えるのは、エディターでの検証に使う `$schema` と、`_comment` だけです（[1.0.0 のポリシー](https://github.com/microsoft/mxc/blob/v1.3.0/docs/containment-policy/1.0.0/policy.md?plain=1#L11-L16)）。
 - **正しいリクエストでも、拒否されることがあります。** スキーマの検証が確かめるのは形だけです。そのあと、選ばれたバックエンドが、このホストでポリシーを強制できるかを確かめます（[containment-policy/README.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/containment-policy/README.md?plain=1#L13-L16)）。
-- **3 つのバージョンは独立しています。** 契約のバージョン、SDK と製品のリリース、ホストの能力は、別々の問題です（[versioning.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/versioning.md?plain=1#L107-L153)）。たとえば、SDK のリリース 1.3.0 でも、型付きの V1 API が使うのは契約 `1.0.0` です。
+- **3 つのバージョンは独立しています。** 契約のバージョン、SDK と製品のリリース、ホストの能力は、別々の問題です（[versioning.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/versioning.md?plain=1#L107-L162)）。たとえば、SDK のリリース 1.3.0 でも、型付きの V1 API が使うのは契約 `1.0.0` です。
 - **型付きの SDK が契約を選びます。** V1 の SDK は内部で `1.0.0` を対象にしているので、`ContainerRequest` でバージョンを指定することはありません（[MXC のポリシーを作成して検証する](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/policy)）。
 
 ## 封じ込め：インテントとバックエンド

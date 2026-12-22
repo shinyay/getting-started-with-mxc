@@ -103,7 +103,7 @@ A few rules follow from this design:
 
 - **The request is a closed object.** Unknown fields are rejected. Only `$schema`, for editor validation, and `_comment` are allowed in addition to the contract's fields ([1.0.0 policy](https://github.com/microsoft/mxc/blob/v1.3.0/docs/containment-policy/1.0.0/policy.md?plain=1#L11-L16)).
 - **A valid request can still be refused.** Schema validation checks the shape. The selected backend then checks whether it can enforce the policy on this host ([containment-policy/README.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/containment-policy/README.md?plain=1#L13-L16)).
-- **Three versions are independent.** The contract version, the SDK and product release, and the capabilities of the host are separate questions ([versioning.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/versioning.md?plain=1#L107-L153)). For example, the typed V1 API in SDK release 1.3.0 still uses contract `1.0.0`.
+- **Three versions are independent.** The contract version, the SDK and product release, and the capabilities of the host are separate questions ([versioning.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/versioning.md?plain=1#L107-L162)). For example, the typed V1 API in SDK release 1.3.0 still uses contract `1.0.0`.
 - **The typed SDKs choose the contract.** The V1 SDKs target `1.0.0` internally, so you do not set a version in a `ContainerRequest` ([Author and validate an MXC policy](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/policy)).
 
 ## Containment: intents and backends

@@ -3,17 +3,20 @@
 //
 // Usage: node scripts/publish-figures.mjs [--from <dir>] [--check]
 //
-// Without --check: copies each figure's SVG and PNG, manifest.json and licenses/ from
-// <dir>/<lang>/ (default: assets/figures/source/out) to assets/figures/<lang>/, removes
-// SVG and PNG files that the manifest no longer lists, and writes each figure's image and
-// long description where its <!-- figure:<id> --> marker is in docs/<lang>/.
+// Without --check: first checks that the build output in <dir>/<lang>/ (default:
+// assets/figures/source/out) is complete and matches its manifest.json; if it is not, it
+// publishes nothing. Then it copies each figure's SVG and PNG, the license files and
+// manifest.json to assets/figures/<lang>/, removes SVG, PNG and license files that the
+// manifest no longer lists, and writes each figure's image and long description where its
+// <!-- figure:<id> --> marker is in docs/<lang>/.
 // With --check: changes nothing. Reports figure blocks that differ from
 // assets/figures/<lang>/manifest.json, unknown figure ids, figures that no document shows,
-// and figure files that are missing.
+// and published files that are missing, differ from the sizes and hashes in the manifest,
+// or are not listed in it.
 
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { FIGURE_ROOT, updateFigureBlocks } from './lib/figures.mjs';
+import { FIGURE_ROOT, checkFigureFiles, manifestFiles, updateFigureBlocks } from './lib/figures.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const args = process.argv.slice(2);
@@ -23,9 +26,18 @@ const from = path.resolve(root, fromIndex >= 0 ? args[fromIndex + 1] : 'assets/f
 const LANGS = ['en', 'ja'];
 const problems = [];
 
+if (!check) {
+  const invalid = LANGS.flatMap((lang) => buildOutputProblems(path.join(from, lang)));
+  if (invalid.length > 0) {
+    for (const problem of invalid) console.error(problem);
+    console.error('publish-figures: nothing was published; build and render the figures again');
+    process.exit(1);
+  }
+  for (const lang of LANGS) publish(path.join(from, lang), path.join(root, FIGURE_ROOT, lang));
+}
+
 for (const lang of LANGS) {
   const published = path.join(root, FIGURE_ROOT, lang);
-  if (!check) publish(path.join(from, lang), published);
   const manifestFile = path.join(published, 'manifest.json');
   if (!existsSync(manifestFile)) {
     problems.push(`${FIGURE_ROOT}/${lang}/manifest.json is missing`);
@@ -33,11 +45,7 @@ for (const lang of LANGS) {
   }
   const manifest = JSON.parse(readFileSync(manifestFile, 'utf8'));
   const figures = new Map(manifest.figures.map((figure) => [figure.id, figure]));
-  for (const figure of manifest.figures) {
-    for (const file of [figure.file, figure.file.replace(/\.svg$/, '.png')]) {
-      if (!existsSync(path.join(published, file))) problems.push(`${FIGURE_ROOT}/${lang}/${file} is missing`);
-    }
-  }
+  problems.push(...checkFigureFiles(published, manifest, { label: `${FIGURE_ROOT}/${lang}`, strict: true }));
 
   const shown = new Set();
   for (const doc of markdownFiles(path.join(root, 'docs', lang))) {
@@ -55,23 +63,27 @@ for (const lang of LANGS) {
   }
 }
 
+function buildOutputProblems(source) {
+  const relative = path.relative(root, source);
+  const label = (relative.startsWith('..') || path.isAbsolute(relative) ? source : relative).split(path.sep).join('/');
+  const manifestFile = path.join(source, 'manifest.json');
+  if (!existsSync(manifestFile)) return [`${label}/manifest.json is missing`];
+  return checkFigureFiles(source, JSON.parse(readFileSync(manifestFile, 'utf8')), { label });
+}
+
 function publish(source, target) {
   const manifest = JSON.parse(readFileSync(path.join(source, 'manifest.json'), 'utf8'));
+  const files = manifestFiles(manifest);
   mkdirSync(path.join(target, 'licenses'), { recursive: true });
-  const keep = new Set();
-  for (const figure of manifest.figures) {
-    for (const file of [figure.file, figure.file.replace(/\.svg$/, '.png')]) {
-      copyFileSync(path.join(source, file), path.join(target, file));
-      keep.add(file);
-    }
-  }
+  for (const file of files) copyFileSync(path.join(source, file), path.join(target, file));
+  const keep = new Set(files);
   for (const file of readdirSync(target)) {
-    if (/\.(?:svg|png)$/.test(file) && !keep.has(file)) rmSync(path.join(target, file));
+    if (/\.(?:svg|png)$/i.test(file) && !keep.has(file)) rmSync(path.join(target, file));
+  }
+  for (const file of readdirSync(path.join(target, 'licenses'))) {
+    if (!keep.has(`licenses/${file}`)) rmSync(path.join(target, 'licenses', file));
   }
   copyFileSync(path.join(source, 'manifest.json'), path.join(target, 'manifest.json'));
-  for (const file of readdirSync(path.join(source, 'licenses'))) {
-    copyFileSync(path.join(source, 'licenses', file), path.join(target, 'licenses', file));
-  }
 }
 
 function markdownFiles(dir) {

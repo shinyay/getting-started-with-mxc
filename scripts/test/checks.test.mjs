@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { parseMarkdown, splitHref } from '../lib/markdown.mjs';
@@ -6,7 +9,7 @@ import { compareDocuments, counterpartOf, normalizeTarget } from '../lib/parity.
 import { checkLockfile, scanHygiene } from '../lib/hygiene.mjs';
 import { checkUpstreamLink, parseUpstreamUrl } from '../lib/upstream.mjs';
 import { loadValidators, parseMarker, requestFailures, unexpectedOutcome } from '../lib/configs.mjs';
-import { updateFigureBlocks } from '../lib/figures.mjs';
+import { checkFigureFiles, updateFigureBlocks } from '../lib/figures.mjs';
 
 const validators = loadValidators(path.resolve(import.meta.dirname, '..', '..'));
 
@@ -112,4 +115,36 @@ test('figure markers become blocks that are refreshed in place, outside code blo
   assert.notEqual(stale, first.text);
   assert.equal(updateFigureBlocks(stale, 'ja', 'docs/ja/arch/x.md', figures).text, first.text);
   assert.equal(updateFigureBlocks(first.text, 'ja', 'docs/ja/arch/x.md', figures).text, first.text);
+});
+
+test('published figure files must match the sizes and hashes in their manifest', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'figures-'));
+  try {
+    const hash = (data) => createHash('sha256').update(data).digest('hex');
+    const svg = Buffer.from('<svg/>');
+    const png = Buffer.from('png');
+    mkdirSync(path.join(dir, 'licenses'));
+    writeFileSync(path.join(dir, 'one.svg'), svg);
+    writeFileSync(path.join(dir, 'one.png'), png);
+    writeFileSync(path.join(dir, 'licenses', 'font.txt'), 'OFL');
+    const figure = { id: 'F01', file: 'one.svg', png: 'one.png', bytes: svg.length, svgSha256: hash(svg), render: { svgSha256: hash(svg), pngSha256: hash(png) } };
+    const manifest = { figures: [figure], licenses: ['licenses/font.txt'] };
+    assert.deepEqual(checkFigureFiles(dir, manifest, { label: 'f', strict: true }), []);
+
+    writeFileSync(path.join(dir, 'one.png'), 'edited');
+    writeFileSync(path.join(dir, 'two.svg'), svg);
+    writeFileSync(path.join(dir, 'licenses', 'old.txt'), 'OFL');
+    rmSync(path.join(dir, 'licenses', 'font.txt'));
+    assert.deepEqual(checkFigureFiles(dir, manifest, { label: 'f', strict: true }), [
+      'f/one.png differs from the manifest',
+      'f/licenses/font.txt is missing',
+      'f/two.svg is not in the manifest',
+      'f/licenses/old.txt is not in the manifest',
+    ]);
+    assert.deepEqual(checkFigureFiles(dir, manifest, { label: 'f' }), ['f/one.png differs from the manifest', 'f/licenses/font.txt is missing']);
+    const rerendered = { ...manifest, figures: [{ ...figure, render: { ...figure.render, svgSha256: hash('<svg>old</svg>') } }] };
+    assert.deepEqual(checkFigureFiles(dir, rerendered, { label: 'f' }), ['f/one.png was not rendered from the current one.svg', 'f/licenses/font.txt is missing']);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

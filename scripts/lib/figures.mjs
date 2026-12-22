@@ -3,6 +3,8 @@
 // taken from the figure's manifest. The generated block ends with <!-- /figure:F01 -->, so
 // that it can be refreshed in place when a figure changes.
 
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 export const FIGURE_ROOT = 'assets/figures';
@@ -15,6 +17,50 @@ const LABELS = {
   en: { alt: (id, title) => `Figure ${id}: ${title}`, summary: (id) => `Description of Figure ${id}` },
   ja: { alt: (id, title) => `図 ${id}：${title}`, summary: (id) => `図 ${id} の説明` },
 };
+
+const pngOf = (figure) => figure.png ?? figure.file.replace(/\.svg$/, '.png');
+const sha256 = (data) => createHash('sha256').update(data).digest('hex');
+
+/** The files that a figure manifest lists: each figure's SVG and PNG, then the license files. */
+export function manifestFiles(manifest) {
+  return [...manifest.figures.flatMap((figure) => [figure.file, pngOf(figure)]), ...(manifest.licenses ?? [])];
+}
+
+/**
+ * Compares the figure files in dir with the manifest that the figure build wrote. Each SVG
+ * must match the size and hash in the manifest, each PNG must have been rendered from that
+ * SVG and match the hash recorded then, and each license file must exist. With strict, SVG,
+ * PNG and license files that the manifest does not list are reported too. Messages show
+ * paths under label.
+ */
+export function checkFigureFiles(dir, manifest, { label = dir, strict = false } = {}) {
+  const problems = [];
+  const read = (file) => (existsSync(path.join(dir, file)) ? readFileSync(path.join(dir, file)) : null);
+  for (const figure of manifest.figures) {
+    const svg = read(figure.file);
+    if (!svg) problems.push(`${label}/${figure.file} is missing`);
+    else if (svg.length !== figure.bytes || sha256(svg) !== figure.svgSha256) problems.push(`${label}/${figure.file} differs from the manifest`);
+    const png = read(pngOf(figure));
+    if (!png) problems.push(`${label}/${pngOf(figure)} is missing`);
+    else if (figure.render?.svgSha256 !== figure.svgSha256) problems.push(`${label}/${pngOf(figure)} was not rendered from the current ${figure.file}`);
+    else if (sha256(png) !== figure.render.pngSha256) problems.push(`${label}/${pngOf(figure)} differs from the manifest`);
+  }
+  for (const file of manifest.licenses ?? []) {
+    if (!existsSync(path.join(dir, file))) problems.push(`${label}/${file} is missing`);
+  }
+  if (strict) {
+    const listed = new Set(manifestFiles(manifest));
+    const licenses = path.join(dir, 'licenses');
+    const present = [
+      ...readdirSync(dir).filter((file) => /\.(?:svg|png)$/i.test(file)),
+      ...(existsSync(licenses) ? readdirSync(licenses).map((file) => `licenses/${file}`) : []),
+    ];
+    for (const file of present) {
+      if (!listed.has(file)) problems.push(`${label}/${file} is not in the manifest`);
+    }
+  }
+  return problems;
+}
 
 /** Escapes characters that Markdown or HTML would otherwise interpret in plain text. */
 export function escapeMarkdown(text) {
