@@ -86,12 +86,20 @@ Linux の既定のバックエンドである Bubblewrap は、Linux のユー�
 - x86-64 か AArch64 の、Linux カーネル 3.8 以降。呼び出し元が root なら 5.3 以降
 - Bubblewrap（`bwrap`）0.5.0 以降。読み取り専用で許可したパスの下にある、まだ存在しないパスを拒否するには、0.11.0 以降と、特権なしで使える OverlayFS が必要です。
 
-Bubblewrap は、ポリシーを 3 つの通信モードのどれかで動かします（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L837-L843)）。`egress.default` を `"deny"` にし、規則を書かず、実行時のネットワークプロキシも使わないポリシーは、`--unshare-net` で隔離されたモードで動き、ほかに何も要りません。規則のない同じ `"deny"` でも、実行時のネットワークプロキシ（`runtimeConfig.networkProxy`）を使うと、プロキシだけのモードになります。それ以外、つまり規則があるか、`egress.default` が `"allow"` なら、ファイアウォールで強制するモードになります。この 2 つのモードには、さらに `slirp4netns`、iproute2、util-linux、iptables と、カーネルモジュール `nf_conntrack` が必要です（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L65-L97)）。Debian と Ubuntu では、次のように入れます。
+Bubblewrap は、ポリシーを次の 3 つの通信モードのどれかで動かします（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L837-L843)）。
+
+- **隔離：** `egress.default` が `"deny"` で、規則がなく、実行時のネットワークプロキシも使わない場合。`network` セクションのないリクエストも、このモードで動きます（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L855-L857)）。Bubblewrap は `--unshare-net` を付けるだけなので、ほかに何も要りません。
+- **プロキシだけ：** 規則のない同じ `"deny"` に、実行時のネットワークプロキシ（`runtimeConfig.networkProxy`）を組み合わせた場合。実行時のプロキシは、この組み合わせでだけ受け付けられ、接続先はループバックのアドレスに限られます（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L910-L913)）。
+- **ファイアウォールで強制：** 実行時のプロキシを使わず、外向きの規則があるか、`egress.default` が `"allow"` の場合。
+
+プロキシだけのモードと、ファイアウォールで強制するモードには、さらに `slirp4netns`、iproute2、util-linux、iptables と、カーネルモジュール `nf_conntrack` が必要です（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L65-L97)）。Debian と Ubuntu では、次のように入れます。1 行目で Bubblewrap を、2 行目でこれらのツールを入れます。
 
 ```bash
 sudo apt install bubblewrap
 sudo apt install slirp4netns util-linux iptables iproute2
 ```
+
+この 2 つのモードでは、`iptables` は `nf_tables` バックエンドを使う必要があります。Debian 10 以降と Ubuntu 20.10 以降では、これが既定です。`iptables-legacy` を使うホストでは、root で実行するときなど、ロックファイル `/run/xtables.lock` に書き込める場合を除き、MXC はこれらのモードの実行を拒否します（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L98-L110)）。`nf_conntrack` がカーネルのモジュールとして提供されている場合は、ワークロードを動かす前に読み込んでおいてください。特権のない Bubblewrap は、必要になった時点では読み込めません（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L65-L71)）。
 
 バージョンを確かめます。
 
@@ -99,6 +107,7 @@ sudo apt install slirp4netns util-linux iptables iproute2
 uname -r
 bwrap --version
 slirp4netns --version | head -n 1
+iptables --version
 ```
 
 このガイドで使った PC の、WSL2 の Ubuntu 24.04.1 での出力：
@@ -107,7 +116,10 @@ slirp4netns --version | head -n 1
 6.18.64.2-microsoft-standard-WSL2
 bubblewrap 0.9.0
 slirp4netns version 1.2.1
+iptables v1.8.10 (nf_tables)
 ```
+
+この WSL2 のカーネルでは、`nf_conntrack` はモジュールではなく、カーネルに組み込まれています（`/lib/modules/$(uname -r)/modules.builtin` に載っています）。
 
 Linux のもう 1 つのバックエンドである LXC には、LXC 5.0 以降が必要です。ネットワークを使わないポリシーでなければ、root 権限も必要です（[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L37-L45)）。LXC はラボ L300-04 で扱います。
 
@@ -505,7 +517,7 @@ lxc-exec policy.json
 | `net8.0` を対象にした C# のプログラム | 同じ PC、.NET SDK 9.0.321 | 2026-12-21 に検証 |
 | Windows の Rust のプログラム | GitHub Actions（`windows-latest`、イメージ `windows-2025-vs2026`）で Rust 1.100.1 を使い、`wslc` と `isolation_session` の feature の有無の両方でビルドして、上の PC で実行。`wslcsdk.dll` の場所は Rust 1.93.1 と比べた | 2026-12-21 に検証 |
 | GitHub ホストのランナーでの、Rust の SDK の `platform_support()` | GitHub Actions の `windows-latest`（Windows Server 2025、イメージ `windows-2025-vs2026` のバージョン 20261213.340.1）、Rust 1.100.1、クレート `mxc-sdk` 1.3.0 | 2026-12-21 に確認。`supported: false` と、理由 `No supported Windows containment backend is available; ProcessContainer requires PSEC` が返った。ワークロードの実行は試していない |
-| バージョンの確認、`lxc-exec`、3 つのプログラム、Bubblewrap のリクエスト | WSL2 の Ubuntu 24.04.1（カーネル 6.18.64.2-microsoft-standard-WSL2、WSL 3.1.0.0）、bwrap 0.9.0、slirp4netns 1.2.1。Node.js 24.13.1、.NET SDK 10.0.107、Rust 1.100.1 | 2026-12-21 に検証。`sudo` が使えなかったので、`sudo apt install pkg-config libssl-dev` の代わりに、`libssl-dev` のパッケージをインストールせずに展開し、そのヘッダーを `OPENSSL_INCLUDE_DIR` と `OPENSSL_LIB_DIR` でビルドに渡した |
+| バージョンの確認、`lxc-exec`、3 つのプログラム、Bubblewrap のリクエスト | WSL2 の Ubuntu 24.04.1（カーネル 6.18.64.2-microsoft-standard-WSL2、WSL 3.1.0.0）、bwrap 0.9.0、slirp4netns 1.2.1、iptables 1.8.10（nf_tables）。Node.js 24.13.1、.NET SDK 10.0.107、Rust 1.100.1 | 2026-12-21 に検証。`iptables --version` と `nf_conntrack` の確認は 2026-12-22。`sudo` が使えなかったので、`sudo apt install pkg-config libssl-dev` の代わりに、`libssl-dev` のパッケージをインストールせずに展開し、そのヘッダーを `OPENSSL_INCLUDE_DIR` と `OPENSSL_LIB_DIR` でビルドに渡した |
 | LXC | — | このページでは検証していない。ラボ L300-04 で扱う |
 | macOS | — | 検証していない |
 

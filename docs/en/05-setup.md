@@ -86,12 +86,20 @@ Bubblewrap, the default Linux backend, uses Linux user namespaces and needs neit
 - Linux kernel 3.8 or later, or 5.3 or later when the caller is root, on x86-64 or AArch64
 - Bubblewrap (`bwrap`) 0.5.0 or later. Denied paths that do not exist beneath a read-only grant need 0.11.0 or later and unprivileged OverlayFS support.
 
-Bubblewrap runs a policy in one of three network modes ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L837-L843)). A policy that sets `egress.default` to `"deny"`, has no rules and runs without a runtime network proxy is isolated with `--unshare-net` and needs nothing more. The same ruleless `"deny"` with a runtime network proxy (`runtimeConfig.networkProxy`) runs in proxy-only mode. Anything else, that is, any rules, or `egress.default` set to `"allow"`, runs in firewall-enforced mode. These two modes also need `slirp4netns`, iproute2, util-linux, iptables and the `nf_conntrack` kernel module ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L65-L97)). On Debian and Ubuntu:
+Bubblewrap runs a policy in one of three network modes ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L837-L843)):
+
+- **Isolated:** `egress.default` is `"deny"`, there are no rules and no runtime network proxy is set. A request without a `network` section runs this way too ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L855-L857)). Bubblewrap only adds `--unshare-net`, so nothing more is needed.
+- **Proxy-only:** the same ruleless `"deny"`, with a runtime network proxy (`runtimeConfig.networkProxy`). A runtime proxy is accepted only in this combination, and only with a loopback endpoint ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L910-L913)).
+- **Firewall-enforced:** outbound rules, or `egress.default` set to `"allow"`, without a runtime proxy.
+
+The proxy-only and firewall-enforced modes also need `slirp4netns`, iproute2, util-linux, iptables and the `nf_conntrack` kernel module ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L65-L97)). On Debian and Ubuntu, the first command installs Bubblewrap and the second installs these tools:
 
 ```bash
 sudo apt install bubblewrap
 sudo apt install slirp4netns util-linux iptables iproute2
 ```
+
+For these two modes, `iptables` should use its `nf_tables` backend, the default on Debian 10 and later and Ubuntu 20.10 and later. On a host that uses `iptables-legacy`, MXC refuses to run these modes unless the lock file `/run/xtables.lock` is writable, for example when running as root ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L98-L110)). If your kernel provides `nf_conntrack` as a module, load it before you run a workload, because unprivileged Bubblewrap cannot load it on demand ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L65-L71)).
 
 Check the versions:
 
@@ -99,6 +107,7 @@ Check the versions:
 uname -r
 bwrap --version
 slirp4netns --version | head -n 1
+iptables --version
 ```
 
 The output on Ubuntu 24.04.1 in WSL2 on the PC used for this guide:
@@ -107,7 +116,10 @@ The output on Ubuntu 24.04.1 in WSL2 on the PC used for this guide:
 6.18.64.2-microsoft-standard-WSL2
 bubblewrap 0.9.0
 slirp4netns version 1.2.1
+iptables v1.8.10 (nf_tables)
 ```
+
+In this WSL2 kernel, `nf_conntrack` is built in rather than a module: it is listed in `/lib/modules/$(uname -r)/modules.builtin`.
 
 LXC, the other Linux backend, needs LXC 5.0 or later, and root privileges unless the policy asks for no network ([LXC guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L37-L45)). Lab L300-04 covers it.
 
@@ -505,7 +517,7 @@ Denials look different on each OS. On Windows, reading an ungranted file fails w
 | The C# program with `net8.0` | The same PC, .NET SDK 9.0.321 | Verified on 2026-12-21 |
 | The Rust program on Windows | Built on GitHub Actions (`windows-latest`, image `windows-2025-vs2026`) with Rust 1.100.1, with and without the `wslc` and `isolation_session` features, and run on the PC above. The location of `wslcsdk.dll` was compared with Rust 1.93.1 | Verified on 2026-12-21 |
 | The Rust SDK's `platform_support()` on a GitHub-hosted runner | GitHub Actions `windows-latest` (Windows Server 2025, image `windows-2025-vs2026` version 20261213.340.1), Rust 1.100.1, crate `mxc-sdk` 1.3.0 | Observed on 2026-12-21: `supported: false` with the reason `No supported Windows containment backend is available; ProcessContainer requires PSEC`. We did not try to run a workload there |
-| Version checks, `lxc-exec`, the three programs and the Bubblewrap requests | Ubuntu 24.04.1 on WSL2 (kernel 6.18.64.2-microsoft-standard-WSL2, WSL 3.1.0.0), bwrap 0.9.0, slirp4netns 1.2.1. Node.js 24.13.1, .NET SDK 10.0.107, Rust 1.100.1 | Verified on 2026-12-21. `sudo` was not available, so instead of `sudo apt install pkg-config libssl-dev` we unpacked the `libssl-dev` package without installing it and passed its headers to the build through `OPENSSL_INCLUDE_DIR` and `OPENSSL_LIB_DIR` |
+| Version checks, `lxc-exec`, the three programs and the Bubblewrap requests | Ubuntu 24.04.1 on WSL2 (kernel 6.18.64.2-microsoft-standard-WSL2, WSL 3.1.0.0), bwrap 0.9.0, slirp4netns 1.2.1, iptables 1.8.10 (nf_tables). Node.js 24.13.1, .NET SDK 10.0.107, Rust 1.100.1 | Verified on 2026-12-21; `iptables --version` and the `nf_conntrack` check on 2026-12-22. `sudo` was not available, so instead of `sudo apt install pkg-config libssl-dev` we unpacked the `libssl-dev` package without installing it and passed its headers to the build through `OPENSSL_INCLUDE_DIR` and `OPENSSL_LIB_DIR` |
 | LXC | — | Not verified on this page. Lab L300-04 covers it |
 | macOS | — | Not verified |
 
