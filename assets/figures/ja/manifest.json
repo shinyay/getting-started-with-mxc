@@ -877,7 +877,7 @@
       "slug": "request-checks",
       "file": "request-checks.svg",
       "title": "リクエストがどこで止まるかで、返るエラーが決まる",
-      "desc": "リクエストの JSON がプロセスとして動くまでの 5 つの確認を、左から右へ並べた図。各段の中に、そこで止まったときに返るエラーのコードを書いた。1 は版を読む段で、probe_version は version だけを読む。version がない、重複している、登録されていないときは malformed_request。2 は版どおりに解析する段で、版ごとの閉じた型で解析する。1.0.0 の services のような未知のフィールドは malformed_request。3 は正規化の段で、CommonRequestIR を ExecutionRequest にする。ワンショットのリクエストに phase があると malformed_request。4 はバックエンドを選ぶ段で、resolve_runner が containment を解決する。実験的なバックエンドを許可なしで使うと backend_unavailable、ビルドに含まれないものやほかの OS のものは unsupported_containment。5 はこのホストで強制する段で、ランナーがサンドボックスを作る。ホストが強制できなければ backend_unavailable、実行中に失敗すれば backend_error。通ればプロセスが動き、終了コードはワークロードのものになる。下の赤い帯は、スキーマに合っていても強制できるとは限らないこと。この PC では、1.1.0-alpha で processContainer.services を指定したリクエストが 1〜4 を通り、PSEC 1.3 がないため、5 で backend_unavailable になった。2026-12-22 に確かめた。",
+      "desc": "リクエストの JSON がプロセスとして動くまでの 5 つの確認を、左から右へ並べた図。各段の中に、そこで止まったときに返るエラーのコードを書いた。1 は版を読む段で、probe_version は version だけを読む。version がない、重複している、登録されていないときは malformed_request。2 は版どおりに解析する段で、版ごとの閉じた型で解析する。services など、1.0.0 にないフィールドは malformed_request。3 は正規化の段で、CommonRequestIR を ExecutionRequest にする。ワンショットのリクエストに phase があると malformed_request。4 はバックエンドを選ぶ段で、resolve_runner が containment を解決する。実験的なバックエンドを許可なしで使ったときと、Windows のビルドに MicroVM がないときは backend_unavailable。それ以外で、ビルドに含まれないものやほかの OS のものは unsupported_containment。5 はこのホストで強制する段で、ランナーがサンドボックスを作る。ホストが強制できなければ backend_unavailable、実行中に失敗すれば backend_error。通ればプロセスが動き、終了コードはワークロードのものになる。下の赤い帯は、スキーマに合っていても強制できるとは限らないこと。この PC では、1.1.0-alpha で processContainer.services を指定したリクエストが 1〜4 を通り、PSEC 1.3 がないため、5 で backend_unavailable になった。2026-12-22 に確かめた。",
       "archetype": "pipeline",
       "anchor": "none",
       "profile": "document",
@@ -891,18 +891,18 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "04a52d38ca6e66b3e047a5076b55f74c6105ead881f26f1fafac3cc5c7e9ca10",
-      "densitySvgSha256": "04a52d38ca6e66b3e047a5076b55f74c6105ead881f26f1fafac3cc5c7e9ca10",
-      "bytes": 75621,
+      "svgSha256": "b4fbc0d5382065f629c63729afd8226c0d2df8c3b7360543a3ad3fa4e357c345",
+      "densitySvgSha256": "b4fbc0d5382065f629c63729afd8226c0d2df8c3b7360543a3ad3fa4e357c345",
+      "bytes": 76363,
       "fontsEmbedded": true,
-      "fontBytes": 42932,
+      "fontBytes": 43320,
       "faces": [
         {
           "family": "ja",
           "weight": 400,
           "opsz": null,
-          "characters": 112,
-          "bytes": 19904
+          "characters": 111,
+          "bytes": 19820
         },
         {
           "family": "ja",
@@ -922,8 +922,8 @@
           "family": "latin",
           "weight": 400,
           "opsz": 20,
-          "characters": 38,
-          "bytes": 5132
+          "characters": 42,
+          "bytes": 5604
         },
         {
           "family": "latin",
@@ -933,9 +933,9 @@
           "bytes": 1692
         }
       ],
-      "texts": 52,
+      "texts": 53,
       "counts": {
-        "texts": 52,
+        "texts": 53,
         "icons": 9,
         "lines": 4,
         "data": 0
@@ -951,14 +951,14 @@
       "errors": [],
       "png": "request-checks.png",
       "render": {
-        "svgSha256": "04a52d38ca6e66b3e047a5076b55f74c6105ead881f26f1fafac3cc5c7e9ca10",
-        "pngSha256": "9705554b2e035dbf43081e93adb402bf1b2dd06dbd6b7180e250de786bdaaeb3",
+        "svgSha256": "b4fbc0d5382065f629c63729afd8226c0d2df8c3b7360543a3ad3fa4e357c345",
+        "pngSha256": "7932256e7335e2569d6b465615e8a77c357644faa7abbbc37d789aa5a26df3c2",
         "browser": "159.0.4402.78",
         "density": {
-          "ink": 0.1981,
-          "chars": 884,
-          "texts": 52,
-          "elements": 94
+          "ink": 0.1994,
+          "chars": 906,
+          "texts": 53,
+          "elements": 95
         },
         "widthDelta": 0.00151,
         "minTextPx": 18,
@@ -972,7 +972,7 @@
       "slug": "policy-rules",
       "file": "policy-rules.svg",
       "title": "ポリシーは拒否から始まるが、何を強制するかはバックエンドが決める",
-      "desc": "ポリシーを読むための 6 つの決まりを、3 列 2 段のカードに並べた図。各カードには、アイコン、見出し、決まりの説明がある。そのうち 4 枚（上の段の中央と右、下の段の左と右）には、このガイドが ProcessContainer で確かめた結果も示した。上の段の左、省略は強制の証拠ではない：既定は拒否を求めるが、何を強制するかはバックエンドが決める。IsolationSession は ui を省くと UI を制限しない。上の段の中央、パスは最初に確かめる：ProcessContainer は完全修飾のパスを求め、Bubblewrap と LXC は .. を拒否する。readwritePaths に \"work\" を書くと policy_validation（終了コード 1）になった。上の段の右、重なりはバックエンドで違う：Bubblewrap、LXC、WSLc、Seatbelt は、同じものの別名を最も厳しい指定にそろえる。同じフォルダーを ro と rw の両方に入れると、ProcessContainer では読み取り専用になった。下の段の左、3 つの向きはどれも既定で拒否：egress、ingress、hostLoopback は省くと deny で、規則は CIDR とポートで書き、deny が勝つ。1.1.1.1:443 だけを許可すると HTTP 301 が返り、同じ規則を deny にも書くと接続できなかった。下の段の中央、プロキシは協力に頼る：プロキシを使わないプログラムは、バックエンドの強制だけが止める。WSLc のほかでは、プロキシをループバックに置く。下の段の右、env は既定を置き換える：既定に重ねるには inheritDefaultEnv: true にし、IsolationSession ではこれが必須。SYSTEMROOT と LOCALAPPDATA がない env は policy_validation（1）になった。下の赤い帯は、文書と違った結果。契約では使えない cwd は失敗するが、ProcessContainer では、存在しない cwd も相対の cwd も失敗せず、C:\\WINDOWS\\System32 で始まった（2026-12-22）。",
+      "desc": "ポリシーを読むための 6 つの決まりを、3 列 2 段のカードに並べた図。各カードには、アイコン、見出し、決まりの説明がある。そのうち 4 枚（上の段の中央と右、下の段の左と右）には、このガイドが ProcessContainer で確かめた結果も示した。上の段の左、省略は強制の証拠ではない：既定は拒否を求めるが、何を強制するかはバックエンドが決める。IsolationSession は ui を省くと UI を制限しない。上の段の中央、パスは最初に確かめる：ProcessContainer は完全修飾のパスを求め、Bubblewrap と LXC は .. を拒否する。readwritePaths に \"work\" を書くと policy_validation（終了コード 1）になった。上の段の右、重なりはバックエンドで違う：Bubblewrap、LXC、WSLc、Seatbelt は、同じものの別名を最も厳しい指定にそろえる。同じフォルダーを ro と rw の両方に入れると、ProcessContainer では読み取り専用になった。下の段の左、3 つの向きはどれも既定で拒否：egress、ingress、hostLoopback は省くと deny で、規則は CIDR とポートで書き、deny が勝つ。1.1.1.1:443 だけを許可すると HTTP 301 が返り、同じ規則を deny にも書くと接続できなかった。下の段の中央、プロキシは協力に頼る：プロキシを使わないプログラムは、バックエンドの強制だけが止める。WSLc のほかでは、プロキシをループバックに置く。下の段の右、env は既定を置き換える：既定に重ねるには inheritDefaultEnv: true にし、IsolationSession ではこれが必須。SYSTEMROOT と LOCALAPPDATA がない env は policy_validation（1）になった。下の赤い帯は、文書と違った結果。契約では、使えない cwd は失敗するとされるが、ProcessContainer では、存在しない cwd も相対の cwd も失敗せず、C:\\WINDOWS\\System32 で始まった（2026-12-22）。",
       "archetype": "cards",
       "anchor": "none",
       "profile": "document",
@@ -986,18 +986,18 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "2cc1346cad6f71985e2326e21afe1e61ce24d4e4b206bfa4ce0d078d5f5fc294",
-      "densitySvgSha256": "2cc1346cad6f71985e2326e21afe1e61ce24d4e4b206bfa4ce0d078d5f5fc294",
-      "bytes": 92399,
+      "svgSha256": "741095ccf2c6d59096eff0d46395b21976ef19ff761b1fc704a66fd89a689616",
+      "densitySvgSha256": "741095ccf2c6d59096eff0d46395b21976ef19ff761b1fc704a66fd89a689616",
+      "bytes": 92861,
       "fontsEmbedded": true,
-      "fontBytes": 55080,
+      "fontBytes": 55404,
       "faces": [
         {
           "family": "ja",
           "weight": 400,
           "opsz": null,
-          "characters": 126,
-          "bytes": 22272
+          "characters": 128,
+          "bytes": 22596
         },
         {
           "family": "ja",
@@ -1060,12 +1060,12 @@
       "errors": [],
       "png": "policy-rules.png",
       "render": {
-        "svgSha256": "2cc1346cad6f71985e2326e21afe1e61ce24d4e4b206bfa4ce0d078d5f5fc294",
-        "pngSha256": "2f313892fd19982b3ad718d8d1abca16a340053b421bd25904e81d81a6ae366f",
+        "svgSha256": "741095ccf2c6d59096eff0d46395b21976ef19ff761b1fc704a66fd89a689616",
+        "pngSha256": "e1144daa7e2b325ba93fce9b10bb35ea1d77fb504dde69b5a11e7f6fea8cfb3b",
         "browser": "159.0.4402.78",
         "density": {
           "ink": 0.2172,
-          "chars": 1001,
+          "chars": 1006,
           "texts": 36,
           "elements": 82
         },
@@ -1327,8 +1327,8 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "8685f3d7ce099298b6ee2ccbc9efe7d0a1681b74057f32f2ec71b6862264b8d2",
-      "densitySvgSha256": "8685f3d7ce099298b6ee2ccbc9efe7d0a1681b74057f32f2ec71b6862264b8d2",
+      "svgSha256": "f08098bf41adf0f176f4ef381edb75c9d1c2387bf41fe30355a799be5db26b83",
+      "densitySvgSha256": "f08098bf41adf0f176f4ef381edb75c9d1c2387bf41fe30355a799be5db26b83",
       "bytes": 85263,
       "fontsEmbedded": true,
       "fontBytes": 51464,
@@ -1401,8 +1401,8 @@
       "errors": [],
       "png": "wslc-proxy.png",
       "render": {
-        "svgSha256": "8685f3d7ce099298b6ee2ccbc9efe7d0a1681b74057f32f2ec71b6862264b8d2",
-        "pngSha256": "1f55a0cbd8518f316a003cf70129fa576aa2cc4087f587a9ff46ddbecb72246a",
+        "svgSha256": "f08098bf41adf0f176f4ef381edb75c9d1c2387bf41fe30355a799be5db26b83",
+        "pngSha256": "f7f452a44071113ace07bb8eecf7b87d8650c6c279902e9b5068ea0a00cb1c2d",
         "browser": "159.0.4402.78",
         "density": {
           "ink": 0.292,

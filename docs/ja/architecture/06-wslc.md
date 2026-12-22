@@ -174,7 +174,7 @@ WSLc の組み込みプロキシを、左のワークロード、中央のゲー
 <!-- /figure:A06 -->
 
 - ワークロードは内部ネットワーク（`10.231.1.0/24`）だけに参加し、`NET_RAW` を外されます。`HTTP_PROXY`/`HTTPS_PROXY` には `http://10.231.1.254:3128` が設定され、ゲートウェイを指す読み取り専用の `resolv.conf` が渡されます。
-- ゲートウェイは、外向きのネットワーク `mxc-wslc-gw-<key>-egress`（`10.231.0.0/24`）にもつながり、この NAT のネットワークを通って外に出ます。ワークロードがここにつながることはありません（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L545-L553)）。
+- ゲートウェイは、外向きのネットワーク `mxc-wslc-gw-<key>-egress`（`10.231.0.0/24`）にもつながり、この NAT のネットワークを通って外に出ます。ワークロードがここにつながることはありません（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L545-L555)）。
 - ゲートウェイは TCP を IPv4 の CIDR とポートでフィルターします。`deny` は `allow` より優先され、ループバック、リンクローカル、マルチキャスト、`10.231.0.0/16` は常に拒否されます。プロキシの環境変数を無視するクライアントは、`CONNECT` を使うように設定する必要があります（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L566-L572)）。
 - DNS は、何かが許可されているときだけ転送され、外向きの規則の対象外です。DNS の問い合わせを通じてデータが漏れることは、既知の問題としてガイドに挙げられています（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L574-L583)）。
 - ゲートウェイは静的にリンクした musl のバイナリで、`mxc-wslc-gateway.tar` として `wslcsdk.dll` の隣に同梱されます。ビルド時にはイメージ ID が確認されます（[ゲートウェイのイメージ](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/build-and-test/wslc-gateway-image.md?plain=1#L5-L18)）。

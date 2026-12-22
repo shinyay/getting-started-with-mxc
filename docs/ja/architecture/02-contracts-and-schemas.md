@@ -167,7 +167,7 @@ Configuration parse error: Unsupported contract version. Registered versions are
 <details>
 <summary>図 A02 の説明</summary>
 
-リクエストの JSON がプロセスとして動くまでの 5 つの確認を、左から右へ並べた図。各段の中に、そこで止まったときに返るエラーのコードを書いた。1 は版を読む段で、probe\_version は version だけを読む。version がない、重複している、登録されていないときは malformed\_request。2 は版どおりに解析する段で、版ごとの閉じた型で解析する。1.0.0 の services のような未知のフィールドは malformed\_request。3 は正規化の段で、CommonRequestIR を ExecutionRequest にする。ワンショットのリクエストに phase があると malformed\_request。4 はバックエンドを選ぶ段で、resolve\_runner が containment を解決する。実験的なバックエンドを許可なしで使うと backend\_unavailable、ビルドに含まれないものやほかの OS のものは unsupported\_containment。5 はこのホストで強制する段で、ランナーがサンドボックスを作る。ホストが強制できなければ backend\_unavailable、実行中に失敗すれば backend\_error。通ればプロセスが動き、終了コードはワークロードのものになる。下の赤い帯は、スキーマに合っていても強制できるとは限らないこと。この PC では、1.1.0-alpha で processContainer.services を指定したリクエストが 1〜4 を通り、PSEC 1.3 がないため、5 で backend\_unavailable になった。2026-12-22 に確かめた。
+リクエストの JSON がプロセスとして動くまでの 5 つの確認を、左から右へ並べた図。各段の中に、そこで止まったときに返るエラーのコードを書いた。1 は版を読む段で、probe\_version は version だけを読む。version がない、重複している、登録されていないときは malformed\_request。2 は版どおりに解析する段で、版ごとの閉じた型で解析する。services など、1.0.0 にないフィールドは malformed\_request。3 は正規化の段で、CommonRequestIR を ExecutionRequest にする。ワンショットのリクエストに phase があると malformed\_request。4 はバックエンドを選ぶ段で、resolve\_runner が containment を解決する。実験的なバックエンドを許可なしで使ったときと、Windows のビルドに MicroVM がないときは backend\_unavailable。それ以外で、ビルドに含まれないものやほかの OS のものは unsupported\_containment。5 はこのホストで強制する段で、ランナーがサンドボックスを作る。ホストが強制できなければ backend\_unavailable、実行中に失敗すれば backend\_error。通ればプロセスが動き、終了コードはワークロードのものになる。下の赤い帯は、スキーマに合っていても強制できるとは限らないこと。この PC では、1.1.0-alpha で processContainer.services を指定したリクエストが 1〜4 を通り、PSEC 1.3 がないため、5 で backend\_unavailable になった。2026-12-22 に確かめた。
 
 </details>
 <!-- /figure:A02 -->

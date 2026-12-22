@@ -26,11 +26,11 @@ export default [
           { number: 1, title: text("版を読む", "Read the version"),
             blocks: [
               { text: text("probe_version は version だけを読む", "probe_version reads only version") },
-              { items: [refuse({ ja: "ない、重複している、登録されていない", en: "Missing, duplicate or unregistered" }, "malformed_request")] }] },
+              { items: [refuse({ ja: "version の欠落、\n重複、未登録", en: "Missing, duplicate or unregistered" }, "malformed_request")] }] },
           { number: 2, title: text("版どおりに解析する", "Parse exactly"),
             blocks: [
               { text: text("版ごとの閉じた型で解析する", "One closed parser per version") },
-              { items: [refuse({ ja: "未知のフィールド（例：1.0.0 の services）", en: "Unknown field,\nsuch as services\nin 1.0.0" }, "malformed_request")] }] },
+              { items: [refuse({ ja: "services など、\n1.0.0 にない\nフィールド", en: "Unknown field,\nsuch as services\nin 1.0.0" }, "malformed_request")] }] },
           { number: 3, title: text("正規化する", "Normalize"),
             blocks: [
               { text: text("CommonRequestIR から\nExecutionRequest へ", "CommonRequestIR becomes ExecutionRequest") },
@@ -39,7 +39,7 @@ export default [
             blocks: [
               { text: text("resolve_runner が containment を解決する", "resolve_runner resolves containment") },
               { items: [
-                refuse({ ja: "実験的で、許可がない", en: "Experimental, no opt-in" }, "backend_unavailable"),
+                refuse({ ja: "実験的で許可がない、\nWindows のビルドにない MicroVM", en: "Experimental without opt-in, or MicroVM not in a Windows build" }, "backend_unavailable"),
                 refuse({ ja: "ビルドにない、ほかの OS のもの", en: "Not built in, or another OS" }, "unsupported_containment")] }] },
           { number: 5, title: text("このホストで強制する", "Enforce on this host"),
             blocks: [
@@ -55,8 +55,8 @@ export default [
         },
       });
       f.desc(t({
-        ja: "リクエストの JSON がプロセスとして動くまでの 5 つの確認を、左から右へ並べた図。各段の中に、そこで止まったときに返るエラーのコードを書いた。1 は版を読む段で、probe_version は version だけを読む。version がない、重複している、登録されていないときは malformed_request。2 は版どおりに解析する段で、版ごとの閉じた型で解析する。1.0.0 の services のような未知のフィールドは malformed_request。3 は正規化の段で、CommonRequestIR を ExecutionRequest にする。ワンショットのリクエストに phase があると malformed_request。4 はバックエンドを選ぶ段で、resolve_runner が containment を解決する。実験的なバックエンドを許可なしで使うと backend_unavailable、ビルドに含まれないものやほかの OS のものは unsupported_containment。5 はこのホストで強制する段で、ランナーがサンドボックスを作る。ホストが強制できなければ backend_unavailable、実行中に失敗すれば backend_error。通ればプロセスが動き、終了コードはワークロードのものになる。下の赤い帯は、スキーマに合っていても強制できるとは限らないこと。この PC では、1.1.0-alpha で processContainer.services を指定したリクエストが 1〜4 を通り、PSEC 1.3 がないため、5 で backend_unavailable になった。2026-12-22 に確かめた。",
-        en: "The five checks between a request JSON and a running process, from left to right. Inside each stage is the error code that a request gets when it stops there. Stage 1 reads the version: probe_version reads only version, and a missing, duplicate or unregistered version gets malformed_request. Stage 2 parses exactly, with one closed parser per version; an unknown field, such as services in 1.0.0, gets malformed_request. Stage 3 normalizes CommonRequestIR into ExecutionRequest; a one-shot request with a phase gets malformed_request. Stage 4 chooses a backend: resolve_runner resolves containment; an experimental backend without the opt-in gets backend_unavailable, and a backend that is not built in or belongs to another OS gets unsupported_containment. Stage 5 enforces on this host: the runner builds the sandbox; if the host cannot enforce the request, it gets backend_unavailable, and a failure during the run gets backend_error. Otherwise the process runs, and the exit code is the workload's. A red band at the bottom says that schema-valid is not the same as enforceable: on this PC, on 2026-12-22, a 1.1.0-alpha request with processContainer.services passed checks 1 to 4 and got backend_unavailable at 5, because PSEC 1.3 is missing.",
+        ja: "リクエストの JSON がプロセスとして動くまでの 5 つの確認を、左から右へ並べた図。各段の中に、そこで止まったときに返るエラーのコードを書いた。1 は版を読む段で、probe_version は version だけを読む。version がない、重複している、登録されていないときは malformed_request。2 は版どおりに解析する段で、版ごとの閉じた型で解析する。services など、1.0.0 にないフィールドは malformed_request。3 は正規化の段で、CommonRequestIR を ExecutionRequest にする。ワンショットのリクエストに phase があると malformed_request。4 はバックエンドを選ぶ段で、resolve_runner が containment を解決する。実験的なバックエンドを許可なしで使ったときと、Windows のビルドに MicroVM がないときは backend_unavailable。それ以外で、ビルドに含まれないものやほかの OS のものは unsupported_containment。5 はこのホストで強制する段で、ランナーがサンドボックスを作る。ホストが強制できなければ backend_unavailable、実行中に失敗すれば backend_error。通ればプロセスが動き、終了コードはワークロードのものになる。下の赤い帯は、スキーマに合っていても強制できるとは限らないこと。この PC では、1.1.0-alpha で processContainer.services を指定したリクエストが 1〜4 を通り、PSEC 1.3 がないため、5 で backend_unavailable になった。2026-12-22 に確かめた。",
+        en: "The five checks between a request JSON and a running process, from left to right. Inside each stage is the error code that a request gets when it stops there. Stage 1 reads the version: probe_version reads only version, and a missing, duplicate or unregistered version gets malformed_request. Stage 2 parses exactly, with one closed parser per version; an unknown field, such as services in 1.0.0, gets malformed_request. Stage 3 normalizes CommonRequestIR into ExecutionRequest; a one-shot request with a phase gets malformed_request. Stage 4 chooses a backend: resolve_runner resolves containment; an experimental backend without the opt-in, or MicroVM not in a Windows build, gets backend_unavailable; any other backend that is not built in or belongs to another OS gets unsupported_containment. Stage 5 enforces on this host: the runner builds the sandbox; if the host cannot enforce the request, it gets backend_unavailable, and a failure during the run gets backend_error. Otherwise the process runs, and the exit code is the workload's. A red band at the bottom says that schema-valid is not the same as enforceable: on this PC, on 2026-12-22, a 1.1.0-alpha request with processContainer.services passed checks 1 to 4 and got backend_unavailable at 5, because PSEC 1.3 is missing.",
       }));
       return f;
     },

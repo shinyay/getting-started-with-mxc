@@ -21,7 +21,7 @@ export default [
           sub: text("内部ネットワーク 10.231.1.0/24 だけ", "Internal network 10.231.1.0/24 only"),
           blocks: [
             { bullets: [
-              text("外への経路がなく、NET_RAW を外してある", "No route out, and NET_RAW is dropped"),
+              text("外への経路がなく、NET_RAW を外してある", "No route out; NET_RAW is dropped"),
               text("HTTP_PROXY と HTTPS_PROXY は 10.231.1.254:3128", "HTTP_PROXY and HTTPS_PROXY point at 10.231.1.254:3128"),
               text("resolv.conf はゲートウェイを指し、読み取り専用", "A read-only resolv.conf names the gateway"),
               text("hostLoopback が allow なら、host.wslc.internal（10.231.1.3）でゲートウェイ経由で Windows の 127.0.0.1 に届く（文書による）", "With hostLoopback allow, host.wslc.internal (10.231.1.3) reaches Windows 127.0.0.1 through the gateway (documented)"),
@@ -41,7 +41,7 @@ export default [
           blocks: [
             { bullets: [
               text("ゲートウェイだけがここにつながる", "Only the gateway is attached to it"),
-              text("ゲートウェイは、何かを許可したときだけ DNS を転送する。DNS は外向きの規則の対象外", "The gateway forwards DNS only when something is allowed, outside the egress rules"),
+              text("ゲートウェイは、何かを許可したときだけ DNS を転送する。DNS は外向きの規則の対象外", "The gateway forwards DNS only when something is allowed;\nthe egress rules do not cover DNS"),
               text("この PC では curl が、許可した先で 200、拒否した先で 000", "On this PC, curl got 200 from the allowed host and 000 from a denied one"),
               text("図のアドレスは 1 回の実行のもの。ライフサイクルでは、空いている /24 をサンドボックスごとに 2 つ使う", "All addresses shown are from a one-shot run; in a lifecycle, each sandbox takes two free /24s"),
             ] },
@@ -53,12 +53,12 @@ export default [
         },
         caution: {
           title: text("プロキシや CONNECT を使わないクライアントは失敗する", "Clients that skip the proxy or do not use CONNECT fail"),
-          text: text("この PC では、許可したアドレスへの nc は止まり、BusyBox の wget は HTTP 400 を受け取った（原因は未確認。2026-12-22）。DNS の問い合わせからデータが漏れうることは、既知の問題", "On this PC, nc to the allowed address was blocked, and BusyBox wget got HTTP 400 (cause not confirmed; 2026-12-22). Data leaking through DNS queries is a known issue"),
+          text: text("この PC では、許可したアドレスへの nc は止まり、BusyBox の wget は HTTP\u00a0400 を受け取った（原因は未確認。2026-12-22）。\nDNS の問い合わせからデータが漏れうることは、既知の問題", "On this PC, nc to the allowed address was blocked, and BusyBox wget got HTTP\u00a0400 (cause not confirmed; 2026-12-22).\nData leaking through DNS queries is a known issue"),
         },
       });
       f.desc(t({
         ja: "WSLc の組み込みプロキシを、左のワークロード、中央のゲートウェイ、右の外向きのネットワークの 3 つで示した図。左のワークロードのコンテナーは、内部ネットワーク 10.231.1.0/24 だけにつながる。外への経路がなく、NET_RAW を外してあり、HTTP_PROXY と HTTPS_PROXY は 10.231.1.254:3128、読み取り専用の resolv.conf はゲートウェイを指す。文書によれば、hostLoopback が allow なら、host.wslc.internal（10.231.1.3）でゲートウェイ経由で Windows の 127.0.0.1 に届く。左から中央へ「CONNECT で頼む」の矢印。中央の強調した箱はゲートウェイのコンテナーで、10.231.1.254:3128 のプロキシと DNS。IPv4 の CIDR とポートで TCP を絞り、deny が allow に勝ち、ループバック、リンクローカル、マルチキャスト、10.231.0.0/16 は常に拒否する。中央から右へ「許可した先だけ」の矢印。右の外向きのネットワークは 10.231.0.0/24 で、NAT でインターネットにつながる。ここにつながるのはゲートウェイだけ。ゲートウェイは、何かを許可したときだけ DNS を転送し、DNS は外向きの規則の対象外。この PC では curl が、許可した先で 200、拒否した先で 000 を返した。図のアドレスは 1 回の実行のもので、ライフサイクルでは、空いている /24 をサンドボックスごとに 2 つ使う。下の赤い帯は、プロキシや CONNECT を使わないクライアントは失敗すること。この PC では、許可したアドレスへの nc は止まり、BusyBox の wget は HTTP 400 を受け取った。wget の原因は確かめていない（2026-12-22）。DNS の問い合わせからデータが漏れうることは既知の問題。",
-        en: "The WSLc built-in proxy in three parts: the workload on the left, the gateway in the middle and the egress network on the right. The workload container on the left is attached only to the internal network 10.231.1.0/24: it has no route out, NET_RAW is dropped, HTTP_PROXY and HTTPS_PROXY point at 10.231.1.254:3128, and a read-only resolv.conf names the gateway. According to the documentation, with hostLoopback allow, host.wslc.internal (10.231.1.3) reaches Windows 127.0.0.1 through the gateway. An arrow from the left to the middle is labelled ask via CONNECT. The highlighted box in the middle is the gateway container, the proxy and DNS at 10.231.1.254:3128: it filters TCP by IPv4 CIDR and port, deny wins, and loopback, link-local, multicast and 10.231.0.0/16 are always denied. An arrow from the middle to the right is labelled allowed only. The egress network on the right is 10.231.0.0/24, with NAT to the Internet, and only the gateway is attached to it. The gateway forwards DNS only when something is allowed, and DNS is outside the egress rules. On this PC, curl got 200 from the allowed host and 000 from a denied one. All the addresses in the figure are from a one-shot run; in a lifecycle, each sandbox takes two free /24s. A red band at the bottom says that clients that skip the proxy or do not use CONNECT fail: on this PC, nc to the allowed address was blocked, and BusyBox wget got HTTP 400; the cause of the wget result was not confirmed (2026-12-22). Data leaking through DNS queries is a known issue.",
+        en: "The WSLc built-in proxy in three parts: the workload on the left, the gateway in the middle and the egress network on the right. The workload container on the left is attached only to the internal network 10.231.1.0/24: it has no route out, NET_RAW is dropped, HTTP_PROXY and HTTPS_PROXY point at 10.231.1.254:3128, and a read-only resolv.conf names the gateway. According to the documentation, with hostLoopback allow, host.wslc.internal (10.231.1.3) reaches Windows 127.0.0.1 through the gateway. An arrow from the left to the middle is labelled ask via CONNECT. The highlighted box in the middle is the gateway container, the proxy and DNS at 10.231.1.254:3128: it filters TCP by IPv4 CIDR and port, deny wins, and loopback, link-local, multicast and 10.231.0.0/16 are always denied. An arrow from the middle to the right is labelled allowed only. The egress network on the right is 10.231.0.0/24, with NAT to the Internet, and only the gateway is attached to it. The gateway forwards DNS only when something is allowed; the egress rules do not cover DNS. On this PC, curl got 200 from the allowed host and 000 from a denied one. All the addresses in the figure are from a one-shot run; in a lifecycle, each sandbox takes two free /24s. A red band at the bottom says that clients that skip the proxy or do not use CONNECT fail: on this PC, nc to the allowed address was blocked, and BusyBox wget got HTTP 400; the cause of the wget result was not confirmed (2026-12-22). Data leaking through DNS queries is a known issue.",
       }));
       return f;
     },

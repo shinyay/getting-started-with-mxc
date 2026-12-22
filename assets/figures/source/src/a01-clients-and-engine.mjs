@@ -34,7 +34,7 @@ export default [
           icon: "cpu", title: text("1 つのパーサーと 1 つのエンジン", "One parser, one engine"),
           subtitle: text("mxc-sdk の中の mxc_common と mxc_engine", "mxc_common and mxc_engine, inside mxc-sdk"),
           blocks: [
-            { text: text("probe_version → 版ごとのパーサー → アダプター → CommonRequestIR → ExecutionRequest", "probe_version → exact parser → version adapter → CommonRequestIR → ExecutionRequest") },
+            { text: text("probe_version → 版ごとのパーサー → アダプター → CommonRequestIR → ExecutionRequest", "probe_version → exact\u00a0parser\n→ version adapter\n→ CommonRequestIR\n→ ExecutionRequest") },
             { space: 8 },
             { text: text("resolve_runner は、実験的なバックエンドの許可を確かめ、ホストのバックエンドを選ぶ", "resolve_runner checks the experimental opt-in, then picks the host's backend") },
           ],
