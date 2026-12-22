@@ -67,7 +67,7 @@ sequenceDiagram
     W->>S: deprovision_agent_user
 ```
 
-1 回の実行のたびに、アカウントを作って削除する分のコストがすべてかかります（[oneshot.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/backends/isolation-session/oneshot.md?plain=1#L32-L36)）。リクエストには、このバックエンドの実際のネットワークの状態を書く必要があります。送信、受信、ホストのループバックをすべて `allow` にします（[oneshot.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/backends/isolation-session/oneshot.md?plain=1#L137-L139)）。次のリクエストは、セッションの中で `whoami` を実行します。
+1 回の実行のたびに、アカウントを作って削除する分のコストがすべてかかります（[oneshot.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/backends/isolation-session/oneshot.md?plain=1#L32-L36)）。リクエストには、このバックエンドの実際のネットワークの状態を書く必要があります。外向き、内向き、ホストのループバックをすべて `allow` にします（[oneshot.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/backends/isolation-session/oneshot.md?plain=1#L137-L139)）。次のリクエストは、セッションの中で `whoami` を実行します。
 
 ```json
 {"version":"1.0.0","containment":"isolation_session","network":{"egress":{"default":"allow"},"ingress":{"default":"allow","hostLoopback":"allow"}},"process":{"commandLine":"whoami & echo hello from IsolationSession & ver"}}
@@ -184,7 +184,7 @@ Microsoft Windows [Version 10.0.26300.10191]
 <details>
 <summary>図 A05 の説明</summary>
 
-IsolationSession のライフサイクルの 5 つのフェーズを行にし、Windows のアカウント、OS のセッション、この PC での結果を列にした表の図。provision：アカウントを作り、名前は OS が決める。セッションはまだない。この PC では 11 秒かかり、アカウントは M2-H2 だった。start：アカウントは変わらず、そのアカウントでセッションが始まる。42 秒。exec：1 つのプロセスを動かし、セッションは動いていて stdout を流す。15 秒で、whoami は m2-h2 と表示した。stop：アカウントは残り、セッションは止まる。22 秒。deprovision：アカウントはプロファイルごと消え、ID は stale\_id になる。セッションがまだ動いていれば終わる。12 秒かかり、M2-H2 は消えていた。下の赤い帯は作れない場所。Session 0 では provision が通り、start が 0x80040233 で失敗するので、アカウントを deprovision する。サインインなしで動くスケジュールタスクは ActivateInstance が 0x80070005 で失敗する。これは文書によるもので、このガイドでは実行していない。
+IsolationSession のライフサイクルの 5 つのフェーズを行にし、アカウント、OS のセッション、この PC での結果を列にした表の図。アカウントは Windows のアカウント。provision：アカウントを作り、名前は OS が決める。セッションはまだない。この PC では約 11 秒かかり、アカウントは M2-H2 だった。start：アカウントは変わらず、そのアカウントでセッションが始まる。約 42 秒。exec：アカウントは変わらず、そのアカウントで 1 つのプロセスを動かす。セッションは動いていて stdout を流す。約 15 秒で、whoami は m2-h2 と表示した。stop：アカウントは残り、セッションは止まる。約 22 秒。deprovision：アカウントはプロファイルごと消え、ID は stale\_id になる。セッションがまだ動いていれば終わる。約 12 秒かかり、M2-H2 は消えていた。下の赤い帯は作れない場所。どちらの場合も文書によるもので、このガイドでは実行していない。Session 0 では provision が通り、start が 0x80040233 で失敗するので、deprovision する。サインインなしで動くスケジュールタスクは ActivateInstance が 0x80070005 で失敗する。
 
 </details>
 <!-- /figure:A05 -->
@@ -209,7 +209,7 @@ IsolationSession には、ホストのフォルダーの共有、ネットワー
 | フィールド | 1 回の実行 | ライフサイクル |
 |---|---|---|
 | `filesystem`（すべてのパスの一覧） | 拒否 | すべてのフェーズで拒否 |
-| `network` | 必須。送信、受信、ホストのループバックをすべて `allow` にし、ルールは書かない | provision で必須。後のフェーズで指定すると拒否、省略すると引き継ぐ |
+| `network` | 必須。外向き、内向き、ホストのループバックをすべて `allow` にし、ルールは書かない | provision で必須。後のフェーズで指定すると拒否、省略すると引き継ぐ |
 | `ui` | 指定すると拒否。省略すれば制限はかからない | すべてのフェーズで拒否 |
 | `process.env` | `process.inheritDefaultEnv: true` のときだけ | exec で同じ |
 | `process.commandLine`、`cwd`、`timeout` | 反映される | exec で反映される |

@@ -4,3 +4,8 @@ export const checked = "2026-12-21";
 export const checkedArchitecture = "2026-12-22";
 export const footer = (t, ...sources) => ({ sources: sources.map(source => t(source)), asOf: checked });
 export const footerAt = (asOf, t, ...sources) => ({ sources: sources.map(source => t(source)), asOf });
+// One footer entry made of groups. English separates the groups with semicolons, so a folder's files, listed with
+// commas, read as one group.
+export const footerGroups = (asOf, t, ...groups) => ({
+  sources: [t({ ja: groups.map(group => group.ja).join("、"), en: groups.map(group => group.en).join("; ") })], asOf,
+});

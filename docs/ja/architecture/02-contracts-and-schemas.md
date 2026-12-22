@@ -129,7 +129,7 @@ Configuration parse error: Unsupported contract version. Registered versions are
 {"error":{"code":"backend_unavailable","message":"Windows ProcessContainer requires PSEC 1.3 service enumeration support for processContainer.services"}}
 ```
 
-これが一般的な規則で、スキーマに合っていても適用できるとは限りません。ポリシーの文書には "A schema-valid request may still be rejected if the selected backend or host cannot enforce it" とあり、スキーマに合ったリクエストでも、選んだバックエンドやホストが適用できなければ拒否されることがあります（[1.0.0 の policy.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/containment-policy/1.0.0/policy.md?plain=1#L11-L16)）。上のメッセージは ProcessContainer のランナーが出しています（[base_container_runner.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/base_container_runner.rs#L288-L299)）。規則によっては、もっと早く、リクエストの解析中に確かめられます。1.0.0 のポリシーによると、ProcessContainer でプロキシを使うには受信（ingress）を許可する必要があります（[1.0.0 の policy.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/containment-policy/1.0.0/policy.md?plain=1#L100-L114)）。次のリクエストはスキーマに合っています。
+これが一般的な規則で、スキーマに合っていても適用できるとは限りません。ポリシーの文書には "A schema-valid request may still be rejected if the selected backend or host cannot enforce it" とあり、スキーマに合ったリクエストでも、選んだバックエンドやホストが適用できなければ拒否されることがあります（[1.0.0 の policy.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/containment-policy/1.0.0/policy.md?plain=1#L11-L16)）。上のメッセージは ProcessContainer のランナーが出しています（[base_container_runner.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/base_container_runner.rs#L288-L299)）。規則によっては、もっと早く、リクエストの解析中に確かめられます。1.0.0 のポリシーによると、ProcessContainer でプロキシを使うには内向き（ingress）の通信を許可する必要があります（[1.0.0 の policy.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/containment-policy/1.0.0/policy.md?plain=1#L100-L114)）。次のリクエストはスキーマに合っています。
 
 ```json
 {
@@ -148,7 +148,7 @@ Configuration parse error: Unsupported contract version. Registered versions are
 {"error":{"code":"malformed_request","message":"Configuration parse error: ProcessContainer runtimeConfig.networkProxy requires network.ingress.default='allow'"}}
 ```
 
-終了コードは `1` です。この確認は共通のネットワークのパーサーにあるので（[network_parser.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/network_parser.rs#L346-L382)）、バックエンドのコードではなく `malformed_request` を返します。すべてのバックエンドに共通するほかの規則は [`validate_common`](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/validator.rs#L147-L175) にあります。
+終了コードは `1` です。この確認は共通のネットワークのパーサーにあります（[network_parser.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/network_parser.rs#L346-L382)）。`normalize_common_request_ir` が `ExecutionRequest` を組み立てる途中でこれを呼ぶので（[config_parser.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/config_parser.rs#L1694-L1702)）、バックエンドのコードではなく `malformed_request` を返します。すべてのバックエンドに共通するほかの規則は [`validate_common`](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/validator.rs#L147-L175) にあります。
 
 エラーコードは決まった集合で、ほかの値は返りません（[設計：コンテナーのライフサイクル](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/container-lifecycle.md?plain=1#L920-L935)。2026-04-28 にまとめられた設計案です）。バージョン管理の設計は、失敗ごとにコードと終了コードを対応づけています（[versioning.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/versioning.md?plain=1#L868-L894)）。
 
@@ -167,7 +167,7 @@ Configuration parse error: Unsupported contract version. Registered versions are
 <details>
 <summary>図 A02 の説明</summary>
 
-リクエストの JSON がプロセスとして動くまでの 5 つの確認を、左から右へ並べた図。各段の下に、そこで止まったときに返るエラーのコードと終了コードを書いた。1 は版を読む段で、probe\_version は version だけを読み、version がない、または登録されていなければ malformed\_request（終了コード 1）。2 は版どおりに解析する段で、版ごとの閉じた型で解析し、1.0.0 の services のような未知のフィールドは malformed\_request（1）。3 は正規化の段で、CommonRequestIR を ExecutionRequest にする。ワンショットのリクエストに phase があると malformed\_request（1）。4 はバックエンドを選ぶ段で、resolve\_runner が containment を解決する。実験的なバックエンドを許可なしで使うと backend\_unavailable（-1）、ビルドに含まれないものやほかの OS のものは unsupported\_containment（1）。5 はこのホストで強制する段で、ランナーがサンドボックスを作る。ホストが強制できなければ backend\_unavailable（-1）、実行中に失敗すれば backend\_error（-1）。通れば封じ込めたプロセスが動き、終了コードはワークロードのものになる。下の赤い帯は、スキーマに合っていても強制できるとは限らないこと。この PC では、1.1.0-alpha で processContainer.services を指定したリクエストが 1〜4 を通り、5 で backend\_unavailable になった。PSEC 1.3 がないためで、2026-12-22 に確かめた。
+リクエストの JSON がプロセスとして動くまでの 5 つの確認を、左から右へ並べた図。各段の中に、そこで止まったときに返るエラーのコードを書いた。1 は版を読む段で、probe\_version は version だけを読む。version がない、重複している、登録されていないときは malformed\_request。2 は版どおりに解析する段で、版ごとの閉じた型で解析する。1.0.0 の services のような未知のフィールドは malformed\_request。3 は正規化の段で、CommonRequestIR を ExecutionRequest にする。ワンショットのリクエストに phase があると malformed\_request。4 はバックエンドを選ぶ段で、resolve\_runner が containment を解決する。実験的なバックエンドを許可なしで使うと backend\_unavailable、ビルドに含まれないものやほかの OS のものは unsupported\_containment。5 はこのホストで強制する段で、ランナーがサンドボックスを作る。ホストが強制できなければ backend\_unavailable、実行中に失敗すれば backend\_error。通ればプロセスが動き、終了コードはワークロードのものになる。下の赤い帯は、スキーマに合っていても強制できるとは限らないこと。この PC では、1.1.0-alpha で processContainer.services を指定したリクエストが 1〜4 を通り、PSEC 1.3 がないため、5 で backend\_unavailable になった。2026-12-22 に確かめた。
 
 </details>
 <!-- /figure:A02 -->
@@ -225,7 +225,7 @@ wxc-exec.exe phase-in-file.json --operation exec --container-id processcontainer
 | バージョン `2.0.0` と、`version` なし | Windows 11 Enterprise 26H2, build 26300.10191, x64, wxc-exec v1.3.0 | 終了コード 1、`malformed_request`（2026-12-22） |
 | `1.0.0` での `processContainer.services` | 同じ Windows のホスト | 終了コード 1、`malformed_request`、知らないフィールド（2026-12-22） |
 | `1.1.0-alpha` での `processContainer.services` | 同じ Windows のホスト | 解析は成功。終了コード -1、`backend_unavailable`（PSEC 1.3 がない）（2026-12-22） |
-| 受信を拒否したままのプロキシ、`1.0.0` | 同じ Windows のホスト | 終了コード 1、解析中に `malformed_request`（2026-12-22） |
+| 内向きの通信を拒否したままのプロキシ、`1.0.0` | 同じ Windows のホスト | 終了コード 1、解析中に `malformed_request`（2026-12-22） |
 | ファイルの中の `phase`。`--operation exec` なしとあり | 同じ Windows のホスト | どちらも終了コード 1、`malformed_request`。何も作成されない（2026-12-22） |
 
 ## まとめ

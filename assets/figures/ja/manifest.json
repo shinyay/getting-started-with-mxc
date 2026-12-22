@@ -768,7 +768,7 @@
       "slug": "clients-and-engine",
       "file": "clients-and-engine.svg",
       "title": "4 種類のクライアントは、入り口が違っても同じエンジンに届く",
-      "desc": "4 種類のクライアントが、左から中央の 1 つの箱へ集まる図。左には入口を 4 つ積んである。いちばん上の Rust SDK（mxc-sdk クレート）はプロセス内で動き、run、spawn、spawn_with_pty がエンジンを直接呼ぶ。Node SDK（@microsoft/mxc-sdk）は mxc_ffi を読み込み、対応状況の確認と ProcessContainer の PTY では同梱の実行ツールも起動する。.NET SDK（Microsoft.Mxc.Sdk）も mxc_ffi を読み込む。型付きの V1 は experimental に 0 を渡し、V1.Dev は呼び出し側の指定を渡す。いちばん下の実行ツール（wxc-exec、lxc-exec、mxc-exec-mac）は、JSON ファイルを読み、--experimental や --operation を受け取る別のプログラム。4 本の矢印が集まる中央の強調した箱は、1 つのパーサーと 1 つのエンジンで、mxc-sdk の中の mxc_common と mxc_engine にあたる。中の流れは probe_version、版ごとのパーサー、アダプター、CommonRequestIR、ExecutionRequest の順。resolve_runner は、実験的なバックエンドの許可を確かめてから、ホストのバックエンドを選ぶ。中央から右へ出る矢印の先はバックエンドのランナーで、Windows は ProcessContainer、IsolationSession、WSLc、Linux は Bubblewrap と LXC、macOS は Seatbelt。実験的なバックエンドは許可したときだけ使われる。その下の注は、リクエストは自分を許可できないこと。mxc_ffi は experimental と dry-run を、リクエストの JSON とは別の引数で受け取る。",
+      "desc": "4 種類のクライアントが、左から中央の 1 つの箱へ集まる図。左には入り口を 4 つ積んである。いちばん上の Rust SDK（mxc-sdk クレート）はプロセス内で動き、run、spawn、spawn_with_pty がエンジンを直接呼ぶ。Node SDK（@microsoft/mxc-sdk）は mxc_ffi を読み込み、対応状況の確認と ProcessContainer の PTY では同梱の実行ツールも起動する。.NET SDK（Microsoft.Mxc.Sdk）も mxc_ffi を読み込む。型付きの V1 は experimental に 0 を渡し、V1.Dev は呼び出し側の指定を渡す。いちばん下の実行ツール（wxc-exec、lxc-exec、mxc-exec-mac）は、リクエストのファイルを読む別のプログラムで、--experimental を受け取る。--operation を受け取るのは wxc-exec だけ。4 本の矢印が集まる中央の強調した箱は、1 つのパーサーと 1 つのエンジンで、mxc-sdk の中の mxc_common と mxc_engine にあたる。中の流れは probe_version、版ごとのパーサー、アダプター、CommonRequestIR、ExecutionRequest の順。resolve_runner は、実験的なバックエンドの許可を確かめてから、ホストのバックエンドを選ぶ。中央から右へ出る矢印の先はバックエンドのランナーで、Windows は ProcessContainer、IsolationSession、WSLc、Linux は Bubblewrap と LXC、macOS は Seatbelt。実験的なバックエンドは許可したときだけ使われる。その下の注は、リクエストは自分を許可できないこと。mxc_ffi は experimental と dry-run を、リクエストの JSON とは別の引数で受け取る。",
       "archetype": "fanIn",
       "anchor": "dark-hub",
       "profile": "document",
@@ -782,18 +782,18 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "ff62d6241f542e6a97973d617f5c3527ae68bec786a095bdabda11b43186ff09",
-      "densitySvgSha256": "ff62d6241f542e6a97973d617f5c3527ae68bec786a095bdabda11b43186ff09",
-      "bytes": 82283,
+      "svgSha256": "7a720dc65e9284d2f3aaf479f2212434d1e83196de0b120ecc8f15e8a22af570",
+      "densitySvgSha256": "7a720dc65e9284d2f3aaf479f2212434d1e83196de0b120ecc8f15e8a22af570",
+      "bytes": 81874,
       "fontsEmbedded": true,
-      "fontBytes": 48348,
+      "fontBytes": 47964,
       "faces": [
         {
           "family": "ja",
           "weight": 400,
           "opsz": null,
-          "characters": 98,
-          "bytes": 17860
+          "characters": 95,
+          "bytes": 17476
         },
         {
           "family": "ja",
@@ -856,12 +856,12 @@
       "errors": [],
       "png": "clients-and-engine.png",
       "render": {
-        "svgSha256": "ff62d6241f542e6a97973d617f5c3527ae68bec786a095bdabda11b43186ff09",
-        "pngSha256": "5ba9e61c7283c55be30df6869d4acf452549e2bbcfa18a85e72cf11ff3cbef0b",
+        "svgSha256": "7a720dc65e9284d2f3aaf479f2212434d1e83196de0b120ecc8f15e8a22af570",
+        "pngSha256": "31684434a4dc83d7b26c4697e3e599b9072ba7c0677a78c382bc566f82604bb5",
         "browser": "159.0.4402.78",
         "density": {
-          "ink": 0.2023,
-          "chars": 1022,
+          "ink": 0.2034,
+          "chars": 1072,
           "texts": 45,
           "elements": 81
         },
@@ -877,7 +877,7 @@
       "slug": "request-checks",
       "file": "request-checks.svg",
       "title": "リクエストがどこで止まるかで、返るエラーが決まる",
-      "desc": "リクエストの JSON がプロセスとして動くまでの 5 つの確認を、左から右へ並べた図。各段の下に、そこで止まったときに返るエラーのコードと終了コードを書いた。1 は版を読む段で、probe_version は version だけを読み、version がない、または登録されていなければ malformed_request（終了コード 1）。2 は版どおりに解析する段で、版ごとの閉じた型で解析し、1.0.0 の services のような未知のフィールドは malformed_request（1）。3 は正規化の段で、CommonRequestIR を ExecutionRequest にする。ワンショットのリクエストに phase があると malformed_request（1）。4 はバックエンドを選ぶ段で、resolve_runner が containment を解決する。実験的なバックエンドを許可なしで使うと backend_unavailable（-1）、ビルドに含まれないものやほかの OS のものは unsupported_containment（1）。5 はこのホストで強制する段で、ランナーがサンドボックスを作る。ホストが強制できなければ backend_unavailable（-1）、実行中に失敗すれば backend_error（-1）。通れば封じ込めたプロセスが動き、終了コードはワークロードのものになる。下の赤い帯は、スキーマに合っていても強制できるとは限らないこと。この PC では、1.1.0-alpha で processContainer.services を指定したリクエストが 1〜4 を通り、5 で backend_unavailable になった。PSEC 1.3 がないためで、2026-12-22 に確かめた。",
+      "desc": "リクエストの JSON がプロセスとして動くまでの 5 つの確認を、左から右へ並べた図。各段の中に、そこで止まったときに返るエラーのコードを書いた。1 は版を読む段で、probe_version は version だけを読む。version がない、重複している、登録されていないときは malformed_request。2 は版どおりに解析する段で、版ごとの閉じた型で解析する。1.0.0 の services のような未知のフィールドは malformed_request。3 は正規化の段で、CommonRequestIR を ExecutionRequest にする。ワンショットのリクエストに phase があると malformed_request。4 はバックエンドを選ぶ段で、resolve_runner が containment を解決する。実験的なバックエンドを許可なしで使うと backend_unavailable、ビルドに含まれないものやほかの OS のものは unsupported_containment。5 はこのホストで強制する段で、ランナーがサンドボックスを作る。ホストが強制できなければ backend_unavailable、実行中に失敗すれば backend_error。通ればプロセスが動き、終了コードはワークロードのものになる。下の赤い帯は、スキーマに合っていても強制できるとは限らないこと。この PC では、1.1.0-alpha で processContainer.services を指定したリクエストが 1〜4 を通り、PSEC 1.3 がないため、5 で backend_unavailable になった。2026-12-22 に確かめた。",
       "archetype": "pipeline",
       "anchor": "none",
       "profile": "document",
@@ -891,18 +891,18 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "a573b21b30be3f16f57ced91ebe12b2b56d1b209dfe61f10ff2a134fbe12946d",
-      "densitySvgSha256": "a573b21b30be3f16f57ced91ebe12b2b56d1b209dfe61f10ff2a134fbe12946d",
-      "bytes": 76225,
+      "svgSha256": "04a52d38ca6e66b3e047a5076b55f74c6105ead881f26f1fafac3cc5c7e9ca10",
+      "densitySvgSha256": "04a52d38ca6e66b3e047a5076b55f74c6105ead881f26f1fafac3cc5c7e9ca10",
+      "bytes": 75621,
       "fontsEmbedded": true,
-      "fontBytes": 43116,
+      "fontBytes": 42932,
       "faces": [
         {
           "family": "ja",
           "weight": 400,
           "opsz": null,
           "characters": 112,
-          "bytes": 19824
+          "bytes": 19904
         },
         {
           "family": "ja",
@@ -915,8 +915,8 @@
           "family": "latin",
           "weight": 400,
           "opsz": 18,
-          "characters": 38,
-          "bytes": 5464
+          "characters": 36,
+          "bytes": 5200
         },
         {
           "family": "latin",
@@ -933,9 +933,9 @@
           "bytes": 1692
         }
       ],
-      "texts": 54,
+      "texts": 52,
       "counts": {
-        "texts": 54,
+        "texts": 52,
         "icons": 9,
         "lines": 4,
         "data": 0
@@ -951,14 +951,14 @@
       "errors": [],
       "png": "request-checks.png",
       "render": {
-        "svgSha256": "a573b21b30be3f16f57ced91ebe12b2b56d1b209dfe61f10ff2a134fbe12946d",
-        "pngSha256": "f373623255dbec995c8d7602aa07e709abaf5a839569c171f2f1aaea6ef4b1aa",
+        "svgSha256": "04a52d38ca6e66b3e047a5076b55f74c6105ead881f26f1fafac3cc5c7e9ca10",
+        "pngSha256": "9705554b2e035dbf43081e93adb402bf1b2dd06dbd6b7180e250de786bdaaeb3",
         "browser": "159.0.4402.78",
         "density": {
-          "ink": 0.1989,
-          "chars": 906,
-          "texts": 54,
-          "elements": 96
+          "ink": 0.1981,
+          "chars": 884,
+          "texts": 52,
+          "elements": 94
         },
         "widthDelta": 0.00151,
         "minTextPx": 18,
@@ -972,7 +972,7 @@
       "slug": "policy-rules",
       "file": "policy-rules.svg",
       "title": "ポリシーは拒否から始まるが、何を強制するかはバックエンドが決める",
-      "desc": "ポリシーを読むための 6 つの決まりを、3 列 2 段のカードに並べた図。各カードは、アイコン、見出し、決まりの説明と、このガイドが ProcessContainer で確かめた結果でできている。1 省略は強制の証拠ではない：既定は拒否を求めるが、何を強制するかはバックエンドが決める。IsolationSession は ui を省くと UI を制限しない。2 パスは最初に確かめる：ProcessContainer は完全修飾のパスを求め、Bubblewrap と LXC は .. を拒否する。readwritePaths に \"work\" を書くと policy_validation（終了コード 1）になった。3 重なりはバックエンドで違う：Bubblewrap、LXC、WSLc、Seatbelt は、同じものの別名を最も厳しい指定にそろえる。同じフォルダーを ro と rw の両方に入れると、ProcessContainer では読み取り専用になった。4 3 つの向きはどれも既定で拒否：egress、ingress、hostLoopback は省くと deny で、規則は CIDR とポートで書き、deny が勝つ。1.1.1.1:443 だけを許可すると HTTP 301 が返り、同じ規則を deny にも書くと接続できなかった。5 プロキシは協力に頼る：プロキシを使わないプログラムは、バックエンドの強制だけが止める。WSLc のほかでは、プロキシをループバックに置く。6 env は既定を置き換える：既定に重ねるには inheritDefaultEnv: true にし、IsolationSession ではこれが必須。SYSTEMROOT と LOCALAPPDATA がない env は policy_validation（1）になった。下の赤い帯は、文書と違った結果。ProcessContainer では、存在しない cwd も相対の cwd も失敗せず、C:\\WINDOWS\\System32 で始まった（2026-12-22）。契約では失敗する。",
+      "desc": "ポリシーを読むための 6 つの決まりを、3 列 2 段のカードに並べた図。各カードには、アイコン、見出し、決まりの説明がある。そのうち 4 枚（上の段の中央と右、下の段の左と右）には、このガイドが ProcessContainer で確かめた結果も示した。上の段の左、省略は強制の証拠ではない：既定は拒否を求めるが、何を強制するかはバックエンドが決める。IsolationSession は ui を省くと UI を制限しない。上の段の中央、パスは最初に確かめる：ProcessContainer は完全修飾のパスを求め、Bubblewrap と LXC は .. を拒否する。readwritePaths に \"work\" を書くと policy_validation（終了コード 1）になった。上の段の右、重なりはバックエンドで違う：Bubblewrap、LXC、WSLc、Seatbelt は、同じものの別名を最も厳しい指定にそろえる。同じフォルダーを ro と rw の両方に入れると、ProcessContainer では読み取り専用になった。下の段の左、3 つの向きはどれも既定で拒否：egress、ingress、hostLoopback は省くと deny で、規則は CIDR とポートで書き、deny が勝つ。1.1.1.1:443 だけを許可すると HTTP 301 が返り、同じ規則を deny にも書くと接続できなかった。下の段の中央、プロキシは協力に頼る：プロキシを使わないプログラムは、バックエンドの強制だけが止める。WSLc のほかでは、プロキシをループバックに置く。下の段の右、env は既定を置き換える：既定に重ねるには inheritDefaultEnv: true にし、IsolationSession ではこれが必須。SYSTEMROOT と LOCALAPPDATA がない env は policy_validation（1）になった。下の赤い帯は、文書と違った結果。契約では使えない cwd は失敗するが、ProcessContainer では、存在しない cwd も相対の cwd も失敗せず、C:\\WINDOWS\\System32 で始まった（2026-12-22）。",
       "archetype": "cards",
       "anchor": "none",
       "profile": "document",
@@ -986,9 +986,9 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "a9de8e60e943f8e68f90a040f2b42bd800d7650258b8dc67ba56c67cbef2e6f4",
-      "densitySvgSha256": "a9de8e60e943f8e68f90a040f2b42bd800d7650258b8dc67ba56c67cbef2e6f4",
-      "bytes": 92040,
+      "svgSha256": "2cc1346cad6f71985e2326e21afe1e61ce24d4e4b206bfa4ce0d078d5f5fc294",
+      "densitySvgSha256": "2cc1346cad6f71985e2326e21afe1e61ce24d4e4b206bfa4ce0d078d5f5fc294",
+      "bytes": 92399,
       "fontsEmbedded": true,
       "fontBytes": 55080,
       "faces": [
@@ -1042,9 +1042,9 @@
           "bytes": 1708
         }
       ],
-      "texts": 35,
+      "texts": 36,
       "counts": {
-        "texts": 35,
+        "texts": 36,
         "icons": 11,
         "lines": 0,
         "data": 0
@@ -1060,14 +1060,14 @@
       "errors": [],
       "png": "policy-rules.png",
       "render": {
-        "svgSha256": "a9de8e60e943f8e68f90a040f2b42bd800d7650258b8dc67ba56c67cbef2e6f4",
-        "pngSha256": "8b0416a7ab5a34c8f80e8f44ff963fbb0e345a97c42d56a3811e62bb084914c2",
+        "svgSha256": "2cc1346cad6f71985e2326e21afe1e61ce24d4e4b206bfa4ce0d078d5f5fc294",
+        "pngSha256": "2f313892fd19982b3ad718d8d1abca16a340053b421bd25904e81d81a6ae366f",
         "browser": "159.0.4402.78",
         "density": {
-          "ink": 0.1876,
-          "chars": 988,
-          "texts": 35,
-          "elements": 81
+          "ink": 0.2172,
+          "chars": 1001,
+          "texts": 36,
+          "elements": 82
         },
         "widthDelta": 0.00006,
         "minTextPx": 18,
@@ -1081,7 +1081,7 @@
       "slug": "processcontainer-launch",
       "file": "processcontainer-launch.svg",
       "title": "ProcessContainer は、PSEC の環境を付けて Windows のプロセスを作る",
-      "desc": "ProcessContainer のリクエストがプロセスになるまでの 7 つの手順を、担い手ごとのレーンに置いた図。レーンは上から、MXC のランナー（wxc-exec か SDK の中）、processmodel.dll（PSEC の関数）、Windows（プロセスを作って動かす）。矢印が番号の順に丸をつなぐ。（1）ランナーが強制できるか確かめる。（2）processmodel.dll が PSEC の版を確かめる。（3）ランナーが FlatBuffer を組み立てる。（4）processmodel.dll がセキュリティ環境を作る。（5）Windows がプロセスを停止した状態で作る。（6）ランナーがプロセスをジョブに入れる。（7）Windows が再開してプロセスを動かす。下の赤い帯は、ジョブに入れられなければ止めること。プロセスは停止した状態で作り、kill-on-close のジョブに入れてから再開する。ジョブに入れられなければ、プロセスを終了して起動を拒否する。いちばん下の強調した帯は、代わりの手段がないこと。v1.1.0 から、PSEC が強制できない要求はコンテナーを作る前に拒否し、AppContainer や DACL の変更には切り替えない。",
+      "desc": "ProcessContainer のリクエストがプロセスになるまでの 7 つの手順を、担い手ごとのレーンに置いた図。レーンは上から、MXC のランナー（wxc-exec か SDK の中）、processmodel.dll（PSEC の関数）、Windows（プロセスを作って動かす）。矢印が番号の順に丸をつなぐ。（1）ランナーが、PSEC で強制できるか確かめる。（2）processmodel.dll が、ホストの対応する PSEC の版を答える。（3）ランナーが FlatBuffer を組み立てる。（4）processmodel.dll がセキュリティ環境を作る。（5）Windows がプロセスを停止した状態で作る。（6）ランナーがプロセスをジョブに入れる。（7）Windows が再開してプロセスを動かす。下の赤い帯は、ジョブに入れられなければ止めること。プロセスは停止した状態で作り、kill-on-close のジョブに入れてから再開する。ジョブに入れられなければ、プロセスを終了して起動を拒否する。いちばん下の強調した帯は、代わりの手段がないこと。v1.1.0 から、PSEC が強制できない要求はコンテナーを作る前に拒否し、AppContainer や DACL の変更には切り替えない。",
       "archetype": "lanes",
       "anchor": "dark-band",
       "profile": "document",
@@ -1095,18 +1095,18 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "60e73d24cb35b247fcf00b3073a9a695dad1d8ea03b5d92c83b22206badcaafc",
-      "densitySvgSha256": "60e73d24cb35b247fcf00b3073a9a695dad1d8ea03b5d92c83b22206badcaafc",
-      "bytes": 75466,
+      "svgSha256": "4a1f3a311bfabe31dc1baf91f3ef1aaa9e318f1b68ca31ad279bbb5ccd0cc4bb",
+      "densitySvgSha256": "4a1f3a311bfabe31dc1baf91f3ef1aaa9e318f1b68ca31ad279bbb5ccd0cc4bb",
+      "bytes": 76462,
       "fontsEmbedded": true,
-      "fontBytes": 44016,
+      "fontBytes": 44716,
       "faces": [
         {
           "family": "ja",
           "weight": 400,
           "opsz": null,
-          "characters": 86,
-          "bytes": 16124
+          "characters": 89,
+          "bytes": 16716
         },
         {
           "family": "ja",
@@ -1119,8 +1119,8 @@
           "family": "latin",
           "weight": 400,
           "opsz": 18,
-          "characters": 40,
-          "bytes": 5752
+          "characters": 41,
+          "bytes": 5860
         },
         {
           "family": "latin",
@@ -1176,12 +1176,12 @@
       "errors": [],
       "png": "processcontainer-launch.png",
       "render": {
-        "svgSha256": "60e73d24cb35b247fcf00b3073a9a695dad1d8ea03b5d92c83b22206badcaafc",
-        "pngSha256": "f05dadbc65dade56288bda7ea4c05bd4f013eb5ddf47a876e6b13ad3d87f3b19",
+        "svgSha256": "4a1f3a311bfabe31dc1baf91f3ef1aaa9e318f1b68ca31ad279bbb5ccd0cc4bb",
+        "pngSha256": "c57d31f44d85ba84c7a7b24a1aae7b1b738d323541d9027bd196d6e596e34fac",
         "browser": "159.0.4402.78",
         "density": {
-          "ink": 0.2368,
-          "chars": 666,
+          "ink": 0.2374,
+          "chars": 684,
           "texts": 40,
           "elements": 89
         },
@@ -1197,7 +1197,7 @@
       "slug": "isolationsession-lifecycle",
       "file": "isolationsession-lifecycle.svg",
       "title": "IsolationSession は、サンドボックスごとに専用のアカウントとセッションを作る",
-      "desc": "IsolationSession のライフサイクルの 5 つのフェーズを行にし、Windows のアカウント、OS のセッション、この PC での結果を列にした表の図。provision：アカウントを作り、名前は OS が決める。セッションはまだない。この PC では 11 秒かかり、アカウントは M2-H2 だった。start：アカウントは変わらず、そのアカウントでセッションが始まる。42 秒。exec：1 つのプロセスを動かし、セッションは動いていて stdout を流す。15 秒で、whoami は m2-h2 と表示した。stop：アカウントは残り、セッションは止まる。22 秒。deprovision：アカウントはプロファイルごと消え、ID は stale_id になる。セッションがまだ動いていれば終わる。12 秒かかり、M2-H2 は消えていた。下の赤い帯は作れない場所。Session 0 では provision が通り、start が 0x80040233 で失敗するので、アカウントを deprovision する。サインインなしで動くスケジュールタスクは ActivateInstance が 0x80070005 で失敗する。これは文書によるもので、このガイドでは実行していない。",
+      "desc": "IsolationSession のライフサイクルの 5 つのフェーズを行にし、アカウント、OS のセッション、この PC での結果を列にした表の図。アカウントは Windows のアカウント。provision：アカウントを作り、名前は OS が決める。セッションはまだない。この PC では約 11 秒かかり、アカウントは M2-H2 だった。start：アカウントは変わらず、そのアカウントでセッションが始まる。約 42 秒。exec：アカウントは変わらず、そのアカウントで 1 つのプロセスを動かす。セッションは動いていて stdout を流す。約 15 秒で、whoami は m2-h2 と表示した。stop：アカウントは残り、セッションは止まる。約 22 秒。deprovision：アカウントはプロファイルごと消え、ID は stale_id になる。セッションがまだ動いていれば終わる。約 12 秒かかり、M2-H2 は消えていた。下の赤い帯は作れない場所。どちらの場合も文書によるもので、このガイドでは実行していない。Session 0 では provision が通り、start が 0x80040233 で失敗するので、deprovision する。サインインなしで動くスケジュールタスクは ActivateInstance が 0x80070005 で失敗する。",
       "archetype": "rows",
       "anchor": "dark-band",
       "profile": "document",
@@ -1211,25 +1211,25 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "02de7d828c4e772f7c30d0e981993a3d3a0ed559c65de29f91304b4dd65459d3",
-      "densitySvgSha256": "02de7d828c4e772f7c30d0e981993a3d3a0ed559c65de29f91304b4dd65459d3",
-      "bytes": 74220,
+      "svgSha256": "c7306fb37f12caea4baa3b4ac74e4446b3f976209c4a4939faad58847aef3990",
+      "densitySvgSha256": "c7306fb37f12caea4baa3b4ac74e4446b3f976209c4a4939faad58847aef3990",
+      "bytes": 74354,
       "fontsEmbedded": true,
-      "fontBytes": 44108,
+      "fontBytes": 44104,
       "faces": [
         {
           "family": "ja",
           "weight": 400,
           "opsz": null,
-          "characters": 93,
-          "bytes": 16652
+          "characters": 90,
+          "bytes": 16412
         },
         {
           "family": "ja",
           "weight": 700,
           "opsz": null,
-          "characters": 36,
-          "bytes": 7144
+          "characters": 45,
+          "bytes": 8232
         },
         {
           "family": "latin",
@@ -1256,8 +1256,8 @@
           "family": "latin",
           "weight": 700,
           "opsz": 22,
-          "characters": 12,
-          "bytes": 2532
+          "characters": 5,
+          "bytes": 1680
         },
         {
           "family": "latin",
@@ -1292,12 +1292,12 @@
       "errors": [],
       "png": "isolationsession-lifecycle.png",
       "render": {
-        "svgSha256": "02de7d828c4e772f7c30d0e981993a3d3a0ed559c65de29f91304b4dd65459d3",
-        "pngSha256": "864adf5234bd054cf598d8b320bbc82d86b8c8eef8681632133c240877c19a24",
+        "svgSha256": "c7306fb37f12caea4baa3b4ac74e4446b3f976209c4a4939faad58847aef3990",
+        "pngSha256": "1b8d7f00727b72e1d1750b5b8f07ff762665b342722b2c66d5a8c2c64f2294ac",
         "browser": "159.0.4402.78",
         "density": {
-          "ink": 0.2541,
-          "chars": 712,
+          "ink": 0.2556,
+          "chars": 721,
           "texts": 31,
           "elements": 77
         },
@@ -1313,7 +1313,7 @@
       "slug": "wslc-proxy",
       "file": "wslc-proxy.svg",
       "title": "プロキシのモードでは、ワークロードの出口はゲートウェイだけになる",
-      "desc": "WSLc の組み込みプロキシを、左のワークロード、中央のゲートウェイ、右の外向きのネットワークの 3 つで示した図。左のワークロードのコンテナーは、内部ネットワーク 10.231.1.0/24 だけにつながる。外への経路がなく、NET_RAW を外してあり、HTTP_PROXY と HTTPS_PROXY は 10.231.1.254:3128、読み取り専用の resolv.conf はゲートウェイを指す。hostLoopback が allow なら、host.wslc.internal（10.231.1.3）でゲートウェイ経由で Windows の 127.0.0.1 に届く。左から中央へ「CONNECT で頼む」の矢印。中央の強調した箱はゲートウェイのコンテナーで、10.231.1.254:3128 のプロキシと DNS。IPv4 の CIDR とポートで TCP を絞り、deny が allow に勝ち、ループバック、リンクローカル、マルチキャスト、10.231.0.0/16 は常に拒否する。中央から右へ「許可した先だけ」の矢印。右の外向きのネットワークは 10.231.0.0/24 で、NAT でインターネットにつながる。ここにつながるのはゲートウェイだけで、DNS は何かを許可したときだけ転送し、送信の規則の外にある。この PC では curl が、許可した先で 200、拒否した先で 000 を返した。下の赤い帯は、プロキシを通らないものは届かないこと。この PC では、許可したアドレスへの nc も止まり、BusyBox の wget は HTTP 400 を受け取った（2026-12-22）。DNS の問い合わせからデータが漏れうることは既知の問題。",
+      "desc": "WSLc の組み込みプロキシを、左のワークロード、中央のゲートウェイ、右の外向きのネットワークの 3 つで示した図。左のワークロードのコンテナーは、内部ネットワーク 10.231.1.0/24 だけにつながる。外への経路がなく、NET_RAW を外してあり、HTTP_PROXY と HTTPS_PROXY は 10.231.1.254:3128、読み取り専用の resolv.conf はゲートウェイを指す。文書によれば、hostLoopback が allow なら、host.wslc.internal（10.231.1.3）でゲートウェイ経由で Windows の 127.0.0.1 に届く。左から中央へ「CONNECT で頼む」の矢印。中央の強調した箱はゲートウェイのコンテナーで、10.231.1.254:3128 のプロキシと DNS。IPv4 の CIDR とポートで TCP を絞り、deny が allow に勝ち、ループバック、リンクローカル、マルチキャスト、10.231.0.0/16 は常に拒否する。中央から右へ「許可した先だけ」の矢印。右の外向きのネットワークは 10.231.0.0/24 で、NAT でインターネットにつながる。ここにつながるのはゲートウェイだけ。ゲートウェイは、何かを許可したときだけ DNS を転送し、DNS は外向きの規則の対象外。この PC では curl が、許可した先で 200、拒否した先で 000 を返した。図のアドレスは 1 回の実行のもので、ライフサイクルでは、空いている /24 をサンドボックスごとに 2 つ使う。下の赤い帯は、プロキシや CONNECT を使わないクライアントは失敗すること。この PC では、許可したアドレスへの nc は止まり、BusyBox の wget は HTTP 400 を受け取った。wget の原因は確かめていない（2026-12-22）。DNS の問い合わせからデータが漏れうることは既知の問題。",
       "archetype": "split",
       "anchor": "dark-hub",
       "profile": "document",
@@ -1327,25 +1327,25 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "25463fc59269abda2792e3f219956aa4586af970e7f68b24c900214eafb58c64",
-      "densitySvgSha256": "25463fc59269abda2792e3f219956aa4586af970e7f68b24c900214eafb58c64",
-      "bytes": 77672,
+      "svgSha256": "8685f3d7ce099298b6ee2ccbc9efe7d0a1681b74057f32f2ec71b6862264b8d2",
+      "densitySvgSha256": "8685f3d7ce099298b6ee2ccbc9efe7d0a1681b74057f32f2ec71b6862264b8d2",
+      "bytes": 85263,
       "fontsEmbedded": true,
-      "fontBytes": 46720,
+      "fontBytes": 51464,
       "faces": [
         {
           "family": "ja",
           "weight": 400,
           "opsz": null,
-          "characters": 120,
-          "bytes": 20680
+          "characters": 137,
+          "bytes": 23240
         },
         {
           "family": "ja",
           "weight": 700,
           "opsz": null,
-          "characters": 48,
-          "bytes": 9128
+          "characters": 51,
+          "bytes": 9640
         },
         {
           "family": "latin",
@@ -1374,11 +1374,18 @@
           "opsz": 18,
           "characters": 6,
           "bytes": 1676
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 6,
+          "bytes": 1672
         }
       ],
-      "texts": 45,
+      "texts": 50,
       "counts": {
-        "texts": 45,
+        "texts": 50,
         "icons": 4,
         "lines": 2,
         "data": 0
@@ -1394,14 +1401,14 @@
       "errors": [],
       "png": "wslc-proxy.png",
       "render": {
-        "svgSha256": "25463fc59269abda2792e3f219956aa4586af970e7f68b24c900214eafb58c64",
-        "pngSha256": "fed446d4b42387f2a30b686e74239fabace3551008f3f4efca0082ca52ba4986",
+        "svgSha256": "8685f3d7ce099298b6ee2ccbc9efe7d0a1681b74057f32f2ec71b6862264b8d2",
+        "pngSha256": "1f55a0cbd8518f316a003cf70129fa576aa2cc4087f587a9ff46ddbecb72246a",
         "browser": "159.0.4402.78",
         "density": {
-          "ink": 0.2877,
-          "chars": 911,
-          "texts": 45,
-          "elements": 69
+          "ink": 0.292,
+          "chars": 1007,
+          "texts": 50,
+          "elements": 74
         },
         "widthDelta": 0.00008,
         "minTextPx": 18,
@@ -1415,7 +1422,7 @@
       "slug": "bubblewrap-network-modes",
       "file": "bubblewrap-network-modes.svg",
       "title": "Bubblewrap はホストのネットワークを共有せず、中に作るものをモードで決める",
-      "desc": "Bubblewrap の 3 つのネットワークモードを列に並べ、同じ問いに答える行で比べた表の図。どのモードも専用のネットワーク名前空間を使い、ホストのネットワークは共有しない。列は、隔離、プロキシだけ、ファイアウォールで強制。選ばれる条件：隔離は egress がないか規則のない deny で、プロキシもないとき。プロキシだけは、実行時のプロキシと規則のない egress の deny があるとき。ファイアウォールで強制は、allow か deny の規則があるか、egress が allow のとき。MXC が作るもの：隔離はループバックだけで、ほかのインターフェイスはない。プロキシだけは tap0 の slirp4netns と、プロキシだけを開ける既定 DROP のチェーン。ファイアウォールで強制は slirp4netns と、ポリシーから作る外向きと内向きのチェーン。ホストに要るもの：隔離は bwrap 0.5.0 以上、ほかの 2 つは bwrap、slirp4netns、iptables、unshare、nsenter。この PC での結果：隔離では lo だけがあり、1.1.1.1 への curl は失敗した（終了コード 7）。プロキシだけは、ホストのループバックにプロキシが要るため実行していない。ファイアウォールで強制では、1.1.1.1:443 は許可されて 301 を返し、8.8.8.8 は時間切れになった（終了コード 28）。下の赤い帯は、どのモードでも拒否されるもの。ingress.default と ingress.hostLoopback の allow と、egress の allow や規則と組み合わせたプロキシ。",
+      "desc": "Bubblewrap の 3 つのネットワークモードを列に並べ、同じ問いに答える行で比べた表の図。どのモードも専用のネットワーク名前空間を使い、ホストのネットワークは共有しない。モードは egress とプロキシの指定で決まる。列は、隔離、プロキシだけ、ファイアウォールで強制。選ばれる条件：隔離は egress がないか規則のない deny で、プロキシもないとき。プロキシだけは、実行時のプロキシと規則のない egress の deny があるとき。ファイアウォールで強制は、allow か deny の規則があるか、egress が allow のとき。MXC が作るもの：隔離はループバックだけで、ほかのインターフェイスはない。プロキシだけは tap0 の slirp4netns と、プロキシだけを開ける既定 DROP のチェーン。ファイアウォールで強制は slirp4netns と、ポリシーから作る外向きと内向きのチェーン。ホストに要るもの：隔離は bwrap 0.5.0 以上、ほかの 2 つは bwrap 0.5.0 以上、slirp4netns、iptables、unshare、nsenter。この PC での結果：隔離では lo だけがあり、1.1.1.1 への curl は失敗した（終了コード 7）。プロキシだけは、ホストのループバックにプロキシが要るため実行していない。ファイアウォールで強制では、1.1.1.1:443 は許可されて 301 を返し、8.8.8.8 は時間切れになった（終了コード 28）。下の赤い帯は、どのモードでも拒否されるもの。ingress.default か ingress.hostLoopback を allow にしたものと、egress の allow や規則と組み合わせたプロキシ。",
       "archetype": "columns",
       "anchor": "dark-band",
       "profile": "document",
@@ -1429,18 +1436,18 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "9da7a0fa693017ab943e7f6e002fc8f719ebd67d8dbed572c49b2bafddc5ffae",
-      "densitySvgSha256": "9da7a0fa693017ab943e7f6e002fc8f719ebd67d8dbed572c49b2bafddc5ffae",
-      "bytes": 73770,
+      "svgSha256": "2a53607394d76b65ac827b9e5ef42bf400ffe9c3230ea889fe60b50f08f62eba",
+      "densitySvgSha256": "2a53607394d76b65ac827b9e5ef42bf400ffe9c3230ea889fe60b50f08f62eba",
+      "bytes": 74197,
       "fontsEmbedded": true,
-      "fontBytes": 44556,
+      "fontBytes": 44764,
       "faces": [
         {
           "family": "ja",
           "weight": 400,
           "opsz": null,
-          "characters": 91,
-          "bytes": 15900
+          "characters": 92,
+          "bytes": 16108
         },
         {
           "family": "ja",
@@ -1503,12 +1510,12 @@
       "errors": [],
       "png": "bubblewrap-network-modes.png",
       "render": {
-        "svgSha256": "9da7a0fa693017ab943e7f6e002fc8f719ebd67d8dbed572c49b2bafddc5ffae",
-        "pngSha256": "0a8121553170f5cc46a2849c7d7ec97aec297eca892cc4ab8ba4662f0b7d716f",
+        "svgSha256": "2a53607394d76b65ac827b9e5ef42bf400ffe9c3230ea889fe60b50f08f62eba",
+        "pngSha256": "28c9f2eaf3511e0ea750491dd6da9295e31c644ee12536ca35e351981f0dd553",
         "browser": "159.0.4402.78",
         "density": {
-          "ink": 0.226,
-          "chars": 871,
+          "ink": 0.2272,
+          "chars": 901,
           "texts": 38,
           "elements": 73
         },

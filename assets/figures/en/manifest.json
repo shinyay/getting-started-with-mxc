@@ -747,7 +747,7 @@
       "slug": "clients-and-engine",
       "file": "clients-and-engine.svg",
       "title": "Four kinds of clients take different doors to the same engine",
-      "desc": "Four kinds of clients converge from the left on one box in the center. Four inputs are stacked on the left. At the top, the Rust SDK (the mxc-sdk crate) runs in process, and run, spawn and spawn_with_pty call the engine directly. The Node SDK (@microsoft/mxc-sdk) loads mxc_ffi, and also starts its bundled executors for platform discovery and ProcessContainer PTYs. The .NET SDK (Microsoft.Mxc.Sdk) loads mxc_ffi too; typed V1 passes 0 for experimental, and V1.Dev passes the caller's option. At the bottom, the executors (wxc-exec, lxc-exec and mxc-exec-mac) are separate programs that read a JSON file and take --experimental and --operation. Four arrows lead to the highlighted box in the center, one parser and one engine: mxc_common and mxc_engine inside mxc-sdk. Its flow is probe_version, the exact parser, the version adapter, CommonRequestIR and ExecutionRequest. resolve_runner checks the experimental opt-in, then picks the host's backend. One arrow leaves the center to the right, to a backend runner: ProcessContainer, IsolationSession and WSLc on Windows, Bubblewrap and LXC on Linux, and Seatbelt on macOS. Experimental backends are used only with the opt-in. A note below it says that a request cannot opt itself in: mxc_ffi takes experimental and dry-run as arguments outside the request JSON.",
+      "desc": "Four kinds of clients converge from the left on one box in the center. Four inputs are stacked on the left. At the top, the Rust SDK (the mxc-sdk crate) runs in process, and run, spawn and spawn_with_pty call the engine directly. The Node SDK (@microsoft/mxc-sdk) loads mxc_ffi, and also starts its bundled executors for platform discovery and ProcessContainer PTYs. The .NET SDK (Microsoft.Mxc.Sdk) loads mxc_ffi too; typed V1 passes 0 for experimental, and V1.Dev passes the caller's option. At the bottom, the executors (wxc-exec, lxc-exec and mxc-exec-mac) are separate programs that read a request file and take --experimental; only wxc-exec also takes --operation. Four arrows lead to the highlighted box in the center, one parser and one engine: mxc_common and mxc_engine inside mxc-sdk. Its flow is probe_version, the exact parser, the version adapter, CommonRequestIR and ExecutionRequest. resolve_runner checks the experimental opt-in, then picks the host's backend. One arrow leaves the center to the right, to a backend runner: ProcessContainer, IsolationSession and WSLc on Windows, Bubblewrap and LXC on Linux, and Seatbelt on macOS. Experimental backends are used only with the opt-in. A note below it says that a request cannot opt itself in: mxc_ffi takes experimental and dry-run as arguments outside the request JSON.",
       "archetype": "fanIn",
       "anchor": "dark-hub",
       "profile": "document",
@@ -761,18 +761,18 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "0b2dcc9cf29d94926dc3e5a44f39ed15566230f6ea1180ec25ba9acadd26a099",
-      "densitySvgSha256": "0b2dcc9cf29d94926dc3e5a44f39ed15566230f6ea1180ec25ba9acadd26a099",
-      "bytes": 51230,
+      "svgSha256": "4bcbb2ab6052957d30283d383ae2c8de241c57e54f05fbb6cd7f7d1a5fed0a6a",
+      "densitySvgSha256": "4bcbb2ab6052957d30283d383ae2c8de241c57e54f05fbb6cd7f7d1a5fed0a6a",
+      "bytes": 51376,
       "fontsEmbedded": true,
-      "fontBytes": 26144,
+      "fontBytes": 26204,
       "faces": [
         {
           "family": "latin",
           "weight": 400,
           "opsz": 18,
-          "characters": 39,
-          "bytes": 5760
+          "characters": 40,
+          "bytes": 5820
         },
         {
           "family": "latin",
@@ -821,12 +821,12 @@
       "errors": [],
       "png": "clients-and-engine.png",
       "render": {
-        "svgSha256": "0b2dcc9cf29d94926dc3e5a44f39ed15566230f6ea1180ec25ba9acadd26a099",
-        "pngSha256": "3efcc1fc4d86ea1d90ac0f9bc4219845fe6e49d7bd0fe58fa94bef78ae28cd81",
+        "svgSha256": "4bcbb2ab6052957d30283d383ae2c8de241c57e54f05fbb6cd7f7d1a5fed0a6a",
+        "pngSha256": "38c4f305ba55dbcbf908b6ce3b31f252f308a6376547a88ec934db22702233f5",
         "browser": "159.0.4402.78",
         "density": {
-          "ink": 0.1906,
-          "chars": 1343,
+          "ink": 0.1916,
+          "chars": 1384,
           "texts": 42,
           "elements": 78
         },
@@ -842,7 +842,7 @@
       "slug": "request-checks",
       "file": "request-checks.svg",
       "title": "Where a request stops decides which error it gets",
-      "desc": "The five checks between a request JSON and a running process, from left to right. Under each stage is the error code, with the exit code, that a request gets when it stops there. Stage 1 reads the version: probe_version reads only version, and a missing or unregistered version gets malformed_request (exit 1). Stage 2 parses exactly, with one closed parser per version; an unknown field, such as services in 1.0.0, gets malformed_request (1). Stage 3 normalizes CommonRequestIR into ExecutionRequest; a one-shot request with a phase gets malformed_request (1). Stage 4 chooses a backend: resolve_runner resolves containment; an experimental backend without the opt-in gets backend_unavailable (-1), and a backend that is not built in or belongs to another OS gets unsupported_containment (1). Stage 5 enforces on this host: the runner builds the sandbox; if the host cannot enforce the request, it gets backend_unavailable (-1), and a failure during the run gets backend_error (-1). Otherwise the contained process runs, and the exit code is the workload's. A red band at the bottom says that schema-valid is not the same as enforceable: on this PC, on 2026-12-22, a 1.1.0-alpha request with processContainer.services passed checks 1 to 4 and got backend_unavailable at 5, because PSEC 1.3 is missing.",
+      "desc": "The five checks between a request JSON and a running process, from left to right. Inside each stage is the error code that a request gets when it stops there. Stage 1 reads the version: probe_version reads only version, and a missing, duplicate or unregistered version gets malformed_request. Stage 2 parses exactly, with one closed parser per version; an unknown field, such as services in 1.0.0, gets malformed_request. Stage 3 normalizes CommonRequestIR into ExecutionRequest; a one-shot request with a phase gets malformed_request. Stage 4 chooses a backend: resolve_runner resolves containment; an experimental backend without the opt-in gets backend_unavailable, and a backend that is not built in or belongs to another OS gets unsupported_containment. Stage 5 enforces on this host: the runner builds the sandbox; if the host cannot enforce the request, it gets backend_unavailable, and a failure during the run gets backend_error. Otherwise the process runs, and the exit code is the workload's. A red band at the bottom says that schema-valid is not the same as enforceable: on this PC, on 2026-12-22, a 1.1.0-alpha request with processContainer.services passed checks 1 to 4 and got backend_unavailable at 5, because PSEC 1.3 is missing.",
       "archetype": "pipeline",
       "anchor": "none",
       "profile": "document",
@@ -856,11 +856,11 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "d40036f46067517f92d0f093c17d4681be393d2e6ef02c121904e51c7acd2873",
-      "densitySvgSha256": "d40036f46067517f92d0f093c17d4681be393d2e6ef02c121904e51c7acd2873",
-      "bytes": 57722,
+      "svgSha256": "d33f8a71735cdd8cb5563108598ae11d9ea3b9d1b8d98701e196ab9890769149",
+      "densitySvgSha256": "d33f8a71735cdd8cb5563108598ae11d9ea3b9d1b8d98701e196ab9890769149",
+      "bytes": 57320,
       "fontsEmbedded": true,
-      "fontBytes": 29484,
+      "fontBytes": 29592,
       "faces": [
         {
           "family": "latin",
@@ -880,8 +880,8 @@
           "family": "latin",
           "weight": 400,
           "opsz": 22,
-          "characters": 22,
-          "bytes": 3772
+          "characters": 23,
+          "bytes": 3880
         },
         {
           "family": "latin",
@@ -912,9 +912,9 @@
           "bytes": 3140
         }
       ],
-      "texts": 55,
+      "texts": 51,
       "counts": {
-        "texts": 55,
+        "texts": 51,
         "icons": 9,
         "lines": 4,
         "data": 0
@@ -930,14 +930,14 @@
       "errors": [],
       "png": "request-checks.png",
       "render": {
-        "svgSha256": "d40036f46067517f92d0f093c17d4681be393d2e6ef02c121904e51c7acd2873",
-        "pngSha256": "1966c1d552786a891aeb30de07e2582621291d39e82f23bce2f1362075b9582e",
+        "svgSha256": "d33f8a71735cdd8cb5563108598ae11d9ea3b9d1b8d98701e196ab9890769149",
+        "pngSha256": "c6a94fa74ae537d22ec6ae7193010d3369351bda3c3358b46bd9f67ba50ccf0d",
         "browser": "159.0.4402.78",
         "density": {
-          "ink": 0.1963,
-          "chars": 1244,
-          "texts": 55,
-          "elements": 97
+          "ink": 0.1946,
+          "chars": 1234,
+          "texts": 51,
+          "elements": 93
         },
         "widthDelta": 0.00151,
         "minTextPx": 18,
@@ -951,7 +951,7 @@
       "slug": "policy-rules",
       "file": "policy-rules.svg",
       "title": "A policy starts from deny, but each backend decides what it enforces",
-      "desc": "Six rules for reading a policy, as cards in three columns and two rows. Each card has an icon, a heading, the rule, and the result this guide saw on ProcessContainer. 1, omitted proves nothing: the defaults ask for deny, each backend decides what it enforces, and IsolationSession sets no UI limit when ui is omitted. 2, paths are checked first: ProcessContainer needs fully qualified paths, and Bubblewrap and LXC refuse '..'; readwritePaths set to \"work\" got policy_validation (exit 1). 3, overlaps depend on the backend: Bubblewrap, LXC, WSLc and Seatbelt tighten aliases of one object to the strictest intent; one folder in both ro and rw ended read-only on ProcessContainer. 4, three directions, each deny: egress, ingress and hostLoopback default to deny, rules are numeric CIDRs and ports, and deny beats allow; allowing only 1.1.1.1:443 returned HTTP 301, and also listing it in deny blocked it. 5, a proxy is cooperative: a program that ignores the proxy meets only what the backend enforces, and outside WSLc the proxy must be on loopback. 6, env replaces the default: layer it over the default with inheritDefaultEnv: true, which IsolationSession requires; an env with no SYSTEMROOT or LOCALAPPDATA got policy_validation (1). A red band at the bottom is the result that did not match the documentation: on ProcessContainer, a missing or relative cwd did not fail, and the child started in C:\\WINDOWS\\System32 (2026-12-22); the contract says it fails.",
+      "desc": "Six rules for reading a policy, as cards in three columns and two rows. Each card has an icon, a heading and the rule; four of them (top middle, top right, bottom left and bottom right) also show what this guide saw on ProcessContainer. Top left, omitted proves nothing: the defaults ask for deny, each backend decides what it enforces, and IsolationSession sets no UI limit when ui is omitted. Top middle, paths are checked first: ProcessContainer needs fully qualified paths, and Bubblewrap and LXC refuse '..'; readwritePaths set to \"work\" got policy_validation (exit 1). Top right, overlaps depend on the backend: Bubblewrap, LXC, WSLc and Seatbelt tighten aliases of one object to the strictest intent; one folder in both ro and rw ended read-only on ProcessContainer. Bottom left, all directions default to deny: egress, ingress and hostLoopback default to deny, rules are numeric CIDRs and ports, and deny beats allow; allowing only 1.1.1.1:443 returned HTTP 301, and also listing it in deny blocked it. Bottom middle, a proxy is cooperative: a program that ignores the proxy meets only what the backend enforces, and outside WSLc the proxy must be on loopback. Bottom right, env replaces the default: layer it over the default with inheritDefaultEnv: true, which IsolationSession requires; an env with no SYSTEMROOT or LOCALAPPDATA got policy_validation (1). A red band at the bottom is the result that did not match the documentation: the contract says an unusable cwd fails, but on ProcessContainer a nonexistent or relative cwd did not fail, and the child started in C:\\WINDOWS\\System32 (2026-12-22).",
       "archetype": "cards",
       "anchor": "none",
       "profile": "document",
@@ -965,11 +965,11 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "ccdea5b1c399b78a1f1ec1ee0416ebecc6dfcb995aced85630f3faf24de1b4ca",
-      "densitySvgSha256": "ccdea5b1c399b78a1f1ec1ee0416ebecc6dfcb995aced85630f3faf24de1b4ca",
-      "bytes": 58577,
+      "svgSha256": "3db6c5b56a4e7cb9cfec4638519be01f4e4dd606efecf53227d3622764ebf202",
+      "densitySvgSha256": "3db6c5b56a4e7cb9cfec4638519be01f4e4dd606efecf53227d3622764ebf202",
+      "bytes": 58360,
       "fontsEmbedded": true,
-      "fontBytes": 30536,
+      "fontBytes": 30256,
       "faces": [
         {
           "family": "latin",
@@ -1003,8 +1003,8 @@
           "family": "latin",
           "weight": 700,
           "opsz": 24,
-          "characters": 28,
-          "bytes": 4484
+          "characters": 26,
+          "bytes": 4204
         },
         {
           "family": "latin",
@@ -1032,12 +1032,12 @@
       "errors": [],
       "png": "policy-rules.png",
       "render": {
-        "svgSha256": "ccdea5b1c399b78a1f1ec1ee0416ebecc6dfcb995aced85630f3faf24de1b4ca",
-        "pngSha256": "172830936f5496a4f99060a7b703a29f41e9b47c65924fec867e044863e1c4d0",
+        "svgSha256": "3db6c5b56a4e7cb9cfec4638519be01f4e4dd606efecf53227d3622764ebf202",
+        "pngSha256": "5104ebc4430649c40e1ca13ad972e28971783615989b0d17c799a6a7e7e2700a",
         "browser": "159.0.4402.78",
         "density": {
-          "ink": 0.1845,
-          "chars": 1491,
+          "ink": 0.1847,
+          "chars": 1497,
           "texts": 37,
           "elements": 83
         },
@@ -1053,7 +1053,7 @@
       "slug": "processcontainer-launch",
       "file": "processcontainer-launch.svg",
       "title": "ProcessContainer starts a Windows process with a PSEC environment attached",
-      "desc": "The seven steps from a ProcessContainer request to a process, placed in lanes by actor. The lanes are, from the top, the MXC runner (in wxc-exec or the SDK), processmodel.dll (the PSEC exports) and Windows (creates and runs the process). Arrows join the numbered circles in order. Step 1: the runner checks it can enforce the request. Step 2: processmodel.dll checks the PSEC version. Step 3: the runner builds the FlatBuffer. Step 4: processmodel.dll creates the security environment. Step 5: Windows creates the process suspended. Step 6: the runner assigns it to a job object. Step 7: Windows resumes and runs it. A red band says there is no run without a job object. The process starts suspended and resumes only inside a kill-on-close job. If the job cannot be set up, the runner ends the process and refuses the launch. The highlighted band at the bottom says there is no fallback: since v1.1.0, a request PSEC cannot enforce is refused before any container exists, with no AppContainer or DACL fallback.",
+      "desc": "The seven steps from a ProcessContainer request to a process, placed in lanes by actor. The lanes are, from the top, the MXC runner (in wxc-exec or the SDK), processmodel.dll (the PSEC exports) and Windows (creates and runs the process). Arrows join the numbered circles in order. Step 1: the runner checks that PSEC can enforce the request. Step 2: processmodel.dll reports which PSEC versions the host supports. Step 3: the runner builds the FlatBuffer. Step 4: processmodel.dll creates the security environment. Step 5: Windows creates the process suspended. Step 6: the runner assigns it to a job object. Step 7: Windows resumes and runs it. A red band says there is no run without a job object. The process starts suspended and resumes only inside a kill-on-close job. If the job cannot be set up, the runner ends the process and refuses the launch. The highlighted band at the bottom says there is no fallback: since v1.1.0, a request PSEC cannot enforce is refused before any container exists, with no AppContainer or DACL fallback.",
       "archetype": "lanes",
       "anchor": "dark-band",
       "profile": "document",
@@ -1067,9 +1067,9 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "c27ae44fb55dc73f43283ba529cb6bbfb39aedc3aefea7f89b669fdad192d067",
-      "densitySvgSha256": "c27ae44fb55dc73f43283ba529cb6bbfb39aedc3aefea7f89b669fdad192d067",
-      "bytes": 49915,
+      "svgSha256": "f3833384a830fa4ab7b9633200bf2fd9bd81975c6d83c1fa6415217ed9f362a1",
+      "densitySvgSha256": "f3833384a830fa4ab7b9633200bf2fd9bd81975c6d83c1fa6415217ed9f362a1",
+      "bytes": 49975,
       "fontsEmbedded": true,
       "fontBytes": 25364,
       "faces": [
@@ -1134,12 +1134,12 @@
       "errors": [],
       "png": "processcontainer-launch.png",
       "render": {
-        "svgSha256": "c27ae44fb55dc73f43283ba529cb6bbfb39aedc3aefea7f89b669fdad192d067",
-        "pngSha256": "e341fad20c91ef9017d0f7e0a0b4b01fa9087b4411450a66a65116b31ec9b21d",
+        "svgSha256": "f3833384a830fa4ab7b9633200bf2fd9bd81975c6d83c1fa6415217ed9f362a1",
+        "pngSha256": "5128c042b1d20e2597ece5188ca173e4b0b0f91bfd1ac78115dbc9ef8671b1d9",
         "browser": "159.0.4402.78",
         "density": {
-          "ink": 0.2635,
-          "chars": 977,
+          "ink": 0.2644,
+          "chars": 1005,
           "texts": 42,
           "elements": 91
         },
@@ -1155,7 +1155,7 @@
       "slug": "isolationsession-lifecycle",
       "file": "isolationsession-lifecycle.svg",
       "title": "IsolationSession gives each sandbox its own Windows account and session",
-      "desc": "A table with the five phases of the IsolationSession lifecycle as rows, and the Windows account, the OS session and the result on this PC as columns. Provision: the account is created, with an OS-assigned name, and there is no session yet; on this PC it took 11 s, and the account was M2-H2. Start: the account is unchanged, and the session starts for that account; 42 s. Exec: one process runs, the session is running and stdout is streamed; 15 s, and whoami printed m2-h2. Stop: the account remains and the session stops; 22 s. Deprovision: the account is removed with its profile, the ID becomes stale_id, and a session still running ends; 12 s, and M2-H2 was gone. A red band at the bottom says where creation fails: in Session 0, provision succeeds and start fails with 0x80040233, so deprovision the account; a scheduled task that runs without a sign-in fails at ActivateInstance with 0x80070005. That case is documented and was not run for this guide.",
+      "desc": "A table with the five phases of the IsolationSession lifecycle as rows, and the Windows account, the OS session and the result on this PC as columns. Provision: the account is created, with an OS-assigned name, and there is no session yet; on this PC it took about 11 s, and the account was M2-H2. Start: the account is unchanged, and the session starts for that account; about 42 s. Exec: the account is unchanged, and one process runs as it; the session is running and stdout is streamed; about 15 s, and whoami printed m2-h2. Stop: the account remains and the session stops; about 22 s. Deprovision: the account is removed with its profile, the ID becomes stale_id, and a session still running ends; about 12 s, and M2-H2 was gone. A red band at the bottom says where creation fails; both cases are documented and were not run for this guide. In Session 0, provision succeeds and start fails with 0x80040233, so deprovision the account; a scheduled task that runs without a sign-in fails at ActivateInstance with 0x80070005.",
       "archetype": "rows",
       "anchor": "dark-band",
       "profile": "document",
@@ -1169,25 +1169,25 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "cceeaab824e99ecabfdafacb2026789863f32468284bd3d8bbdfa3bba8a40c41",
-      "densitySvgSha256": "cceeaab824e99ecabfdafacb2026789863f32468284bd3d8bbdfa3bba8a40c41",
-      "bytes": 49741,
+      "svgSha256": "c08f5bab2c59c8ef2ef472cb05720aa8286bc5f20ea1f10a13f1d533a8588993",
+      "densitySvgSha256": "c08f5bab2c59c8ef2ef472cb05720aa8286bc5f20ea1f10a13f1d533a8588993",
+      "bytes": 50163,
       "fontsEmbedded": true,
-      "fontBytes": 26512,
+      "fontBytes": 26740,
       "faces": [
         {
           "family": "latin",
           "weight": 400,
           "opsz": 18,
-          "characters": 41,
-          "bytes": 5996
+          "characters": 42,
+          "bytes": 6064
         },
         {
           "family": "latin",
           "weight": 400,
           "opsz": 20,
-          "characters": 51,
-          "bytes": 7172
+          "characters": 49,
+          "bytes": 6844
         },
         {
           "family": "latin",
@@ -1200,8 +1200,8 @@
           "family": "latin",
           "weight": 700,
           "opsz": 22,
-          "characters": 21,
-          "bytes": 3720
+          "characters": 25,
+          "bytes": 4208
         },
         {
           "family": "latin",
@@ -1236,16 +1236,16 @@
       "errors": [],
       "png": "isolationsession-lifecycle.png",
       "render": {
-        "svgSha256": "cceeaab824e99ecabfdafacb2026789863f32468284bd3d8bbdfa3bba8a40c41",
-        "pngSha256": "ef47275327e71d3525b9b184046e0730afc7e0a1335a4519f4e5d5ab2265a502",
+        "svgSha256": "c08f5bab2c59c8ef2ef472cb05720aa8286bc5f20ea1f10a13f1d533a8588993",
+        "pngSha256": "da5d102cf6c21e5e31c79abf598b0793b26ebb307a3d7ea36c16e7dc254c4596",
         "browser": "159.0.4402.78",
         "density": {
-          "ink": 0.2534,
-          "chars": 989,
+          "ink": 0.2552,
+          "chars": 1036,
           "texts": 31,
           "elements": 77
         },
-        "widthDelta": 0.0004,
+        "widthDelta": 0.00032,
         "minTextPx": 18,
         "errors": 0,
         "warnings": 0,
@@ -1257,7 +1257,7 @@
       "slug": "wslc-proxy",
       "file": "wslc-proxy.svg",
       "title": "In proxy mode, the workload's only way out is the gateway",
-      "desc": "The WSLc built-in proxy in three parts: the workload on the left, the gateway in the middle and the egress network on the right. The workload container on the left is attached only to the internal network 10.231.1.0/24: it has no route out, NET_RAW is dropped, HTTP_PROXY and HTTPS_PROXY point at 10.231.1.254:3128, and a read-only resolv.conf names the gateway. With hostLoopback allow, host.wslc.internal (10.231.1.3) reaches Windows 127.0.0.1 through the gateway. An arrow from the left to the middle is labelled ask with CONNECT. The highlighted box in the middle is the gateway container, the proxy and DNS at 10.231.1.254:3128: it filters TCP by IPv4 CIDR and port, deny wins, and loopback, link-local, multicast and 10.231.0.0/16 are always denied. An arrow from the middle to the right is labelled allowed only. The egress network on the right is 10.231.0.0/24, with NAT to the Internet; only the gateway is attached to it, and DNS is forwarded only when something is allowed and is outside the egress rules. On this PC, curl got 200 from the allowed host and 000 from a denied one. A red band at the bottom says that what skips the proxy does not get out: on this PC, nc to the allowed address was blocked and BusyBox wget got HTTP 400 (2026-12-22). Data leaking through DNS queries is a known issue.",
+      "desc": "The WSLc built-in proxy in three parts: the workload on the left, the gateway in the middle and the egress network on the right. The workload container on the left is attached only to the internal network 10.231.1.0/24: it has no route out, NET_RAW is dropped, HTTP_PROXY and HTTPS_PROXY point at 10.231.1.254:3128, and a read-only resolv.conf names the gateway. According to the documentation, with hostLoopback allow, host.wslc.internal (10.231.1.3) reaches Windows 127.0.0.1 through the gateway. An arrow from the left to the middle is labelled ask via CONNECT. The highlighted box in the middle is the gateway container, the proxy and DNS at 10.231.1.254:3128: it filters TCP by IPv4 CIDR and port, deny wins, and loopback, link-local, multicast and 10.231.0.0/16 are always denied. An arrow from the middle to the right is labelled allowed only. The egress network on the right is 10.231.0.0/24, with NAT to the Internet, and only the gateway is attached to it. The gateway forwards DNS only when something is allowed, and DNS is outside the egress rules. On this PC, curl got 200 from the allowed host and 000 from a denied one. All the addresses in the figure are from a one-shot run; in a lifecycle, each sandbox takes two free /24s. A red band at the bottom says that clients that skip the proxy or do not use CONNECT fail: on this PC, nc to the allowed address was blocked, and BusyBox wget got HTTP 400; the cause of the wget result was not confirmed (2026-12-22). Data leaking through DNS queries is a known issue.",
       "archetype": "split",
       "anchor": "dark-hub",
       "profile": "document",
@@ -1271,18 +1271,18 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "0a4bbf8c135e711b406594c67e0dd2648b800dc602cfd460290bf00bb7b35db4",
-      "densitySvgSha256": "0a4bbf8c135e711b406594c67e0dd2648b800dc602cfd460290bf00bb7b35db4",
-      "bytes": 59186,
+      "svgSha256": "45aaa48d1f1a58fbe36e7d1e7de663269c7fcdbe64e04c3458122b37e27c3fbb",
+      "densitySvgSha256": "45aaa48d1f1a58fbe36e7d1e7de663269c7fcdbe64e04c3458122b37e27c3fbb",
+      "bytes": 60906,
       "fontsEmbedded": true,
-      "fontBytes": 33388,
+      "fontBytes": 33924,
       "faces": [
         {
           "family": "latin",
           "weight": 400,
           "opsz": 18,
-          "characters": 46,
-          "bytes": 6564
+          "characters": 47,
+          "bytes": 6644
         },
         {
           "family": "latin",
@@ -1303,14 +1303,14 @@
           "weight": 700,
           "opsz": 18,
           "characters": 19,
-          "bytes": 3256
+          "bytes": 3044
         },
         {
           "family": "latin",
           "weight": 700,
           "opsz": 22,
-          "characters": 18,
-          "bytes": 3204
+          "characters": 23,
+          "bytes": 3872
         },
         {
           "family": "latin",
@@ -1327,9 +1327,9 @@
           "bytes": 3608
         }
       ],
-      "texts": 44,
+      "texts": 49,
       "counts": {
-        "texts": 44,
+        "texts": 49,
         "icons": 4,
         "lines": 2,
         "data": 0
@@ -1345,14 +1345,14 @@
       "errors": [],
       "png": "wslc-proxy.png",
       "render": {
-        "svgSha256": "0a4bbf8c135e711b406594c67e0dd2648b800dc602cfd460290bf00bb7b35db4",
-        "pngSha256": "be5f19a2e1371836fdcdcb304e29743f3faa7794227d6567410ad80552badb3e",
+        "svgSha256": "45aaa48d1f1a58fbe36e7d1e7de663269c7fcdbe64e04c3458122b37e27c3fbb",
+        "pngSha256": "b4948eb91f620d13c63d9b08b3cdde84bbc547c9cc3d99802b2473dfee2f196d",
         "browser": "159.0.4402.78",
         "density": {
-          "ink": 0.2701,
-          "chars": 1276,
-          "texts": 44,
-          "elements": 68
+          "ink": 0.2743,
+          "chars": 1428,
+          "texts": 49,
+          "elements": 73
         },
         "widthDelta": 0.00106,
         "minTextPx": 18,
@@ -1365,8 +1365,8 @@
       "id": "A07",
       "slug": "bubblewrap-network-modes",
       "file": "bubblewrap-network-modes.svg",
-      "title": "Bubblewrap never shares the host network; the mode decides what runs inside",
-      "desc": "A table that compares the three Bubblewrap network modes in columns, with rows that ask each mode the same questions. Every mode uses a private network namespace, and none shares the host network. The columns are isolated, proxy-only and firewall-enforced. Chosen when: isolated, when there is no egress or a deny with no rules, and no proxy; proxy-only, with a runtime proxy and a ruleless egress deny; firewall-enforced, with any allow or deny rule, or egress allow. What MXC builds: isolated, loopback only with no other interface; proxy-only, slirp4netns on tap0 and a default-DROP chain that opens only the proxy; firewall-enforced, slirp4netns and outbound and inbound chains from the policy. Host tools: bwrap 0.5.0 or later for isolated, and bwrap, slirp4netns, iptables, unshare and nsenter for the other two. On this PC: isolated showed only lo, and curl to 1.1.1.1 failed (exit 7); proxy-only was not run, because it needs a proxy on the host's loopback; firewall-enforced allowed 1.1.1.1:443, which answered 301, and 8.8.8.8 timed out (exit 28). A red band at the bottom lists what is refused in every mode: ingress.default or ingress.hostLoopback set to allow, and a proxy combined with egress allow or egress rules.",
+      "title": "Bubblewrap never shares the host network; the mode decides what MXC builds",
+      "desc": "A table that compares the three Bubblewrap network modes in columns, with rows that ask each mode the same questions. Every mode uses a private network namespace, and none shares the host network; egress and the proxy setting pick the mode. The columns are isolated, proxy-only and firewall-enforced. Chosen when: isolated, when there is no egress or a deny with no rules, and no proxy; proxy-only, with a runtime proxy and a ruleless egress deny; firewall-enforced, with any allow or deny rule, or egress allow. What MXC builds: isolated, loopback only with no other interface; proxy-only, slirp4netns on tap0 and a default-DROP chain that opens only the proxy; firewall-enforced, slirp4netns and outbound and inbound chains from the policy. Host tools: bwrap 0.5.0 or later for isolated, and bwrap 0.5.0 or later, slirp4netns, iptables, unshare and nsenter for the other two. On this PC: isolated showed only lo, and curl to 1.1.1.1 failed (exit 7); proxy-only was not run, because it needs a proxy on the host's loopback; firewall-enforced allowed 1.1.1.1:443, which answered 301, and 8.8.8.8 timed out (exit 28). A red band at the bottom lists what is refused in every mode: ingress.default or ingress.hostLoopback set to allow, and a proxy combined with egress allow or egress rules.",
       "archetype": "columns",
       "anchor": "dark-band",
       "profile": "document",
@@ -1380,11 +1380,11 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "f1b717d0583b5a74655f69c90c48bf19fca3484ef21430153e59bcd1f10c768c",
-      "densitySvgSha256": "f1b717d0583b5a74655f69c90c48bf19fca3484ef21430153e59bcd1f10c768c",
-      "bytes": 45778,
+      "svgSha256": "fd59a5eed13dc71cdddb51c45616da06a0ea85b3b2f3d4ecda505f552620e59c",
+      "densitySvgSha256": "fd59a5eed13dc71cdddb51c45616da06a0ea85b3b2f3d4ecda505f552620e59c",
+      "bytes": 46469,
       "fontsEmbedded": true,
-      "fontBytes": 24780,
+      "fontBytes": 25220,
       "faces": [
         {
           "family": "latin",
@@ -1404,8 +1404,8 @@
           "family": "latin",
           "weight": 400,
           "opsz": 22,
-          "characters": 24,
-          "bytes": 3772
+          "characters": 25,
+          "bytes": 3868
         },
         {
           "family": "latin",
@@ -1418,8 +1418,8 @@
           "family": "latin",
           "weight": 700,
           "opsz": 38,
-          "characters": 22,
-          "bytes": 3480
+          "characters": 25,
+          "bytes": 3824
         }
       ],
       "texts": 35,
@@ -1440,12 +1440,12 @@
       "errors": [],
       "png": "bubblewrap-network-modes.png",
       "render": {
-        "svgSha256": "f1b717d0583b5a74655f69c90c48bf19fca3484ef21430153e59bcd1f10c768c",
-        "pngSha256": "0ba3f30bda58dc2d64f7bf13eac030b441d1ab2c167f34ec9151fe7058da8451",
+        "svgSha256": "fd59a5eed13dc71cdddb51c45616da06a0ea85b3b2f3d4ecda505f552620e59c",
+        "pngSha256": "021d31f0ed824b5f556e94b296836ffb5eea9bba0a02aba9d2e0c2399a020772",
         "browser": "159.0.4402.78",
         "density": {
-          "ink": 0.2229,
-          "chars": 1155,
+          "ink": 0.2247,
+          "chars": 1200,
           "texts": 35,
           "elements": 70
         },

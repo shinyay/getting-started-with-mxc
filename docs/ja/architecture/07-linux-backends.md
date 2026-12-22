@@ -172,7 +172,7 @@ exit=1
 | プロキシなしで、`egress` がないか、`allow` と `deny` の規則がない `"deny"` | 隔離 | `--unshare-net` だけ。ループバックのほかには何もない |
 | それ以外（規則がある、または `"allow"`） | ファイアウォールで強制 | スーパーバイザー、`slirp4netns`、ポリシーから作る `MXC_EGRESS` と `MXC_INGRESS` のチェーン |
 
-`deny` の規則が 1 つあるだけでも、リクエストは隔離からファイアウォールで強制するモードに移ります。制限のない `"allow"` も、すべてを受け入れるチェーンになりますが、使うのは専用の名前空間で、ホストの名前空間ではありません（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L837-L853)）。内向きの通信は許されません。slirp4netns は名前空間の中へポートを転送しないため、Bubblewrap は `ingress.default: "allow"` と `ingress.hostLoopback: "allow"` を拒否します。プロキシと、制限のない外向きの既定や外向きの規則を組み合わせたリクエストも拒否します（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L859-L870)）。そのため、モードは `egress` だけで決まります。
+`deny` の規則が 1 つあるだけでも、リクエストは隔離からファイアウォールで強制するモードに移ります。制限のない `"allow"` も、すべてを受け入れるチェーンになりますが、使うのは専用の名前空間で、ホストの名前空間ではありません（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L837-L853)）。内向きの通信は許されません。slirp4netns は名前空間の中へポートを転送しないため、Bubblewrap は `ingress.default: "allow"` と `ingress.hostLoopback: "allow"` を拒否します。プロキシと、制限のない外向きの既定や外向きの規則を組み合わせたリクエストも拒否します（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L859-L870)）。そのため、モードは `egress` とプロキシの指定だけで決まります。
 
 隔離モードで、`"egress": { "default": "deny" }` を指定して `ip -brief addr; curl -sS -m 5 -o /dev/null http://1.1.1.1; echo exit=$?` を実行した出力です。
 
@@ -229,7 +229,7 @@ denied exit=28
 <details>
 <summary>図 A07 の説明</summary>
 
-Bubblewrap の 3 つのネットワークモードを列に並べ、同じ問いに答える行で比べた表の図。どのモードも専用のネットワーク名前空間を使い、ホストのネットワークは共有しない。列は、隔離、プロキシだけ、ファイアウォールで強制。選ばれる条件：隔離は egress がないか規則のない deny で、プロキシもないとき。プロキシだけは、実行時のプロキシと規則のない egress の deny があるとき。ファイアウォールで強制は、allow か deny の規則があるか、egress が allow のとき。MXC が作るもの：隔離はループバックだけで、ほかのインターフェイスはない。プロキシだけは tap0 の slirp4netns と、プロキシだけを開ける既定 DROP のチェーン。ファイアウォールで強制は slirp4netns と、ポリシーから作る外向きと内向きのチェーン。ホストに要るもの：隔離は bwrap 0.5.0 以上、ほかの 2 つは bwrap、slirp4netns、iptables、unshare、nsenter。この PC での結果：隔離では lo だけがあり、1.1.1.1 への curl は失敗した（終了コード 7）。プロキシだけは、ホストのループバックにプロキシが要るため実行していない。ファイアウォールで強制では、1.1.1.1:443 は許可されて 301 を返し、8.8.8.8 は時間切れになった（終了コード 28）。下の赤い帯は、どのモードでも拒否されるもの。ingress.default と ingress.hostLoopback の allow と、egress の allow や規則と組み合わせたプロキシ。
+Bubblewrap の 3 つのネットワークモードを列に並べ、同じ問いに答える行で比べた表の図。どのモードも専用のネットワーク名前空間を使い、ホストのネットワークは共有しない。モードは egress とプロキシの指定で決まる。列は、隔離、プロキシだけ、ファイアウォールで強制。選ばれる条件：隔離は egress がないか規則のない deny で、プロキシもないとき。プロキシだけは、実行時のプロキシと規則のない egress の deny があるとき。ファイアウォールで強制は、allow か deny の規則があるか、egress が allow のとき。MXC が作るもの：隔離はループバックだけで、ほかのインターフェイスはない。プロキシだけは tap0 の slirp4netns と、プロキシだけを開ける既定 DROP のチェーン。ファイアウォールで強制は slirp4netns と、ポリシーから作る外向きと内向きのチェーン。ホストに要るもの：隔離は bwrap 0.5.0 以上、ほかの 2 つは bwrap 0.5.0 以上、slirp4netns、iptables、unshare、nsenter。この PC での結果：隔離では lo だけがあり、1.1.1.1 への curl は失敗した（終了コード 7）。プロキシだけは、ホストのループバックにプロキシが要るため実行していない。ファイアウォールで強制では、1.1.1.1:443 は許可されて 301 を返し、8.8.8.8 は時間切れになった（終了コード 28）。下の赤い帯は、どのモードでも拒否されるもの。ingress.default か ingress.hostLoopback を allow にしたものと、egress の allow や規則と組み合わせたプロキシ。
 
 </details>
 <!-- /figure:A07 -->
@@ -271,7 +271,7 @@ LXC には LXC 5.0 以上が必要で、特権なしで動かすにはカーネ�
 | ネットワークなしになる条件 | `egress` がないか、外向きが `deny` で規則が一切ない | `egress` がないか、外向きが `deny` で `allow` の規則がない。さらに `ingress` がないか、内向きとホストのループバックがどちらも `deny` |
 | 内向きの `allow` | 拒否 | フィルターしたインターフェイスが付く |
 | ネットワークの経路 | 専用の名前空間の slirp4netns と iptables | ブリッジ、DHCP の予約、コンテナーの名前空間の iptables |
-| プロキシのホスト | `127.0.0.1` か `localhost` | `localhost`、`127.0.0.1`、`::1` |
+| プロキシのホスト | `127.0.0.1` か `localhost`。ゲートウェイは IPv4 にしか届かないため、`[::1]` は拒否される（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L981-L983)） | `localhost`、`127.0.0.1`、`::1`（[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L284)） |
 
 Bubblewrap のガイドの比較表は、今も LXC には root が必要と書いています（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L1210-L1217)）。LXC のガイドには、上に書いたより狭い条件が書かれています。ストリーミング、PTY、コンテナーのライフサイクルは、アーキテクチャ 10（ライフサイクルと入出力）で扱います。
 

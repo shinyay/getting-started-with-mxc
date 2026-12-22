@@ -73,7 +73,7 @@ flowchart TD
 <details>
 <summary>図 A01 の説明</summary>
 
-4 種類のクライアントが、左から中央の 1 つの箱へ集まる図。左には入口を 4 つ積んである。いちばん上の Rust SDK（mxc-sdk クレート）はプロセス内で動き、run、spawn、spawn\_with\_pty がエンジンを直接呼ぶ。Node SDK（@microsoft/mxc-sdk）は mxc\_ffi を読み込み、対応状況の確認と ProcessContainer の PTY では同梱の実行ツールも起動する。.NET SDK（Microsoft.Mxc.Sdk）も mxc\_ffi を読み込む。型付きの V1 は experimental に 0 を渡し、V1.Dev は呼び出し側の指定を渡す。いちばん下の実行ツール（wxc-exec、lxc-exec、mxc-exec-mac）は、JSON ファイルを読み、--experimental や --operation を受け取る別のプログラム。4 本の矢印が集まる中央の強調した箱は、1 つのパーサーと 1 つのエンジンで、mxc-sdk の中の mxc\_common と mxc\_engine にあたる。中の流れは probe\_version、版ごとのパーサー、アダプター、CommonRequestIR、ExecutionRequest の順。resolve\_runner は、実験的なバックエンドの許可を確かめてから、ホストのバックエンドを選ぶ。中央から右へ出る矢印の先はバックエンドのランナーで、Windows は ProcessContainer、IsolationSession、WSLc、Linux は Bubblewrap と LXC、macOS は Seatbelt。実験的なバックエンドは許可したときだけ使われる。その下の注は、リクエストは自分を許可できないこと。mxc\_ffi は experimental と dry-run を、リクエストの JSON とは別の引数で受け取る。
+4 種類のクライアントが、左から中央の 1 つの箱へ集まる図。左には入り口を 4 つ積んである。いちばん上の Rust SDK（mxc-sdk クレート）はプロセス内で動き、run、spawn、spawn\_with\_pty がエンジンを直接呼ぶ。Node SDK（@microsoft/mxc-sdk）は mxc\_ffi を読み込み、対応状況の確認と ProcessContainer の PTY では同梱の実行ツールも起動する。.NET SDK（Microsoft.Mxc.Sdk）も mxc\_ffi を読み込む。型付きの V1 は experimental に 0 を渡し、V1.Dev は呼び出し側の指定を渡す。いちばん下の実行ツール（wxc-exec、lxc-exec、mxc-exec-mac）は、リクエストのファイルを読む別のプログラムで、--experimental を受け取る。--operation を受け取るのは wxc-exec だけ。4 本の矢印が集まる中央の強調した箱は、1 つのパーサーと 1 つのエンジンで、mxc-sdk の中の mxc\_common と mxc\_engine にあたる。中の流れは probe\_version、版ごとのパーサー、アダプター、CommonRequestIR、ExecutionRequest の順。resolve\_runner は、実験的なバックエンドの許可を確かめてから、ホストのバックエンドを選ぶ。中央から右へ出る矢印の先はバックエンドのランナーで、Windows は ProcessContainer、IsolationSession、WSLc、Linux は Bubblewrap と LXC、macOS は Seatbelt。実験的なバックエンドは許可したときだけ使われる。その下の注は、リクエストは自分を許可できないこと。mxc\_ffi は experimental と dry-run を、リクエストの JSON とは別の引数で受け取る。
 
 </details>
 <!-- /figure:A01 -->
@@ -102,6 +102,7 @@ Node の SDK は、いくつかの場面で実行ツールを自分で実行し�
 
 - **実験的なバックエンドでオプトインがない場合：** `resolve_runner` はホストごとの処理より先に `require_experimental_optin` を呼び、結果は `backend_unavailable` になります（[run.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L48-L74)）。
 - **ビルドに含まれていない場合：** WSLc と IsolationSession には `wslc` と `isolation_session` の機能が必要で、ないときは "Rebuild with --features …" というメッセージとともに `unsupported_containment` を返します（[run.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L204-L223)、[L267-L281](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L267-L281)）。
+- **MicroVM は例外：** Windows で、`microvm` の機能を付けずにビルドした場合や、x64 以外の CPU 向けにビルドした場合は、代わりに `backend_unavailable` を返します。メッセージは "MicroVM requires Windows x64 and a build with --features microvm" です（[run.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L236-L248)）。
 - **ホストが違う場合：** Windows で LXC、Bubblewrap、Seatbelt を選ぶと `unsupported_containment` になります。MXC がほかのバックエンドに切り替えて実行することはありません（[run.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L224-L235)）。
 
 抽象的なインテントは、ホストごとに解決されます（[models.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/models.rs#L99-L137)）。`process` は Windows では ProcessContainer、Linux では Bubblewrap、macOS では Seatbelt になり、`vm` は Windows では Windows Sandbox になります。Windows ではそのあと [`resolve_runner_inner_windows`](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L185-L283) がランナーを作ります。ProcessContainer のランナーは `BaseContainerRunner` です。ほかに、WSLc、Windows Sandbox、IsolationSession のランナーと、MicroVM 用の NVX のランナーがあります。NVX のランナーは、`microvm` の機能を付けた x64 のビルドにだけ含まれます。Linux と macOS の選択は [L290-L320](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L290-L320) と [L327-L346](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L327-L346) にあり、Linux の流れは [07 Linux のバックエンド](07-linux-backends.md) で追っています。OS ごとの既定のバックエンドは [MXC の README](https://github.com/microsoft/mxc/blob/v1.3.0/README.md?plain=1#L53-L59) にも載っています。
@@ -230,7 +231,7 @@ Rust の単体テストと契約のテストは `src/mxc-sdk/src/` と `src/mxc-
 | 流れ | 厳密なパーサー → `CommonRequestIR` → `normalize_common_request_ir` → `ExecutionRequest` → エンジン → バックエンド |
 | クライアント | Rust は同じプロセスの中、Node と .NET は `mxc_ffi` 経由、実行ツールは別のプログラム。Node は実行ツールも実行する |
 | レジストリ | 安定版か実験的か。契約、ビルドの機能、ホストとは独立 |
-| 失敗 | オプトインのない実験的なバックエンドは `backend_unavailable`、ホスト違いや機能の不足は `unsupported_containment` |
+| 失敗 | オプトインのない実験的なバックエンドは `backend_unavailable`、ホスト違いや機能の不足は `unsupported_containment`。ただし MicroVM は、機能がないときや x64 以外のビルドでは `backend_unavailable` |
 | 実行ツール | `--debug` で段階が見え、`--dry-run` は解析のあとで止まり、`--probe` と `--available-backends` はホストを報告する |
 
 ## 次のステップ

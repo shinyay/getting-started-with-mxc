@@ -47,6 +47,8 @@ The figures are made with the `github-brand-svg-figures` agent skill. It lays ou
    node <SKILL>/scripts/figures.mjs export-text --dir assets/figures/source
    ```
 
+   `sheet` also compares each figure's measured density with the planned density in `storyboard.json`, and checks the order of the set: for example, no three dense figures in a row. The planned densities follow the Japanese figures. English text is measured on a larger character scale, so some English figures measure one level lower than planned, and `sheet` reports `RHYTHM_PLAN` for them. That is expected. Do not add a `rhythmNote` for it: the note does not stop `RHYTHM_PLAN`, and it turns off the order checks (R1 to R5) for every run of figures that includes the figure.
+
 3. Publish the figures:
 
    ```text

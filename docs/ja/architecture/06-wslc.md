@@ -150,17 +150,17 @@ STATE-KEPT
 
 | モード | 条件 | コンテナーが得るもの |
 |---|---|---|
-| 切り離し（`None`） | 送信、受信、ホストのループバックがすべて `deny` か省略で、allow のルール、ポートマッピング、プロキシがない | ネットワークなし |
-| ブリッジ | 3 つすべてが `allow` で、送信のルールがない | セッションの NAT ネットワーク。フィルターなし |
+| 切り離し（`None`） | 外向き、内向き、ホストのループバックがすべて `deny` か省略で、allow のルール、ポートマッピング、プロキシがない | ネットワークなし |
+| ブリッジ | 3 つすべてが `allow` で、外向きの規則がない | セッションの NAT ネットワーク。フィルターなし |
 | 組み込みプロキシ（`Proxied`） | それ以外のすべての組み合わせ | プロキシだけが外への出口になる内部ネットワーク |
 
-イメージの取得はホストのネットワークで行うため、送信の既定が `allow` のときだけ許可されます（[policy.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/policy.rs#L131-L143)）。それ以外では、ストアにないイメージは、コンテナーを作る前に `policy_validation` で拒否されます。メッセージは `WSLC image '<name>' is not cached, and this sandbox's egress default is deny` です（[image.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/image.rs#L986-L995)、[image.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/image.rs#L829-L840)、[error.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/error.rs#L44)）。先に `wxc-exec.exe --setup-wslc --image <イメージ>` で、1 回の実行用のストアにイメージを入れておいてください（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L126-L131)）。このページで使った PC でも、2026-12-21 の最初の切り離された状態での実行はこの理由で拒否され、`--setup-wslc --image alpine:latest` の後に動きました。このページの切り離しとプロキシの例は、`alpine:latest` と `curlimages/curl:latest` が `%TEMP%\mxc-wslc-sessions` に入った状態で実行しました。
+イメージの取得はホストのネットワークで行うため、外向きの既定が `allow` のときだけ許可されます（[policy.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/policy.rs#L131-L143)）。それ以外では、ストアにないイメージは、コンテナーを作る前に `policy_validation` で拒否されます。メッセージは `WSLC image '<name>' is not cached, and this sandbox's egress default is deny` です（[image.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/image.rs#L986-L995)、[image.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/image.rs#L829-L840)、[error.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/error.rs#L44)）。先に `wxc-exec.exe --setup-wslc --image <イメージ>` で、1 回の実行用のストアにイメージを入れておいてください（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L126-L131)）。このページで使った PC でも、2026-12-21 の最初の切り離された状態での実行はこの理由で拒否され、`--setup-wslc --image alpine:latest` の後に動きました。このページの切り離しとプロキシの例は、`alpine:latest` と `curlimages/curl:latest` が `%TEMP%\mxc-wslc-sessions` に入った状態で実行しました。
 
 ライフサイクルでは、ブリッジのサンドボックスごとに専用のネットワーク `mxc-wslc-net-<key>` が、`10.231.0.0/16` の中で空いている最も小さい `/24` に作られます。そのため、1 つのセッションに入るブリッジのサンドボックスは最大 256 個です（[v1.2.0 のリリースノート](https://github.com/microsoft/mxc/releases/tag/v1.2.0)、[wslc-state-aware.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wslc-state-aware.md?plain=1#L138-L140)）。プロキシを使うサンドボックスは `/24` を 2 つ使うため、1 つのセッションに入るのは最大 128 個です（[wslc-state-aware.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wslc-state-aware.md?plain=1#L194)）。
 
 ### 組み込みプロキシ
 
-v1.1.0 で 1 回の実行の TCP/IPv4 の送信向けにプロキシが追加されました。v1.2.0 ではライフサイクル、既定値の混在、ポートマッピング、独自のプロキシ、ホストのループバックにも使えるようになりました（[v1.1.0 のリリースノート](https://github.com/microsoft/mxc/releases/tag/v1.1.0)、[v1.2.0 のリリースノート](https://github.com/microsoft/mxc/releases/tag/v1.2.0)）。MXC は、ワークロードの隣に 2 つのネットワークとゲートウェイのコンテナーを作ります（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L547-L562)、[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L609-L611)）。
+v1.1.0 で 1 回の実行の TCP/IPv4 の外向きの通信向けにプロキシが追加されました。v1.2.0 ではライフサイクル、既定値の混在、ポートマッピング、独自のプロキシ、ホストのループバックにも使えるようになりました（[v1.1.0 のリリースノート](https://github.com/microsoft/mxc/releases/tag/v1.1.0)、[v1.2.0 のリリースノート](https://github.com/microsoft/mxc/releases/tag/v1.2.0)）。MXC は、ワークロードの隣に 2 つのネットワークとゲートウェイのコンテナーを作ります（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L547-L562)、[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L609-L611)）。
 
 <!-- figure:A06 -->
 ![図 A06：プロキシのモードでは、ワークロードの出口はゲートウェイだけになる](../../../assets/figures/ja/wslc-proxy.svg)
@@ -168,16 +168,17 @@ v1.1.0 で 1 回の実行の TCP/IPv4 の送信向けにプロキシが追加さ
 <details>
 <summary>図 A06 の説明</summary>
 
-WSLc の組み込みプロキシを、左のワークロード、中央のゲートウェイ、右の外向きのネットワークの 3 つで示した図。左のワークロードのコンテナーは、内部ネットワーク 10.231.1.0/24 だけにつながる。外への経路がなく、NET\_RAW を外してあり、HTTP\_PROXY と HTTPS\_PROXY は 10.231.1.254:3128、読み取り専用の resolv.conf はゲートウェイを指す。hostLoopback が allow なら、host.wslc.internal（10.231.1.3）でゲートウェイ経由で Windows の 127.0.0.1 に届く。左から中央へ「CONNECT で頼む」の矢印。中央の強調した箱はゲートウェイのコンテナーで、10.231.1.254:3128 のプロキシと DNS。IPv4 の CIDR とポートで TCP を絞り、deny が allow に勝ち、ループバック、リンクローカル、マルチキャスト、10.231.0.0/16 は常に拒否する。中央から右へ「許可した先だけ」の矢印。右の外向きのネットワークは 10.231.0.0/24 で、NAT でインターネットにつながる。ここにつながるのはゲートウェイだけで、DNS は何かを許可したときだけ転送し、送信の規則の外にある。この PC では curl が、許可した先で 200、拒否した先で 000 を返した。下の赤い帯は、プロキシを通らないものは届かないこと。この PC では、許可したアドレスへの nc も止まり、BusyBox の wget は HTTP 400 を受け取った（2026-12-22）。DNS の問い合わせからデータが漏れうることは既知の問題。
+WSLc の組み込みプロキシを、左のワークロード、中央のゲートウェイ、右の外向きのネットワークの 3 つで示した図。左のワークロードのコンテナーは、内部ネットワーク 10.231.1.0/24 だけにつながる。外への経路がなく、NET\_RAW を外してあり、HTTP\_PROXY と HTTPS\_PROXY は 10.231.1.254:3128、読み取り専用の resolv.conf はゲートウェイを指す。文書によれば、hostLoopback が allow なら、host.wslc.internal（10.231.1.3）でゲートウェイ経由で Windows の 127.0.0.1 に届く。左から中央へ「CONNECT で頼む」の矢印。中央の強調した箱はゲートウェイのコンテナーで、10.231.1.254:3128 のプロキシと DNS。IPv4 の CIDR とポートで TCP を絞り、deny が allow に勝ち、ループバック、リンクローカル、マルチキャスト、10.231.0.0/16 は常に拒否する。中央から右へ「許可した先だけ」の矢印。右の外向きのネットワークは 10.231.0.0/24 で、NAT でインターネットにつながる。ここにつながるのはゲートウェイだけ。ゲートウェイは、何かを許可したときだけ DNS を転送し、DNS は外向きの規則の対象外。この PC では curl が、許可した先で 200、拒否した先で 000 を返した。図のアドレスは 1 回の実行のもので、ライフサイクルでは、空いている /24 をサンドボックスごとに 2 つ使う。下の赤い帯は、プロキシや CONNECT を使わないクライアントは失敗すること。この PC では、許可したアドレスへの nc は止まり、BusyBox の wget は HTTP 400 を受け取った。wget の原因は確かめていない（2026-12-22）。DNS の問い合わせからデータが漏れうることは既知の問題。
 
 </details>
 <!-- /figure:A06 -->
 
 - ワークロードは内部ネットワーク（`10.231.1.0/24`）だけに参加し、`NET_RAW` を外されます。`HTTP_PROXY`/`HTTPS_PROXY` には `http://10.231.1.254:3128` が設定され、ゲートウェイを指す読み取り専用の `resolv.conf` が渡されます。
+- ゲートウェイは、外向きのネットワーク `mxc-wslc-gw-<key>-egress`（`10.231.0.0/24`）にもつながり、この NAT のネットワークを通って外に出ます。ワークロードがここにつながることはありません（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L545-L553)）。
 - ゲートウェイは TCP を IPv4 の CIDR とポートでフィルターします。`deny` は `allow` より優先され、ループバック、リンクローカル、マルチキャスト、`10.231.0.0/16` は常に拒否されます。プロキシの環境変数を無視するクライアントは、`CONNECT` を使うように設定する必要があります（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L566-L572)）。
-- DNS は、何かが許可されているときだけ転送され、送信のルールの対象外です。DNS の問い合わせを通じてデータが漏れることは、既知の問題としてガイドに挙げられています（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L574-L583)）。
+- DNS は、何かが許可されているときだけ転送され、外向きの規則の対象外です。DNS の問い合わせを通じてデータが漏れることは、既知の問題としてガイドに挙げられています（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L574-L583)）。
 - ゲートウェイは静的にリンクした musl のバイナリで、`mxc-wslc-gateway.tar` として `wslcsdk.dll` の隣に同梱されます。ビルド時にはイメージ ID が確認されます（[ゲートウェイのイメージ](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/build-and-test/wslc-gateway-image.md?plain=1#L5-L18)）。
-- ライフサイクルでは、provision でプロキシが作られ、stop で止まるのはワークロードだけで、deprovision でワークロード、プロキシ、そのネットワークが削除されます（[wslc-state-aware.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wslc-state-aware.md?plain=1#L185-L188)）。
+- ライフサイクルでは、provision でプロキシが作られ、stop で止まるのはワークロードだけで、deprovision でワークロード、プロキシ、そのネットワークが削除されます（[wslc-state-aware.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wslc-state-aware.md?plain=1#L185-L188)）。プロキシを使うサンドボックスは、`10.231.0.0/16` から空いている `/24` を 2 つずつ使います。この範囲はブリッジ型のサンドボックスと共有するため、1 つのセッションでプロキシを使うサンドボックスは最大 128 個です。プロキシは、それぞれの内部ネットワークの `.254` に置かれます。つまり、上のアドレスは 1 回の実行のものです（[wslc-state-aware.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wslc-state-aware.md?plain=1#L190-L194)）。
 
 次のリクエストは、実行中に `api.github.com` が解決された 2 つのアドレスへの TCP 443 を許可し、それ以外をすべて拒否します。`curlimages/curl` は `HTTPS_PROXY` に従います。
 
@@ -242,11 +243,11 @@ https://www.microsoft.com/ -> 000
 
 - **ホストのループバック。** `hostLoopback: "allow"` にすると、`host.wslc.internal`（`10.231.1.3`）からゲートウェイを通して Windows の `127.0.0.1` 上の TCP サービスに届きます。ゲートウェイには `NET_ADMIN` と WSL 3.0.5 が必要です（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L606-L622)）。
 - **ポートマッピング。** TCP だけです。プロキシを使う場合、マッピングはゲートウェイに設定され、ゲートウェイがワークロードに中継します。`network.ingress` の指定にかかわらず Windows の `127.0.0.1` だけで待ち受け、開ける接続はマッピングごとに最大 512 です（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L414-L423)）。そのため、ポートマッピングのほかは切り離された状態のコンテナーも、プロキシを使って動きます（[policy.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/policy.rs#L25-L26)）。
-- **独自のプロキシ。** `runtimeConfig.networkProxy` を指定すると、ワークロードのプロキシの環境変数は代わりに指定したプロキシを指します（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L557-L558)）。送信のルールとは組み合わせられません（[policy.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/policy.rs#L66-L70)）。
+- **独自のプロキシ。** `runtimeConfig.networkProxy` を指定すると、ワークロードのプロキシの環境変数は代わりに指定したプロキシを指します（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L557-L558)）。外向きの規則とは組み合わせられません（[policy.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/policy.rs#L66-L70)）。
 
 ### 設計の状態
 
-設計 1462（組み込みプロキシ）は、実装の PR が並び、v1.1.0 と v1.2.0 でプロキシが出荷された後も「Status: Proposed」のままです（[設計 1462](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/designs/1462-wslc-builtin-proxy/README.md?plain=1#L5-L12)）。プロキシを使う条件の表は、上のモードの表と一致します（[設計 1462](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/designs/1462-wslc-builtin-proxy/README.md?plain=1#L74-L79)）。ホスト名によるフィルターと、DNS 以外の UDP の送信は対象外です（[設計 1462](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/designs/1462-wslc-builtin-proxy/README.md?plain=1#L61-L68)）。
+設計 1462（組み込みプロキシ）は、実装の PR が並び、v1.1.0 と v1.2.0 でプロキシが出荷された後も「Status: Proposed」のままです（[設計 1462](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/designs/1462-wslc-builtin-proxy/README.md?plain=1#L5-L12)）。プロキシを使う条件の表は、上のモードの表と一致します（[設計 1462](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/designs/1462-wslc-builtin-proxy/README.md?plain=1#L74-L79)）。ホスト名によるフィルターと、DNS 以外の外向きの UDP は対象外です（[設計 1462](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/designs/1462-wslc-builtin-proxy/README.md?plain=1#L61-L68)）。
 
 設計 1763 は、ポートマッピングが Windows の LAN のアドレスで待ち受けられるように、省略可能な `windowsAddress` を提案しています。状態は「Proposed」、実装は「Not started」です。v1.3.0 の機能ではなく、提案として扱ってください（[設計 1763](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/designs/1763-wslc-lan-port-mappings/README.md?plain=1#L5-L16)）。
 

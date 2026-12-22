@@ -8,7 +8,7 @@
       "message": { "ja": "MXC なら、コマンドを変えずに、届く範囲を絞れる", "en": "MXC narrows what a command can reach, without changing the command" } },
     { "id": "F02", "chapter": "basics", "archetype": "layers", "anchor": "none", "density": "low", "tone": null,
       "message": { "ja": "4 つの層：ホストが決め、バックエンドが強制する", "en": "Four layers: the host decides, the backend enforces" } },
-    { "id": "F03", "chapter": "basics", "archetype": "matrix", "anchor": "dark-band", "density": "mid", "tone": null, "refs": [], "rhythmNote": "Japanese measures mid (1.025). English measures low (0.861) with the same content, because English text is scored against a larger character scale.",
+    { "id": "F03", "chapter": "basics", "archetype": "matrix", "anchor": "dark-band", "density": "mid", "tone": null, "refs": [],
       "message": { "ja": "境界が強いほど、制御できることが多いわけではない", "en": "A stronger boundary does not mean more control" } },
     { "id": "F04", "chapter": "basics", "archetype": "columns", "anchor": "none", "density": "low", "tone": null, "refs": ["F03"], "tags": ["interpretation"],
       "message": { "ja": "MXC はコンテナーや VM の代わりではなく、ワークロードごとにポリシーを適用する", "en": "MXC does not replace containers or VMs; it applies a policy to each workload" } },
@@ -23,10 +23,10 @@
     { "id": "A04", "chapter": "architecture", "archetype": "lanes", "anchor": "dark-band", "density": "mid", "tone": null,
       "message": { "ja": "ProcessContainer は、PSEC の環境を付けて Windows のプロセスを作る", "en": "ProcessContainer starts a Windows process with a PSEC environment attached" } },
     { "id": "A05", "chapter": "architecture", "archetype": "rows", "anchor": "dark-band", "density": "mid", "tone": null,
-      "message": { "ja": "IsolationSession は、サンドボックスごとに Windows のアカウントとセッションを作る", "en": "IsolationSession gives each sandbox its own Windows account and session" } },
+      "message": { "ja": "IsolationSession は、サンドボックスごとに専用のアカウントとセッションを作る", "en": "IsolationSession gives each sandbox its own Windows account and session" } },
     { "id": "A06", "chapter": "architecture", "archetype": "split", "anchor": "dark-hub", "density": "high", "tone": null,
       "message": { "ja": "プロキシのモードでは、ワークロードの出口はゲートウェイだけになる", "en": "In proxy mode, the workload's only way out is the gateway" } },
     { "id": "A07", "chapter": "architecture", "archetype": "columns", "anchor": "dark-band", "density": "high", "tone": null,
-      "message": { "ja": "Bubblewrap はホストのネットワークを共有せず、中に作るものをモードで決める", "en": "Bubblewrap never shares the host network; the mode decides what runs inside" } }
+      "message": { "ja": "Bubblewrap はホストのネットワークを共有せず、中に作るものをモードで決める", "en": "Bubblewrap never shares the host network; the mode decides what MXC builds" } }
   ]
 }

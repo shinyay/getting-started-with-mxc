@@ -47,6 +47,8 @@
    node <SKILL>/scripts/figures.mjs export-text --dir assets/figures/source
    ```
 
+   `sheet` は、図ごとに測った密度を `storyboard.json` で予定した密度と比べ、並び方も確かめます（たとえば、密度の高い図を 3 枚続けない）。予定の密度は日本語の図に合わせています。英語の文字は、日本語より大きな尺度で数えるため、英語の図の一部は予定より 1 段低く測られ、`sheet` が `RHYTHM_PLAN` を報告します。これは想定どおりです。このために `rhythmNote` を書かないでください。`rhythmNote` は `RHYTHM_PLAN` を止めず、その図を含む並びについて、並び方の検査（R1〜R5）を止めてしまいます。
+
 3. 図を公開します。
 
    ```text
