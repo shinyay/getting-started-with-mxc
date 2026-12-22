@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "note": "Figures for docs 00 to 05 of getting-started-with-mxc. One message per figure; the archetype, anchor and density change from figure to figure.",
+  "note": "Figures for docs 00 to 05 (F) and architecture 01 to 07 (A) of getting-started-with-mxc. One message per figure; the archetype, anchor and density change from figure to figure.",
   "figures": [
     { "id": "F00", "chapter": "basics", "archetype": "stairs", "anchor": "dark-band", "density": "low", "tone": null,
       "message": { "ja": "4 つのレベルで、最初の 1 コマンドからエージェントとソースコードまで進む", "en": "Four levels lead from a first contained command to agents and source code" } },
@@ -8,11 +8,25 @@
       "message": { "ja": "MXC なら、コマンドを変えずに、届く範囲を絞れる", "en": "MXC narrows what a command can reach, without changing the command" } },
     { "id": "F02", "chapter": "basics", "archetype": "layers", "anchor": "none", "density": "low", "tone": null,
       "message": { "ja": "4 つの層：ホストが決め、バックエンドが強制する", "en": "Four layers: the host decides, the backend enforces" } },
-    { "id": "F03", "chapter": "basics", "archetype": "matrix", "anchor": "dark-band", "density": "mid", "tone": null, "refs": [], "rhythmNote": "Japanese measures mid (1.025). English measures low (0.861) with the same content, because English text is scored against a larger character scale.",
+    { "id": "F03", "chapter": "basics", "archetype": "matrix", "anchor": "dark-band", "density": "mid", "tone": null, "refs": [],
       "message": { "ja": "境界が強いほど、制御できることが多いわけではない", "en": "A stronger boundary does not mean more control" } },
     { "id": "F04", "chapter": "basics", "archetype": "columns", "anchor": "none", "density": "low", "tone": null, "refs": ["F03"], "tags": ["interpretation"],
       "message": { "ja": "MXC はコンテナーや VM の代わりではなく、ワークロードごとにポリシーを適用する", "en": "MXC does not replace containers or VMs; it applies a policy to each workload" } },
     { "id": "F05", "chapter": "basics", "archetype": "pipeline", "anchor": "dark-hub", "density": "high", "tone": null,
-      "message": { "ja": "4 つの手順で、ラボを動かすホストを準備する", "en": "Four steps prepare a host for the labs" } }
+      "message": { "ja": "4 つの手順で、ラボを動かすホストを準備する", "en": "Four steps prepare a host for the labs" } },
+    { "id": "A01", "chapter": "architecture", "archetype": "fanIn", "anchor": "dark-hub", "density": "high", "tone": null,
+      "message": { "ja": "4 種類のクライアントは、入り口が違っても同じエンジンに届く", "en": "Four kinds of clients take different doors to the same engine" } },
+    { "id": "A02", "chapter": "architecture", "archetype": "pipeline", "anchor": "none", "density": "mid", "tone": null,
+      "message": { "ja": "リクエストがどこで止まるかで、返るエラーが決まる", "en": "Where a request stops decides which error it gets" } },
+    { "id": "A03", "chapter": "architecture", "archetype": "cards", "anchor": "none", "density": "high", "tone": null,
+      "message": { "ja": "ポリシーは拒否から始まるが、何を強制するかはバックエンドが決める", "en": "A policy starts from deny, but each backend decides what it enforces" } },
+    { "id": "A04", "chapter": "architecture", "archetype": "lanes", "anchor": "dark-band", "density": "mid", "tone": null,
+      "message": { "ja": "ProcessContainer は、PSEC の環境を付けて Windows のプロセスを作る", "en": "ProcessContainer starts a Windows process with a PSEC environment attached" } },
+    { "id": "A05", "chapter": "architecture", "archetype": "rows", "anchor": "dark-band", "density": "mid", "tone": null,
+      "message": { "ja": "IsolationSession は、サンドボックスごとに専用のアカウントとセッションを作る", "en": "IsolationSession gives each sandbox its own Windows account and session" } },
+    { "id": "A06", "chapter": "architecture", "archetype": "split", "anchor": "dark-hub", "density": "high", "tone": null,
+      "message": { "ja": "プロキシのモードでは、ワークロードの出口はゲートウェイだけになる", "en": "In proxy mode, the workload's only way out is the gateway" } },
+    { "id": "A07", "chapter": "architecture", "archetype": "columns", "anchor": "dark-band", "density": "high", "tone": null,
+      "message": { "ja": "Bubblewrap はホストのネットワークを共有せず、中に作るものをモードで決める", "en": "Bubblewrap never shares the host network; the mode decides what MXC builds" } }
   ]
 }

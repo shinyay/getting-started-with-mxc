@@ -181,7 +181,7 @@
       "png": "learning-paths.png",
       "render": {
         "svgSha256": "fe106119df545bdb637030d76bc19c24f64216c610311dff678d43b7f5ad2caf",
-        "pngSha256": "b7ca8df73cf9aaa51b61875dee2e94961f942501150b1cc4bebcba5ed66cc1f0",
+        "pngSha256": "c43b44592dceefeebde5c8eb6189af22b3d60bf966e4442a9f2be3b2cfa7525e",
         "browser": "159.0.4402.78",
         "density": {
           "ink": 0.1054,
@@ -736,6 +736,720 @@
           "elements": 110
         },
         "widthDelta": 0.00151,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "A01",
+      "slug": "clients-and-engine",
+      "file": "clients-and-engine.svg",
+      "title": "Four kinds of clients take different doors to the same engine",
+      "desc": "Four kinds of clients converge from the left on one box in the center. Four inputs are stacked on the left. At the top, the Rust SDK (the mxc-sdk crate) runs in process, and run, spawn and spawn_with_pty call the engine directly. The Node SDK (@microsoft/mxc-sdk) loads mxc_ffi, and also starts its bundled executors for platform discovery and ProcessContainer PTYs. The .NET SDK (Microsoft.Mxc.Sdk) loads mxc_ffi too; typed V1 passes 0 for experimental, and V1.Dev passes the caller's option. At the bottom, the executors (wxc-exec, lxc-exec and mxc-exec-mac) are separate programs that read a request file and take --experimental; only wxc-exec also takes --operation. Four arrows lead to the highlighted box in the center, one parser and one engine: mxc_common and mxc_engine inside mxc-sdk. Its flow is probe_version, the exact parser, the version adapter, CommonRequestIR and ExecutionRequest. resolve_runner checks the experimental opt-in, then picks the host's backend. One arrow leaves the center to the right, to a backend runner: ProcessContainer, IsolationSession and WSLc on Windows, Bubblewrap and LXC on Linux, and Seatbelt on macOS. Experimental backends are used only with the opt-in. A note below it says that a request cannot opt itself in: mxc_ffi takes experimental and dry-run as arguments outside the request JSON.",
+      "archetype": "fanIn",
+      "anchor": "dark-hub",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "9d79810d7e6521c0797cf755aa3dff6bc0ad8df35ac2f96fff5c41b2cf392bb2",
+      "densitySvgSha256": "9d79810d7e6521c0797cf755aa3dff6bc0ad8df35ac2f96fff5c41b2cf392bb2",
+      "bytes": 51376,
+      "fontsEmbedded": true,
+      "fontBytes": 26204,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 40,
+          "bytes": 5820
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 53,
+          "bytes": 7024
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 26,
+          "bytes": 4200
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 24,
+          "characters": 39,
+          "bytes": 5716
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 19,
+          "bytes": 3444
+        }
+      ],
+      "texts": 42,
+      "counts": {
+        "texts": 42,
+        "icons": 7,
+        "lines": 5,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "clients-and-engine.png",
+      "render": {
+        "svgSha256": "9d79810d7e6521c0797cf755aa3dff6bc0ad8df35ac2f96fff5c41b2cf392bb2",
+        "pngSha256": "7436f2b553a70f813284d3ef3a66ad3cd688291c6dfa20b3f73f3b191725982d",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.1916,
+          "chars": 1384,
+          "texts": 42,
+          "elements": 78
+        },
+        "widthDelta": 0.00106,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "A02",
+      "slug": "request-checks",
+      "file": "request-checks.svg",
+      "title": "Where a request stops decides which error it gets",
+      "desc": "The five checks between a request JSON and a running process, from left to right. Inside each stage is the error code that a request gets when it stops there. Stage 1 reads the version: probe_version reads only version, and a missing, duplicate or unregistered version gets malformed_request. Stage 2 parses exactly, with one closed parser per version; an unknown field, such as services in 1.0.0, gets malformed_request. Stage 3 normalizes CommonRequestIR into ExecutionRequest; a one-shot request with a phase gets malformed_request. Stage 4 chooses a backend: resolve_runner resolves containment; an experimental backend without the opt-in, or MicroVM not in a Windows build, gets backend_unavailable; any other backend that is not built in or belongs to another OS gets unsupported_containment. Stage 5 enforces on this host: the runner builds the sandbox; if the host cannot enforce the request, it gets backend_unavailable, and a failure during the run gets backend_error. Otherwise the process runs, and the exit code is the workload's. A red band at the bottom says that schema-valid is not the same as enforceable: on this PC, on 2026-12-22, a 1.1.0-alpha request with processContainer.services passed checks 1 to 4 and got backend_unavailable at 5, because PSEC 1.3 is missing.",
+      "archetype": "pipeline",
+      "anchor": "none",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "0b4c62191fa3425d8c706e5dc47d99ee0e777d662bfdc546553872256a1d9031",
+      "densitySvgSha256": "0b4c62191fa3425d8c706e5dc47d99ee0e777d662bfdc546553872256a1d9031",
+      "bytes": 58082,
+      "fontsEmbedded": true,
+      "fontBytes": 29912,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 44,
+          "bytes": 6224
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 53,
+          "bytes": 7444
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 23,
+          "bytes": 3880
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 5,
+          "bytes": 1692
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 19,
+          "bytes": 3468
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 24,
+          "characters": 26,
+          "bytes": 4064
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 17,
+          "bytes": 3140
+        }
+      ],
+      "texts": 53,
+      "counts": {
+        "texts": 53,
+        "icons": 9,
+        "lines": 4,
+        "data": 0
+      },
+      "anchors": 0,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "request-checks.png",
+      "render": {
+        "svgSha256": "0b4c62191fa3425d8c706e5dc47d99ee0e777d662bfdc546553872256a1d9031",
+        "pngSha256": "7b3fe0c5e948a3f0d1608c9d72ef1d568640f3b6cbe68b7eca36f25c070ab5ab",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.1969,
+          "chars": 1271,
+          "texts": 53,
+          "elements": 95
+        },
+        "widthDelta": 0.00151,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "A03",
+      "slug": "policy-rules",
+      "file": "policy-rules.svg",
+      "title": "A policy starts from deny, but each backend decides what it enforces",
+      "desc": "Six rules for reading a policy, as cards in three columns and two rows. Each card has an icon, a heading and the rule; four of them (top middle, top right, bottom left and bottom right) also show what this guide saw on ProcessContainer. Top left, omitted proves nothing: the defaults ask for deny, each backend decides what it enforces, and IsolationSession sets no UI limit when ui is omitted. Top middle, paths are checked first: ProcessContainer needs fully qualified paths, and Bubblewrap and LXC refuse '..'; readwritePaths set to \"work\" got policy_validation (exit 1). Top right, overlaps depend on the backend: Bubblewrap, LXC, WSLc and Seatbelt tighten aliases of one object to the strictest intent; one folder in both ro and rw ended read-only on ProcessContainer. Bottom left, all three directions default to deny: egress, ingress and hostLoopback default to deny, rules are numeric CIDRs and ports, and deny beats allow; allowing only 1.1.1.1:443 returned HTTP 301, and also listing it in deny blocked it. Bottom middle, a proxy is cooperative: a program that ignores the proxy meets only what the backend enforces, and outside WSLc the proxy must be on loopback. Bottom right, env replaces the default: layer it over the default with inheritDefaultEnv: true, which IsolationSession requires; an env with no SYSTEMROOT or LOCALAPPDATA got policy_validation (1). A red band at the bottom is the result that did not match the documentation: the contract says an unusable cwd fails, but on ProcessContainer a nonexistent or relative cwd did not fail, and the child started in C:\\WINDOWS\\System32 (2026-12-22).",
+      "archetype": "cards",
+      "anchor": "none",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "6a3d0b364f74e154d494b698029f6e7a7d303272342304bb48757cd27431e7ef",
+      "densitySvgSha256": "6a3d0b364f74e154d494b698029f6e7a7d303272342304bb48757cd27431e7ef",
+      "bytes": 58549,
+      "fontsEmbedded": true,
+      "fontBytes": 30392,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 48,
+          "bytes": 6864
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 60,
+          "bytes": 8368
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 24,
+          "bytes": 4148
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 16,
+          "bytes": 2756
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 24,
+          "characters": 27,
+          "bytes": 4340
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 23,
+          "bytes": 3916
+        }
+      ],
+      "texts": 37,
+      "counts": {
+        "texts": 37,
+        "icons": 11,
+        "lines": 0,
+        "data": 0
+      },
+      "anchors": 0,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "policy-rules.png",
+      "render": {
+        "svgSha256": "6a3d0b364f74e154d494b698029f6e7a7d303272342304bb48757cd27431e7ef",
+        "pngSha256": "3e8ad9908c2da5edfd5b9c04bf3125c85029db3d73ee7c11272c3faf8159e6e0",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.1849,
+          "chars": 1499,
+          "texts": 37,
+          "elements": 83
+        },
+        "widthDelta": 0.00007,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "A04",
+      "slug": "processcontainer-launch",
+      "file": "processcontainer-launch.svg",
+      "title": "ProcessContainer starts a Windows process with a PSEC environment attached",
+      "desc": "The seven steps from a ProcessContainer request to a process, placed in lanes by actor. The lanes are, from the top, the MXC runner (in wxc-exec or the SDK), processmodel.dll (the PSEC exports) and Windows (creates and runs the process). Arrows join the numbered circles in order. Step 1: the runner checks that PSEC can enforce the request. Step 2: processmodel.dll reports which PSEC versions the host supports. Step 3: the runner builds the FlatBuffer. Step 4: processmodel.dll creates the security environment. Step 5: Windows creates the process suspended. Step 6: the runner assigns it to a job object. Step 7: Windows resumes and runs it. A red band says there is no run without a job object. The process starts suspended and resumes only inside a kill-on-close job; without one, the runner ends the process and refuses the launch. The highlighted band at the bottom says there is no fallback: since v1.1.0, a request PSEC cannot enforce is refused before any container exists, with no AppContainer or DACL fallback.",
+      "archetype": "lanes",
+      "anchor": "dark-band",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "1d96816b1fbfb4d9728c51f333c62e827b5ea369bfc4b3376c0f9e6eb5291b8b",
+      "densitySvgSha256": "1d96816b1fbfb4d9728c51f333c62e827b5ea369bfc4b3376c0f9e6eb5291b8b",
+      "bytes": 49952,
+      "fontsEmbedded": true,
+      "fontBytes": 25464,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 48,
+          "bytes": 6660
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 39,
+          "bytes": 5556
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 23,
+          "bytes": 3564
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 7,
+          "bytes": 1896
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 27,
+          "bytes": 4316
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 21,
+          "bytes": 3472
+        }
+      ],
+      "texts": 41,
+      "counts": {
+        "texts": 41,
+        "icons": 5,
+        "lines": 9,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "processcontainer-launch.png",
+      "render": {
+        "svgSha256": "1d96816b1fbfb4d9728c51f333c62e827b5ea369bfc4b3376c0f9e6eb5291b8b",
+        "pngSha256": "db9ed3a8d73c0b0936e3b1fa60b6c66e85729c33c56eb59c06b8b3bdb71e9c16",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.2359,
+          "chars": 981,
+          "texts": 41,
+          "elements": 90
+        },
+        "widthDelta": 0.00151,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "A05",
+      "slug": "isolationsession-lifecycle",
+      "file": "isolationsession-lifecycle.svg",
+      "title": "IsolationSession gives each sandbox its own Windows account and session",
+      "desc": "A table with the five phases of the IsolationSession lifecycle as rows, and the Windows account, the OS session and the result on this PC as columns. Provision: the account is created, with an OS-assigned name, and there is no session yet; on this PC it took about 11 s, and the account was M2-H2. Start: the account is unchanged, and the session starts for that account; about 42 s. Exec: the account is unchanged, and one process runs as it; the session is running and stdout is streamed; about 15 s, and whoami printed m2-h2. Stop: the account remains and the session stops; about 22 s. Deprovision: the account is removed with its profile, the ID becomes stale_id, and a session still running ends; about 12 s, and M2-H2 was gone. A red band at the bottom says where creation fails; both cases are documented and were not run for this guide. In Session 0, provision succeeds and start fails with 0x80040233, so deprovision the account; a scheduled task that runs without a sign-in fails at ActivateInstance with 0x80070005.",
+      "archetype": "rows",
+      "anchor": "dark-band",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "c08f5bab2c59c8ef2ef472cb05720aa8286bc5f20ea1f10a13f1d533a8588993",
+      "densitySvgSha256": "c08f5bab2c59c8ef2ef472cb05720aa8286bc5f20ea1f10a13f1d533a8588993",
+      "bytes": 50163,
+      "fontsEmbedded": true,
+      "fontBytes": 26740,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 42,
+          "bytes": 6064
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 49,
+          "bytes": 6844
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 22,
+          "bytes": 3388
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 25,
+          "bytes": 4208
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 24,
+          "characters": 13,
+          "bytes": 2768
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 21,
+          "bytes": 3468
+        }
+      ],
+      "texts": 31,
+      "counts": {
+        "texts": 31,
+        "icons": 6,
+        "lines": 0,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "isolationsession-lifecycle.png",
+      "render": {
+        "svgSha256": "c08f5bab2c59c8ef2ef472cb05720aa8286bc5f20ea1f10a13f1d533a8588993",
+        "pngSha256": "da5d102cf6c21e5e31c79abf598b0793b26ebb307a3d7ea36c16e7dc254c4596",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.2552,
+          "chars": 1036,
+          "texts": 31,
+          "elements": 77
+        },
+        "widthDelta": 0.00032,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "A06",
+      "slug": "wslc-proxy",
+      "file": "wslc-proxy.svg",
+      "title": "In proxy mode, the workload's only way out is the gateway",
+      "desc": "The WSLc built-in proxy in three parts: the workload on the left, the gateway in the middle and the egress network on the right. The workload container on the left is attached only to the internal network 10.231.1.0/24: it has no route out, NET_RAW is dropped, HTTP_PROXY and HTTPS_PROXY point at 10.231.1.254:3128, and a read-only resolv.conf names the gateway. According to the documentation, with hostLoopback allow, host.wslc.internal (10.231.1.3) reaches Windows 127.0.0.1 through the gateway. An arrow from the left to the middle is labelled ask via CONNECT. The highlighted box in the middle is the gateway container, the proxy and DNS at 10.231.1.254:3128: it filters TCP by IPv4 CIDR and port, deny wins, and loopback, link-local, multicast and 10.231.0.0/16 are always denied. An arrow from the middle to the right is labelled allowed only. The egress network on the right is 10.231.0.0/24, with NAT to the Internet, and only the gateway is attached to it. The gateway forwards DNS only when something is allowed; the egress rules do not cover DNS. On this PC, curl got 200 from the allowed host and 000 from a denied one. All the addresses in the figure are from a one-shot run; in a lifecycle, each sandbox takes two free /24s. A red band at the bottom says that clients that skip the proxy or do not use CONNECT fail: on this PC, nc to the allowed address was blocked, and BusyBox wget got HTTP 400; the cause of the wget result was not confirmed (2026-12-22). Data leaking through DNS queries is a known issue.",
+      "archetype": "split",
+      "anchor": "dark-hub",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "e2f64426a6ef3cb27e52b1ba8a5f8c692d2afb4ed7a2f8b9f9b6522d1083e168",
+      "densitySvgSha256": "e2f64426a6ef3cb27e52b1ba8a5f8c692d2afb4ed7a2f8b9f9b6522d1083e168",
+      "bytes": 60791,
+      "fontsEmbedded": true,
+      "fontBytes": 33924,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 47,
+          "bytes": 6644
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 62,
+          "bytes": 8616
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 32,
+          "bytes": 4800
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 18,
+          "characters": 19,
+          "bytes": 3044
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 23,
+          "bytes": 3872
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 24,
+          "characters": 19,
+          "bytes": 3340
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 23,
+          "bytes": 3608
+        }
+      ],
+      "texts": 48,
+      "counts": {
+        "texts": 48,
+        "icons": 4,
+        "lines": 2,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "wslc-proxy.png",
+      "render": {
+        "svgSha256": "e2f64426a6ef3cb27e52b1ba8a5f8c692d2afb4ed7a2f8b9f9b6522d1083e168",
+        "pngSha256": "137b99db60a6cde38ab1a7d085982b5f46bc53bc3efa9f9241630bd76b17f45d",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.2744,
+          "chars": 1434,
+          "texts": 48,
+          "elements": 72
+        },
+        "widthDelta": 0.00106,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "A07",
+      "slug": "bubblewrap-network-modes",
+      "file": "bubblewrap-network-modes.svg",
+      "title": "Bubblewrap never shares the host network; the mode decides what MXC builds",
+      "desc": "A table that compares the three Bubblewrap network modes in columns, with rows that ask each mode the same questions. Every mode uses a private network namespace, and none shares the host network; egress and the proxy setting pick the mode. The columns are isolated, proxy-only and firewall-enforced. Chosen when: isolated, when there is no egress or a deny with no rules, and no proxy; proxy-only, with a runtime proxy and a ruleless egress deny; firewall-enforced, with any allow or deny rule, or egress allow. What MXC builds: isolated, loopback only with no other interface; proxy-only, slirp4netns on tap0 and a default-DROP chain that opens only the proxy; firewall-enforced, slirp4netns and outbound and inbound chains from the policy. Host tools: bwrap 0.5.0 or later for isolated, and bwrap 0.5.0 or later, slirp4netns, iptables, unshare and nsenter for the other two. On this PC: isolated showed only lo, and curl to 1.1.1.1 failed (exit 7); proxy-only was not run, because it needs a proxy on the host's loopback; firewall-enforced allowed 1.1.1.1:443, which answered 301, and 8.8.8.8 timed out (exit 28). A red band at the bottom lists what is refused in every mode: ingress.default or ingress.hostLoopback set to allow, and a proxy combined with egress allow or egress rules.",
+      "archetype": "columns",
+      "anchor": "dark-band",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "fd59a5eed13dc71cdddb51c45616da06a0ea85b3b2f3d4ecda505f552620e59c",
+      "densitySvgSha256": "fd59a5eed13dc71cdddb51c45616da06a0ea85b3b2f3d4ecda505f552620e59c",
+      "bytes": 46469,
+      "fontsEmbedded": true,
+      "fontBytes": 25220,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 43,
+          "bytes": 6176
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 46,
+          "bytes": 6656
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 25,
+          "bytes": 3868
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 32,
+          "bytes": 4696
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 25,
+          "bytes": 3824
+        }
+      ],
+      "texts": 35,
+      "counts": {
+        "texts": 35,
+        "icons": 4,
+        "lines": 0,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "bubblewrap-network-modes.png",
+      "render": {
+        "svgSha256": "fd59a5eed13dc71cdddb51c45616da06a0ea85b3b2f3d4ecda505f552620e59c",
+        "pngSha256": "021d31f0ed824b5f556e94b296836ffb5eea9bba0a02aba9d2e0c2399a020772",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.2247,
+          "chars": 1200,
+          "texts": 35,
+          "elements": 70
+        },
+        "widthDelta": 0.00014,
         "minTextPx": 18,
         "errors": 0,
         "warnings": 0,

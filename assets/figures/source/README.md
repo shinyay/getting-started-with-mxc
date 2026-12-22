@@ -14,6 +14,13 @@ The figures in this guide's docs are built from this folder. Each figure exists 
 | F03 | backend-controls | [03 Choosing a containment type](../../../docs/en/03-choosing-containment.md) |
 | F04 | isolation-comparison | [04 Comparison](../../../docs/en/04-comparison.md) |
 | F05 | setup-steps | [05 Setup](../../../docs/en/05-setup.md) |
+| A01 | clients-and-engine | [Architecture 01 Overview and layers](../../../docs/en/architecture/01-overview-and-layers.md) |
+| A02 | request-checks | [Architecture 02 Contracts and schemas](../../../docs/en/architecture/02-contracts-and-schemas.md) |
+| A03 | policy-rules | [Architecture 03 Policy model](../../../docs/en/architecture/03-policy-model.md) |
+| A04 | processcontainer-launch | [Architecture 04 ProcessContainer](../../../docs/en/architecture/04-processcontainer.md) |
+| A05 | isolationsession-lifecycle | [Architecture 05 IsolationSession](../../../docs/en/architecture/05-isolationsession.md) |
+| A06 | wslc-proxy | [Architecture 06 WSLc](../../../docs/en/architecture/06-wslc.md) |
+| A07 | bubblewrap-network-modes | [Architecture 07 Linux backends](../../../docs/en/architecture/07-linux-backends.md) |
 
 ## Files
 
@@ -22,7 +29,7 @@ The figures in this guide's docs are built from this folder. Each figure exists 
 | `figures.config.json` | Languages, the document profile, the colour categories (Windows and Linux), forbidden words, and font embedding |
 | `storyboard.json` | One entry per figure: its message, archetype, anchor (the one element that draws the eye) and planned density |
 | `registry.json` | Features with a status badge. Empty, because these figures use none |
-| `src/*.mjs` | One file per figure, with the text in both languages and the sources in the footer. `_shared.mjs` holds helpers and the date when the facts were checked |
+| `src/*.mjs` | One file per figure, with the text in both languages and the sources in the footer: `<NN>-<name>.mjs` for the guides and `a<NN>-<name>.mjs` for the architecture docs. `_shared.mjs` holds helpers and the dates when the facts were checked: `checked` for the guides and `checkedArchitecture` for the architecture docs |
 | `out/` | Build output. Ignored by git |
 | `../en/`, `../ja/` | The published figures: the SVG and PNG files, `manifest.json` with each figure's title and long description, and `licenses/` |
 
@@ -30,7 +37,7 @@ The figures in this guide's docs are built from this folder. Each figure exists 
 
 The figures are made with the `github-brand-svg-figures` agent skill. It lays out the text, stops the build when text overflows, embeds the fonts in the SVG files and renders the PNG files. In the commands below, `<SKILL>` is the folder of that skill.
 
-1. Edit `src/<NN>-<name>.mjs` in both languages. Keep every fact consistent with the doc that shows the figure, and keep each source and the status date in the footer. If the facts were checked again, update the date in `src/_shared.mjs`.
+1. Edit the figure's file in `src/` in both languages. Keep every fact consistent with the doc that shows the figure, and keep each source and the status date in the footer. If the facts were checked again, update the matching date in `src/_shared.mjs`.
 2. Build and render the figures, then look at every PNG file in `out/en/` and `out/ja/`:
 
    ```text
@@ -39,6 +46,8 @@ The figures are made with the `github-brand-svg-figures` agent skill. It lays ou
    node <SKILL>/scripts/figures.mjs sheet --dir assets/figures/source
    node <SKILL>/scripts/figures.mjs export-text --dir assets/figures/source
    ```
+
+   `sheet` also compares each figure's measured density with the planned density in `storyboard.json`, and checks the order of the set: for example, no three dense figures in a row. The planned densities follow the Japanese figures. English text is measured on a larger character scale, so some English figures measure one or two levels lower than planned, and `sheet` reports `RHYTHM_PLAN` for them. That is expected. Do not add a `rhythmNote` for it: the note does not stop `RHYTHM_PLAN`, and it turns off the order checks (R1 to R5) for every run of figures that includes the figure.
 
 3. Publish the figures:
 

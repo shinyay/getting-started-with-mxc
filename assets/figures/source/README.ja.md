@@ -14,6 +14,13 @@
 | F03 | backend-controls | [03 封じ込め方式の選び方](../../../docs/ja/03-choosing-containment.md) |
 | F04 | isolation-comparison | [04 比較](../../../docs/ja/04-comparison.md) |
 | F05 | setup-steps | [05 環境の準備](../../../docs/ja/05-setup.md) |
+| A01 | clients-and-engine | [アーキテクチャ 01 全体像とレイヤー](../../../docs/ja/architecture/01-overview-and-layers.md) |
+| A02 | request-checks | [アーキテクチャ 02 契約とスキーマ](../../../docs/ja/architecture/02-contracts-and-schemas.md) |
+| A03 | policy-rules | [アーキテクチャ 03 ポリシーモデル](../../../docs/ja/architecture/03-policy-model.md) |
+| A04 | processcontainer-launch | [アーキテクチャ 04 ProcessContainer](../../../docs/ja/architecture/04-processcontainer.md) |
+| A05 | isolationsession-lifecycle | [アーキテクチャ 05 IsolationSession](../../../docs/ja/architecture/05-isolationsession.md) |
+| A06 | wslc-proxy | [アーキテクチャ 06 WSLc](../../../docs/ja/architecture/06-wslc.md) |
+| A07 | bubblewrap-network-modes | [アーキテクチャ 07 Linux のバックエンド](../../../docs/ja/architecture/07-linux-backends.md) |
 
 ## ファイル
 
@@ -22,7 +29,7 @@
 | `figures.config.json` | 言語、document のプロファイル、色のカテゴリ（Windows と Linux）、禁止語、フォントの埋め込み |
 | `storyboard.json` | 図ごとのメッセージ、型、錨（目を引く要素）、予定した密度 |
 | `registry.json` | 状況のバッジを付ける機能の一覧。これらの図はバッジを使わないので空 |
-| `src/*.mjs` | 図ごとのファイル。両方の言語の文言と、脚注の出典を書く。`_shared.mjs` には、共通の部品と、事実を確かめた日付がある |
+| `src/*.mjs` | 図ごとのファイル。両方の言語の文言と、脚注の出典を書く。ガイドの図は `<NN>-<名前>.mjs`、アーキテクチャの文書の図は `a<NN>-<名前>.mjs`。`_shared.mjs` には、共通の部品と、事実を確かめた日付（ガイドは `checked`、アーキテクチャの文書は `checkedArchitecture`）がある |
 | `out/` | 生成物。git では無視する |
 | `../en/`、`../ja/` | 公開する図。SVG と PNG のファイル、各図の題と詳しい説明を持つ `manifest.json`、`licenses/` |
 
@@ -30,7 +37,7 @@
 
 図は、`github-brand-svg-figures` という Agent Skill で作っています。この Skill は文字を配置し、文字がはみ出すとビルドを止め、SVG にフォントを埋め込み、PNG を描きます。下のコマンドの `<SKILL>` は、その Skill のフォルダーです。
 
-1. `src/<NN>-<名前>.mjs` を、両方の言語で編集します。事実は、図を使っている文書と食い違わないようにし、脚注の出典と状況の日付を残します。事実を確かめ直したら、`src/_shared.mjs` の日付も更新します。
+1. `src/` にある図のファイルを、両方の言語で編集します。事実は、図を使っている文書と食い違わないようにし、脚注の出典と状況の日付を残します。事実を確かめ直したら、`src/_shared.mjs` の該当する日付も更新します。
 2. 図をビルドして描き、`out/en/` と `out/ja/` の PNG ファイルをすべて見ます。
 
    ```text
@@ -39,6 +46,8 @@
    node <SKILL>/scripts/figures.mjs sheet --dir assets/figures/source
    node <SKILL>/scripts/figures.mjs export-text --dir assets/figures/source
    ```
+
+   `sheet` は、図ごとに測った密度を `storyboard.json` で予定した密度と比べ、並び方も確かめます（たとえば、密度の高い図を 3 枚続けない）。予定の密度は日本語の図に合わせています。英語の文字は、日本語より大きな尺度で数えるため、英語の図の一部は予定より 1〜2 段低く測られ、`sheet` が `RHYTHM_PLAN` を報告します。これは想定どおりです。このために `rhythmNote` を書かないでください。`rhythmNote` は `RHYTHM_PLAN` を止めず、その図を含む並びについて、並び方の検査（R1〜R5）を止めてしまいます。
 
 3. 図を公開します。
 
