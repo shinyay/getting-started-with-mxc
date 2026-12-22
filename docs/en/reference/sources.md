@@ -5,7 +5,7 @@ English | [日本語](../../ja/reference/sources.md)
 This guide covers **MXC v1.3.0**, released on 2026-12-19. Every statement of fact in the guide links to a source listed here or to a more specific location in one of them.
 
 - Links into [microsoft/mxc](https://github.com/microsoft/mxc) are pinned to tag [`v1.3.0`](https://github.com/microsoft/mxc/tree/v1.3.0) (commit `6ed7dd96129b1acce9abcf612a353e5ef93cf20c`, 2026-12-18). The documentation check in CI fails when a link uses a branch such as `main` or points to a file or line that does not exist at that tag.
-- External pages were read on 2026-12-21. The date next to each page is the publication date or the last-updated date shown on the page. GitHub Docs pages do not show a date.
+- External pages were read on 2026-12-21 and 2026-12-22. The date next to each page is the publication date or the last-updated date shown on the page. Pages from GitHub Docs and some other sites do not show a date; they have a dash.
 - When the documentation and the behavior we observed differ, the guide states both and says where each came from.
 - Plans and future work described in these sources are statements made on the date shown. They are not commitments.
 
@@ -123,6 +123,10 @@ This guide covers **MXC v1.3.0**, released on 2026-12-19. Every statement of fac
 | [AgentGovernance CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/agentgovernance-csp) (Windows Insider Preview) | 2026-12-07 |
 | [Windows 365 support for MXC](https://learn.microsoft.com/en-us/windows-365/process-isolation-on-cloud-pcs) | 2026-10-28 |
 | [How does Microsoft Intune support Agent 365?](https://learn.microsoft.com/en-us/microsoft-agent-365/guidance/intune-agent-365) | 2026-10-23 |
+| [Windows Sandbox](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/) | 2026-03-29 |
+| [Use and configure Windows Sandbox](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-configure-using-wsb-file) | 2026-03-29 |
+| [Hyper-V virtualization in Windows Server and Windows](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/overview) | 2025-08-05 |
+| [AppContainer isolation](https://learn.microsoft.com/en-us/windows/win32/secauthz/appcontainer-isolation) | 2025-07-08 |
 
 Microsoft Learn also publishes Japanese versions of these pages (replace `en-us` with `ja-jp` in the address). This guide cites the English pages because those are the versions we checked.
 
@@ -154,4 +158,19 @@ Microsoft Learn also publishes Japanese versions of these pages (replace `en-us`
 | GitHub Changelog: [Local sandboxing in the GitHub Copilot app](https://blog.github.com/changelog/2026-09-23-local-sandboxing-in-the-github-copilot-app/) | 2026-09-23 |
 | GitHub Changelog: [Local sandboxing for GitHub Copilot now generally available](https://blog.github.com/changelog/2026-10-07-local-sandboxing-for-github-copilot-now-generally-available/) | 2026-10-07 |
 | GitHub Changelog: [Enterprise managed settings enforcement updates](https://blog.github.com/changelog/2026-10-13-enterprise-managed-settings-enforcement-updates/) | 2026-10-13 |
-| VS Code: [Configure agent sandboxing](https://code.visualstudio.com/docs/agents/run/agent-sandboxing) | 2026-12-15 |
+| VS Code: [Sandbox Copilot agent sessions](https://code.visualstudio.com/docs/agents/run/agent-sandboxing) | 2026-12-15 |
+
+## Other isolation technologies and tools
+
+The [comparison](../04-comparison.md) and the [setup guide](../05-setup.md) also cite these pages.
+
+| Source | Date |
+|---|---|
+| Docker Docs: [Docker Engine](https://docs.docker.com/engine/) | — |
+| Docker Docs: [Networking overview](https://docs.docker.com/engine/network/) | — |
+| Docker Learn: [What is a container?](https://docs.docker.com/learn/content/what-is-a-container/) | — |
+| [Development Containers](https://containers.dev/) | — |
+| VS Code: [Developing inside a Container](https://code.visualstudio.com/docs/devcontainers/containers) | 2026-12-15 |
+| gVisor: [What is gVisor?](https://gvisor.dev/docs/) | — |
+| [Firecracker](https://firecracker-microvm.github.io/) | — |
+| Node.js: [Modules: TypeScript](https://nodejs.org/docs/latest-v24.x/api/typescript.html) | — |

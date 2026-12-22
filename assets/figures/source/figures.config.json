@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "languages": ["ja", "en"],
+  "profile": "document",
+  "categories": [
+    { "id": "windows", "name": { "ja": "Windows", "en": "Windows" }, "tone": "blue" },
+    { "id": "linux", "name": { "ja": "Linux", "en": "Linux" }, "tone": "orange" }
+  ],
+  "events": [],
+  "forbidden": ["TODO", "/\\bTBD\\b/u"],
+  "keep": ["WSL 3.0.5", "L200-01〜03", "L300-02、03", "L400-01〜03", "L400-04、06", "L400-07、08", "L300-02, 03", "L400-04, 06", "L400-07, 08"],
+  "fonts": { "embed": true, "maxBytes": 409600 }
+}

@@ -1,0 +1,57 @@
+# Figure sources
+
+English | [日本語](README.ja.md)
+
+The figures in this guide's docs are built from this folder. Each figure exists in English and Japanese, as an SVG file for the docs and a PNG file at twice the size for other uses.
+
+## Figures
+
+| ID | Name | Shown in |
+|---|---|---|
+| F00 | learning-paths | [00 Learning paths](../../../docs/en/00-learning-paths.md) |
+| F01 | what-mxc-changes | [01 What is MXC](../../../docs/en/01-what-is-mxc.md) |
+| F02 | four-layers | [02 Core concepts](../../../docs/en/02-core-concepts.md) |
+| F03 | backend-controls | [03 Choosing a containment type](../../../docs/en/03-choosing-containment.md) |
+| F04 | isolation-comparison | [04 Comparison](../../../docs/en/04-comparison.md) |
+| F05 | setup-steps | [05 Setup](../../../docs/en/05-setup.md) |
+
+## Files
+
+| Path | Contents |
+|---|---|
+| `figures.config.json` | Languages, the document profile, the colour categories (Windows and Linux), forbidden words, and font embedding |
+| `storyboard.json` | One entry per figure: its message, archetype, anchor (the one element that draws the eye) and planned density |
+| `registry.json` | Features with a status badge. Empty, because these figures use none |
+| `src/*.mjs` | One file per figure, with the text in both languages and the sources in the footer. `_shared.mjs` holds helpers and the date when the facts were checked |
+| `out/` | Build output. Ignored by git |
+| `../en/`, `../ja/` | The published figures: the SVG and PNG files, `manifest.json` with each figure's title and long description, and `licenses/` |
+
+## Changing a figure
+
+The figures are made with the `github-brand-svg-figures` agent skill. It lays out the text, stops the build when text overflows, embeds the fonts in the SVG files and renders the PNG files. In the commands below, `<SKILL>` is the folder of that skill.
+
+1. Edit `src/<NN>-<name>.mjs` in both languages. Keep every fact consistent with the doc that shows the figure, and keep each source and the status date in the footer. If the facts were checked again, update the date in `src/_shared.mjs`.
+2. Build and render the figures, then look at every PNG file in `out/en/` and `out/ja/`:
+
+   ```text
+   node <SKILL>/scripts/figures.mjs build --dir assets/figures/source
+   node <SKILL>/scripts/figures.mjs render --dir assets/figures/source
+   node <SKILL>/scripts/figures.mjs sheet --dir assets/figures/source
+   node <SKILL>/scripts/figures.mjs export-text --dir assets/figures/source
+   ```
+
+3. Publish the figures:
+
+   ```text
+   node scripts/publish-figures.mjs
+   ```
+
+   The script copies the figures to `assets/figures/en/` and `assets/figures/ja/`, and refreshes the image and long description in every doc that shows them, between `<!-- figure:F01 -->` and `<!-- /figure:F01 -->`.
+
+To show a figure in a doc, put its marker, such as `<!-- figure:F01 -->`, on its own line in both languages, then run step 3. Do not edit the generated block by hand: `npm run check:figures` fails when it differs from the manifest.
+
+Without the skill, you can still change the docs and run the checks, but you cannot rebuild the figures. In your pull request, say which figure needs to change and why.
+
+## Licenses
+
+The SVG files embed subsets of the Mona Sans font and, in the Japanese figures, of Noto Sans JP (both under the SIL Open Font License 1.1), and icons from Octicons (MIT License). The license texts are in `assets/figures/en/licenses/` and `assets/figures/ja/licenses/`.

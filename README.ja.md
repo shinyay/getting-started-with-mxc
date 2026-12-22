@@ -47,16 +47,16 @@ MXC は、2026-10-07 の [v1.0.0](https://github.com/microsoft/mxc/releases/tag/
 
 ## 🗺️ 学習パス
 
-役割に合ったパスを選んでください。パスの詳しい説明は「学習パス」（予定）にまとめます。
+役割に合ったパスを選んでください。各パスは、[学習パス](docs/ja/00-learning-paths.md)でレベル別、役割別に説明しています。
 
 | こんな人は | 最初に | 次に |
 |---|---|---|
-| 🟢 MXC が初めての人 | MXC とは → 基本概念 → L100-01 | L100-02、L100-03 |
+| 🟢 MXC が初めての人 | [MXC とは](docs/ja/01-what-is-mxc.md) → [基本概念](docs/ja/02-core-concepts.md) → L100-01 | L100-02、L100-03 |
 | 🤖 GitHub Copilot を使っている人 | GitHub Copilot と MXC → L100-02 | セキュリティモデル |
-| 🧑‍💻 アプリ開発者 | 基本概念 → 環境の準備 → L100-03 | L200-01、L200-02、L200-04、L200-05 |
+| 🧑‍💻 アプリ開発者 | [基本概念](docs/ja/02-core-concepts.md) → [環境の準備](docs/ja/05-setup.md) → L100-03 | L200-01、L200-02、L200-04、L200-05 |
 | 🦾 AI エージェントの開発者 | L100-03 → L200-04 | L300-02、L300-03、L400-01、L400-02、L400-03 |
 | 🔒 セキュリティエンジニア | セキュリティモデル → L200-02、L200-03 | L300-01、L400-03 |
-| 🏗️ プラットフォームや CI のエンジニア | 封じ込め方式の選び方 → L300-04 | L300-05、L400-06 |
+| 🏗️ プラットフォームや CI のエンジニア | [封じ込め方式の選び方](docs/ja/03-choosing-containment.md) → L300-04 | L300-05、L400-06 |
 | 🏢 IT 管理者 | 企業での管理 → L400-05 | セキュリティモデル |
 | 🔬 エキスパート、コントリビューター | アーキテクチャの 01〜13 | L400-04、L400-06、L400-07、L400-08 |
 
@@ -68,12 +68,12 @@ MXC は、2026-10-07 の [v1.0.0](https://github.com/microsoft/mxc/releases/tag/
 
 | 文書 | 内容 |
 |---|---|
-| 00 学習パス | レベル別、役割別のおすすめの順序 |
-| 01 MXC とは | MXC をまったく知らない人のための説明 |
-| 02 基本概念 | ホストアプリ、ワークロード、ポリシー、バックエンド、ライフサイクル、入出力、既定で拒否 |
-| 03 封じ込め方式の選び方 | バックエンドの種類と選び方 |
-| 04 比較 | Docker、Dev Containers、Windows Sandbox、VM、AppContainer、gVisor と Firecracker、Copilot のクラウドサンドボックス |
-| 05 環境の準備 | OS ごとの要件、SDK と `wxc-exec` の導入、動作の確認 |
+| [00 学習パス](docs/ja/00-learning-paths.md) | レベル別、役割別のおすすめの順序 |
+| [01 MXC とは](docs/ja/01-what-is-mxc.md) | MXC をまったく知らない人のための説明 |
+| [02 基本概念](docs/ja/02-core-concepts.md) | ホストアプリ、ワークロード、ポリシー、バックエンド、ライフサイクル、入出力、既定で拒否 |
+| [03 封じ込め方式の選び方](docs/ja/03-choosing-containment.md) | バックエンドの種類と選び方 |
+| [04 比較](docs/ja/04-comparison.md) | Docker、Dev Containers、Windows Sandbox、VM、AppContainer、gVisor と Firecracker、Copilot のクラウドサンドボックス |
+| [05 環境の準備](docs/ja/05-setup.md) | OS ごとの要件、SDK と `wxc-exec` の導入、動作の確認 |
 | 06 GitHub Copilot と MXC | Copilot CLI、GitHub Copilot app、VS Code のローカルサンドボックス |
 | 07 企業での管理 | Intune、Copilot の managed settings、段階的な展開、Microsoft Entra Agent ID、Defender、Purview、Agent 365、Windows 365 |
 | 08 セキュリティモデル | 脅威モデル、MXC が守れることと守れないこと、残るリスク、多層防御 |
@@ -143,7 +143,7 @@ SDK を使うラボでは、同じことを TypeScript、C#、Rust で行いま�
 
 - ワークショップを進めるための講師用ガイドと理解度チェック（予定）
 - スライド：MXC の紹介用と、ワークショップ用（予定）
-- SVG と PNG の図（予定）
+- 文書 00〜05 の SVG と PNG の図と、その[ソース](assets/figures/source/README.ja.md)。ほかの文書の図は予定
 - ラボを実行する CI と、MXC の作業のための Agent Skills（予定）
 
 ---
@@ -154,7 +154,7 @@ SDK を使うラボでは、同じことを TypeScript、C#、Rust で行いま�
 
 - [ ] **Windows のラボ：** ProcessContainer の最小ビルド以上の Windows 11。24H2 は 26100.9278、25H2 は 26200.9278、26H2 は 26300.9550、26H1 は 28000.2804 です（[OS バージョンの対応](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/process-container/os-version-support.md?plain=1#L7-L12)）。IsolationSession には、より新しいビルドと、ほかの条件も必要です。
 - [ ] **WSLc のラボ：** WSL 3.0.5 以降（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L17)）
-- [ ] **Linux のラボ：** WSL2 の Ubuntu などの Linux ディストリビューションと、Bubblewrap 0.5.0 以降。ネットワークを使うラボでは `slirp4netns` も必要です（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L45)）。LXC のラボには LXC 5.0 以降が必要です（[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L40)）。
+- [ ] **Linux のラボ：** WSL2 の Ubuntu などの Linux ディストリビューションと、Bubblewrap 0.5.0 以降（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L45)）。Bubblewrap をプロキシだけのモードか、ファイアウォールで強制するモードで動かすラボには、`slirp4netns` などのツールも必要です（[環境の準備](docs/ja/05-setup.md#linux)）。LXC のラボには LXC 5.0 以降が必要です（[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L40)）。
 - [ ] **TypeScript のラボ：** Node.js 24 以降。Windows では、Node.js 24 系の 24.21.0 以降か、26.8.0 以降が必要です（[Node の SDK](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/README.md?plain=1#L22-L24)）。
 - [ ] **C# のラボ：** .NET 8 以降の SDK。MXC の SDK は `net8.0` と `net10.0` を対象にしています（[.NET の SDK](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/dotnet/README.md?plain=1#L19-L22)）。
 - [ ] **Rust のラボ：** stable の Rust。Windows では MSVC のビルドツールも必要です（[クイックスタート](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/quickstart)）。
@@ -172,7 +172,7 @@ SDK を使うラボでは、同じことを TypeScript、C#、Rust で行いま�
 │   └── ja/                  # 同じ文書の日本語版
 ├── workshops/               # ハンズオンラボ L100〜L400（予定）
 ├── slides/                  # スライド（予定）
-├── assets/figures/          # SVG と PNG の図（予定）
+├── assets/figures/          # SVG と PNG の図と、そのソース
 ├── schemas/mxc/1.3.0/       # MXC v1.3.0 からコピーしたリクエストのスキーマ
 ├── scripts/                 # このリポジトリのチェック
 └── .github/workflows/       # CI

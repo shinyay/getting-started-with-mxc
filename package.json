@@ -9,10 +9,11 @@
     "node": ">=24"
   },
   "scripts": {
-    "check": "npm run lint:md && npm run check:docs && npm run check:configs",
+    "check": "npm run lint:md && npm run check:docs && npm run check:configs && npm run check:figures",
     "lint:md": "markdownlint-cli2",
     "check:docs": "node scripts/check-docs.mjs",
     "check:configs": "node scripts/validate-configs.mjs",
+    "check:figures": "node scripts/publish-figures.mjs --check",
     "test": "node --test \"scripts/test/*.test.mjs\""
   },
   "devDependencies": {
