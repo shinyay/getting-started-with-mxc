@@ -88,18 +88,18 @@ Linux の既定のバックエンドである Bubblewrap は、Linux のユー�
 
 Bubblewrap は、ポリシーを次の 3 つの通信モードのどれかで動かします（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L837-L843)）。
 
-- **隔離：** `egress.default` が `"deny"` で、規則がなく、実行時のネットワークプロキシも使わない場合。`network` セクションのないリクエストも、このモードで動きます（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L855-L857)）。Bubblewrap は `--unshare-net` を付けるだけなので、ほかに何も要りません。
-- **プロキシだけ：** 規則のない同じ `"deny"` に、実行時のネットワークプロキシ（`runtimeConfig.networkProxy`）を組み合わせた場合。実行時のプロキシは、この組み合わせでだけ受け付けられ、接続先はループバックのアドレスに限られます（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L910-L913)）。
+- **隔離：** `egress.default` が `"deny"` で、規則がなく、実行時のネットワークプロキシも使わない場合。`network` セクションがなく、実行時のネットワークプロキシも指定しないリクエストも、このモードで動きます（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L855-L857)）。Bubblewrap は `--unshare-net` を付けるだけなので、ほかに何も要りません。
+- **プロキシだけ：** 規則のない同じ `"deny"` に、実行時のネットワークプロキシ（`runtimeConfig.networkProxy`）を組み合わせた場合。実行時のプロキシは、この組み合わせでだけ受け付けられます（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L910-L913)）。プロキシのホストには `127.0.0.1` か `localhost` を指定してください。Bubblewrap は `[::1]` を受け付けません（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L980-L983)）。
 - **ファイアウォールで強制：** 実行時のプロキシを使わず、外向きの規則があるか、`egress.default` が `"allow"` の場合。
 
-プロキシだけのモードと、ファイアウォールで強制するモードには、さらに `slirp4netns`、iproute2、util-linux、iptables と、カーネルモジュール `nf_conntrack` が必要です（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L65-L97)）。Debian と Ubuntu では、次のように入れます。1 行目で Bubblewrap を、2 行目でこれらのツールを入れます。
+プロキシだけのモードと、ファイアウォールで強制するモードには、さらに `slirp4netns`、iproute2、util-linux、iptables が必要です。また、`nf_conntrack` が実行中のカーネルに組み込まれているか、モジュールとして読み込まれている必要があります（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L65-L97)）。Debian と Ubuntu では、次のコマンドで入れます。1 行目が Bubblewrap、2 行目がこれらのツールです。
 
 ```bash
 sudo apt install bubblewrap
 sudo apt install slirp4netns util-linux iptables iproute2
 ```
 
-この 2 つのモードでは、`iptables` は `nf_tables` バックエンドを使う必要があります。Debian 10 以降と Ubuntu 20.10 以降では、これが既定です。`iptables-legacy` を使うホストでは、root で実行するときなど、ロックファイル `/run/xtables.lock` に書き込める場合を除き、MXC はこれらのモードの実行を拒否します（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L98-L110)）。`nf_conntrack` がカーネルのモジュールとして提供されている場合は、ワークロードを動かす前に読み込んでおいてください。特権のない Bubblewrap は、必要になった時点では読み込めません（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L65-L71)）。
+この 2 つのモードでは、`iptables` と `ip6tables` の両方で、`nf_tables` バックエンドを使うことが推奨されています。Debian 10 以降と Ubuntu 20.10 以降では、これが既定です。`iptables-legacy` を使うホストでは、root で実行するときなど、ロックファイル `/run/xtables.lock` に書き込める場合を除き、MXC はこれらのモードの実行を拒否します（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L98-L110)）。`nf_conntrack` がカーネルのモジュールとして提供されている場合は、ワークロードを動かす前に読み込んでおいてください。特権のない Bubblewrap は、必要になった時点では読み込めません（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L65-L71)）。
 
 バージョンを確かめます。
 

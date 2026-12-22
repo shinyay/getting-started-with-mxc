@@ -88,18 +88,18 @@ Bubblewrap, the default Linux backend, uses Linux user namespaces and needs neit
 
 Bubblewrap runs a policy in one of three network modes ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L837-L843)):
 
-- **Isolated:** `egress.default` is `"deny"`, there are no rules and no runtime network proxy is set. A request without a `network` section runs this way too ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L855-L857)). Bubblewrap only adds `--unshare-net`, so nothing more is needed.
-- **Proxy-only:** the same ruleless `"deny"`, with a runtime network proxy (`runtimeConfig.networkProxy`). A runtime proxy is accepted only in this combination, and only with a loopback endpoint ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L910-L913)).
+- **Isolated:** `egress.default` is `"deny"`, there are no rules and no runtime network proxy is set. A request with neither a `network` section nor a runtime network proxy also runs in this mode ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L855-L857)). Bubblewrap only adds `--unshare-net`, so nothing more is needed.
+- **Proxy-only:** the same ruleless `"deny"`, with a runtime network proxy (`runtimeConfig.networkProxy`). A runtime proxy is accepted only in this combination ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L910-L913)). Use `127.0.0.1` or `localhost` as the proxy host; Bubblewrap does not accept `[::1]` ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L980-L983)).
 - **Firewall-enforced:** outbound rules, or `egress.default` set to `"allow"`, without a runtime proxy.
 
-The proxy-only and firewall-enforced modes also need `slirp4netns`, iproute2, util-linux, iptables and the `nf_conntrack` kernel module ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L65-L97)). On Debian and Ubuntu, the first command installs Bubblewrap and the second installs these tools:
+The proxy-only and firewall-enforced modes also need `slirp4netns`, iproute2, util-linux and iptables, and `nf_conntrack` either built into the running kernel or loaded as a module ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L65-L97)). On Debian and Ubuntu, the first command installs Bubblewrap and the second installs these tools:
 
 ```bash
 sudo apt install bubblewrap
 sudo apt install slirp4netns util-linux iptables iproute2
 ```
 
-For these two modes, `iptables` should use its `nf_tables` backend, the default on Debian 10 and later and Ubuntu 20.10 and later. On a host that uses `iptables-legacy`, MXC refuses to run these modes unless the lock file `/run/xtables.lock` is writable, for example when running as root ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L98-L110)). If your kernel provides `nf_conntrack` as a module, load it before you run a workload, because unprivileged Bubblewrap cannot load it on demand ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L65-L71)).
+For these two modes, both `iptables` and `ip6tables` should use the `nf_tables` backend, the default on Debian 10 and later and Ubuntu 20.10 and later. On a host that uses `iptables-legacy`, MXC refuses to run these modes unless the lock file `/run/xtables.lock` is writable, for example when running as root ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L98-L110)). If your kernel provides `nf_conntrack` as a module, load it before you run a workload, because unprivileged Bubblewrap cannot load it on demand ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L65-L71)).
 
 Check the versions:
 
