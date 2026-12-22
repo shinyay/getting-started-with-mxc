@@ -12,7 +12,7 @@
 <details>
 <summary>図 F05 の説明</summary>
 
-4 つの手順を左から右へ進み、最後に最初のラボへ進める状態になる流れの図。Windows の項目と Linux の項目は、Windows か Linux の見出しを付けた、それぞれの区分の色の小箱に入れた。手順 1 は主な前提を確かめる。Windows では、ProcessContainer は 24H2 ならビルド 26100.9278 以上、WSLc は WSL 3.0.5 以上。Linux（Bubblewrap）では、bwrap 0.5.0 以上と、通信を許可するなら slirp4netns などのツールも要る。手順 2 は、必要なら SDK を入れる。TypeScript は Node.js 24 以上、C# は .NET 8 以上、Rust は一部のバックエンドに feature が必要。Linux の小箱に、Rust は pkg-config と OpenSSL のヘッダーも要ると書いた。手順 3 では、実行ツールを必要なら入手する。リリースの zip を取り、公開の SHA-256 と照合し、SDK も使うなら同じリリースにそろえる。Linux の小箱に、zip の lxc-exec には chmod +x が必要と書いた。手順 4 は動くことを確かめる。Windows の小箱は ProcessContainer の対応確認の wxc-exec.exe --probe、Linux の小箱は lxc-exec --available-backends（使えるバックエンドの一覧）で、どちらもワークロードは起動しない。または SDK で確かめ、許可と拒否を 1 つずつ試す。下の赤い帯は ProcessContainer が動く場所で、最低ビルド以上で、ネイティブのプロセスのセキュリティ環境（PSEC）が有効な Windows 11 では動く（本ガイドの PC は 26H2、ビルド 26300.10191）。検証した GitHub ホストの windows-latest（イメージ windows-2025-vs2026）では、2026-12-21 に、ビルドは成功したが、SDK は ProcessContainer を利用できないと判定した。
+4 つの手順を左から右へ進み、最後に最初のラボへ進める状態になる流れの図。Windows の項目と Linux の項目は、Windows か Linux の見出しを付けた、それぞれの区分の色の小箱に入れた。手順 1 は主な前提を確かめる。Windows では、ProcessContainer は 24H2 ならビルド 26100.9278 以上、WSLc は WSL 3.0.5 以上。Linux（Bubblewrap）では、bwrap 0.5.0 以上が要り、プロキシだけのモードとファイアウォールで強制するモードでは、slirp4netns などのツールも要る。規則もプロキシもなく、外向きの通信を拒否するだけのポリシーには、どれも要らない。手順 2 は、必要なら SDK を入れる。TypeScript は Node.js 24 以上、C# は .NET 8 以上、Rust は一部のバックエンドに feature が必要。Linux の小箱に、Rust は pkg-config と OpenSSL のヘッダーも要ると書いた。手順 3 では、実行ツールを必要なら入手する。リリースの zip を取り、公開の SHA-256 と照合し、SDK も使うなら同じリリースにそろえる。Linux の小箱に、zip の lxc-exec には chmod +x が必要と書いた。手順 4 は動くことを確かめる。Windows の小箱は ProcessContainer の対応確認の wxc-exec.exe --probe、Linux の小箱は lxc-exec --available-backends（使えるバックエンドの一覧）で、どちらもワークロードは起動しない。または SDK で確かめ、許可と拒否を 1 つずつ試す。下の赤い帯は ProcessContainer が動く場所で、最低ビルド以上で、ネイティブのプロセスのセキュリティ環境（PSEC）が有効な Windows 11 では動く（本ガイドの PC は 26H2、ビルド 26300.10191）。検証した GitHub ホストの windows-latest（イメージ windows-2025-vs2026）では、2026-12-21 に、ビルドは成功したが、SDK は ProcessContainer を利用できないと判定した。
 
 </details>
 <!-- /figure:F05 -->
@@ -77,7 +77,7 @@ wsl --version
 このガイドで使った PC では、出力の 1 行目は `WSL version: 3.1.0.0` でした。
 
 > [!NOTE]
-> ProcessContainer を使うには、Windows がプロセスのセキュリティ環境（PSEC）にネイティブで対応している必要があります（[Rust の API リファレンス](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/rust/v1/api.md?plain=1#L207-L214)）。PSEC が使えないと、MXC はコンテナーを作る前にリクエストを拒否します（[networking.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/process-container/networking.md?plain=1#L283-L286)）。GitHub Actions の `windows-latest` ランナー（Windows Server 2025、イメージは `windows-2025-vs2026`）では、Rust の SDK の `platform_support()` が、`supported: false` と、理由 `No supported Windows containment backend is available; ProcessContainer requires PSEC` を返しました（2026-12-21）。Rust の API リファレンスは、この対応状況を参考の情報としています。また、そこでワークロードを実行することは試していません。こうしたランナーは Windows のコードのビルドに使い、ProcessContainer のワークロードは、上の条件を満たす Windows 11 の PC で実行してください。
+> ProcessContainer を使うには、Windows がプロセスのセキュリティ環境（PSEC）にネイティブで対応している必要があります（[Rust の API リファレンス](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/rust/v1/api.md?plain=1#L207-L214)）。PSEC が使えないと、MXC は ProcessContainer のリクエストを、コンテナーを作る前に拒否します（[networking.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/process-container/networking.md?plain=1#L283-L286)）。GitHub Actions の `windows-latest` ランナー（Windows Server 2025、イメージは `windows-2025-vs2026`）では、Rust の SDK の `platform_support()` が、`supported: false` と、理由 `No supported Windows containment backend is available; ProcessContainer requires PSEC` を返しました（2026-12-21）。Rust の API リファレンスは、この対応状況を参考の情報としています。また、そこでワークロードを実行することは試していません。こうしたランナーは Windows のコードのビルドに使い、ProcessContainer のワークロードは、上の条件を満たす Windows 11 の PC で実行してください。
 
 ### Linux
 
@@ -86,7 +86,7 @@ Linux の既定のバックエンドである Bubblewrap は、Linux のユー�
 - x86-64 か AArch64 の、Linux カーネル 3.8 以降。呼び出し元が root なら 5.3 以降
 - Bubblewrap（`bwrap`）0.5.0 以降。読み取り専用で許可したパスの下にある、まだ存在しないパスを拒否するには、0.11.0 以降と、特権なしで使える OverlayFS が必要です。
 
-「外向きの通信をすべて拒否する」以外のネットワークのポリシーには、さらに `slirp4netns`、iproute2、util-linux、iptables と、カーネルモジュール `nf_conntrack` が必要です。外向きの通信を拒否するだけのポリシーには、どれも要りません（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L65-L97)）。Debian と Ubuntu では、次のように入れます。
+Bubblewrap は、ポリシーを 3 つの通信モードのどれかで動かします（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L837-L843)）。`egress.default` を `"deny"` にし、規則を書かず、実行時のネットワークプロキシも使わないポリシーは、`--unshare-net` で隔離されたモードで動き、ほかに何も要りません。規則のない同じ `"deny"` でも、実行時のネットワークプロキシ（`runtimeConfig.networkProxy`）を使うと、プロキシだけのモードになります。それ以外、つまり規則があるか、`egress.default` が `"allow"` なら、ファイアウォールで強制するモードになります。この 2 つのモードには、さらに `slirp4netns`、iproute2、util-linux、iptables と、カーネルモジュール `nf_conntrack` が必要です（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L65-L97)）。Debian と Ubuntu では、次のように入れます。
 
 ```bash
 sudo apt install bubblewrap

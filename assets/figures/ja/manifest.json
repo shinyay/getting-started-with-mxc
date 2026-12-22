@@ -632,7 +632,7 @@
       "slug": "setup-steps",
       "file": "setup-steps.svg",
       "title": "4 つの手順で、ラボを動かすホストを準備する",
-      "desc": "4 つの手順を左から右へ進み、最後に最初のラボへ進める状態になる流れの図。Windows の項目と Linux の項目は、Windows か Linux の見出しを付けた、それぞれの区分の色の小箱に入れた。手順 1 は主な前提を確かめる。Windows では、ProcessContainer は 24H2 ならビルド 26100.9278 以上、WSLc は WSL 3.0.5 以上。Linux（Bubblewrap）では、bwrap 0.5.0 以上と、通信を許可するなら slirp4netns などのツールも要る。手順 2 は、必要なら SDK を入れる。TypeScript は Node.js 24 以上、C# は .NET 8 以上、Rust は一部のバックエンドに feature が必要。Linux の小箱に、Rust は pkg-config と OpenSSL のヘッダーも要ると書いた。手順 3 では、実行ツールを必要なら入手する。リリースの zip を取り、公開の SHA-256 と照合し、SDK も使うなら同じリリースにそろえる。Linux の小箱に、zip の lxc-exec には chmod +x が必要と書いた。手順 4 は動くことを確かめる。Windows の小箱は ProcessContainer の対応確認の wxc-exec.exe --probe、Linux の小箱は lxc-exec --available-backends（使えるバックエンドの一覧）で、どちらもワークロードは起動しない。または SDK で確かめ、許可と拒否を 1 つずつ試す。下の赤い帯は ProcessContainer が動く場所で、最低ビルド以上で、ネイティブのプロセスのセキュリティ環境（PSEC）が有効な Windows 11 では動く（本ガイドの PC は 26H2、ビルド 26300.10191）。検証した GitHub ホストの windows-latest（イメージ windows-2025-vs2026）では、2026-12-21 に、ビルドは成功したが、SDK は ProcessContainer を利用できないと判定した。",
+      "desc": "4 つの手順を左から右へ進み、最後に最初のラボへ進める状態になる流れの図。Windows の項目と Linux の項目は、Windows か Linux の見出しを付けた、それぞれの区分の色の小箱に入れた。手順 1 は主な前提を確かめる。Windows では、ProcessContainer は 24H2 ならビルド 26100.9278 以上、WSLc は WSL 3.0.5 以上。Linux（Bubblewrap）では、bwrap 0.5.0 以上が要り、プロキシだけのモードとファイアウォールで強制するモードでは、slirp4netns などのツールも要る。規則もプロキシもなく、外向きの通信を拒否するだけのポリシーには、どれも要らない。手順 2 は、必要なら SDK を入れる。TypeScript は Node.js 24 以上、C# は .NET 8 以上、Rust は一部のバックエンドに feature が必要。Linux の小箱に、Rust は pkg-config と OpenSSL のヘッダーも要ると書いた。手順 3 では、実行ツールを必要なら入手する。リリースの zip を取り、公開の SHA-256 と照合し、SDK も使うなら同じリリースにそろえる。Linux の小箱に、zip の lxc-exec には chmod +x が必要と書いた。手順 4 は動くことを確かめる。Windows の小箱は ProcessContainer の対応確認の wxc-exec.exe --probe、Linux の小箱は lxc-exec --available-backends（使えるバックエンドの一覧）で、どちらもワークロードは起動しない。または SDK で確かめ、許可と拒否を 1 つずつ試す。下の赤い帯は ProcessContainer が動く場所で、最低ビルド以上で、ネイティブのプロセスのセキュリティ環境（PSEC）が有効な Windows 11 では動く（本ガイドの PC は 26H2、ビルド 26300.10191）。検証した GitHub ホストの windows-latest（イメージ windows-2025-vs2026）では、2026-12-21 に、ビルドは成功したが、SDK は ProcessContainer を利用できないと判定した。",
       "archetype": "pipeline",
       "anchor": "dark-hub",
       "profile": "document",
@@ -646,18 +646,18 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "8951d67c23596406595ac37297c23bd0be88a9bef6dec22f3b50271c65a8f5f0",
-      "densitySvgSha256": "8951d67c23596406595ac37297c23bd0be88a9bef6dec22f3b50271c65a8f5f0",
-      "bytes": 95815,
+      "svgSha256": "55483f62b7c9b864e8c1e941bdfcb4974e02f83d19dc0cd76ea219224634e167",
+      "densitySvgSha256": "55483f62b7c9b864e8c1e941bdfcb4974e02f83d19dc0cd76ea219224634e167",
+      "bytes": 96726,
       "fontsEmbedded": true,
-      "fontBytes": 56480,
+      "fontBytes": 57020,
       "faces": [
         {
           "family": "ja",
           "weight": 400,
           "opsz": null,
-          "characters": 93,
-          "bytes": 15584
+          "characters": 97,
+          "bytes": 16124
         },
         {
           "family": "ja",
@@ -747,12 +747,12 @@
       "errors": [],
       "png": "setup-steps.png",
       "render": {
-        "svgSha256": "8951d67c23596406595ac37297c23bd0be88a9bef6dec22f3b50271c65a8f5f0",
-        "pngSha256": "83df4f05f59e2d3fb4250dad01d2af01b44cf08bbd0037369067eb6d00238aba",
+        "svgSha256": "55483f62b7c9b864e8c1e941bdfcb4974e02f83d19dc0cd76ea219224634e167",
+        "pngSha256": "3b4ad132823998e1c49985f6bf17e696e8c9cd1e78760dcb274504450270bc0f",
         "browser": "159.0.4402.78",
         "density": {
           "ink": 0.3417,
-          "chars": 865,
+          "chars": 866,
           "texts": 66,
           "elements": 107
         },
