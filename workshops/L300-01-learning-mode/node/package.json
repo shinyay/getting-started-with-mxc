@@ -1,0 +1,11 @@
+{
+  "name": "l300-01-learning-mode",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node learning-mode.ts"
+  },
+  "dependencies": {
+    "@microsoft/mxc-sdk": "1.3.0"
+  }
+}
