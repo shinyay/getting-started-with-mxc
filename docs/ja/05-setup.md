@@ -167,6 +167,15 @@ Copy-Item target\debug\build\wslcsdk.dll target\debug\
 
 2026-12-21 に GitHub Actions で確かめました。Rust 1.93.1 では、DLL は `target\release` にありました。Rust 1.100.1 では、`target\release\build` と `target\debug\build` にありました。どの場合も、リリースの zip の `x64\wslcsdk.dll` と同じファイルでした。
 
+実行ファイルの隣には、さらに 2 つのファイルが必要です。MXC は組み込みプロキシを起動するとき、ワンショットの実行でもライフサイクルでも、プロキシのイメージがストアになければ、このフォルダーの `mxc-wslc-gateway.tar` から取り込みます（[egress_gateway.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/egress_gateway.rs#L577-L614)）。コンテナーのライフサイクルには、`wxc-wslc-daemon.exe` も必要です。デーモンが動いていなければ、SDK は実行ファイルのフォルダーからデーモンを起動します（daemon_client.rs の [`DaemonClient::connect`](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/daemon_client.rs#L290-L336) と [`daemon_exe_path`](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/daemon_client.rs#L726-L742)）。ビルドスクリプトは tar を DLL と同じ方法でコピーし（[build_wslc_gateway_image.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/build/build_wslc_gateway_image.rs#L42-L49)）、Rust 1.100.1 では tar も `target\debug\build` にありました。デーモンは `mxc-sdk` パッケージのバイナリで（[Cargo.toml](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/Cargo.toml#L38-L41)）、アプリがこのクレートに依存していても、Cargo はデーモンをビルドしません。2 つのファイルを、`wxc-exec.exe` のフォルダー（[手順 3](#手順-3実行ツールを入手する)）からコピーしてください。クレートと同じリリースのファイルを使います。動いているデーモンと制御プロトコルのバージョンが違うと、クライアントはそのデーモンを使わずにエラーにするからです（[daemon_client.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/daemon_client.rs#L308-L315)）。
+
+```powershell
+$release = Split-Path (Get-Command wxc-exec.exe).Source
+Copy-Item "$release\wxc-wslc-daemon.exe", "$release\mxc-wslc-gateway.tar" target\debug\
+```
+
+デーモンのファイルがなく、デーモンも動いていなければ、ワンショットの実行は動きますが、プロビジョニングは `backend_unavailable` で失敗します。2026-12-24 に、GitHub Actions でビルドした Rust のプログラムで確かめました。メッセージはラボ [L300-03](../../workshops/L300-03-wslc/README.ja.md#手順が失敗したとき) にあります。npm と NuGet のパッケージでは、3 つのファイルがすべてネイティブライブラリの隣に入っています。
+
 ### Linux の Rust：先に OpenSSL を入れる
 
 `mxc-sdk` 1.3.0 は、どの feature を選んでも、`native-tls` と、`native-tls` の feature を有効にした `ureq` に依存します（[Cargo.toml](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/Cargo.toml#L70)、[Cargo.toml](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/Cargo.toml#L83)）。Linux の `native-tls` は OpenSSL を使うので、ビルドには `pkg-config` と OpenSSL のヘッダーが必要です。これらがないと、`cargo build` は次のエラーで止まります（抜粋）。
@@ -534,6 +543,7 @@ lxc-exec policy.json
 | バージョンの確認、`lxc-exec`、3 つのプログラム、Bubblewrap のリクエスト | WSL2 の Ubuntu 24.04.1（カーネル 6.18.64.2-microsoft-standard-WSL2、WSL 3.1.0.0）、bwrap 0.9.0、slirp4netns 1.2.1、iptables 1.8.10（nf_tables）。Node.js 24.13.1、.NET SDK 10.0.107、Rust 1.100.1 | 2026-12-21 に検証。`iptables --version` と `nf_conntrack` の確認は 2026-12-22。`sudo` が使えなかったので、`sudo apt install pkg-config libssl-dev` の代わりに、`libssl-dev` のパッケージをインストールせずに展開し、そのヘッダーを `OPENSSL_INCLUDE_DIR` と `OPENSSL_LIB_DIR` でビルドに渡した |
 | Bubblewrap のサンドボックスの `/tmp` と `/dev/shm`（「基本概念」と図 F01）、Bubblewrap での `ui` セクションのあるリクエスト（「封じ込め方式の選び方」） | 上の WSL2 の環境、`lxc-exec` v1.3.0 | 2026-12-21 に検証 |
 | Linux での `node-pty` のビルド（「Linux の TypeScript」） | 上の WSL2 の環境。g++ 13.3.0、GNU Make 4.3、Python 3.12.3 | 2026-12-23 に検証。`npm ci` は `node-pty` をビルドできた。コンパイラーがない状態を `CXX=false` で再現すると、上のとおりに失敗した。`npm ci --ignore-scripts` の後では、ラボ L200-04 のプログラムがすべてのステップを実行した。ビルドツールのない Linux では試していない |
+| WSLc のライフサイクルに Rust のプログラムが必要とするファイル（「Rust：バックエンドはビルド時の feature で選ぶ」） | GitHub Actions（`windows-latest`、イメージ `windows-2025-vs2026` のバージョン 20261213.340.1、Rust 1.100.1）でビルドし、上の Windows の PC で実行した Rust のプログラム | 2026-12-24 に [L300-03](../../workshops/L300-03-wslc/README.ja.md#検証の記録) で検証。ビルドは `target\debug\build` に `wslcsdk.dll` と `mxc-wslc-gateway.tar` を置き（リリースの zip と同じファイル）、デーモンはビルドしなかった。`wxc-wslc-daemon.exe` がないとプロビジョニングは `backend_unavailable` で失敗し、3 つのファイルをコピーするとラボは通った |
 | LXC | — | このページでは検証していない。ラボ L300-04 で扱う |
 | macOS | — | 検証していない |
 

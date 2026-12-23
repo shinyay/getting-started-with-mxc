@@ -344,7 +344,7 @@ Remove-Item -LiteralPath $folder -Recurse -Force
 
 ## Next lab
 
-- L300-03: Linux tools in a container that keeps its state (WSLc).
+- [L300-03](../L300-03-wslc/README.md): Linux tools in WSLc containers, including one that keeps its state.
 - L400-01: run an AI agent's shell commands in MXC.
 - L400-02: run a local MCP server in a container.
 

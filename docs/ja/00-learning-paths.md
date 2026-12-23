@@ -104,7 +104,7 @@ flowchart LR
 | MXC が初めての人 | [01 MXC とは](01-what-is-mxc.md) → [02 基本概念](02-core-concepts.md) → [05 環境の準備](05-setup.md) → [L100-01](../../workshops/L100-01-run-with-wxc-exec/README.ja.md) | [L100-02](../../workshops/L100-02-copilot-local-sandbox/README.ja.md)、[L100-03](../../workshops/L100-03-sdk-quickstart/README.ja.md) | [03 封じ込め方式の選び方](03-choosing-containment.md)、[04 比較](04-comparison.md) |
 | GitHub Copilot を使っている人 | [01 MXC とは](01-what-is-mxc.md) → 06 GitHub Copilot と MXC → [L100-02](../../workshops/L100-02-copilot-local-sandbox/README.ja.md) | 08 セキュリティモデル | 09 ポリシーのレシピ集 |
 | アプリ開発者 | [02 基本概念](02-core-concepts.md) → [05 環境の準備](05-setup.md) → [L100-03](../../workshops/L100-03-sdk-quickstart/README.ja.md) | [L200-01](../../workshops/L200-01-filesystem-policy/README.ja.md)、[L200-02](../../workshops/L200-02-network-policy/README.ja.md)、[L200-04](../../workshops/L200-04-ways-to-run/README.ja.md)、[L200-05](../../workshops/L200-05-pre-run-checks/README.ja.md) | [03 封じ込め方式の選び方](03-choosing-containment.md)、09 ポリシーのレシピ集 |
-| AI エージェントの開発者 | [L100-03](../../workshops/L100-03-sdk-quickstart/README.ja.md) → [L200-04](../../workshops/L200-04-ways-to-run/README.ja.md) | [L300-02](../../workshops/L300-02-isolation-session/README.ja.md)、L300-03 | L400-01、L400-02、L400-03 |
+| AI エージェントの開発者 | [L100-03](../../workshops/L100-03-sdk-quickstart/README.ja.md) → [L200-04](../../workshops/L200-04-ways-to-run/README.ja.md) | [L300-02](../../workshops/L300-02-isolation-session/README.ja.md)、[L300-03](../../workshops/L300-03-wslc/README.ja.md) | L400-01、L400-02、L400-03 |
 | セキュリティエンジニア | 08 セキュリティモデル → [L200-02](../../workshops/L200-02-network-policy/README.ja.md)、[L200-03](../../workshops/L200-03-ui-policy/README.ja.md) | [L300-01](../../workshops/L300-01-learning-mode/README.ja.md) | L400-03、[アーキテクチャの 03 ポリシーモデル](architecture/03-policy-model.md) |
 | プラットフォームや CI のエンジニア | [03 封じ込め方式の選び方](03-choosing-containment.md) → [05 環境の準備](05-setup.md) → L300-04 | L300-05 | L400-06 |
 | IT 管理者 | [01 MXC とは](01-what-is-mxc.md) → 07 企業での管理 → L400-05 | 08 セキュリティモデル | 14 ロードマップと今後 |
@@ -124,7 +124,7 @@ GitHub Copilot CLI、GitHub Copilot app、Agent Host を使う VS Code のセッ
 
 ### AI エージェントの開発者
 
-エージェントはモデルが選んだコマンドを実行します。そのため、ホストアプリがポリシーを決め、コマンドを 1 つずつコンテナーの中で実行し、結果を確かめる必要があります。[L200-04](../../workshops/L200-04-ways-to-run/README.ja.md) では、ストリーミングや端末を含む、ワークロードの実行方法を扱います。[L300-02](../../workshops/L300-02-isolation-session/README.ja.md) と L300-03 では、呼び出しをまたいでコンテナーを保持します。L400-01〜L400-03 では、これらを、GitHub Copilot SDK で作ったエージェントのツール、MCP サーバー、資格情報に当てはめます。
+エージェントはモデルが選んだコマンドを実行します。そのため、ホストアプリがポリシーを決め、コマンドを 1 つずつコンテナーの中で実行し、結果を確かめる必要があります。[L200-04](../../workshops/L200-04-ways-to-run/README.ja.md) では、ストリーミングや端末を含む、ワークロードの実行方法を扱います。[L300-02](../../workshops/L300-02-isolation-session/README.ja.md) と [L300-03](../../workshops/L300-03-wslc/README.ja.md) では、呼び出しをまたいでコンテナーを保持します。L400-01〜L400-03 では、これらを、GitHub Copilot SDK で作ったエージェントのツール、MCP サーバー、資格情報に当てはめます。
 
 ### セキュリティエンジニア
 

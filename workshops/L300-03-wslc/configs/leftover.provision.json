@@ -1,0 +1,18 @@
+{
+  "version": "1.0.0",
+  "containment": "wslc",
+  "network": {
+    "egress": {
+      "default": "deny"
+    },
+    "ingress": {
+      "default": "deny",
+      "hostLoopback": "deny"
+    }
+  },
+  "wslc": {
+    "provision": {
+      "image": "alpine:latest"
+    }
+  }
+}

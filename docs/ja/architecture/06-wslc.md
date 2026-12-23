@@ -55,11 +55,13 @@ NET-BLOCKED
 wget: bad address 'api.github.com'
 ```
 
-カーネルは WSL2 のカーネルで、ワークロードはコンテナーの中で root として動いています。ネットワークがないため、名前解決も失敗します。
+カーネルは WSL2 のカーネルで、ワークロードは `alpine` の既定のユーザーである root として動いています。ユーザーはイメージで決まります。[L300-03](../../../workshops/L300-03-wslc/README.ja.md#3-出力を読む) では、`curlimages/curl` のライフサイクルのコマンドは `curl_user`（uid 100）で動きました。ネットワークがないため、名前解決も失敗します。
 
 ## ライフサイクル：デーモンがコンテナーを動かし続ける
 
 WSLC SDK には、別のプロセスからセッションにつなぎ直す仕組みがありません。セッションは、それを作ったプロセスに属します（[wslc-state-aware.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wslc-state-aware.md?plain=1#L22-L28)）。そのため、別々の `wxc-exec` の呼び出しは、名前付きパイプでユーザーごとのデーモン `wxc-wslc-daemon.exe` と通信します。SDK を呼び出して stdio を送り返すのはこのデーモンで、Windows Sandbox のデーモンと同じ仕組みです（[wslc-state-aware.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wslc-state-aware.md?plain=1#L35-L41)）。ソースは [`src/mxc-sdk/src/bin/wslc_daemon/`](https://github.com/microsoft/mxc/tree/v1.3.0/src/mxc-sdk/src/bin/wslc_daemon) にあります。1 つのデーモンが複数のセッションを持ち、300 秒間使われないとすべてを終了します（[wslc-state-aware.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wslc-state-aware.md?plain=1#L51-L54)、[wslc-state-aware.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wslc-state-aware.md?plain=1#L846)）。
+
+動いているデーモンが見つからないと、クライアントは、自分が読み込んだ MXC のネイティブモジュールのフォルダーから `wxc-wslc-daemon.exe` を起動します。そのフォルダーは、`wxc-exec.exe` のフォルダー、npm のパッケージの `bin\x64`、NuGet のパッケージのネイティブのフォルダー、Rust のプログラムのフォルダーのどれかです。ただし、Rust のプログラムのフォルダーには、Cargo はデーモンを置きません（[daemon_client.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/daemon_client.rs#L20-L25)、[daemon_client.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/daemon_client.rs#L726-L742)、[05 環境の準備](../05-setup.md#rustバックエンドはビルド時の-feature-で選ぶ)）。デーモンは、パイプで待ち受けを始めると `%TEMP%\mxc-wslc\state-aware\daemon.json` を公開し、終了するときに削除します（[main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/bin/wslc_daemon/main.rs#L17-L21)、[daemon_record.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/daemon_record.rs#L81-L104)）。同じユーザーのクライアントはどれも、この記録でデーモンを見つけます。デーモンをどのフォルダーから起動したかは関係ありませんが、プロトコルのバージョン（v1.3.0 では 13）は同じである必要があります（[wslc-state-aware.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wslc-state-aware.md?plain=1#L823-L826)、[daemon_protocol.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/daemon_protocol.rs#L58)）。使われていないとは、コンテナーがなく、処理中の要求もなく、前回の確認から新しい接続もない状態のことで、確認は 15 秒ごとに行われます（[main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/bin/wslc_daemon/main.rs#L208-L217)）。2026-12-24 に [L300-03](../../../workshops/L300-03-wslc/README.ja.md#3-出力を読む) で、3 つの SDK と `wxc-exec` からこの動きを確かめました。デーモンは、最後の実行が終わってから 314〜321 秒後に終了しました。
 
 | フェーズ | デーモンが行うこと |
 |---|---|
@@ -79,7 +81,7 @@ WSLC SDK には、別のプロセスからセッションにつなぎ直す仕�
 %LOCALAPPDATA%\mxc\wslc-store-slots\slot-0, slot-1, …
 ```
 
-セッションは、空いているスロットのうち番号が最も小さいものを使います。2 種類のストアを分けているのは、1 つのストアの VHDX には同時に 1 つのセッションしか入れないためです。以前、デーモンが 1 回の実行用のストアを使っていたときには、1 回の実行が `0x80070020` で失敗していました（[wslc-state-aware.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wslc-state-aware.md?plain=1#L488-L491)）。ネットワークから切り離された状態では、スロットにキャッシュされていないイメージは拒否されます。`wxc-exec.exe --setup-wslc --image alpine:latest --wslc-daemon-slots 1` でスロットに事前にイメージを入れておきます（[wslc-state-aware.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wslc-state-aware.md?plain=1#L500-L511)）。このページで使った PC では以前の実行で `slot-0` がすでにあったため、次の切り離された状態での provision でもイメージが見つかりました。
+セッションは、空いているスロットのうち番号が最も小さいものを使います。2 種類のストアを分けているのは、1 つのストアの VHDX には同時に 1 つのセッションしか入れないためです。以前、デーモンが 1 回の実行用のストアを使っていたときには、1 回の実行が `0x80070020` で失敗していました（[wslc-state-aware.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wslc-state-aware.md?plain=1#L488-L491)）。外向きの通信の既定が拒否なら、スロットにキャッシュされていないイメージは拒否されます。組み込みプロキシを使う場合も同じですが、メッセージは常に `WSLC isolated provision refused` で始まります（[image.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/image.rs#L817-L828)）。`wxc-exec.exe --setup-wslc --image alpine:latest --wslc-daemon-slots 1` でスロットに事前にイメージを入れておきます（[wslc-state-aware.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wslc-state-aware.md?plain=1#L500-L511)）。このページで使った PC では以前の実行で `slot-0` がすでにあったため、次の切り離された状態での provision でもイメージが見つかりました。
 
 ### ライフサイクルの実行例
 
@@ -173,7 +175,7 @@ WSLc の組み込みプロキシを、左のワークロード、中央のゲー
 </details>
 <!-- /figure:A06 -->
 
-- ワークロードは内部ネットワーク（`10.231.1.0/24`）だけに参加し、`NET_RAW` を外されます。`HTTP_PROXY`/`HTTPS_PROXY` には `http://10.231.1.254:3128` が設定され、ゲートウェイを指す読み取り専用の `resolv.conf` が渡されます。
+- ワークロードは内部ネットワーク（`10.231.1.0/24`）だけに参加し、`NET_RAW` を外されます。ゲートウェイを指す読み取り専用の `resolv.conf` が渡されます。MXC は、`HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY`、`FTP_PROXY` の大文字と小文字の 8 つの環境変数に `http://10.231.1.254:3128` を設定します（[proxy_env.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/proxy_env.rs#L62-L76)）。さらに `NODE_USE_ENV_PROXY=1` を加え（[egress_gateway.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/egress_gateway.rs#L436-L444)）、ホストのループバックを許可したときは `NO_PROXY` に `host.wslc.internal` を設定します（[process_env.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/process_env.rs#L90-L106)）。ガイドが挙げているのは `HTTP_PROXY` と `HTTPS_PROXY` とその小文字の形だけです（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L557-L559)）。2026-12-24 に [L300-03](../../../workshops/L300-03-wslc/README.ja.md#3-出力を読む) で、ライフサイクルのコンテナーでこれらをすべて表示しました。
 - ゲートウェイは、外向きのネットワーク `mxc-wslc-gw-<key>-egress`（`10.231.0.0/24`）にもつながり、この NAT のネットワークを通って外に出ます。ワークロードがここにつながることはありません（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L545-L555)）。
 - ゲートウェイは TCP を IPv4 の CIDR とポートでフィルターします。`deny` は `allow` より優先され、ループバック、リンクローカル、マルチキャスト、`10.231.0.0/16` は常に拒否されます。プロキシの環境変数を無視するクライアントは、`CONNECT` を使うように設定する必要があります（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L566-L572)）。
 - DNS は、何かが許可されているときだけ転送され、外向きの規則の対象外です。DNS の問い合わせを通じてデータが漏れることは、既知の問題としてガイドに挙げられています（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L574-L583)）。
@@ -235,14 +237,14 @@ https://www.microsoft.com/ -> 000
 | クライアント | 結果 | 理由 |
 |---|---|---|
 | 許可したアドレスのポート 443 への `nc -z` | `BLOCKED-443` | raw ソケットはプロキシの環境変数を通らず、内部ネットワークには外への経路がありません。設計でも、こうした接続は失敗するとしています（[設計 1462](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/designs/1462-wslc-builtin-proxy/README.md?plain=1#L50-L52)） |
-| `alpine` の BusyBox `wget` | 両方の URL で `HTTP/1.1 400 Bad Request` | 確認できていません。ガイドはクライアントに `CONNECT` を使うよう求めていますが、BusyBox `wget` はプロキシ経由の HTTPS で `CONNECT` を使わないようです |
+| `alpine` の BusyBox `wget` | 両方の URL で `HTTP/1.1 400 Bad Request` | ゲートウェイは、解釈できないリクエストと、`CONNECT` でも絶対形式の `http://` の URL へのリクエストでもないリクエストに 400 を返します（[proxy.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wslc_gateway/src/proxy.rs#L131-L178)）。そのため、BusyBox `wget` は HTTPS のリクエストを別の形で送ったと考えられます。リクエストそのものは記録していません |
 
 拒否されたリクエストについて、`[WSLC][gateway]` の行はコンソールに表示されませんでした。ガイドには、実行ログに表示されると書かれています（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L601-L602)）。
 
 ### ホストのループバック、ポートマッピング、独自のプロキシ
 
-- **ホストのループバック。** `hostLoopback: "allow"` にすると、`host.wslc.internal`（`10.231.1.3`）からゲートウェイを通して Windows の `127.0.0.1` 上の TCP サービスに届きます。ゲートウェイには `NET_ADMIN` と WSL 3.0.5 が必要です（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L606-L622)）。
-- **ポートマッピング。** TCP だけです。プロキシを使う場合、マッピングはゲートウェイに設定され、ゲートウェイがワークロードに中継します。`network.ingress` の指定にかかわらず Windows の `127.0.0.1` だけで待ち受け、開ける接続はマッピングごとに最大 512 です（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L414-L423)）。そのため、ポートマッピングのほかは切り離された状態のコンテナーも、プロキシを使って動きます（[policy.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/policy.rs#L25-L26)）。
+- **ホストのループバック。** `hostLoopback: "allow"` にすると、`host.wslc.internal`（`10.231.1.3`）からゲートウェイを通して Windows の `127.0.0.1` 上の TCP サービスに届きます。ゲートウェイには `NET_ADMIN` と WSL 3.0.5 が必要です（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L606-L622)）。2026-12-24 に [L300-03](../../../workshops/L300-03-wslc/README.ja.md#3-出力を読む) で、プロキシを使うライフサイクルのコンテナーから、この方法でプログラムのサーバーに接続しました。
+- **ポートマッピング。** TCP だけです。プロキシを使う場合、マッピングはゲートウェイに設定され、ゲートウェイがワークロードに中継します。`network.ingress` の指定にかかわらず Windows の `127.0.0.1` だけで待ち受け、開ける接続はマッピングごとに最大 512 です（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L414-L423)）。そのため、ポートマッピングのほかは切り離された状態のコンテナーも、プロキシを使って動きます（[policy.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/policy.rs#L25-L26)）。2026-12-24 に [L300-03](../../../workshops/L300-03-wslc/README.ja.md#3-出力を読む) で、3 つの SDK から、そうした 1 回の実行のコンテナーのポート 8080 を Windows の `127.0.0.1` の空いているポートにマッピングしました。ライフサイクルでは、ガイドはポートマッピングを `wslc.provision.portMappings` に書いており、これにはスキーマ `1.1.0-alpha` が必要です（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L425-L426)）。SDK の型付きのプロビジョニングのリクエストにはポートマッピングがなく、こちらは実行していません。
 - **独自のプロキシ。** `runtimeConfig.networkProxy` を指定すると、ワークロードのプロキシの環境変数は代わりに指定したプロキシを指します（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L557-L558)）。外向きの規則とは組み合わせられません（[policy.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/policy.rs#L66-L70)）。
 
 ### 設計の状態
@@ -274,7 +276,8 @@ WSLc は filesystem、UI、network の順に確かめ、そのフェーズでデ
 | `wsl.exe --version` と、切り離された状態での 1 回の実行のリクエスト | Windows 11 Enterprise 26H2、ビルド 26300.10191、x64、wxc-exec v1.3.0、WSL 3.1.0.0 | 2026-12-22 に確認。結果はこのページのとおり |
 | 許可した宛先と拒否した宛先での組み込みプロキシ（`curl`、`nc`、BusyBox `wget`） | 同上 | 2026-12-22 に確認。結果はこのページのとおり |
 | ライフサイクルの provision、start、2 回の exec、stop、deprovision | 同上 | 2026-12-22 に確認。結果はこのページのとおり |
-| ブリッジのネットワーク、ホストのループバック、ポートマッピング、独自のプロキシ | — | 実行していない。文書の記述による |
+| TypeScript、C#、Rust の SDK からの、1 回の実行でのポートマッピング、ホストのループバック、組み込みプロキシを使うライフサイクル | 同上。Node.js 24.24.0、.NET SDK 10.0.405、GitHub Actions でビルドした Rust のプログラム | 2026-12-24 に [L300-03](../../../workshops/L300-03-wslc/README.ja.md#検証の記録) で確認 |
+| ブリッジのネットワーク、ライフサイクルでのポートマッピング、独自のプロキシ | — | 実行していない。文書の記述による |
 
 ## まとめ
 

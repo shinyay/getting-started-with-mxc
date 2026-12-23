@@ -356,7 +356,7 @@ rm -rf node/node_modules dotnet/bin dotnet/obj rust/target
 ## 次のラボ
 
 - [L200-05](../L200-05-pre-run-checks/README.ja.md)：コマンドを実行する前にできる確認。ホストが対応しているバックエンドなど。
-- [L300-02](../L300-02-isolation-session/README.ja.md) と L300-03：状態を保つコンテナーで、同じ実行方法を使って複数のコマンドを実行する。
+- [L300-02](../L300-02-isolation-session/README.ja.md) と [L300-03](../L300-03-wslc/README.ja.md)：状態を保つコンテナーで、同じ実行方法を使って複数のコマンドを実行する。
 - L400-02：ローカルの MCP サーバーをサンドボックスの中で実行し、`spawn` を使って stdin と stdout でやり取りする。
 
 ## 検証の記録

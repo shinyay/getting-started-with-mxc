@@ -54,7 +54,7 @@ Choose the path that matches your role. [Learning paths](docs/en/00-learning-pat
 | 🟢 New to MXC | [What is MXC](docs/en/01-what-is-mxc.md) → [Core concepts](docs/en/02-core-concepts.md) → [L100-01](workshops/L100-01-run-with-wxc-exec/README.md) | [L100-02](workshops/L100-02-copilot-local-sandbox/README.md), [L100-03](workshops/L100-03-sdk-quickstart/README.md) |
 | 🤖 A GitHub Copilot user | GitHub Copilot and MXC → [L100-02](workshops/L100-02-copilot-local-sandbox/README.md) | Security model |
 | 🧑‍💻 An app developer | [Core concepts](docs/en/02-core-concepts.md) → [Setup](docs/en/05-setup.md) → [L100-03](workshops/L100-03-sdk-quickstart/README.md) | [L200-01](workshops/L200-01-filesystem-policy/README.md), [L200-02](workshops/L200-02-network-policy/README.md), [L200-04](workshops/L200-04-ways-to-run/README.md), [L200-05](workshops/L200-05-pre-run-checks/README.md) |
-| 🦾 An AI agent developer | [L100-03](workshops/L100-03-sdk-quickstart/README.md) → [L200-04](workshops/L200-04-ways-to-run/README.md) | [L300-02](workshops/L300-02-isolation-session/README.md), L300-03, L400-01, L400-02, L400-03 |
+| 🦾 An AI agent developer | [L100-03](workshops/L100-03-sdk-quickstart/README.md) → [L200-04](workshops/L200-04-ways-to-run/README.md) | [L300-02](workshops/L300-02-isolation-session/README.md), [L300-03](workshops/L300-03-wslc/README.md), L400-01, L400-02, L400-03 |
 | 🔒 A security engineer | Security model → [L200-02](workshops/L200-02-network-policy/README.md), [L200-03](workshops/L200-03-ui-policy/README.md) | [L300-01](workshops/L300-01-learning-mode/README.md), L400-03 |
 | 🏗️ A platform or CI engineer | [Choosing a containment type](docs/en/03-choosing-containment.md) → L300-04 | L300-05, L400-06 |
 | 🏢 An IT administrator | Enterprise governance → L400-05 | Security model |
@@ -118,7 +118,7 @@ Labs that use an SDK do the same thing in TypeScript, C# and Rust. Each lab has 
 | [L200-05](workshops/L200-05-pre-run-checks/README.md) | Before you run: support checks, available backends, probe, dry run and errors | Developers, platform engineers | Windows, Linux |
 | [L300-01](workshops/L300-01-learning-mode/README.md) | Least privilege with Learning Mode | Security engineers, developers | Windows |
 | [L300-02](workshops/L300-02-isolation-session/README.md) | Containers that keep their state: the IsolationSession lifecycle | AI agent developers | Windows, where IsolationSession is available |
-| L300-03 | Linux toolchains with WSLc | AI agent developers | Windows with WSL 3.0.5 or later |
+| [L300-03](workshops/L300-03-wslc/README.md) | Linux toolchains with WSLc | AI agent developers | Windows with WSL 3.0.5 or later |
 | L300-04 | Linux backends: Bubblewrap and LXC | Platform engineers | Linux |
 | L300-05 | One policy on every OS: negative tests and a CI matrix | Platform and CI engineers | Windows, Linux |
 | L400-01 | Contain the tool calls of an AI agent built with the GitHub Copilot SDK | AI agent developers | Windows, Linux |
