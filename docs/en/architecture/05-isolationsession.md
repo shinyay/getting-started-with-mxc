@@ -176,7 +176,7 @@ Microsoft Windows [Version 10.0.26300.10191]
 {"result":{}}
 ```
 
-The `sandboxId` payload decodes to `{"version":1,"agentUserName":"M2-H2"}`, which matches the documented use of the account name as the addressing key ([state-aware-rust.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/backends/isolation-session/state-aware-rust.md?plain=1#L119)). After deprovision, the agent's profile folder no longer existed and `Get-LocalUser` listed no `M2-H2` account, as documented for `ephemeralWorkspacePath` ([state-aware-rust.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/backends/isolation-session/state-aware-rust.md?plain=1#L121)).
+The `sandboxId` payload decodes to `{"version":1,"agentUserName":"M2-H2"}`, which matches the documented use of the account name as the addressing key ([state-aware-rust.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/backends/isolation-session/state-aware-rust.md?plain=1#L119)). After deprovision, the agent's profile folder no longer existed and `Get-LocalUser` listed no `M2-H2` account, as documented for `ephemeralWorkspacePath` ([state-aware-rust.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/backends/isolation-session/state-aware-rust.md?plain=1#L121)). One thing stayed: a hidden folder `C:\Users\<computername>_M2-H2_$`, with the computer name in lowercase, which only an administrator can open or remove. In [L300-02](../../../workshops/L300-02-isolation-session/README.md#prerequisites), every container that started left such a folder, and the containers that were only provisioned left none.
 
 <!-- figure:A05 -->
 ![Figure A05: IsolationSession gives each sandbox its own Windows account and session](../../../assets/figures/en/isolationsession-lifecycle.svg)
@@ -230,6 +230,8 @@ Two behaviors of the `cmd.exe` wrapper are worth knowing:
 
 Refusals in one-shot surface as `backend_error` with the reason in the message; on the lifecycle surface they are `policy_validation` or, for fields outside the phase's schema, `malformed_request` ([oneshot.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/backends/isolation-session/oneshot.md?plain=1#L280-L284)). Activation failures such as `0x80070005` map to `backend_unavailable`, and an unknown account maps to `stale_id` ([state-aware-rust.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/backends/isolation-session/state-aware-rust.md?plain=1#L452-L457)).
 
+Which error a caller sees also depends on the SDK. For a provision request that blocks outgoing traffic, the TypeScript SDK returns `malformed_request` and the .NET SDK throws `ArgumentException`, both before the request reaches MXC, while the Rust SDK returns the backend's `policy_validation` ([L300-02, step 3](../../../workshops/L300-02-isolation-session/README.md#3-read-the-output)).
+
 ## What was verified
 
 | What | Environment | Result |
@@ -237,6 +239,9 @@ Refusals in one-shot surface as `backend_error` with the reason in the message; 
 | `wxc-exec.exe --probe`, field `isolationSessionAvailable` | Windows 11 Enterprise 26H2, build 26300.10191, x64, wxc-exec v1.3.0 | Verified on 2026-12-22: `true` |
 | The one-shot request and `quser` before, during and after the runs | The same | Verified on 2026-12-22, as shown on this page |
 | The lifecycle provision, start, exec, stop and deprovision, and the removal of the account | The same | Verified on 2026-12-22, as shown on this page |
+| The lifecycle from the TypeScript, C# and Rust SDKs: seven commands in one container, a stop and a second start, and a stale ID after deprovision | The same, with Node.js 24.24.0, .NET SDK 10.0.405, and a Rust program built on GitHub Actions | Verified on 2026-12-24 in [L300-02](../../../workshops/L300-02-isolation-session/README.md#verification-record) |
+| A repeated start, stop and deprovision | The same, with the TypeScript SDK | Verified on 2026-12-24: all three succeeded, where the documentation says `backend_error` for a repeated start or stop and `stale_id` for a repeated deprovision ([state-aware-rust.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/backends/isolation-session/state-aware-rust.md?plain=1#L398-L402)) |
+| What stays in `C:\Users` after deprovision | The same | Checked from 2026-12-21 to 2026-12-24: every container that started left a hidden `<computername>_<agent>_$` folder; the containers that were only provisioned left none |
 | The new implementation (`--use-new-isosession`) | — | Not run; it needs a build with the `isosession-new` feature |
 | The failures in a scheduled task, Session 0 and a PSSession | — | Not run; taken from the documentation |
 
@@ -247,7 +252,7 @@ Refusals in one-shot surface as `backend_error` with the reason in the message; 
 | What it is | A new OS-assigned Windows account in its own OS-managed session for each sandbox |
 | Availability | Build, Windows enabling the feature, an interactive sign-in, and a build with the backend; the probe checks the `LocalAgentUser` feature level, not the build |
 | Failure codes | `0x80070005` at `ActivateInstance` (no interactive access), `0x80040233` at `StartSessionAsync` (Session 0) |
-| Lifecycle | Provision creates the account, start and stop the session, deprovision removes the account; the caller keeps the ID |
+| Lifecycle | Provision creates the account, start and stop the session, deprovision removes the account; the caller keeps the ID. Each container that started leaves a hidden folder in `C:\Users` |
 | Implementations | Legacy by default; the new one needs `isosession-new` and `--experimental --use-new-isosession` |
 | Policy | Network all-allow required, filesystem and UI rejected, `env` only with `inheritDefaultEnv: true` |
 

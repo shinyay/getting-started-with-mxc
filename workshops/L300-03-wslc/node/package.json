@@ -1,0 +1,11 @@
+{
+  "name": "l300-03-wslc",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node linux-tools.ts"
+  },
+  "dependencies": {
+    "@microsoft/mxc-sdk": "1.3.0"
+  }
+}

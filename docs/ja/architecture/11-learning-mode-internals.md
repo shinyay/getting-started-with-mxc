@@ -182,6 +182,7 @@ harmless note outside the granted folder
 
 `update_from_access_events` が拒否を 1 件ずつ見ていきます（[config.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/audit/config.rs#L448-L641)）。
 
+- その前に、`wxc-exec` は一部の拒否を除きます。アクセスの種類が `unknown` のファイルの拒否と、`wxc-exec` 自身を実行しているフォルダー（カレントディレクトリ）とその下にあるファイルの拒否は、すべて除かれます（[config_inputs.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/audit/config_inputs.rs#L19-L33)、[config_inputs.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/audit/config_inputs.rs#L54-L74)、[compatibility.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/audit/compatibility.rs#L166-L170)）。2 つ目の規則は単体テストで確かめられています（[config_inputs.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/audit/config_inputs.rs#L160-L179)）が、[Learning Mode](https://github.com/microsoft/mxc/blob/v1.3.0/docs/learning-mode.md?plain=1#L100-L113) には書かれていません。そのため、`--audit` を実行したフォルダーの中には、提案が許可を加えることはありません。その影響は [L300-01](../../../workshops/L300-01-learning-mode/README.ja.md#5-wxc-exec-にポリシーを提案させる) で確かめられます。
 - 書き込みはそのパスを `filesystem.readwritePaths` に、読み取りは `filesystem.readonlyPaths` に加えます。
 - 監査しているバイナリ自体、8.3 形式の短い名前（拒否したフォルダーの別名かもしれないため）、`deniedPaths` の下のパス、ドライブのルートだけのパス、既存の許可に含まれるパスは飛ばします。
 

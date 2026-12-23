@@ -1,0 +1,11 @@
+{
+  "name": "l300-05-policy-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node policy-tests.ts"
+  },
+  "dependencies": {
+    "@microsoft/mxc-sdk": "1.3.0"
+  }
+}

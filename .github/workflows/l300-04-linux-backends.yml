@@ -1,0 +1,241 @@
+name: L300-04 Linux backends
+
+# Runs the verify script of lab L300-04 on GitHub's Ubuntu runners: Bubblewrap on Ubuntu 24.04 and
+# 22.04, and LXC on Ubuntu 24.04, where sudo needs no password. Each runner is thrown away after its
+# job, so the jobs change host settings that the lab's README asks you to change only on a host that
+# you can throw away. Before each change, a run shows the failure that the change fixes.
+
+on:
+  pull_request:
+    paths:
+      - workshops/L300-04-linux-backends/**
+      - workshops/_shared/**
+      - .github/workflows/l300-04-linux-backends.yml
+  push:
+    branches: [main]
+    paths:
+      - workshops/L300-04-linux-backends/**
+      - workshops/_shared/**
+      - .github/workflows/l300-04-linux-backends.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: workshops/L300-04-linux-backends
+
+jobs:
+  bubblewrap:
+    name: Bubblewrap (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-22.04]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Install Bubblewrap and slirp4netns
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q bubblewrap slirp4netns libssl-dev pkg-config
+          echo "node $(node --version), $(cargo --version), $(bwrap --version), $(slirp4netns --version | head -1)"
+          dotnet --list-sdks
+          grep -E '^(nameserver|options)' /etc/resolv.conf
+
+      - name: With AppArmor's restriction, verify reports that the host refuses the namespaces
+        if: matrix.runner == 'ubuntu-24.04'
+        run: |
+          sysctl kernel.apparmor_restrict_unprivileged_userns
+          set +e
+          node verify.mjs --lang node --save "$RUNNER_TEMP/records/apparmor" > "$RUNNER_TEMP/apparmor.txt" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/apparmor.txt"
+          test "$code" -eq 1
+          grep -qF 'FAIL  TypeScript: part 1: the SDK offers Bubblewrap, with proxy enforcement — this host refuses the unprivileged user namespaces that Bubblewrap needs' "$RUNNER_TEMP/apparmor.txt"
+          grep -qF 'SKIP  TypeScript: parts 2 and 3 — ' "$RUNNER_TEMP/apparmor.txt"
+
+      - name: Lift AppArmor's restriction (this runner is thrown away)
+        if: matrix.runner == 'ubuntu-24.04'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Verify
+        run: |
+          set +e
+          node verify.mjs --save "$RUNNER_TEMP/records/bubblewrap" > "$RUNNER_TEMP/verify.txt" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/verify.txt"
+          if grep -q '^SKIP' "$RUNNER_TEMP/verify.txt"; then echo '::error::verify skipped checks; every language must run here'; exit 1; fi
+          exit "$code"
+
+      - name: Run each program as the README shows
+        run: |
+          (cd node && node linux-backends.ts) > "$RUNNER_TEMP/readme-node.txt"
+          (cd dotnet && dotnet run) > "$RUNNER_TEMP/readme-dotnet.txt"
+          (cd rust && cargo run --locked --quiet) > "$RUNNER_TEMP/readme-rust.txt"
+          for language in node dotnet rust; do
+            grep -x '15\. HTTPS from the sandbox: 1\.1\.1\.1 reached; 1\.0\.0\.1 blocked' "$RUNNER_TEMP/readme-$language.txt"
+          done
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: l300-04-bubblewrap-${{ matrix.runner }}
+          path: ${{ runner.temp }}/records
+          retention-days: 14
+          if-no-files-found: ignore
+
+  lxc:
+    name: LXC (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Install LXC
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q lxc libssl-dev pkg-config
+          echo "node $(node --version), $(cargo --version), lxc $(lxc-ls --version)"
+          dotnet --list-sdks
+          # MXC reserves the containers' addresses with BusyBox's udhcpc on the host.
+          busybox --list | grep -x udhcpc && dpkg -S "$(readlink -f "$(command -v busybox)")"
+
+      - name: Without an ID map for root, MXC refuses to start the container
+        working-directory: workshops/L300-04-linux-backends/node
+        run: |
+          npm ci --no-audit --no-fund
+          sudo "$(command -v node)" linux-backends.ts lxc | tee "$RUNNER_TEMP/no-idmap.txt"
+          grep -qF 'maps to outside ID 0' "$RUNNER_TEMP/no-idmap.txt"
+
+      - name: Give root an unused range of IDs (this runner is thrown away)
+        run: |
+          for file in /etc/subuid /etc/subgid; do
+            sudo grep -Fxq 'root:100000:65536' "$file" || echo 'root:100000:65536' | sudo tee -a "$file" > /dev/null
+          done
+          printf '%s\n' 'lxc.idmap = u 0 100000 65536' 'lxc.idmap = g 0 100000 65536' | sudo tee -a /etc/lxc/default.conf > /dev/null
+          grep -vE '^\s*(#|$)' /etc/lxc/default.conf
+
+      - name: With the lab in a home folder that other users cannot search, LXC cannot mount the granted folder
+        run: |
+          namei -l "$PWD/workload"
+          set +e
+          node verify.mjs --backend lxc --lang node --save "$RUNNER_TEMP/records/home-750" > "$RUNNER_TEMP/home-750.txt" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/home-750.txt"
+          test "$code" -eq 1
+          grep -qF 'step 3: LXC could not run the probe.' "$RUNNER_TEMP/home-750.txt"
+          grep -qF "other users cannot search $HOME (mode 750)" "$RUNNER_TEMP/home-750.txt"
+          # The same grant through lxc-exec, which runs lxc-start in the foreground and reports its error.
+          printf '{"version":"1.0.0","containment":"lxc","lxc":{"distribution":"alpine","release":"3.23"},"process":{"commandLine":"true","timeout":60000},"filesystem":{"readonlyPaths":["%s"]}}\n' "$PWD/workload" > /tmp/l300-04-lxc.json
+          set +e
+          sudo node/node_modules/@microsoft/mxc-sdk/bin/x64/lxc-exec /tmp/l300-04-lxc.json > "$RUNNER_TEMP/lxc-exec.txt" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/lxc-exec.txt"
+          test "$code" -ne 0
+          grep -qF 'Permission denied - Failed to mount' "$RUNNER_TEMP/lxc-exec.txt"
+
+      - name: Let other users search the home folder (this runner is thrown away)
+        run: |
+          chmod o+x "$HOME"
+          namei -l "$PWD/workload"
+
+      - name: Behind Docker's FORWARD DROP, verify reports that the allowed address is blocked too
+        run: |
+          sudo iptables -S FORWARD | head -1
+          set +e
+          node verify.mjs --backend lxc --lang node --save "$RUNNER_TEMP/records/forward-drop" > "$RUNNER_TEMP/forward-drop.txt" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/forward-drop.txt"
+          test "$code" -eq 1
+          grep -qF "step 15: the allowed address is blocked too. Check the FORWARD policy of the host's firewall" "$RUNNER_TEMP/forward-drop.txt"
+
+      - name: Let the host forward the containers' traffic (this runner is thrown away)
+        run: sudo iptables -P FORWARD ACCEPT
+
+      - name: Verify
+        run: |
+          set +e
+          node verify.mjs --backend lxc --save "$RUNNER_TEMP/records/lxc" > "$RUNNER_TEMP/verify.txt" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/verify.txt"
+          if grep -q '^SKIP' "$RUNNER_TEMP/verify.txt"; then echo '::error::verify skipped checks; every language must run here'; exit 1; fi
+          exit "$code"
+
+      - name: Run each program as the README shows
+        run: |
+          (cd node && sudo "$(command -v node)" linux-backends.ts lxc) > "$RUNNER_TEMP/readme-node.txt"
+          (cd dotnet && sudo "$(command -v dotnet)" bin/Debug/net8.0/LinuxBackends.dll lxc) > "$RUNNER_TEMP/readme-dotnet.txt"
+          (cd rust && sudo target/debug/l300-04-linux-backends lxc) > "$RUNNER_TEMP/readme-rust.txt"
+          for language in node dotnet rust; do
+            grep -x '15\. HTTPS from the sandbox: 1\.1\.1\.1 reached; 1\.0\.0\.1 blocked' "$RUNNER_TEMP/readme-$language.txt"
+          done
+
+      - name: What LXC left on the host
+        if: always()
+        run: |
+          set +e
+          sudo lxc-ls -f
+          sudo ls -la /etc/lxc /var/lib/mxc-lxc-network /var/lib/mxc-lxc-network/reservations
+          sudo cat /etc/lxc/dnsmasq.conf
+          sudo grep -Hn LXC_DHCP_CONFILE /etc/default/lxc /etc/default/lxc-net
+          sudo iptables -S | grep -i mxc || echo 'No MXC rules in the host firewall'
+          sudo du -sh /var/cache/lxc/download /var/cache/lxc/apparmor /var/lib/lxc
+          sudo find /var/cache/lxc -maxdepth 5
+
+      - name: Undo the host changes, as "Clean up" in the README does
+        run: |
+          sudo rm -rf /var/cache/lxc/download/alpine/3.23
+          sudo sed -i '\|^dhcp-hostsfile=/var/lib/mxc-lxc-network/reservations$|d' /etc/lxc/dnsmasq.conf
+          sudo grep -q '[^[:space:]]' /etc/lxc/dnsmasq.conf || sudo rm /etc/lxc/dnsmasq.conf
+          sudo sed -i '\|^LXC_DHCP_CONFILE=/etc/lxc/dnsmasq.conf$|d' /etc/default/lxc
+          sudo systemctl restart lxc-net
+          sudo rm -rf /var/lib/mxc-lxc-network
+          sudo sed -i '/^lxc\.idmap = [ug] 0 100000 65536$/d' /etc/lxc/default.conf
+          sudo sed -i '/^root:100000:65536$/d' /etc/subuid /etc/subgid
+          sudo iptables -P FORWARD DROP
+          chmod o-x "$HOME"
+          # Check that nothing of the lab is left, and that lxc-net still runs.
+          test "$(systemctl is-active lxc-net)" = active
+          for left in /etc/lxc/dnsmasq.conf /var/lib/mxc-lxc-network /var/cache/lxc/download/alpine/3.23; do
+            if sudo test -e "$left"; then echo "::error::$left is still there"; exit 1; fi
+          done
+          if sudo grep -Hn 'LXC_DHCP_CONFILE=/etc/lxc/dnsmasq.conf' /etc/default/lxc; then exit 1; fi
+          if grep -Hn '^lxc\.idmap = [ug] 0 100000 65536$' /etc/lxc/default.conf; then exit 1; fi
+          if grep -Hn '^root:100000:65536$' /etc/subuid /etc/subgid; then exit 1; fi
+          sudo iptables -S FORWARD | head -1
+          stat -c '%A %n' "$HOME"
+          sudo find /var/cache/lxc -maxdepth 5
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: l300-04-lxc
+          path: ${{ runner.temp }}/records
+          retention-days: 14
+          if-no-files-found: ignore

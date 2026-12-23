@@ -3,17 +3,20 @@
 // Placeholders such as <user>, %USERPROFILE% and $HOME are allowed.
 
 const PLACEHOLDER = /^(?:<.*|%.*|\$.*|\{.*|\[.*|\.\.\.|…)$/;
-const WINDOWS_ACCOUNTS = /^(?:Public|Default|All Users|runneradmin|C\d+-V\d+)$/i;
+// Windows' own accounts, and the accounts that IsolationSession creates, which Windows names like M5-N6.
+const WINDOWS_ACCOUNTS = /^(?:Public|Default|All Users|runneradmin|[A-Z]\d+-[A-Z]\d+)$/i;
 
+// A Windows user name cannot contain " / \ [ ] : ; | = , + * ? < >, so a name ends at any of them,
+// except [ and ], which placeholders such as [user] use.
 const RULES = [
   {
     id: 'personal-path',
-    pattern: /\b[A-Za-z]:(?:\\\\|\\|\/)Users(?:\\\\|\\|\/)([^\\/\s"'`<>|:*?]+)/g,
+    pattern: /\b[A-Za-z]:(?:\\\\|\\|\/)Users(?:\\\\|\\|\/)([^\\/\s"'`<>|:*?,;=+]+)/g,
     allow: (name) => PLACEHOLDER.test(name) || WINDOWS_ACCOUNTS.test(name),
   },
   {
     id: 'personal-path',
-    pattern: /\/mnt\/[a-z]\/Users\/([^/\s"'`<>]+)/gi,
+    pattern: /\/mnt\/[a-z]\/Users\/([^/\s"'`<>,;=+]+)/gi,
     allow: (name) => PLACEHOLDER.test(name) || WINDOWS_ACCOUNTS.test(name),
   },
   {

@@ -105,14 +105,14 @@ C:\mxc-ui\bin\UiProbe.exe info
 
 この場合、UI の設定はすべて既定値になります。その最初が `disable: true` です。UIPolicy_Schema.md によると、この設定は「`DisallowWin32kSystemCalls` によって GUI のサブシステムへのアクセスを完全に無効にする。プロセスはウィンドウを作ることも、GDI を使うことも、`NtUser*` や `NtGdi*` のシステムコールを呼ぶこともできない」ものです（[UIPolicy_Schema.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/process-container/UIPolicy_Schema.md?plain=1#L68-L75)）。
 
-実行する前に、この PowerShell のウィンドウでエラーダイアログを止めます。PowerShell のウィンドウでは、プログラムが起動に失敗すると Windows がダイアログを表示し、プログラムは誰かがダイアログを閉じるまで待ちます。次の呼び出しは、PowerShell のプロセスのエラーモードを、Node.js が起動時に設定するのと同じ値にします（[Node.js v24.24.0 の core.c](https://github.com/nodejs/node/blob/v24.24.0/deps/uv/src/win/core.c#L179-L182)）。
+実行する前に、この PowerShell のウィンドウでエラーダイアログを止めます。PowerShell 7 のウィンドウでは、プログラムが起動に失敗したときに Windows がダイアログを表示することがあり、そのプログラムは誰かがダイアログを閉じるまで待ちます。次の呼び出しは、PowerShell のプロセスのエラーモードを、Node.js が起動時に設定するのと同じ値にします（[Node.js v24.24.0 の core.c](https://github.com/nodejs/node/blob/v24.24.0/deps/uv/src/win/core.c#L179-L182)）。
 
 ```powershell
 Add-Type -Namespace Lab -Name ErrorMode -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetErrorMode(uint mode);'
 [Lab.ErrorMode]::SetErrorMode(0x8003) | Out-Null
 ```
 
-`0x8003` は、`SEM_FAILCRITICALERRORS`（0x0001）、`SEM_NOGPFAULTERRORBOX`（0x0002）、`SEM_NOOPENFILEERRORBOX`（0x8000）を組み合わせた値です。また、「子プロセスは、親プロセスのエラーモードを継承します」（[SetErrorMode](https://learn.microsoft.com/en-us/windows/win32/api/errhandlingapi/nf-errhandlingapi-seterrormode)）。本ガイドで使った PC では、継承したモードはコンテナーの中のワークロードにも届きました。PowerShell、`wxc-exec.exe`、ワークロードでエラーモードを読むと、呼び出しの前は 3 つとも 0x1（ダイアログが有効）、呼び出しの後は 3 つとも 0x8002（ダイアログが無効）でした。この設定は、ウィンドウを閉じると消えます。
+`0x8003` は、`SEM_FAILCRITICALERRORS`（0x0001）、`SEM_NOGPFAULTERRORBOX`（0x0002）、`SEM_NOOPENFILEERRORBOX`（0x8000）を組み合わせた値です。また、「子プロセスは、親プロセスのエラーモードを継承します」（[SetErrorMode](https://learn.microsoft.com/en-us/windows/win32/api/errhandlingapi/nf-errhandlingapi-seterrormode)）。本ガイドで使った PC では、継承したモードはコンテナーの中のワークロードにも届きました。PowerShell 7、`wxc-exec.exe`、ワークロードでエラーモードを読むと、呼び出しの前は 3 つとも 0x1（ダイアログが有効）、呼び出しの後は 3 つとも 0x8002（ダイアログが無効）でした。これは `NtQueryInformationProcess` が `ProcessDefaultHardErrorMode` として返す NT の生の値で、ビット 0 の意味が `SEM_FAILCRITICALERRORS` と逆になっています。同じ PowerShell のプロセスで `GetErrorMode` を呼ぶと、0x0 と 0x8003 が返りました。Windows PowerShell 5.1 では、ダイアログは最初から無効でした。5.1 は起動時に自分で `SEM_FAILCRITICALERRORS` を設定します。親のモードを 4 通り変えても、5.1 の `GetErrorMode` は 0x8001 か 0x1 で、呼び出しをしなくても、`wxc-exec.exe` とワークロードには 0x8000（ダイアログが無効）が届きました。5.1 で呼び出しをしても害はありません。この設定は、ウィンドウを閉じると消えます。
 
 リクエストを実行します。
 
@@ -154,7 +154,7 @@ console only
 
 #### `SetErrorMode` を呼ばなかった場合
 
-呼び出しをしていない PowerShell のウィンドウで同じリクエストを実行すると、デスクトップにエラーダイアログが表示されます。UiProbe は誰かがダイアログを閉じるまで待ち、`wxc-exec.exe` は UiProbe を待ちます。本ガイドで使った PC では、このダイアログが出るたびに、システムログに Application Popup のイベント（イベント ID 26）が記録されました。次のコマンドは、最新のイベントがあれば、その内容を表示します。
+呼び出しをしていない PowerShell 7 のウィンドウで同じリクエストを実行すると、デスクトップにエラーダイアログが表示されることがあります。UiProbe は誰かがダイアログを閉じるまで待ち、`wxc-exec.exe` は UiProbe を待ちます。本ガイドで使った PC では、このダイアログが出るたびに、システムログに Application Popup のイベント（イベント ID 26）が記録されました。次のコマンドは、最新のイベントがあれば、その内容を表示します。
 
 ```powershell
 (Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Application Popup' } -MaxEvents 1).Message
@@ -611,7 +611,7 @@ Remove-Item -Recurse -Force C:\mxc-ui
 
 - [L200-04](../L200-04-ways-to-run/README.ja.md)：ワークロードの実行方法。run、spawn、PTY、統合した出力、継承した stdio、タイムアウト。
 - [L200-05](../L200-05-pre-run-checks/README.ja.md)：ステップ 1 のプローブを含む、実行する前にできる確認。
-- L300-01：Learning Mode で、ワークロードに必要な最小限の権限を見つける。
+- [L300-01](../L300-01-learning-mode/README.ja.md)：Learning Mode で、ワークロードに必要な最小限の権限を見つける。
 
 ## 検証の記録
 
@@ -624,7 +624,7 @@ Remove-Item -Recurse -Force C:\mxc-ui
 | シェル | すべてのステップを PowerShell 7.6.11 で実行した。ステップ 1 と 3 は Windows PowerShell 5.1 でも実行し、同じ出力になった |
 | 検証スクリプト | Node.js 24.24.0 で 27 件成功、注記 6 件。PC のマウスとキーボードを人が使っている間に実行した。Node.js 22.24.0 でも同じ結果になった |
 | ポリシーを変えた確認 | 検証スクリプトを使い、7 つの変更がどれも検出されることを確かめた。`gui.json` を `disable: true` に（11 件の確認が失敗）、`ime.json` を `ime: false` に（1 件）、`isolation-handles.json` と `isolation-atoms.json` の値を入れ替え（4 件）、`isolation-desktop.json` を `container` に（2 件）、`no-ui.json` に `disable: false` を追加（1 件）、`flat-ui.invalid.json` から `isolation` を削除（1 件）、コンテナーで行う入力の注入をホストで実行するようにスクリプトを変更（1 件） |
-| エラーモード | PowerShell、`wxc-exec.exe`、コンテナーの中のワークロード（`cmd.exe`）で、`NtQueryInformationProcess` を使って読んだ。`SetErrorMode` なしでは 3 つとも 0x1、ありでは 3 つとも 0x8002。ありの場合、ステップ 3 で Application Popup のイベントは記録されなかった |
+| エラーモード | PowerShell 7.6.11、`wxc-exec.exe`、コンテナーの中のワークロード（`cmd.exe`）で、`NtQueryInformationProcess` を使って読んだ（`ProcessDefaultHardErrorMode`。NT の生の値で、ビット 0 の意味が `SEM_FAILCRITICALERRORS` と逆）。`SetErrorMode` なしでは 3 つとも 0x1、ありでは 3 つとも 0x8002。同じ PowerShell の `GetErrorMode` は 0x0 と 0x8003 だった。Windows PowerShell 5.1 では、呼び出しなしで 3 つとも 0x8000、`GetErrorMode` は 0x8001。5.1 は、親のモードが 0x0、0x2、0x8000、0x8003 のどれでも、`GetErrorMode` が 0x8001 か 0x1 の状態で起動した。呼び出しありの場合、ステップ 3 で Application Popup のイベントは記録されなかった |
 | インポート | `cmd.exe`、`curl.exe`、`where.exe`、`powershell.exe`、`pwsh.exe` 7.6.11、`git.exe` 2.56.1、`node.exe` 24.24.0、`UiProbe.exe` のインポートテーブルを、ファイルから読んだ |
 | 場所 | 本ガイドで使った PC。CI では実行していない |
-| 検証していないこと | エラーダイアログの OK を押した場合、SDK でリクエストを送る C# と Rust のプログラムのエラーモード、Win32k の禁止のもとで初期化に失敗する DLL、`relaxed.json` で許可した操作を環境のどの部分が拒否しているか、注入した入力を破棄しているのがジョブの制限か UIPI か（フォアグラウンドのウィンドウの整合性レベルは記録していない）、ARM64 の Windows、ほかのビルドの Windows 11、ほかの表示言語、SSH やリモートデスクトップのセッション、WSL のない PC での WSLc の拒否、SDK |
+| 検証していないこと | エラーダイアログの OK を押した場合、Windows PowerShell 5.1 で `SetErrorMode` を呼ばずに実行するステップ 3、Windows Terminal やスタートメニューから開いた PowerShell のウィンドウのエラーモード、SDK でリクエストを送る C# と Rust のプログラムのエラーモード、Win32k の禁止のもとで初期化に失敗する DLL、`relaxed.json` で許可した操作を環境のどの部分が拒否しているか、注入した入力を破棄しているのがジョブの制限か UIPI か（フォアグラウンドのウィンドウの整合性レベルは記録していない）、ARM64 の Windows、ほかのビルドの Windows 11、ほかの表示言語、SSH やリモートデスクトップのセッション、WSL のない PC での WSLc の拒否、SDK |

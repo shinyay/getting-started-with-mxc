@@ -77,7 +77,7 @@ wsl --version
 このガイドで使った PC では、出力の 1 行目は `WSL version: 3.1.0.0` でした。
 
 > [!NOTE]
-> ProcessContainer を使うには、Windows がプロセスのセキュリティ環境（PSEC）にネイティブで対応している必要があります（[Rust の API リファレンス](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/rust/v1/api.md?plain=1#L207-L214)）。PSEC が使えないと、MXC は ProcessContainer のリクエストを、コンテナーを作る前に拒否します（[networking.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/process-container/networking.md?plain=1#L283-L286)）。GitHub Actions の `windows-latest` ランナー（Windows Server 2025、イメージは `windows-2025-vs2026`）では、Rust の SDK の `platform_support()` が、`supported: false` と、理由 `No supported Windows containment backend is available; ProcessContainer requires PSEC` を返しました（2026-12-21）。Rust の API リファレンスは、この対応状況を参考の情報としています。また、そこでワークロードを実行することは試していません。こうしたランナーは Windows のコードのビルドに使い、ProcessContainer のワークロードは、上の条件を満たす Windows 11 の PC で実行してください。
+> ProcessContainer を使うには、Windows がプロセスのセキュリティ環境（PSEC）にネイティブで対応している必要があります（[Rust の API リファレンス](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/rust/v1/api.md?plain=1#L207-L214)）。PSEC が使えないと、MXC は ProcessContainer のリクエストを、コンテナーを作る前に拒否します（[networking.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/process-container/networking.md?plain=1#L283-L286)）。GitHub Actions の `windows-latest` ランナー（Windows Server 2025、イメージは `windows-2025-vs2026`）では、Rust の SDK の `platform_support()` が、`supported: false` と、理由 `No supported Windows containment backend is available; ProcessContainer requires PSEC` を返しました（2026-12-21）。Rust の API リファレンスは、この対応状況を参考の情報としています。同じイメージで、Node.js の SDK は `hyperlight` と `wslc` を、.NET の SDK は `wslc` を挙げたので、どちらもホストが対応していると報告しました。その後、ProcessContainer のワークロードは、`backend_unavailable` とメッセージ `Windows ProcessContainer is unavailable: PSEC is not enabled` で失敗しました（2026-12-24、ラボ [L300-05](../../workshops/L300-05-policy-tests/README.ja.md#7-チェックを実行できないとき)）。ProcessContainer のワークロードを実行する前に、ホストが対応しているかだけでなく、一覧に `processcontainer` があるかを確かめてください。こうしたランナーは Windows のコードのビルドに使い、ProcessContainer のワークロードは、上の条件を満たす Windows 11 の PC で実行してください。
 
 ### Linux
 
@@ -121,7 +121,7 @@ iptables v1.8.10 (nf_tables)
 
 この WSL2 のカーネルでは、`nf_conntrack` はモジュールではなく、カーネルに組み込まれています（`/lib/modules/$(uname -r)/modules.builtin` に載っています）。
 
-Linux のもう 1 つのバックエンドである LXC には、LXC 5.0 以降が必要です。ネットワークを使わないポリシーでなければ、root 権限も必要です（[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L37-L45)）。LXC はラボ L300-04 で扱います。
+Linux のもう 1 つのバックエンドである LXC には、LXC 5.0 以降が必要です。ネットワークを使わないポリシーでなければ、root 権限も必要です（[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L37-L45)）。LXC はラボ [L300-04](../../workshops/L300-04-linux-backends/README.ja.md) で扱います。
 
 ### macOS
 
@@ -166,6 +166,15 @@ Copy-Item target\debug\build\wslcsdk.dll target\debug\
 ```
 
 2026-12-21 に GitHub Actions で確かめました。Rust 1.93.1 では、DLL は `target\release` にありました。Rust 1.100.1 では、`target\release\build` と `target\debug\build` にありました。どの場合も、リリースの zip の `x64\wslcsdk.dll` と同じファイルでした。
+
+実行ファイルの隣には、さらに 2 つのファイルが必要です。MXC は組み込みプロキシを起動するとき、ワンショットの実行でもライフサイクルでも、プロキシのイメージがストアになければ、このフォルダーの `mxc-wslc-gateway.tar` から取り込みます（[egress_gateway.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/egress_gateway.rs#L577-L614)）。コンテナーのライフサイクルには、`wxc-wslc-daemon.exe` も必要です。デーモンが動いていなければ、SDK は実行ファイルのフォルダーからデーモンを起動します（daemon_client.rs の [`DaemonClient::connect`](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/daemon_client.rs#L290-L336) と [`daemon_exe_path`](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/daemon_client.rs#L726-L742)）。ビルドスクリプトは tar を DLL と同じ方法でコピーし（[build_wslc_gateway_image.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/build/build_wslc_gateway_image.rs#L42-L49)）、Rust 1.100.1 では tar も `target\debug\build` にありました。デーモンは `mxc-sdk` パッケージのバイナリで（[Cargo.toml](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/Cargo.toml#L38-L41)）、アプリがこのクレートに依存していても、Cargo はデーモンをビルドしません。2 つのファイルを、`wxc-exec.exe` のフォルダー（[手順 3](#手順-3実行ツールを入手する)）からコピーしてください。クレートと同じリリースのファイルを使います。動いているデーモンと制御プロトコルのバージョンが違うと、クライアントはそのデーモンを使わずにエラーにするからです（[daemon_client.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/daemon_client.rs#L308-L315)）。
+
+```powershell
+$release = Split-Path (Get-Command wxc-exec.exe).Source
+Copy-Item "$release\wxc-wslc-daemon.exe", "$release\mxc-wslc-gateway.tar" target\debug\
+```
+
+デーモンのファイルがなく、デーモンも動いていなければ、ワンショットの実行は動きますが、プロビジョニングは `backend_unavailable` で失敗します。2026-12-24 に、GitHub Actions でビルドした Rust のプログラムで確かめました。メッセージはラボ [L300-03](../../workshops/L300-03-wslc/README.ja.md#手順が失敗したとき) にあります。npm と NuGet のパッケージでは、3 つのファイルがすべてネイティブライブラリの隣に入っています。
 
 ### Linux の Rust：先に OpenSSL を入れる
 
@@ -515,6 +524,7 @@ lxc-exec policy.json
 | Linux の `cargo build` が `openssl-sys` で失敗する | `pkg-config` か OpenSSL のヘッダーがない | `sudo apt install pkg-config libssl-dev` |
 | Linux の `npm install` や `npm ci` が、``gyp ERR! stack Error: `make` failed`` を出して `node-pty` で失敗する | C++ のコンパイラー、`make`、Python 3 のどれかがない。Linux では `node-pty` をソースからビルドする | `sudo apt install build-essential python3` を実行するか、[Linux の TypeScript](#linux-の-typescript先に-c-のビルドツールを入れる)のとおりに `--ignore-scripts` を付けてインストールする |
 | `supported: false` と `ProcessContainer requires PSEC` | ホストが、PSEC のある Windows 11 のビルドではない（Windows Server など） | [手順 1](#windows) のビルド以上の Windows 11 を使う |
+| Node.js か .NET の SDK がホストを対応していると報告したのに、`backend_unavailable` と `Windows ProcessContainer is unavailable: PSEC is not enabled` で失敗する | `supported` が意味するのは、`wslc` や `hyperlight` など、何らかのバックエンドが使えることだけ。MXC はそのバックエンドに切り替えない | ラボ [L300-05](../../workshops/L300-05-policy-tests/README.ja.md#7-チェックを実行できないとき) のように、一覧に `processcontainer` があるかを確かめる。[手順 1](#windows) のビルド以上の Windows 11 を使う |
 | 一覧に `isolation_session` がない | ビルドがセッションの分離の列より古い、Windows が分離セッションを有効にしていない、プロセスが対話的なサインインなしで動いている、または Rust で `isolation_session` の feature が無効 | [手順 1](#windows) と[手順 2](#rustバックエンドはビルド時の-feature-で選ぶ) の条件を 1 つずつ確かめる |
 | Rust のプログラムの一覧に `wslc` がない | `wslc` の feature が無効か、`wslcsdk.dll` が実行ファイルの隣にない。Rust 1.100.1 では、ビルドが DLL を `target\debug\build` に置く | feature を有効にし、[Rust：バックエンドはビルド時の feature で選ぶ](#rustバックエンドはビルド時の-feature-で選ぶ)のとおりに DLL をコピーする |
 | 一覧に `bubblewrap` がない | `bwrap` がないか、0.5.0 より古い。検出は `bwrap --version` を実行し、0.5.0 より古いとバックエンドを使えないと報告する | Bubblewrap を入れるか更新する。Node.js の SDK は結果をプロセスが終わるまでキャッシュするので、その後で Node.js を起動し直す（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L53-L64)） |
@@ -527,14 +537,15 @@ lxc-exec policy.json
 | Windows のビルドの確認、`wxc-exec.exe --probe`、TypeScript と C# のプログラム、「MXC とは」のリクエスト | Windows 11 Enterprise 26H2、ビルド 26300.10191、x64。Node.js 24.24.0、.NET SDK 10.0.405 | 2026-12-21 に検証 |
 | `net8.0` を対象にした C# のプログラム | 同じ PC、.NET SDK 9.0.321 | 2026-12-21 に検証 |
 | Windows の Rust のプログラム | GitHub Actions（`windows-latest`、イメージ `windows-2025-vs2026`）で Rust 1.100.1 を使い、`wslc` と `isolation_session` の feature の有無の両方でビルドして、上の PC で実行。`wslcsdk.dll` の場所は Rust 1.93.1 と比べた | 2026-12-21 に検証 |
-| GitHub ホストのランナーでの、Rust の SDK の `platform_support()` | GitHub Actions の `windows-latest`（Windows Server 2025、イメージ `windows-2025-vs2026` のバージョン 20261213.340.1）、Rust 1.100.1、クレート `mxc-sdk` 1.3.0 | 2026-12-21 に確認。`supported: false` と、理由 `No supported Windows containment backend is available; ProcessContainer requires PSEC` が返った。ワークロードの実行は試していない |
+| GitHub ホストのランナーでの、SDK の対応状況と ProcessContainer のワークロード | GitHub Actions の `windows-latest`（Windows Server 2025、イメージ `windows-2025-vs2026` のバージョン 20261213.340.1）、Rust 1.100.1、クレート `mxc-sdk` 1.3.0。2026-12-24 には、Node.js 24.24.0 と `@microsoft/mxc-sdk` 1.3.0、`Microsoft.Mxc.Sdk` 1.3.0 も | 2026-12-21 に確認。`supported: false` と、理由 `No supported Windows containment backend is available; ProcessContainer requires PSEC` が返った。2026-12-24 にラボ [L300-05](../../workshops/L300-05-policy-tests/README.ja.md#検証の記録) で確認。Node.js の SDK は `hyperlight` と `wslc` を、.NET の SDK は `wslc` を挙げてホストが対応していると報告し、どちらの ProcessContainer のワークロードも `backend_unavailable` と `Windows ProcessContainer is unavailable: PSEC is not enabled` で失敗した |
 | ProcessContainer のワークロードが書き込める一時フォルダー（「基本概念」と図 F01） | 上の Windows の PC、`wxc-exec.exe` v1.3.0、既定の環境（`process.env` なし） | 2026-12-21 に検証 |
 | Hyperlight での、`ui` セクションのあるリクエスト（「封じ込め方式の選び方」） | 上の Windows の PC、`wxc-exec.exe --experimental` v1.3.0 | 2026-12-21 に検証し、2026-12-22 にも確認。セクションのない同じリクエストと同じく、エラーなしで動いた |
 | Windows Sandbox のバックエンドを動かせるか（「MXC とほかの分離技術の比較」） | 上の Windows の PC | 2026-12-21 と 2026-12-22 に確認。オプション機能 `Containers-DisposableClientVM` が有効になっていなかった（`Win32_OptionalFeature` のインストール状態が 2）ので、このバックエンドは動かしていない |
 | バージョンの確認、`lxc-exec`、3 つのプログラム、Bubblewrap のリクエスト | WSL2 の Ubuntu 24.04.1（カーネル 6.18.64.2-microsoft-standard-WSL2、WSL 3.1.0.0）、bwrap 0.9.0、slirp4netns 1.2.1、iptables 1.8.10（nf_tables）。Node.js 24.13.1、.NET SDK 10.0.107、Rust 1.100.1 | 2026-12-21 に検証。`iptables --version` と `nf_conntrack` の確認は 2026-12-22。`sudo` が使えなかったので、`sudo apt install pkg-config libssl-dev` の代わりに、`libssl-dev` のパッケージをインストールせずに展開し、そのヘッダーを `OPENSSL_INCLUDE_DIR` と `OPENSSL_LIB_DIR` でビルドに渡した |
 | Bubblewrap のサンドボックスの `/tmp` と `/dev/shm`（「基本概念」と図 F01）、Bubblewrap での `ui` セクションのあるリクエスト（「封じ込め方式の選び方」） | 上の WSL2 の環境、`lxc-exec` v1.3.0 | 2026-12-21 に検証 |
 | Linux での `node-pty` のビルド（「Linux の TypeScript」） | 上の WSL2 の環境。g++ 13.3.0、GNU Make 4.3、Python 3.12.3 | 2026-12-23 に検証。`npm ci` は `node-pty` をビルドできた。コンパイラーがない状態を `CXX=false` で再現すると、上のとおりに失敗した。`npm ci --ignore-scripts` の後では、ラボ L200-04 のプログラムがすべてのステップを実行した。ビルドツールのない Linux では試していない |
-| LXC | — | このページでは検証していない。ラボ L300-04 で扱う |
+| WSLc のライフサイクルに Rust のプログラムが必要とするファイル（「Rust：バックエンドはビルド時の feature で選ぶ」） | GitHub Actions（`windows-latest`、イメージ `windows-2025-vs2026` のバージョン 20261213.340.1、Rust 1.100.1）でビルドし、上の Windows の PC で実行した Rust のプログラム | 2026-12-24 に [L300-03](../../workshops/L300-03-wslc/README.ja.md#検証の記録) で検証。ビルドは `target\debug\build` に `wslcsdk.dll` と `mxc-wslc-gateway.tar` を置き（リリースの zip と同じファイル）、デーモンはビルドしなかった。`wxc-wslc-daemon.exe` がないとプロビジョニングは `backend_unavailable` で失敗し、3 つのファイルをコピーするとラボは通った |
+| LXC | — | このページでは検証していない。ラボ [L300-04](../../workshops/L300-04-linux-backends/README.ja.md) が CI で実行する |
 | macOS | — | 検証していない |
 
 ## 次のステップ
