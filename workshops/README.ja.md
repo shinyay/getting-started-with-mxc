@@ -17,7 +17,7 @@
 | アプリ開発者 | [L100-03](L100-03-sdk-quickstart/README.ja.md) | [L200-01](L200-01-filesystem-policy/README.ja.md)、[L200-02](L200-02-network-policy/README.ja.md)、[L200-04](L200-04-ways-to-run/README.ja.md)、[L200-05](L200-05-pre-run-checks/README.ja.md) | [L300-01](L300-01-learning-mode/README.ja.md) | — |
 | AI エージェントの開発者 | — | — | [L300-02](L300-02-isolation-session/README.ja.md)、[L300-03](L300-03-wslc/README.ja.md) | L400-01、L400-02 |
 | セキュリティエンジニア | — | [L200-02](L200-02-network-policy/README.ja.md)、[L200-03](L200-03-ui-policy/README.ja.md) | [L300-01](L300-01-learning-mode/README.ja.md) | L400-03 |
-| プラットフォームと CI のエンジニア | — | [L200-05](L200-05-pre-run-checks/README.ja.md) | [L300-04](L300-04-linux-backends/README.ja.md)、L300-05 | — |
+| プラットフォームと CI のエンジニア | — | [L200-05](L200-05-pre-run-checks/README.ja.md) | [L300-04](L300-04-linux-backends/README.ja.md)、[L300-05](L300-05-policy-tests/README.ja.md) | — |
 | IT 管理者 | — | — | — | L400-05 |
 | エキスパートとコントリビューター | — | — | — | L400-04、L400-06、L400-07、L400-08 |
 
@@ -37,7 +37,7 @@
 | [L300-02](L300-02-isolation-session/README.ja.md) | 状態を保持するコンテナー：IsolationSession のライフサイクル | AI エージェントの開発者 | Windows（IsolationSession が使える環境） | 2026-12-24 に検証 |
 | [L300-03](L300-03-wslc/README.ja.md) | WSLc で Linux のツールチェーンを使う | AI エージェントの開発者 | Windows（WSL 3.0.5 以降） | 2026-12-24 に検証 |
 | [L300-04](L300-04-linux-backends/README.ja.md) | Linux のバックエンド：Bubblewrap と LXC | プラットフォームエンジニア | Linux | 2026-12-24 に検証 |
-| L300-05 | 同じポリシーをすべての OS で：ネガティブテストと CI のマトリクス | プラットフォームと CI のエンジニア | Windows、Linux | 予定 |
+| [L300-05](L300-05-policy-tests/README.ja.md) | 同じポリシーをすべての OS で：ネガティブテストと CI のマトリクス | プラットフォームと CI のエンジニア | Windows、Linux | 2026-12-24 に検証 |
 | L400-01 | GitHub Copilot SDK で作った AI エージェントのツール呼び出しを封じ込める | AI エージェントの開発者 | Windows、Linux | 予定 |
 | L400-02 | ローカルの MCP サーバーをサンドボックスの中で動かす | AI エージェントの開発者 | Windows、Linux | 予定 |
 | L400-03 | プレースホルダーを本物のシークレットに差し替えるプロキシで、資格情報を守る | セキュリティエンジニア | Windows、Linux | 予定 |

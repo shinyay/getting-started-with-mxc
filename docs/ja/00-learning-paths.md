@@ -106,7 +106,7 @@ flowchart LR
 | アプリ開発者 | [02 基本概念](02-core-concepts.md) → [05 環境の準備](05-setup.md) → [L100-03](../../workshops/L100-03-sdk-quickstart/README.ja.md) | [L200-01](../../workshops/L200-01-filesystem-policy/README.ja.md)、[L200-02](../../workshops/L200-02-network-policy/README.ja.md)、[L200-04](../../workshops/L200-04-ways-to-run/README.ja.md)、[L200-05](../../workshops/L200-05-pre-run-checks/README.ja.md) | [03 封じ込め方式の選び方](03-choosing-containment.md)、09 ポリシーのレシピ集 |
 | AI エージェントの開発者 | [L100-03](../../workshops/L100-03-sdk-quickstart/README.ja.md) → [L200-04](../../workshops/L200-04-ways-to-run/README.ja.md) | [L300-02](../../workshops/L300-02-isolation-session/README.ja.md)、[L300-03](../../workshops/L300-03-wslc/README.ja.md) | L400-01、L400-02、L400-03 |
 | セキュリティエンジニア | 08 セキュリティモデル → [L200-02](../../workshops/L200-02-network-policy/README.ja.md)、[L200-03](../../workshops/L200-03-ui-policy/README.ja.md) | [L300-01](../../workshops/L300-01-learning-mode/README.ja.md) | L400-03、[アーキテクチャの 03 ポリシーモデル](architecture/03-policy-model.md) |
-| プラットフォームや CI のエンジニア | [03 封じ込め方式の選び方](03-choosing-containment.md) → [05 環境の準備](05-setup.md) → [L300-04](../../workshops/L300-04-linux-backends/README.ja.md) | L300-05 | L400-06 |
+| プラットフォームや CI のエンジニア | [03 封じ込め方式の選び方](03-choosing-containment.md) → [05 環境の準備](05-setup.md) → [L300-04](../../workshops/L300-04-linux-backends/README.ja.md) | [L300-05](../../workshops/L300-05-policy-tests/README.ja.md) | L400-06 |
 | IT 管理者 | [01 MXC とは](01-what-is-mxc.md) → 07 企業での管理 → L400-05 | 08 セキュリティモデル | 14 ロードマップと今後 |
 | エキスパート、コントリビューター | [アーキテクチャの 01〜13](architecture/01-overview-and-layers.md) | L400-04、L400-06 | L400-07、L400-08 |
 
@@ -132,7 +132,7 @@ MXC が守るものと守らないものを押さえてから、境界を自分�
 
 ### プラットフォームや CI のエンジニア
 
-[03 封じ込め方式の選び方](03-choosing-containment.md) では、OS ごとに使うバックエンドと、各バックエンドが強制できることを説明します。[L300-04](../../workshops/L300-04-linux-backends/README.ja.md) では Linux の Bubblewrap と LXC を扱い、L300-05 では同じネガティブテストを CI のマトリクスですべての OS で実行し、L400-06 では MXC をソースからビルドします。
+[03 封じ込め方式の選び方](03-choosing-containment.md) では、OS ごとに使うバックエンドと、各バックエンドが強制できることを説明します。[L300-04](../../workshops/L300-04-linux-backends/README.ja.md) では Linux の Bubblewrap と LXC を扱い、[L300-05](../../workshops/L300-05-policy-tests/README.ja.md) では同じネガティブテストを CI のマトリクスですべての OS で実行し、L400-06 では MXC をソースからビルドします。
 
 ### IT 管理者
 

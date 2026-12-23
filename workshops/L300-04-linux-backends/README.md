@@ -534,7 +534,7 @@ The third command removes `/etc/lxc/dnsmasq.conf` only when nothing else is left
 
 ## Next lab
 
-- L300-05: one policy on every OS, with negative tests and a CI matrix.
+- [L300-05](../L300-05-policy-tests/README.md): one policy on every OS, with negative tests and a CI matrix.
 - L400-01: run an AI agent's shell commands in MXC.
 - L400-02: run a local MCP server in a sandbox.
 
