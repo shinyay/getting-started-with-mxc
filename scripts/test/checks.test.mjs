@@ -105,6 +105,9 @@ test('personal folders, internal feeds and lockfiles from internal feeds are rep
   const placeholders = [`C:${sep}Users${sep}<you>`, `C:${sep}Users${sep}C3-V4${sep}Shared`, '%USERPROFILE%', '/home/runner/work'];
   assert.equal(scanHygiene(personal).length, 1);
   assert.deepEqual(scanHygiene(placeholders.join('\n')), []);
+  // Accounts that IsolationSession creates, and a path followed by a comma, which no user name contains.
+  assert.deepEqual(scanHygiene(`C:${sep}Users${sep}M5-N6${sep}Shared\nWrite in C:${sep}Users${sep}Public, which every user can write to`), []);
+  assert.equal(scanHygiene(`C:${sep}Users${sep}alice, then`).length, 1);
   assert.equal(scanHygiene(`/home/${'alice'}/src`).length, 1);
   assert.equal(scanHygiene(`https://example.${'pkgs.visualstudio'}.com/npm`).length, 1);
   const lock = { packages: { '': {}, 'node_modules/a': { resolved: 'https://registry.npmjs.org/a/-/a-1.0.0.tgz', integrity: 'sha512-x' }, 'node_modules/b': { resolved: 'https://feed.example/b.tgz', integrity: 'sha1-y' } } };

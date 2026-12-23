@@ -422,7 +422,7 @@ Remove-Item -Recurse -Force "$env:LOCALAPPDATA\Microsoft\MXC\PLM\logs\<folder>"
 
 ## 次のラボ
 
-- L300-02：コマンドをまたいで状態を保つコンテナー（IsolationSession）。
+- [L300-02](../L300-02-isolation-session/README.ja.md)：コマンドをまたいで状態を保つコンテナー（IsolationSession）。
 - L300-05：同じポリシーを各 OS で確かめる。
 - L400-05：IT 管理者が GitHub Copilot の managed settings で Learning Mode について設定できること。
 

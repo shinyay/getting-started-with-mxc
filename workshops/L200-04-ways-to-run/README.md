@@ -356,7 +356,7 @@ rm -rf node/node_modules dotnet/bin dotnet/obj rust/target
 ## Next lab
 
 - [L200-05](../L200-05-pre-run-checks/README.md): checks that you can run before you run a command, such as which backends a host supports.
-- L300-02 and L300-03: run several commands in a container that keeps its state, with the same ways to run.
+- [L300-02](../L300-02-isolation-session/README.md) and L300-03: run several commands in a container that keeps its state, with the same ways to run.
 - L400-02: run a local MCP server in a sandbox, and talk to it through stdin and stdout with `spawn`.
 
 ## Verification record

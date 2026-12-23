@@ -1,0 +1,11 @@
+{
+  "name": "l300-02-isolation-session",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node agent-session.ts"
+  },
+  "dependencies": {
+    "@microsoft/mxc-sdk": "1.3.0"
+  }
+}

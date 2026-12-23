@@ -176,7 +176,7 @@ Microsoft Windows [Version 10.0.26300.10191]
 {"result":{}}
 ```
 
-`sandboxId` のペイロードをデコードすると `{"version":1,"agentUserName":"M2-H2"}` になります。アカウント名を参照のキーにするという文書の説明と一致します（[state-aware-rust.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/backends/isolation-session/state-aware-rust.md?plain=1#L119)）。deprovision の後、エージェントのプロファイルのフォルダーはなくなり、`Get-LocalUser` にも `M2-H2` のアカウントは表示されませんでした。`ephemeralWorkspacePath` についての文書の説明どおりです（[state-aware-rust.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/backends/isolation-session/state-aware-rust.md?plain=1#L121)）。
+`sandboxId` のペイロードをデコードすると `{"version":1,"agentUserName":"M2-H2"}` になります。アカウント名を参照のキーにするという文書の説明と一致します（[state-aware-rust.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/backends/isolation-session/state-aware-rust.md?plain=1#L119)）。deprovision の後、エージェントのプロファイルのフォルダーはなくなり、`Get-LocalUser` にも `M2-H2` のアカウントは表示されませんでした。`ephemeralWorkspacePath` についての文書の説明どおりです（[state-aware-rust.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/backends/isolation-session/state-aware-rust.md?plain=1#L121)）。ただし、隠しフォルダー `C:\Users\<computername>_M2-H2_$` は残りました。コンピューター名は小文字で、このフォルダーを開くことも削除することも、管理者にしかできません。[L300-02](../../../workshops/L300-02-isolation-session/README.ja.md#前提条件) では、開始したコンテナーはどれもこのフォルダーを残し、プロビジョニングしただけのコンテナーは何も残しませんでした。
 
 <!-- figure:A05 -->
 ![図 A05：IsolationSession は、サンドボックスごとに専用のアカウントとセッションを作る](../../../assets/figures/ja/isolationsession-lifecycle.svg)
@@ -230,6 +230,8 @@ IsolationSession には、ホストのフォルダーの共有、ネットワー
 
 1 回の実行での拒否は `backend_error` になり、理由はメッセージに入ります。ライフサイクルでは `policy_validation` になり、フェーズのスキーマにないフィールドは `malformed_request` になります（[oneshot.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/backends/isolation-session/oneshot.md?plain=1#L280-L284)）。`0x80070005` のようなアクティブ化の失敗は `backend_unavailable` に、存在しないアカウントは `stale_id` になります（[state-aware-rust.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/backends/isolation-session/state-aware-rust.md?plain=1#L452-L457)）。
 
+呼び出し元が受け取るエラーは、SDK によっても違います。外向きの通信を遮断する provision のリクエストに対して、TypeScript の SDK は `malformed_request` を返し、.NET の SDK は `ArgumentException` を投げます。どちらも、リクエストが MXC に届く前のことです。一方、Rust の SDK はバックエンドの `policy_validation` を返します（[L300-02 の手順 3](../../../workshops/L300-02-isolation-session/README.ja.md#3-出力を読む)）。
+
 ## 検証した内容
 
 | 内容 | 環境 | 結果 |
@@ -237,6 +239,9 @@ IsolationSession には、ホストのフォルダーの共有、ネットワー
 | `wxc-exec.exe --probe` の `isolationSessionAvailable` フィールド | Windows 11 Enterprise 26H2、ビルド 26300.10191、x64、wxc-exec v1.3.0 | 2026-12-22 に確認。結果は `true` |
 | 1 回の実行のリクエストと、実行の前、途中、後の `quser` | 同上 | 2026-12-22 に確認。結果はこのページのとおり |
 | ライフサイクルの provision、start、exec、stop、deprovision と、アカウントの削除 | 同上 | 2026-12-22 に確認。結果はこのページのとおり |
+| TypeScript、C#、Rust の SDK からのライフサイクル：1 つのコンテナーでの 7 つのコマンド、停止と 2 回目の開始、deprovision の後の古い ID | 同上。Node.js 24.24.0、.NET SDK 10.0.405、GitHub Actions でビルドした Rust のプログラム | 2026-12-24 に [L300-02](../../../workshops/L300-02-isolation-session/README.ja.md#検証の記録) で確認 |
+| start、stop、deprovision の繰り返し | 同上。TypeScript の SDK | 2026-12-24 に確認。3 つとも成功した。文書では、start や stop を繰り返すと `backend_error`、deprovision を繰り返すと `stale_id` になるとされている（[state-aware-rust.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/backends/isolation-session/state-aware-rust.md?plain=1#L398-L402)） |
+| deprovision の後に `C:\Users` に残るもの | 同上 | 2026-12-21 から 2026-12-24 にかけて確認。開始したコンテナーは、どれも隠しフォルダー `<computername>_<agent>_$` を残した。provision だけのコンテナーは何も残さなかった |
 | 新しい実装（`--use-new-isosession`） | — | 実行していない。`isosession-new` feature を含むビルドが必要 |
 | スケジュールされたタスク、Session 0、PSSession での失敗 | — | 実行していない。文書の記述による |
 
@@ -247,7 +252,7 @@ IsolationSession には、ホストのフォルダーの共有、ネットワー
 | 正体 | サンドボックスごとに、OS が割り当てる新しい Windows アカウントと、OS が管理する専用のセッション |
 | 使える条件 | ビルド、Windows での機能の有効化、対話型のサインイン、バックエンドを含むビルド。プローブが見るのはビルドではなく `LocalAgentUser` の機能レベル |
 | 失敗のコード | `ActivateInstance` での `0x80070005`（対話型のアクセスがない）、`StartSessionAsync` での `0x80040233`（Session 0） |
-| ライフサイクル | provision でアカウントを作り、start と stop でセッションを操作し、deprovision でアカウントを削除する。ID は呼び出し元が管理する |
+| ライフサイクル | provision でアカウントを作り、start と stop でセッションを操作し、deprovision でアカウントを削除する。ID は呼び出し元が管理する。開始したコンテナーは、どれも `C:\Users` に隠しフォルダーを残す |
 | 実装 | 既定は従来の実装。新しい実装には `isosession-new` と `--experimental --use-new-isosession` が必要 |
 | ポリシー | ネットワークはすべて allow が必須。filesystem と UI は拒否。`env` は `inheritDefaultEnv: true` のときだけ |
 
