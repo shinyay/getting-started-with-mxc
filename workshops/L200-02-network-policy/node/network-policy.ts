@@ -214,7 +214,7 @@ try {
   const viaProxy = proxyPolicy(windows);
   print(16, 'Fetch https://example.com through the proxy', await attempt(request(fetch('https://example.com'), viaProxy)), proxyRequests());
   print(17, 'Fetch https://github.com through the proxy', await attempt(request(fetch('https://github.com'), viaProxy)), proxyRequests());
-  print(18, 'Fetch https://example.com without the proxy', await attempt(request(fetch('https://example.com', '--noproxy example.com '), viaProxy)), proxyRequests());
+  print(18, 'Fetch https://1.1.1.1 without the proxy', await attempt(request(fetch('https://1.1.1.1', '--noproxy 1.1.1.1 '), viaProxy)), proxyRequests());
   const variables = await attempt(request(windows ? 'cmd.exe /d /c set' : 'env', viaProxy));
   const proxyVariables = variables.lines.filter((line) => /^[a-z_]*proxy=/i.test(line)).sort();
   print(19, 'Print the proxy variables in the container', { status: variables.status, lines: proxyVariables.length > 0 ? proxyVariables : ['no proxy variables'] });

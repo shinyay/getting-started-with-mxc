@@ -104,16 +104,24 @@ for (const name of selected) {
   }
 }
 
-// The workload processes that are running now, as "<process id> <command line>".
+// The workload processes that are running now, as "<process id> <command line>". Throws when the
+// listing itself fails, so that an empty list always means that no workload is running.
 function workloads() {
   if (windows) {
-    const script = "Get-CimInstance Win32_Process -Filter \"CommandLine LIKE '%workload.cjs%'\" | "
+    const script = "$ErrorActionPreference = 'Stop'; Get-CimInstance Win32_Process -Filter \"CommandLine LIKE '%workload.cjs%'\" | "
       + "Where-Object { $_.Name -ne 'powershell.exe' } | ForEach-Object { \"$($_.ProcessId) $($_.CommandLine)\" }";
     const result = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script],
       { encoding: 'utf8', timeout: 60_000, windowsHide: true });
+    if (result.error || result.status !== 0) {
+      throw new Error(`could not list the processes: ${result.error?.message ?? `exit ${result.status}: ${tail(result.stderr, 2)}`}`);
+    }
     return result.stdout.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   }
   const result = spawnSync('pgrep', ['-af', 'workload\\.cjs'], { encoding: 'utf8', timeout: 30_000 });
+  // pgrep exits with 1 when no process matches.
+  if (result.error || (result.status !== 0 && result.status !== 1)) {
+    throw new Error(`could not list the processes: ${result.error?.message ?? `pgrep exit ${result.status}: ${tail(result.stderr, 2)}`}`);
+  }
   return result.stdout.split('\n').map((line) => line.trim()).filter(Boolean);
 }
 
@@ -170,7 +178,13 @@ const versions = selected.map((name) => `${name} ${sdkVersion(name)}`).join(', '
 const checks = new Checks(`L200-04 verification: ${hostDescription()}, MXC SDK (${versions})`);
 const outputs = new Map();
 
-const before = workloads();
+let before;
+try {
+  before = workloads();
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
 if (before.length > 0) checks.note('Workloads that were already running', before.join(' | '));
 
 for (const name of selected) {
@@ -277,6 +291,9 @@ for (const name of selected) {
   checks.check(`${label}: part 6: timeouts end the command, and so does kill`, () => {
     for (const number of [9, 10]) {
       expectStatus(number, step(number), 'timed out');
+      // Fewer than two ticks means the workload was slow to start, which happens on a very busy PC.
+      const slow = ['stdout: (none)', 'stdout: tick 1'].includes(step(number).lines.join('\n'));
+      expect(!slow, `step ${number}: got ${step(number).lines.join(' | ')}; the workload printed fewer than two ticks before the timeout, which happens when it is slow to start, for example on a very busy PC. Run the lab again`);
       expectLines(number, step(number), ['stdout: tick 1 ... tick <n>']);
     }
     expectStatus(11, step(11), '-1');

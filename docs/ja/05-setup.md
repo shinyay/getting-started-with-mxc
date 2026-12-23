@@ -147,7 +147,7 @@ macOS のバックエンドである Seatbelt には、macOS 15（Sequoia）以�
 sudo apt install build-essential python3
 ```
 
-SDK が `node-pty` を読み込むのは、Windows の ProcessContainer で端末を開くときだけです（[process-container-pty.ts](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/src/bindings/process-container-pty.ts#L21-L29)）。そのため Linux では、`npm install --ignore-scripts`（または `npm ci --ignore-scripts`）でビルドを省くこともできます。ただし、この場合はほかのパッケージのインストールスクリプトもすべて実行されません。MXC の文書には、`node-pty` についての記述がありません。2026-12-23 に Ubuntu 24.04 で見つけました。詳しくはラボ [L200-04](../../workshops/L200-04-ways-to-run/README.ja.md#前提条件) にあります。
+SDK が `node-pty` を読み込むのは、Windows の ProcessContainer で端末を開くときだけです（[container.ts](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/src/v1/container.ts#L463-L467)、[process-container-pty.ts](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/src/bindings/process-container-pty.ts#L21-L29)）。そのため Linux では、`npm install --ignore-scripts`（または `npm ci --ignore-scripts`）でビルドを省くこともできます。ただし、この場合はほかのパッケージのインストールスクリプトもすべて実行されません。MXC の文書には、`node-pty` についての記述がありません。2026-12-23 に Ubuntu 24.04 で見つけました。詳しくはラボ [L200-04](../../workshops/L200-04-ways-to-run/README.ja.md#前提条件) にあります。
 
 ### Rust：バックエンドはビルド時の feature で選ぶ
 

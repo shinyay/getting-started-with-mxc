@@ -147,7 +147,7 @@ This guide uses version 1.3.0 of all three packages, and the outputs on this pag
 sudo apt install build-essential python3
 ```
 
-The SDK loads `node-pty` only to open a terminal in ProcessContainer on Windows ([process-container-pty.ts](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/src/bindings/process-container-pty.ts#L21-L29)). On Linux, you can therefore skip the build with `npm install --ignore-scripts` (or `npm ci --ignore-scripts`), which also skips the install scripts of every other package. The MXC documentation does not mention `node-pty`. We found this on Ubuntu 24.04 on 2026-12-23; lab [L200-04](../../workshops/L200-04-ways-to-run/README.md#prerequisites) has the details.
+The SDK loads `node-pty` only to open a terminal in ProcessContainer on Windows ([container.ts](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/src/v1/container.ts#L463-L467), [process-container-pty.ts](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/src/bindings/process-container-pty.ts#L21-L29)). On Linux, you can therefore skip the build with `npm install --ignore-scripts` (or `npm ci --ignore-scripts`), which also skips the install scripts of every other package. The MXC documentation does not mention `node-pty`. We found this on Ubuntu 24.04 on 2026-12-23; lab [L200-04](../../workshops/L200-04-ways-to-run/README.md#prerequisites) has the details.
 
 ### Rust: backends are build features
 

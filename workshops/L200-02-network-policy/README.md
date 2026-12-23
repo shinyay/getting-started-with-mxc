@@ -163,8 +163,8 @@ Part 6. Your own allowlisting proxy
 17. Fetch https://github.com through the proxy: exit 7
    curl: (7) CONNECT tunnel failed, response 403
    proxy: CONNECT github.com:443 denied
-18. Fetch https://example.com without the proxy: exit 7
-   curl: (7) Failed to connect to example.com:443 after <n> ms: Could not connect to server
+18. Fetch https://1.1.1.1 without the proxy: exit 7
+   curl: (7) Failed to connect to 1.1.1.1:443 after <n> ms: Could not connect to server
    proxy: no requests
 19. Print the proxy variables in the container: exit 0
    HTTPS_PROXY=http://127.0.0.1:<proxy-port>
@@ -233,8 +233,8 @@ Part 6. Your own allowlisting proxy
 17. Fetch https://github.com through the proxy: exit 56
    curl: (56) CONNECT tunnel failed, response 403
    proxy: CONNECT github.com:443 denied
-18. Fetch https://example.com without the proxy: exit 6
-   curl: (6) Could not resolve host: example.com
+18. Fetch https://1.1.1.1 without the proxy: exit 28
+   curl: (28) Failed to connect to 1.1.1.1 port 443 after <n> ms: Timeout was reached
    proxy: no requests
 19. Print the proxy variables in the container: exit 0
    ALL_PROXY=http://10.0.2.2:<proxy-port>/
@@ -286,7 +286,7 @@ Step 8 allows TCP 443 to both addresses of `one.one.one.one` and fetches it by n
   - With no network policy, names did not resolve (step 1).
   - With rules that allow only TCP 443 to two addresses, `one.one.one.one` resolved (step 8). So did `www.debian.org`, a name that `Get-DnsClientCache` did not list on the host before the run, nor after it.
   - `nslookup`, which sends its query to a DNS server itself, timed out under the same rules.
-  - In the proxy mode of part 6, `example.com` resolved as well (step 18).
+  - In the proxy mode of part 6, `example.com` and `www.debian.org` resolved as well: requests that bypassed the proxy with curl's `--noproxy` failed while connecting (exit 7), not while resolving the name.
 
   Interpretation: on Windows, a contained command that has any network access can have names of its choice looked up, and the egress rules do not filter those lookups. A lookup can carry data out, so treat DNS as open when you review a Windows policy.
 
@@ -352,7 +352,7 @@ const proxyPolicy = (forWindows: boolean): NetworkPolicy => ({
 |---|---|---|---|
 | 16 | `https://example.com` through the proxy | `HTTP 200`; the proxy allowed it | The same |
 | 17 | `https://github.com` through the proxy | The proxy answered 403; exit 7 | The same, with exit 56 |
-| 18 | `https://example.com` past the proxy, with curl's `--noproxy` | Blocked: exit 7; the proxy saw nothing | The name does not resolve: exit 6; the proxy saw nothing |
+| 18 | `https://1.1.1.1` past the proxy, with curl's `--noproxy` | Blocked: exit 7; the proxy saw nothing | Blocked: exit 28, after the 3-second connect timeout; the proxy saw nothing |
 | 19 | The proxy variables in the container | `HTTP_PROXY` and `HTTPS_PROXY` | Eight variables, in upper and lower case |
 | 20 | The other OS's proxy policy | `MXC error malformed_request` | `MXC error backend_error` |
 | 21 | A proxy with a direct allow rule | `MXC error malformed_request` | The same |
@@ -362,12 +362,12 @@ const proxyPolicy = (forWindows: boolean): NetworkPolicy => ({
   - On Linux, Bubblewrap refuses both `allow` settings (step 20), and opens only the proxy's address and port at the gateway `10.0.2.2`, whatever `hostLoopback` says ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L882-L891)).
   - So no single proxy policy works on both OSes, and each program picks one by OS. Windows refuses the Linux policy when it parses the request (`malformed_request`); on Linux, the backend refuses the Windows policy (`backend_error`).
 - **The proxy decides** (steps 16 and 17). The 403 comes from your proxy, and curl reports it as `CONNECT tunnel failed, response 403`. The exit code depends on the curl version: 7 with curl 8.21.0 on Windows, and 56 with curl 8.5.0 on Linux.
-- **Direct connections are blocked** (step 18). `--noproxy example.com` makes curl connect directly. On Windows, the name resolves, as in part 3, but the connection fails. On Linux, the name does not even resolve: "a proxy-only chain opens no port 53 and the proxy resolves on the workload's behalf" ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L664-L665)). Either way, nothing reached the proxy.
+- **Direct connections are blocked** (step 18). `--noproxy 1.1.1.1` makes curl connect directly, and an address needs no name lookup. On Windows, the connection fails at once (exit 7). On Linux, MXC programs "a default-DROP `MXC_EGRESS` chain" into the sandbox's network namespace, "permitting only loopback and the proxy endpoint" ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L994-L996)), so the packets are dropped and curl gives up after its 3-second connect timeout (exit 28). A host name would fail earlier there, because "a proxy-only chain opens no port 53 and the proxy resolves on the workload's behalf" ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L664-L665)). Either way, nothing reached the proxy.
 - **MXC tells programs where the proxy is** (step 19), with environment variables that cooperating tools such as curl read.
   - On Windows, MXC removes `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY` and `ALL_PROXY`, in any letter case, and then sets `HTTP_PROXY` and `HTTPS_PROXY` ([environment.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/environment.rs#L15), [environment.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/environment.rs#L132-L141)). The ProcessContainer guide says that the lowercase forms are set too ([networking.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/process-container/networking.md?plain=1#L29-L31)); in v1.3.0 they are not. On this PC, lookups by the lowercase names still found the values, because Windows environment variables are case-insensitive ([Node.js](https://nodejs.org/api/process.html#processenv)). In a container in proxy mode, the environment held only the uppercase names, yet `%http_proxy%` in `cmd.exe` and `process.env.http_proxy` in Node.js returned the proxy's URL. curl.exe takes the proxy for plain HTTP only from the lowercase `http_proxy` ([curl](https://curl.se/docs/manpage.html#ENVIRONMENT)); it printed `Uses proxy env variable http_proxy` and sent its request to the proxy. For programs that use WinHTTP, MXC also configures the container's WinHTTP proxy ([networking.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/process-container/networking.md?plain=1#L186-L188)).
   - On Linux, MXC sets `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY` and `FTP_PROXY` in upper and lower case, pointing at `10.0.2.2`. It strips the caller's values for these names and for `NO_PROXY`, and never sets `NO_PROXY`, "because exempt destinations would bypass the configured proxy policy" ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L1026-L1031)).
 - **MXC refuses a proxy with direct rules** (step 21). Rules and a proxy "select different connectivity models and cannot be combined" ([schema](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L151-L152)). The Rust SDK puts `failed to build request:` in front of the messages of such parse errors ([mod.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/policy/exact/mod.rs#L85-L87)).
-- **The proxy setting is cooperative.** "A cooperative proxy setting alone is not a guarantee that arbitrary direct sockets are blocked" ([policy 1.0.0](https://github.com/microsoft/mxc/blob/v1.3.0/docs/containment-policy/1.0.0/policy.md?plain=1#L108-L110)). In this lab, both backends blocked the direct connection of step 18. Your proxy decides the rest: this one tunnels only `CONNECT` requests to exact `host:port` pairs on its list, and answers 403 to everything else, including plain HTTP.
+- **The proxy setting is cooperative.** "A cooperative proxy setting alone is not a guarantee that arbitrary direct sockets are blocked" ([policy 1.0.0](https://github.com/microsoft/mxc/blob/v1.3.0/docs/containment-policy/1.0.0/policy.md?plain=1#L108-L110)). In this lab, both backends blocked the direct connection to `1.1.1.1` in step 18. Your proxy decides the rest: this one tunnels only `CONNECT` requests to exact `host:port` pairs on its list, and answers 403 to everything else, including plain HTTP.
 
 ### 4. Change the policy and run again
 
@@ -523,7 +523,8 @@ rm -rf node/node_modules dotnet/bin dotnet/obj rust/target
 | SDKs | `@microsoft/mxc-sdk` 1.3.0, `Microsoft.Mxc.Sdk` 1.3.0, `mxc-sdk` 1.3.0 |
 | Verify script | Windows: 32 passed. Linux, from a copy of the lab: 35 passed |
 | Step 4 | Run by hand in TypeScript and C# on Windows, and in TypeScript and Rust on Linux, with the output shown above |
-| Changed policies | TypeScript, through the verify script, on Windows and Linux. Without the deny rule, the step 7 check failed; with `github.com:443` on the allowlist, the step 17 check failed; with host loopback denied, the step 12 and 14 checks failed. On Linux, without the DNS rule, the step 9 check failed |
+| Changed policies | TypeScript, through the verify script, on Windows and Linux. Without the deny rule, the step 7 check failed; with `github.com:443` on the allowlist, the step 17 check failed; with host loopback denied, the step 12 and 14 checks failed; with all outbound traffic allowed in step 18, the step 18 check failed. On Linux, without the DNS rule, the step 9 check failed |
+| Load | The PC's CPU was at 95–100% from other work during the runs on Windows and in WSL2. At that load, step 16 ended twice with curl's exit code 28, because curl's 15-second limit ran out: once in the Rust program on Windows, and once in the C# program on Linux. Run again, all checks passed |
 | Other checks | The probe on Windows reported `baseContainerSupportsIngressHostLoopbackAllow` and `baseContainerSupportsIdentitylessLoopbackProxy` as `true`. With `wxc-exec` and `lxc-exec` requests that passed `NO_PROXY`, `no_proxy` and `ALL_PROXY` with `inheritDefaultEnv`, the container saw only the variables of step 19. On Windows: the name lookups described in part 3; in proxy mode, the host's web server on another loopback port was not reachable, the proxy answered 403 to plain HTTP, and `cmd.exe`, Node.js 22.24.0 and curl.exe 8.21.0 found the proxy's URL under the lowercase names; MXC refused, before launch and with `malformed_request`, a proxy on a non-loopback address, a DNS name in `cidr`, an ICMP rule with a port, a proxy with `egress.default: "allow"`, and a proxy without `allowedProxyPeer` whose host loopback was denied |
 | Where | On the PC used for this guide and in WSL2 on it. Not in CI |
 | Not verified | Inbound connections from other machines on a private network; a proxy with an identity (`allowedProxyPeer`); IPv6, ICMP, `endPort` and `except` rules; a Linux host whose nameservers are all loopback addresses (the `10.0.2.3` case); the unresolved inbound limitation of the Windows proxy mapping that the ProcessContainer guide describes ([networking.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/process-container/networking.md?plain=1#L144-L147)); LXC, macOS, Windows on ARM64, and Windows builds other than 26300 |

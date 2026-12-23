@@ -190,16 +190,16 @@ try {
   }
 
   console.log('\nPart 6. Timeouts and stopping');
-  const timedRun = await run(request(workload('ticks'), { timeoutMs: 3000 }));
-  print(9, 'Run with a 3-second timeout', status(timedRun), [ticks(linesOf(timedRun.stdout))]);
+  const timedRun = await run(request(workload('ticks'), { timeoutMs: 10_000 }));
+  print(9, 'Run with a 10-second timeout', status(timedRun), [ticks(linesOf(timedRun.stdout))]);
   {
-    const timed = await spawn(request(workload('ticks'), { timeoutMs: 3000 }));
+    const timed = await spawn(request(workload('ticks'), { timeoutMs: 10_000 }));
     const lines: Line[] = [];
     const reading = collect(timed.standardOutput, 'stdout', lines);
     const result = await timed.wait();
     await Promise.race([reading, delay(2000)]);
     timed.dispose();
-    print(10, 'Spawn with a 3-second timeout', status(result), [ticks(lines.map((line) => line.text))]);
+    print(10, 'Spawn with a 10-second timeout', status(result), [ticks(lines.map((line) => line.text))]);
   }
   {
     const ticking = await spawn(request(workload('ticks')));

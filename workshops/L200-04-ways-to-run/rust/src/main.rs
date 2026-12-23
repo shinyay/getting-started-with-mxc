@@ -333,16 +333,16 @@ fn steps() -> Result<(), Box<dyn Error>> {
     }
 
     println!("\nPart 6. Timeouts and stopping");
-    let timed_run = v1::run(ContainerRequest { timeout_ms: Some(3000), ..lab.request(&lab.workload("ticks")) }, Default::default())?;
-    print(9, "Run with a 3-second timeout", &status(&timed_run.outcome), &[ticks(&lines_of(&timed_run.stdout))]);
+    let timed_run = v1::run(ContainerRequest { timeout_ms: Some(10_000), ..lab.request(&lab.workload("ticks")) }, Default::default())?;
+    print(9, "Run with a 10-second timeout", &status(&timed_run.outcome), &[ticks(&lines_of(&timed_run.stdout))]);
     {
-        let mut timed = v1::spawn(ContainerRequest { timeout_ms: Some(3000), ..lab.request(&lab.workload("ticks")) }, Default::default())?;
+        let mut timed = v1::spawn(ContainerRequest { timeout_ms: Some(10_000), ..lab.request(&lab.workload("ticks")) }, Default::default())?;
         let lines: Lines = Arc::default();
         let reading = collect(timed.take_stdout(), "stdout", &lines);
         let outcome = timed.wait()?;
         finish(reading);
         let texts: Vec<String> = lines.lock().unwrap().iter().map(|line| line.text.clone()).collect();
-        print(10, "Spawn with a 3-second timeout", &status(&outcome), &[ticks(&texts)]);
+        print(10, "Spawn with a 10-second timeout", &status(&outcome), &[ticks(&texts)]);
     }
     {
         let mut ticking = v1::spawn(lab.request(&lab.workload("ticks")), Default::default())?;

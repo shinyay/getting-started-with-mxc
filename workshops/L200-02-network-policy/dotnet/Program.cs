@@ -319,7 +319,7 @@ try
     var viaProxy = ProxyPolicy(windows);
     Print(16, "Fetch https://example.com through the proxy", await Attempt(Request(Fetch("https://example.com"), viaProxy)), [.. ProxyRequests()]);
     Print(17, "Fetch https://github.com through the proxy", await Attempt(Request(Fetch("https://github.com"), viaProxy)), [.. ProxyRequests()]);
-    Print(18, "Fetch https://example.com without the proxy", await Attempt(Request(Fetch("https://example.com", "--noproxy example.com "), viaProxy)), [.. ProxyRequests()]);
+    Print(18, "Fetch https://1.1.1.1 without the proxy", await Attempt(Request(Fetch("https://1.1.1.1", "--noproxy 1.1.1.1 "), viaProxy)), [.. ProxyRequests()]);
     var variables = await Attempt(Request(windows ? "cmd.exe /d /c set" : "env", viaProxy));
     List<string> proxyVariables = [.. variables.Lines.Where(line => Regex.IsMatch(line, "^[a-z_]*proxy=", RegexOptions.IgnoreCase)).Order(StringComparer.Ordinal)];
     Print(19, "Print the proxy variables in the container", variables with { Lines = proxyVariables.Count > 0 ? proxyVariables : ["no proxy variables"] });

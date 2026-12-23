@@ -199,7 +199,7 @@ for (const name of selected) {
   checks.check(`${label}: part 1: grants that overlap`, () => {
     // Allowed: write the read-write folder, read the read-only one, and write the read-write
     // folders inside a read-only and a denied folder.
-    for (const [number, parts] of [[1, ['project', 'notes.txt']], [5, ['docs', 'drafts', 'draft.txt']], [7, ['vault', 'inbox', 'message.txt']]]) {
+    for (const [number, parts] of [[1, ['project', 'notes.txt']], [5, ['docs', 'drafts', 'draft.txt']], [7, ['project', 'vault', 'inbox', 'message.txt']]]) {
       expectExit(number, step(number), '0');
       expectLine(number, step(number), `${parts.at(-1)} exists: yes`);
       expect(existsSync(file(...parts)), `step ${number}: ${parts.join('/')} is missing on the host`);
@@ -214,7 +214,7 @@ for (const name of selected) {
       expect(!existsSync(file(...parts)), `step ${number}: ${parts.join('/')} was created`);
     }
     // Denied: files in denied folders and outside every grant. The files exist on the host.
-    for (const [number, parts] of [[2, ['project', 'secrets', 'token.txt']], [8, ['vault', 'other.txt']], [9, ['outside.txt']]]) {
+    for (const [number, parts] of [[2, ['project', 'secrets', 'token.txt']], [8, ['project', 'vault', 'other.txt']], [9, ['outside.txt']]]) {
       expectExit(number, step(number), reasons.notFound.exit);
       expectReason(number, step(number), reasons.notFound.reason);
       expect(existsSync(file(...parts)), `step ${number}: ${parts.join('/')} is missing on the host`);

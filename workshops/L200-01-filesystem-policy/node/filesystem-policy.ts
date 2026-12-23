@@ -10,9 +10,9 @@ const project = at('project');
 
 // The policy for parts 1 to 3. Every step runs in the project folder.
 const filesystem = {
-  readwritePaths: [project, at('docs', 'drafts'), at('shared'), at('vault', 'inbox')],
+  readwritePaths: [project, at('docs', 'drafts'), at('shared'), at('project', 'vault', 'inbox')],
   readonlyPaths: [at('docs'), at('shared')],
-  deniedPaths: [at('project', 'secrets'), at('vault')],
+  deniedPaths: [at('project', 'secrets'), at('project', 'vault')],
 };
 
 function request(command: string, changes: Partial<ContainerRequest> = {}): ContainerRequest {
@@ -59,8 +59,8 @@ const part1 = [
   { title: 'Write docs/new.txt in the read-only folder', windows: 'cmd.exe /d /c echo new> ..\\docs\\new.txt', linux: 'sh -c "echo new > ../docs/new.txt"', file: ['docs', 'new.txt'] },
   { title: 'Write docs/drafts/draft.txt, a read-write folder in the read-only one', windows: 'cmd.exe /d /c echo draft> ..\\docs\\drafts\\draft.txt', linux: 'sh -c "echo draft > ../docs/drafts/draft.txt"', file: ['docs', 'drafts', 'draft.txt'] },
   { title: 'Write shared/shared.txt, a folder in both lists', windows: 'cmd.exe /d /c echo shared> ..\\shared\\shared.txt', linux: 'sh -c "echo shared > ../shared/shared.txt"', file: ['shared', 'shared.txt'] },
-  { title: 'Write vault/inbox/message.txt, a read-write folder in the denied one', windows: 'cmd.exe /d /c echo message> ..\\vault\\inbox\\message.txt', linux: 'sh -c "echo message > ../vault/inbox/message.txt"', file: ['vault', 'inbox', 'message.txt'] },
-  { title: 'Read vault/other.txt in the denied folder', windows: 'cmd.exe /d /c type ..\\vault\\other.txt', linux: 'sh -c "cat ../vault/other.txt"' },
+  { title: 'Write vault/inbox/message.txt, a read-write folder in the denied one', windows: 'cmd.exe /d /c echo message> vault\\inbox\\message.txt', linux: 'sh -c "echo message > vault/inbox/message.txt"', file: ['project', 'vault', 'inbox', 'message.txt'] },
+  { title: 'Read vault/other.txt in the denied folder', windows: 'cmd.exe /d /c type vault\\other.txt', linux: 'sh -c "cat vault/other.txt"' },
   { title: 'Read outside.txt, which no grant covers', windows: 'cmd.exe /d /c type ..\\outside.txt', linux: 'sh -c "cat ../outside.txt"' },
 ];
 
@@ -82,12 +82,12 @@ try {
 
   // The host app prepares the files. Only the commands run inside MXC.
   rmSync(workspace, { recursive: true, force: true });
-  for (const folder of [['project', 'secrets'], ['docs', 'drafts'], ['shared'], ['vault', 'inbox'], ['catalog'], ['tools']]) {
+  for (const folder of [['project', 'secrets'], ['project', 'vault', 'inbox'], ['docs', 'drafts'], ['shared'], ['catalog'], ['tools']]) {
     mkdirSync(at(...folder), { recursive: true });
   }
   writeFileSync(at('project', 'secrets', 'token.txt'), 'secret token\n');
   writeFileSync(at('docs', 'guide.txt'), 'Read me first.\n');
-  writeFileSync(at('vault', 'other.txt'), 'vault note\n');
+  writeFileSync(at('project', 'vault', 'other.txt'), 'vault note\n');
   writeFileSync(at('outside.txt'), 'outside note\n');
   writeFileSync(at('catalog', 'item.txt'), 'catalog item\n');
   writeFileSync(at('tools', 'hello.cmd'), '@echo hello from a tool\r\n');

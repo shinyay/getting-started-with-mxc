@@ -238,17 +238,17 @@ try
     }
 
     Console.WriteLine("\nPart 6. Timeouts and stopping");
-    var timedRun = await MxcContainer.RunAsync(Request(Workload("ticks"), request => request.TimeoutMs = 3000));
-    Print(9, "Run with a 3-second timeout", Status(timedRun.ExitCode, timedRun.TimedOut), [Ticks(LinesOf(timedRun.Stdout))]);
+    var timedRun = await MxcContainer.RunAsync(Request(Workload("ticks"), request => request.TimeoutMs = 10_000));
+    Print(9, "Run with a 10-second timeout", Status(timedRun.ExitCode, timedRun.TimedOut), [Ticks(LinesOf(timedRun.Stdout))]);
     {
-        using var timed = await MxcContainer.SpawnAsync(Request(Workload("ticks"), request => request.TimeoutMs = 3000));
+        using var timed = await MxcContainer.SpawnAsync(Request(Workload("ticks"), request => request.TimeoutMs = 10_000));
         List<Line> lines = [];
         var reading = Collect(timed.StandardOutput, "stdout", lines);
         var result = await timed.WaitAsync();
         await Task.WhenAny(reading, Task.Delay(2000));
         List<string> texts;
         lock (lines) texts = [.. lines.Select(line => line.Text)];
-        Print(10, "Spawn with a 3-second timeout", Status(result.ExitCode, result.TimedOut), [Ticks(texts)]);
+        Print(10, "Spawn with a 10-second timeout", Status(result.ExitCode, result.TimedOut), [Ticks(texts)]);
     }
     {
         using var ticking = await MxcContainer.SpawnAsync(Request(Workload("ticks")));

@@ -31,10 +31,10 @@ impl Lab {
                 self.at(&["project"]),
                 self.at(&["docs", "drafts"]),
                 self.at(&["shared"]),
-                self.at(&["vault", "inbox"]),
+                self.at(&["project", "vault", "inbox"]),
             ],
             readonly_paths,
-            denied_paths: vec![self.at(&["project", "secrets"]), self.at(&["vault"])],
+            denied_paths: vec![self.at(&["project", "secrets"]), self.at(&["project", "vault"])],
             ..Default::default()
         }
     }
@@ -153,8 +153,8 @@ const PART1: [Item; 9] = [
     Item { title: "Write docs/new.txt in the read-only folder", windows: r"cmd.exe /d /c echo new> ..\docs\new.txt", linux: r#"sh -c "echo new > ../docs/new.txt""#, file: &["docs", "new.txt"] },
     Item { title: "Write docs/drafts/draft.txt, a read-write folder in the read-only one", windows: r"cmd.exe /d /c echo draft> ..\docs\drafts\draft.txt", linux: r#"sh -c "echo draft > ../docs/drafts/draft.txt""#, file: &["docs", "drafts", "draft.txt"] },
     Item { title: "Write shared/shared.txt, a folder in both lists", windows: r"cmd.exe /d /c echo shared> ..\shared\shared.txt", linux: r#"sh -c "echo shared > ../shared/shared.txt""#, file: &["shared", "shared.txt"] },
-    Item { title: "Write vault/inbox/message.txt, a read-write folder in the denied one", windows: r"cmd.exe /d /c echo message> ..\vault\inbox\message.txt", linux: r#"sh -c "echo message > ../vault/inbox/message.txt""#, file: &["vault", "inbox", "message.txt"] },
-    Item { title: "Read vault/other.txt in the denied folder", windows: r"cmd.exe /d /c type ..\vault\other.txt", linux: r#"sh -c "cat ../vault/other.txt""#, file: &[] },
+    Item { title: "Write vault/inbox/message.txt, a read-write folder in the denied one", windows: r"cmd.exe /d /c echo message> vault\inbox\message.txt", linux: r#"sh -c "echo message > vault/inbox/message.txt""#, file: &["project", "vault", "inbox", "message.txt"] },
+    Item { title: "Read vault/other.txt in the denied folder", windows: r"cmd.exe /d /c type vault\other.txt", linux: r#"sh -c "cat vault/other.txt""#, file: &[] },
     Item { title: "Read outside.txt, which no grant covers", windows: r"cmd.exe /d /c type ..\outside.txt", linux: r#"sh -c "cat ../outside.txt""#, file: &[] },
 ];
 
@@ -172,12 +172,12 @@ fn run() -> Result<(), Box<dyn Error>> {
     if lab.workspace.exists() {
         fs::remove_dir_all(&lab.workspace)?;
     }
-    for folder in [&["project", "secrets"][..], &["docs", "drafts"], &["shared"], &["vault", "inbox"], &["catalog"], &["tools"]] {
+    for folder in [&["project", "secrets"][..], &["project", "vault", "inbox"], &["docs", "drafts"], &["shared"], &["catalog"], &["tools"]] {
         fs::create_dir_all(lab.at(folder))?;
     }
     fs::write(lab.at(&["project", "secrets", "token.txt"]), "secret token\n")?;
     fs::write(lab.at(&["docs", "guide.txt"]), "Read me first.\n")?;
-    fs::write(lab.at(&["vault", "other.txt"]), "vault note\n")?;
+    fs::write(lab.at(&["project", "vault", "other.txt"]), "vault note\n")?;
     fs::write(lab.at(&["outside.txt"]), "outside note\n")?;
     fs::write(lab.at(&["catalog", "item.txt"]), "catalog item\n")?;
     fs::write(lab.at(&["tools", "hello.cmd"]), "@echo hello from a tool\r\n")?;

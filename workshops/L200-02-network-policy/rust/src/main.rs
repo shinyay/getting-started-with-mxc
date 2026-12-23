@@ -413,8 +413,8 @@ fn run() -> Result<(), Box<dyn Error>> {
     lab.print(16, "Fetch https://example.com through the proxy", &outcome, &proxy_requests(&log));
     let outcome = attempt(request(&fetch("https://github.com", ""), Some(proxy_policy(WINDOWS))));
     lab.print(17, "Fetch https://github.com through the proxy", &outcome, &proxy_requests(&log));
-    let outcome = attempt(request(&fetch("https://example.com", "--noproxy example.com "), Some(proxy_policy(WINDOWS))));
-    lab.print(18, "Fetch https://example.com without the proxy", &outcome, &proxy_requests(&log));
+    let outcome = attempt(request(&fetch("https://1.1.1.1", "--noproxy 1.1.1.1 "), Some(proxy_policy(WINDOWS))));
+    lab.print(18, "Fetch https://1.1.1.1 without the proxy", &outcome, &proxy_requests(&log));
     let variables = attempt(request(if WINDOWS { "cmd.exe /d /c set" } else { "env" }, Some(proxy_policy(WINDOWS))));
     let mut lines: Vec<String> = variables
         .lines

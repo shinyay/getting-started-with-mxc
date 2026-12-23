@@ -301,13 +301,11 @@ for (const name of online ? selected : []) {
     expectStatus(17, step(17), '7', '56');
     expectLine(17, step(17), /CONNECT tunnel failed, response 403/);
     expectLine(17, step(17), 'proxy: CONNECT github.com:443 denied');
-    if (windows) {
-      expectStatus(18, step(18), '7');
-      expectLine(18, step(18), failedToConnect('example.com', '443'));
-    } else {
-      expectStatus(18, step(18), '6');
-      expectLine(18, step(18), /^curl: \(6\) Could not resolve host: example\.com/);
-    }
+    // A direct connection must fail while connecting. ProcessContainer refuses it (exit 7), and
+    // Bubblewrap drops it, so curl gives up after --connect-timeout (exit 28). The address needs
+    // no name lookup, which a Bubblewrap proxy chain does not allow.
+    expectStatus(18, step(18), windows ? '7' : '28');
+    expectLine(18, step(18), failedToConnect('1.1.1.1', '443'));
     expectLine(18, step(18), 'proxy: no requests');
     return `example.com allowed; github.com denied by the proxy (${step(17).status}); a direct connection fails (${step(18).status})`;
   });

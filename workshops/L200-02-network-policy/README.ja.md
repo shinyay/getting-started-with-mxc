@@ -163,8 +163,8 @@ Part 6. Your own allowlisting proxy
 17. Fetch https://github.com through the proxy: exit 7
    curl: (7) CONNECT tunnel failed, response 403
    proxy: CONNECT github.com:443 denied
-18. Fetch https://example.com without the proxy: exit 7
-   curl: (7) Failed to connect to example.com:443 after <n> ms: Could not connect to server
+18. Fetch https://1.1.1.1 without the proxy: exit 7
+   curl: (7) Failed to connect to 1.1.1.1:443 after <n> ms: Could not connect to server
    proxy: no requests
 19. Print the proxy variables in the container: exit 0
    HTTPS_PROXY=http://127.0.0.1:<proxy-port>
@@ -233,8 +233,8 @@ Part 6. Your own allowlisting proxy
 17. Fetch https://github.com through the proxy: exit 56
    curl: (56) CONNECT tunnel failed, response 403
    proxy: CONNECT github.com:443 denied
-18. Fetch https://example.com without the proxy: exit 6
-   curl: (6) Could not resolve host: example.com
+18. Fetch https://1.1.1.1 without the proxy: exit 28
+   curl: (28) Failed to connect to 1.1.1.1 port 443 after <n> ms: Timeout was reached
    proxy: no requests
 19. Print the proxy variables in the container: exit 0
    ALL_PROXY=http://10.0.2.2:<proxy-port>/
@@ -286,7 +286,7 @@ Part 6. Your own allowlisting proxy
   - ネットワークのポリシーがないと、名前は解決できなかった（ステップ 1）。
   - 2 つのアドレスへの TCP 443 だけを許可するルールでは、`one.one.one.one` が解決できた（ステップ 8）。`www.debian.org` も解決できた。この名前は、実行の前にも後にも、ホストの `Get-DnsClientCache` の一覧になかった。
   - DNS サーバーに自分で問い合わせを送る `nslookup` は、同じルールのもとでタイムアウトした。
-  - パート 6 のプロキシのモードでも、`example.com` が解決できた（ステップ 18）。
+  - パート 6 のプロキシのモードでも、`example.com` と `www.debian.org` を解決できた。curl の `--noproxy` でプロキシを通さないリクエストは、名前の解決ではなく、接続の段階で失敗した（終了コード 7）。
 
   解釈：Windows では、何らかのネットワークアクセスを持つコンテナーの中のコマンドは、任意の名前を解決させることができ、外向きのルールはその名前解決をフィルタリングしません。名前解決の問い合わせはデータを外に持ち出す手段になり得るので、Windows のポリシーを確認するときは、DNS が開いているものとして扱ってください。
 
@@ -352,7 +352,7 @@ const proxyPolicy = (forWindows: boolean): NetworkPolicy => ({
 |---|---|---|---|
 | 16 | プロキシを通した `https://example.com` | `HTTP 200`。プロキシが許可した | 同じ |
 | 17 | プロキシを通した `https://github.com` | プロキシが 403 を返した。終了コード 7 | 同じ。ただし終了コードは 56 |
-| 18 | curl の `--noproxy` でプロキシを通さない `https://example.com` | 遮断：終了コード 7。プロキシには何も届かなかった | 名前を解決できない：終了コード 6。プロキシには何も届かなかった |
+| 18 | curl の `--noproxy` でプロキシを通さない `https://1.1.1.1` | 遮断：終了コード 7。プロキシには何も届かなかった | 遮断：3 秒の接続タイムアウトの後、終了コード 28。プロキシには何も届かなかった |
 | 19 | コンテナーの中のプロキシの変数 | `HTTP_PROXY` と `HTTPS_PROXY` | 大文字と小文字の 8 個の変数 |
 | 20 | もう一方の OS のプロキシのポリシー | `MXC error malformed_request` | `MXC error backend_error` |
 | 21 | 直接の許可ルールを加えたプロキシ | `MXC error malformed_request` | 同じ |
@@ -362,12 +362,12 @@ const proxyPolicy = (forWindows: boolean): NetworkPolicy => ({
   - Linux では、Bubblewrap はどちらの `allow` の設定も拒否し（ステップ 20）、`hostLoopback` の値にかかわらず、ゲートウェイ `10.0.2.2` のプロキシのアドレスとポートだけを開けます（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L882-L891)）。
   - そのため、両方の OS で使える 1 つのプロキシのポリシーはなく、プログラムは OS に応じてポリシーを選びます。Windows は Linux のポリシーをリクエストの解析の時点で拒否し（`malformed_request`）、Linux ではバックエンドが Windows のポリシーを拒否します（`backend_error`）。
 - **決めるのはプロキシ**（ステップ 16 と 17）。403 を返すのは自分のプロキシで、curl はそれを `CONNECT tunnel failed, response 403` と報告します。終了コードは curl のバージョンによって異なり、Windows の curl 8.21.0 では 7、Linux の curl 8.5.0 では 56 でした。
-- **直接の接続は遮断される**（ステップ 18）。`--noproxy example.com` を付けると、curl は直接接続します。Windows では、パート 3 と同じく名前は解決できますが、接続は失敗します。Linux では、名前の解決すらできません。「プロキシだけのチェーンはポート 53 を開けず、プロキシがワークロードの代わりに名前を解決する」からです（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L664-L665)）。どちらの OS でも、プロキシには何も届きませんでした。
+- **直接の接続は遮断される**（ステップ 18）。`--noproxy 1.1.1.1` を付けると、curl は直接接続します。接続先はアドレスなので、名前の解決は要りません。Windows では、接続はすぐに失敗します（終了コード 7）。Linux では、MXC がサンドボックスのネットワーク名前空間に「既定で DROP する `MXC_EGRESS` チェーン」を設定し、「ループバックとプロキシのエンドポイントだけを許可」します（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L994-L996)）。そのためパケットは破棄され、curl は 3 秒の接続タイムアウトの後にあきらめます（終了コード 28）。ホスト名なら、Linux ではもっと手前で失敗します。「プロキシだけのチェーンはポート 53 を開けず、プロキシがワークロードの代わりに名前を解決する」からです（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L664-L665)）。どちらの OS でも、プロキシには何も届きませんでした。
 - **MXC はプロキシの場所をプログラムに伝える**（ステップ 19）。使うのは、curl のような協調的なツールが読む環境変数です。
   - Windows では、MXC は大文字と小文字を区別せずに `HTTP_PROXY`、`HTTPS_PROXY`、`NO_PROXY`、`ALL_PROXY` を取り除いてから、`HTTP_PROXY` と `HTTPS_PROXY` を設定します（[environment.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/environment.rs#L15)、[environment.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/environment.rs#L132-L141)）。ProcessContainer のガイドには小文字版も設定すると書かれていますが（[networking.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/process-container/networking.md?plain=1#L29-L31)）、v1.3.0 では設定されません。それでも本ガイドで使った PC では、小文字の名前で探しても値が見つかりました。Windows の環境変数は、大文字と小文字を区別しないためです（[Node.js](https://nodejs.org/api/process.html#processenv)）。プロキシのモードのコンテナーでは、環境にある名前は大文字だけでしたが、`cmd.exe` の `%http_proxy%` も Node.js の `process.env.http_proxy` も、プロキシの URL を返しました。curl.exe は、平文の HTTP のプロキシを小文字の `http_proxy` からしか読みません（[curl](https://curl.se/docs/manpage.html#ENVIRONMENT)）。その curl.exe も `Uses proxy env variable http_proxy` と表示し、リクエストをプロキシに送りました。WinHTTP を使うプログラムのために、MXC はコンテナーの WinHTTP のプロキシも設定します（[networking.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/process-container/networking.md?plain=1#L186-L188)）。
   - Linux では、MXC は `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY`、`FTP_PROXY` を大文字と小文字の両方で設定し、どれも `10.0.2.2` を指します。呼び出し側がこれらの名前と `NO_PROXY` に設定した値は取り除き、`NO_PROXY` は決して設定しません。「除外した接続先が、設定したプロキシのポリシーを迂回してしまう」からです（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L1026-L1031)）。
 - **MXC は直接のルールを持つプロキシを拒否する**（ステップ 21）。ルールとプロキシは「異なる接続のモデルを選ぶもので、組み合わせられない」とされています（[スキーマ](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L151-L152)）。Rust の SDK は、このような解析エラーのメッセージの前に `failed to build request:` を付けます（[mod.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/policy/exact/mod.rs#L85-L87)）。
-- **プロキシの設定は協調的なもの。** 「協調的なプロキシの設定だけでは、任意の直接のソケットが遮断される保証にはならない」とされています（[ポリシー 1.0.0](https://github.com/microsoft/mxc/blob/v1.3.0/docs/containment-policy/1.0.0/policy.md?plain=1#L108-L110)）。このラボでは、どちらのバックエンドも、ステップ 18 の直接の接続を遮断しました。それ以外は、自分のプロキシが決めます。このプロキシは、一覧にある `host:port` の組と完全に一致する `CONNECT` リクエストだけをトンネルでつなぎ、平文の HTTP を含め、それ以外にはすべて 403 を返します。
+- **プロキシの設定は協調的なもの。** 「協調的なプロキシの設定だけでは、任意の直接のソケットが遮断される保証にはならない」とされています（[ポリシー 1.0.0](https://github.com/microsoft/mxc/blob/v1.3.0/docs/containment-policy/1.0.0/policy.md?plain=1#L108-L110)）。このラボでは、どちらのバックエンドも、ステップ 18 の `1.1.1.1` への直接の接続を遮断しました。それ以外は、自分のプロキシが決めます。このプロキシは、一覧にある `host:port` の組と完全に一致する `CONNECT` リクエストだけをトンネルでつなぎ、平文の HTTP を含め、それ以外にはすべて 403 を返します。
 
 ### 4. ポリシーを変えてもう一度実行する
 
@@ -523,7 +523,8 @@ rm -rf node/node_modules dotnet/bin dotnet/obj rust/target
 | SDK | `@microsoft/mxc-sdk` 1.3.0、`Microsoft.Mxc.Sdk` 1.3.0、`mxc-sdk` 1.3.0 |
 | 検証スクリプト | Windows で 32 件すべて成功。Linux では、ラボのコピーで 35 件すべて成功 |
 | 手順 4 | Windows では TypeScript と C#、Linux では TypeScript と Rust で手で実行し、上に示した出力になった |
-| ポリシーを変えた確認 | Windows と Linux の TypeScript で、検証スクリプトを使って確かめた。拒否のルールを外すとステップ 7 の確認が、許可リストに `github.com:443` を加えるとステップ 17 の確認が、ホストのループバックを拒否するとステップ 12 と 14 の確認が失敗した。Linux では、DNS のルールを外すとステップ 9 の確認が失敗した |
+| ポリシーを変えた確認 | Windows と Linux の TypeScript で、検証スクリプトを使って確かめた。拒否のルールを外すとステップ 7 の確認が、許可リストに `github.com:443` を加えるとステップ 17 の確認が、ホストのループバックを拒否するとステップ 12 と 14 の確認が、ステップ 18 で外向きの通信をすべて許可するとステップ 18 の確認が失敗した。Linux では、DNS のルールを外すとステップ 9 の確認が失敗した |
+| 負荷 | Windows と WSL2 で実行している間、PC のほかの処理のため、CPU の使用率は 95〜100% だった。この負荷では、ステップ 16 が、curl の 15 秒の制限を超えて終了コード 28 で終わったことが 2 回あった。1 回は Windows の Rust のプログラム、もう 1 回は Linux の C# のプログラムだった。もう一度実行すると、すべての確認が成功した |
 | そのほかの確認 | Windows のプローブは、`baseContainerSupportsIngressHostLoopbackAllow` と `baseContainerSupportsIdentitylessLoopbackProxy` を `true` と報告した。`NO_PROXY`、`no_proxy`、`ALL_PROXY` を `inheritDefaultEnv` とともに渡す `wxc-exec` と `lxc-exec` のリクエストでも、コンテナーに見えたのはステップ 19 の変数だけだった。Windows では、パート 3 で説明した名前解決を確かめた。プロキシのモードでは、ループバックの別のポートにあるホストの Web サーバーに届かず、平文の HTTP にはプロキシが 403 を返した。`cmd.exe`、Node.js 22.24.0、curl.exe 8.21.0 は、小文字の名前でもプロキシの URL を得た。また、ループバック以外のアドレスにあるプロキシ、`cidr` に書いた DNS 名、ポートを指定した ICMP のルール、`egress.default: "allow"` を使うプロキシ、ホストのループバックを拒否した `allowedProxyPeer` のないプロキシは、MXC が起動前に `malformed_request` で拒否した |
 | 場所 | 本ガイドで使った PC と、その PC の WSL2。CI では実行していない |
 | 検証していないこと | プライベートネットワークのほかのマシンからの内向きの接続、ID を持つプロキシ（`allowedProxyPeer`）、IPv6、ICMP、`endPort` と `except` を使うルール、ネームサーバーがすべてループバックアドレスの Linux ホスト（`10.0.2.3` を使う場合）、ProcessContainer のガイドが書いている、Windows のプロキシの対応付けで未解決の内向きの制限（[networking.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/process-container/networking.md?plain=1#L144-L147)）、LXC、macOS、ARM64 の Windows、26300 以外のビルドの Windows |

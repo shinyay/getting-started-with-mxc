@@ -11,9 +11,9 @@ FilesystemPolicy Grants(IEnumerable<string>? moreReadonly = null)
 {
     var grants = new FilesystemPolicy
     {
-        ReadwritePaths = { project, At("docs", "drafts"), At("shared"), At("vault", "inbox") },
+        ReadwritePaths = { project, At("docs", "drafts"), At("shared"), At("project", "vault", "inbox") },
         ReadonlyPaths = { At("docs"), At("shared") },
-        DeniedPaths = { At("project", "secrets"), At("vault") },
+        DeniedPaths = { At("project", "secrets"), At("project", "vault") },
     };
     grants.ReadonlyPaths.AddRange(moreReadonly ?? []);
     return grants;
@@ -95,8 +95,8 @@ Outcome Environment(Outcome outcome)
     ("Write docs/new.txt in the read-only folder", @"cmd.exe /d /c echo new> ..\docs\new.txt", "sh -c \"echo new > ../docs/new.txt\"", ["docs", "new.txt"]),
     ("Write docs/drafts/draft.txt, a read-write folder in the read-only one", @"cmd.exe /d /c echo draft> ..\docs\drafts\draft.txt", "sh -c \"echo draft > ../docs/drafts/draft.txt\"", ["docs", "drafts", "draft.txt"]),
     ("Write shared/shared.txt, a folder in both lists", @"cmd.exe /d /c echo shared> ..\shared\shared.txt", "sh -c \"echo shared > ../shared/shared.txt\"", ["shared", "shared.txt"]),
-    ("Write vault/inbox/message.txt, a read-write folder in the denied one", @"cmd.exe /d /c echo message> ..\vault\inbox\message.txt", "sh -c \"echo message > ../vault/inbox/message.txt\"", ["vault", "inbox", "message.txt"]),
-    ("Read vault/other.txt in the denied folder", @"cmd.exe /d /c type ..\vault\other.txt", "sh -c \"cat ../vault/other.txt\"", null),
+    ("Write vault/inbox/message.txt, a read-write folder in the denied one", @"cmd.exe /d /c echo message> vault\inbox\message.txt", "sh -c \"echo message > vault/inbox/message.txt\"", ["project", "vault", "inbox", "message.txt"]),
+    ("Read vault/other.txt in the denied folder", @"cmd.exe /d /c type vault\other.txt", "sh -c \"cat vault/other.txt\"", null),
     ("Read outside.txt, which no grant covers", @"cmd.exe /d /c type ..\outside.txt", "sh -c \"cat ../outside.txt\"", null),
 ];
 
@@ -111,13 +111,13 @@ try
 
     // The host app prepares the files. Only the commands run inside MXC.
     if (Directory.Exists(workspace)) Directory.Delete(workspace, recursive: true);
-    foreach (var folder in new[] { At("project", "secrets"), At("docs", "drafts"), At("shared"), At("vault", "inbox"), At("catalog"), At("tools") })
+    foreach (var folder in new[] { At("project", "secrets"), At("project", "vault", "inbox"), At("docs", "drafts"), At("shared"), At("catalog"), At("tools") })
     {
         Directory.CreateDirectory(folder);
     }
     File.WriteAllText(At("project", "secrets", "token.txt"), "secret token\n");
     File.WriteAllText(At("docs", "guide.txt"), "Read me first.\n");
-    File.WriteAllText(At("vault", "other.txt"), "vault note\n");
+    File.WriteAllText(At("project", "vault", "other.txt"), "vault note\n");
     File.WriteAllText(At("outside.txt"), "outside note\n");
     File.WriteAllText(At("catalog", "item.txt"), "catalog item\n");
     File.WriteAllText(At("tools", "hello.cmd"), "@echo hello from a tool\r\n");

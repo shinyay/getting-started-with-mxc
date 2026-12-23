@@ -33,15 +33,15 @@
 ```text
 workspace/
 ├── project/                readwritePaths（ステップ 10 以外の作業ディレクトリ）
-│   └── secrets/            deniedPaths
-│       └── token.txt       "secret token"
+│   ├── secrets/            deniedPaths
+│   │   └── token.txt       "secret token"
+│   └── vault/              deniedPaths
+│       ├── other.txt       "vault note"
+│       └── inbox/          readwritePaths
 ├── docs/                   readonlyPaths
 │   ├── guide.txt           "Read me first."
 │   └── drafts/             readwritePaths
 ├── shared/                 readonlyPaths と readwritePaths
-├── vault/                  deniedPaths
-│   ├── other.txt           "vault note"
-│   └── inbox/              readwritePaths
 ├── catalog/                許可なし（パート 3 で enumeratePaths）
 │   └── item.txt            "catalog item"
 ├── tools/                  許可なし（パート 5 でツールのポリシー）
@@ -55,9 +55,9 @@ TypeScript でのポリシーは次のとおりです。`at(...)` は `workspace
 ```typescript
 // The policy for parts 1 to 3. Every step runs in the project folder.
 const filesystem = {
-  readwritePaths: [project, at('docs', 'drafts'), at('shared'), at('vault', 'inbox')],
+  readwritePaths: [project, at('docs', 'drafts'), at('shared'), at('project', 'vault', 'inbox')],
   readonlyPaths: [at('docs'), at('shared')],
-  deniedPaths: [at('project', 'secrets'), at('vault')],
+  deniedPaths: [at('project', 'secrets'), at('project', 'vault')],
 };
 
 function request(command: string, changes: Partial<ContainerRequest> = {}): ContainerRequest {
@@ -192,7 +192,7 @@ Part 1. Read-write, read-only and denied folders
 7. Write vault/inbox/message.txt, a read-write folder in the denied one: exit 0
    message.txt exists: yes
 8. Read vault/other.txt in the denied folder: exit 1
-   cat: ../vault/other.txt: No such file or directory
+   cat: vault/other.txt: No such file or directory
 9. Read outside.txt, which no grant covers: exit 1
    cat: ../outside.txt: No such file or directory
 
@@ -239,13 +239,13 @@ Part 5. Grants for the tools on PATH
 | 4 | `docs/new.txt` に書き込む | `docs` は読み取り専用 | 拒否 |
 | 5 | `docs/drafts/draft.txt` に書き込む | `docs/drafts` は、読み取り専用の `docs` の中で読み書き可能 | 許可 |
 | 6 | `shared/shared.txt` に書き込む | `shared` は `readonlyPaths` と `readwritePaths` の両方にある | 拒否 |
-| 7 | `vault/inbox/message.txt` に書き込む | `vault/inbox` は、拒否した `vault` の中で読み書き可能 | 許可 |
-| 8 | `vault/other.txt` を読む | `vault` は拒否 | 拒否 |
+| 7 | `project/vault/inbox/message.txt` に書き込む | `project/vault/inbox` は、拒否した `project/vault` の中で読み書き可能 | 許可 |
+| 8 | `project/vault/other.txt` を読む | `project/vault` は、読み書き可能な `project` の中で拒否。`inbox` の許可で、ほかの部分が開くことはない | 拒否 |
 | 9 | `outside.txt` を読む | どの許可にも含まれない | 拒否 |
 
 この表は、どちらの OS でも次の 2 つの規則で説明できます。
 
-- **より具体的なパスの規則が優先されます**（ステップ 2、5、7）。あるフォルダーの規則は、別の規則を持つ親フォルダーの中でも、そのフォルダーに適用されます。Windows については、拒否した親の中にある読み書き可能な子について、スキーマが「親を拒否しても、より具体的な子の許可は取り消されない」と書いています（[スキーマ](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L595-L605)）。Linux では、Bubblewrap が各エントリを実際のパスにマウントするので、「許可の中にある拒否や読み取り専用のパスは有効で、拒否したディレクトリの中の許可は見えたまま」になります（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L518-L522)）。
+- **より具体的なパスの規則が優先されます**（ステップ 2、5、7、8）。あるフォルダーの規則は、別の規則を持つ親フォルダーの中でも、そのフォルダーに適用されます。Windows については、拒否した親の中にある読み書き可能な子について、スキーマが「親を拒否しても、より具体的な子の許可は取り消されない」と書いています。拒否したフォルダーのほかの部分は、拒否されたままです。「その子の許可を持たない兄弟は、拒否した親がもっと広い読み書きの許可の下にあっても、拒否されたままになる」とされています（[スキーマ](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L595-L605)）。Linux では、Bubblewrap が各エントリを実際のパスにマウントするので、「許可の中にある拒否や読み取り専用のパスは有効で、拒否したディレクトリの中の許可は見えたまま」になります（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L518-L522)）。
 - **2 つの一覧に入っているフォルダーには、厳しいほうの規則が適用されます**（ステップ 6）。Linux では、Bubblewrap が同じものを指すエントリを最も厳しい意図に揃えます。厳しさの順は `denied` > `readonly` > `readwrite` です（[スキーマ](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L609-L611)）。Windows について v1.3.0 の文書が書いているのは、`readwritePaths` と `deniedPaths` の組み合わせだけで、そのフォルダーは拒否されます（[スキーマ](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L599)）。`readwritePaths` と `readonlyPaths` の組み合わせについては書かれていません。このラボでは読み取り専用が優先され、[アーキテクチャ 03](../../docs/ja/architecture/03-policy-model.md#パスが重なるとき) の `wxc-exec` での実行と同じ結果になりました。
 
 L100-03 と同じく、メッセージは OS によって異なります。
@@ -349,7 +349,7 @@ C# では `ReadonlyPaths = { At("docs") }`、Rust では `let mut readonly_paths
 | 5 | 終了コード 0。`draft.txt exists: yes` | 同じ |
 | 6 | 終了コード 1。`Access is denied.`、`shared.txt exists: no` | 終了コード 2。`sh: 1: cannot create ../shared/shared.txt: Read-only file system`、`shared.txt exists: no` |
 | 7 | 終了コード 0。`message.txt exists: yes` | 同じ |
-| 8 | 終了コード 1。`Access is denied.` | 終了コード 1。`cat: ../vault/other.txt: No such file or directory` |
+| 8 | 終了コード 1。`Access is denied.` | 終了コード 1。`cat: vault/other.txt: No such file or directory` |
 | 9 | 終了コード 1。`Access is denied.` | 終了コード 1。`cat: ../outside.txt: No such file or directory` |
 | 10 | 終了コード 0。`.\workspace\project` | 終了コード 0。`.` |
 | 11 | 終了コード 0。出力なし | 実行しない |
@@ -366,7 +366,7 @@ C# では `ReadonlyPaths = { At("docs") }`、Rust では `let mut readonly_paths
 
 - 許可：ステップ 1、3、5、7 が終了コード 0 で終わり、書き込んだファイルがホストにある。
 - 正しい理由で拒否：ステップ 2、4、6、8、9 が失敗する。理由は、Windows では `Access is denied.`。Linux では、読み取りはファイルがサンドボックスの中にないため、書き込みはファイルシステムが読み取り専用のため。拒否された書き込みはファイルを残さず、拒否したファイルの中身も現れない。
-- より具体的なパスの規則が優先され（ステップ 2、5、7）、2 つの一覧に入っているフォルダーには厳しいほうの規則が適用される（ステップ 6）。
+- より具体的なパスの規則が優先され（ステップ 2、5、7、8）、2 つの一覧に入っているフォルダーには厳しいほうの規則が適用される（ステップ 6）。
 - `workingDirectory` がないと、コマンドは Windows では `project` で、Linux ではプログラムのフォルダーで始まる（ステップ 10）。
 - Windows：`catalog` の一覧は `enumeratePaths` があるときだけ見え、中のファイルは読めないまま（ステップ 11〜13）。
 - `LAB_HOST_ONLY` は一度も現れない。Windows では、`SystemRoot` と `LOCALAPPDATA` のない環境変数は `policy_validation` で拒否される（ステップ 15）。既定の環境変数に追加すると、増える変数はちょうど 1 つ（ステップ 17）。
@@ -463,7 +463,8 @@ rm -rf node/workspace node/node_modules dotnet/workspace dotnet/bin dotnet/obj r
 | SDK | `@microsoft/mxc-sdk` 1.3.0、`Microsoft.Mxc.Sdk` 1.3.0、`mxc-sdk` 1.3.0 |
 | 検証スクリプト | Windows で 22 件すべて成功。Linux では、ラボのコピー（`npm ci`、`dotnet build`、`cargo build --locked`）で 19 件成功、3 件は実行しない（パート 3） |
 | 手順 4 | TypeScript で、Windows と Linux で手で実行し、上に示した出力になった。C# と Rust では実行していない |
-| ポリシーを変えた確認 | Windows と Linux の TypeScript で、検証スクリプトを使って確かめた。`project/secrets` の拒否を外すとステップ 2 の確認が、`shared` を読み書き可能だけにするとステップ 6 の確認が、`inheritDefaultEnvironment` を外すとステップ 17 の確認が、ツールのヘルパーが返したフォルダーを足さないとステップ 19 の確認が失敗した。Windows では `enumeratePaths` を空にするとステップ 12 の確認が、Linux ではステップ 10 に作業ディレクトリを付けるとステップ 10 の確認が失敗した |
+| ポリシーを変えた確認 | Windows と Linux の TypeScript で、検証スクリプトを使って確かめた。`project/secrets` の拒否を外すとステップ 2 の確認が、`project/vault` の拒否を外すとステップ 8 の確認が、`shared` を読み書き可能だけにするとステップ 6 の確認が、`inheritDefaultEnvironment` を外すとステップ 17 の確認が、ツールのヘルパーが返したフォルダーを足さないとステップ 19 の確認が失敗した。Windows では `enumeratePaths` を空にするとステップ 12 の確認が、Linux ではステップ 10 に作業ディレクトリを付けるとステップ 10 の確認が失敗した |
+| 負荷 | Windows と WSL2 で実行している間、PC のほかの処理のため、CPU の使用率は 95〜100% だった。この負荷で Linux で実行したとき、TypeScript のプログラムが最初のステップの前に止まったことが 1 回あった。Node.js の SDK は `bwrap --version` の実行を 5 秒で打ち切る（[platform.ts](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/src/v1/platform.ts#L651)）。この確認がタイムアウトし、`getPlatformSupport` は、理由に `timed out after 5000ms` を含めて、`Neither LXC nor Bubblewrap is available on this system` と報告した。もう一度実行すると、すべての確認が成功した |
 | そのほかの確認 | Windows のプローブは、`baseContainerSupportsDenyPaths` と `baseContainerSupportsEnumeratePaths` を `true` と報告した。Windows では、渡した環境変数に Windows が加える変数を `node.exe` で確かめ、`C:\` を読めないと `dir` が拒否されることを確かめた。Linux では、作業ディレクトリがないときの開始フォルダーを、パート 2 のとおり 3 つのフォルダーから確かめた。ツールのヘルパーの `containerType: 'processcontainer'` オプションを Windows の TypeScript で試し、読み取り専用の 31 個のフォルダーのうち 14 個が外れた。外れたフォルダーにはどれも ACL に `ALL APPLICATION PACKAGES` のエントリがあり、残ったフォルダーにはなかった |
 | 場所 | 本ガイドで使った PC と、その PC の WSL2。CI では実行していない |
 | 検証していないこと | ARM64 の Windows、表示言語が英語でない Windows、拒否するパスや `enumeratePaths` に PSEC が対応していない Windows、ほかの Linux ディストリビューションと dash 以外のシェル、LXC、macOS、Rust の `ToolsPolicyOptions` を ProcessContainer 用にした場合 |

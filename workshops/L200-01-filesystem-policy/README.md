@@ -33,15 +33,15 @@ The program creates this `workspace` folder in the folder where it runs. The rig
 ```text
 workspace/
 ├── project/                readwritePaths (the working directory of every step but 10)
-│   └── secrets/            deniedPaths
-│       └── token.txt       "secret token"
+│   ├── secrets/            deniedPaths
+│   │   └── token.txt       "secret token"
+│   └── vault/              deniedPaths
+│       ├── other.txt       "vault note"
+│       └── inbox/          readwritePaths
 ├── docs/                   readonlyPaths
 │   ├── guide.txt           "Read me first."
 │   └── drafts/             readwritePaths
 ├── shared/                 readonlyPaths and readwritePaths
-├── vault/                  deniedPaths
-│   ├── other.txt           "vault note"
-│   └── inbox/              readwritePaths
 ├── catalog/                no grant (enumeratePaths in part 3)
 │   └── item.txt            "catalog item"
 ├── tools/                  no grant (the tools policy in part 5)
@@ -55,9 +55,9 @@ This is the policy in TypeScript. `at(...)` makes a full path under `workspace`,
 ```typescript
 // The policy for parts 1 to 3. Every step runs in the project folder.
 const filesystem = {
-  readwritePaths: [project, at('docs', 'drafts'), at('shared'), at('vault', 'inbox')],
+  readwritePaths: [project, at('docs', 'drafts'), at('shared'), at('project', 'vault', 'inbox')],
   readonlyPaths: [at('docs'), at('shared')],
-  deniedPaths: [at('project', 'secrets'), at('vault')],
+  deniedPaths: [at('project', 'secrets'), at('project', 'vault')],
 };
 
 function request(command: string, changes: Partial<ContainerRequest> = {}): ContainerRequest {
@@ -192,7 +192,7 @@ Part 1. Read-write, read-only and denied folders
 7. Write vault/inbox/message.txt, a read-write folder in the denied one: exit 0
    message.txt exists: yes
 8. Read vault/other.txt in the denied folder: exit 1
-   cat: ../vault/other.txt: No such file or directory
+   cat: vault/other.txt: No such file or directory
 9. Read outside.txt, which no grant covers: exit 1
    cat: ../outside.txt: No such file or directory
 
@@ -239,13 +239,13 @@ The three languages print the same text on the same host. The sections below exp
 | 4 | Write `docs/new.txt` | `docs` is read-only | Denied |
 | 5 | Write `docs/drafts/draft.txt` | `docs/drafts` is read-write, inside the read-only `docs` | Allowed |
 | 6 | Write `shared/shared.txt` | `shared` is in both `readonlyPaths` and `readwritePaths` | Denied |
-| 7 | Write `vault/inbox/message.txt` | `vault/inbox` is read-write, inside the denied `vault` | Allowed |
-| 8 | Read `vault/other.txt` | `vault` is denied | Denied |
+| 7 | Write `project/vault/inbox/message.txt` | `project/vault/inbox` is read-write, inside the denied `project/vault` | Allowed |
+| 8 | Read `project/vault/other.txt` | `project/vault` is denied, inside the read-write `project`; the grant for `inbox` does not open the rest of it | Denied |
 | 9 | Read `outside.txt` | No grant covers it | Denied |
 
 Two rules explain the table, on both OSes:
 
-- **The more specific path decides** (steps 2, 5 and 7). A rule on a folder applies inside a parent that has another rule. For Windows, the schema says so for a read-write child of a denied parent: "Denying a parent does not cancel a more specific child grant" ([schema](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L595-L605)). On Linux, Bubblewrap mounts each entry at its real path, so "a denied or read-only path inside a grant applies, and a grant inside a denied directory stays visible" ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L518-L522)).
+- **The more specific path decides** (steps 2, 5, 7 and 8). A rule on a folder applies inside a parent that has another rule. For Windows, the schema says so for a read-write child of a denied parent: "Denying a parent does not cancel a more specific child grant". The rest of the denied folder stays denied: "A sibling without that child grant remains denied, even when the denied parent is beneath a broader readwrite grant" ([schema](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L595-L605)). On Linux, Bubblewrap mounts each entry at its real path, so "a denied or read-only path inside a grant applies, and a grant inside a denied directory stays visible" ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L518-L522)).
 - **A folder in two lists gets the stricter rule** (step 6). On Linux, Bubblewrap tightens the entries that name the same object to the strictest intent, `denied` > `readonly` > `readwrite` ([schema](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L609-L611)). For Windows, the v1.3.0 documentation states the rule only for `readwritePaths` with `deniedPaths`: the folder is denied ([schema](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L599)). It says nothing about `readwritePaths` with `readonlyPaths`. In this lab, read-only won, as in the `wxc-exec` run in [architecture 03](../../docs/en/architecture/03-policy-model.md#overlapping-paths).
 
 The messages differ by OS, as in L100-03:
@@ -349,7 +349,7 @@ The title still says "in both lists"; only the policy changed. Undo the change b
 | 5 | Exit 0; `draft.txt exists: yes` | The same |
 | 6 | Exit 1; `Access is denied.`; `shared.txt exists: no` | Exit 2; `sh: 1: cannot create ../shared/shared.txt: Read-only file system`; `shared.txt exists: no` |
 | 7 | Exit 0; `message.txt exists: yes` | The same |
-| 8 | Exit 1; `Access is denied.` | Exit 1; `cat: ../vault/other.txt: No such file or directory` |
+| 8 | Exit 1; `Access is denied.` | Exit 1; `cat: vault/other.txt: No such file or directory` |
 | 9 | Exit 1; `Access is denied.` | Exit 1; `cat: ../outside.txt: No such file or directory` |
 | 10 | Exit 0; `.\workspace\project` | Exit 0; `.` |
 | 11 | Exit 0; no output | Skipped |
@@ -366,7 +366,7 @@ The title still says "in both lists"; only the policy changed. Undo the change b
 
 - Allowed: steps 1, 3, 5 and 7 exit with 0, and the files that they write exist on the host.
 - Denied for the right reason: steps 2, 4, 6, 8 and 9 fail. On Windows the reason is `Access is denied.`; on Linux, the reads fail because the files are not in the sandbox, and the writes because the file system is read-only. No denied write leaves a file, and no denied file's contents appear.
-- The more specific path decides (steps 2, 5 and 7), and a folder in two lists gets the stricter rule (step 6).
+- The more specific path decides (steps 2, 5, 7 and 8), and a folder in two lists gets the stricter rule (step 6).
 - Without `workingDirectory`, the command starts in `project` on Windows and in the program's folder on Linux (step 10).
 - Windows: `catalog` is listed only with `enumeratePaths`, and its file stays unreadable (steps 11 to 13).
 - `LAB_HOST_ONLY` never appears. On Windows, an environment without `SystemRoot` and `LOCALAPPDATA` is refused with `policy_validation` (step 15). Adding to the default adds exactly one variable (step 17).
@@ -463,7 +463,8 @@ rm -rf node/workspace node/node_modules dotnet/workspace dotnet/bin dotnet/obj r
 | SDKs | `@microsoft/mxc-sdk` 1.3.0, `Microsoft.Mxc.Sdk` 1.3.0, `mxc-sdk` 1.3.0 |
 | Verify script | Windows: 22 passed. Linux, from a copy of the lab (`npm ci`, `dotnet build`, `cargo build --locked`): 19 passed, 3 skipped (part 3) |
 | Step 4 | Run by hand in TypeScript on Windows and Linux, with the output shown above. Not run in C# or Rust |
-| Changed policies | TypeScript, through the verify script, on Windows and Linux. Without the deny for `project/secrets`, the step 2 check failed; with `shared` only read-write, the step 6 check failed; without `inheritDefaultEnvironment`, the step 17 check failed; without the folder from the tools helper, the step 19 check failed. On Windows, with `enumeratePaths` empty, the step 12 check failed; on Linux, with a working directory for step 10, the step 10 check failed |
+| Changed policies | TypeScript, through the verify script, on Windows and Linux. Without the deny for `project/secrets`, the step 2 check failed; without the deny for `project/vault`, the step 8 check failed; with `shared` only read-write, the step 6 check failed; without `inheritDefaultEnvironment`, the step 17 check failed; without the folder from the tools helper, the step 19 check failed. On Windows, with `enumeratePaths` empty, the step 12 check failed; on Linux, with a working directory for step 10, the step 10 check failed |
+| Load | The PC's CPU was at 95–100% from other work during the runs on Windows and in WSL2. In one Linux run at that load, the TypeScript program stopped before its first step. The Node.js SDK gives `bwrap --version` five seconds ([platform.ts](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/src/v1/platform.ts#L651)); the check timed out, and `getPlatformSupport` reported `Neither LXC nor Bubblewrap is available on this system`, with `timed out after 5000ms` in the reason. Run again, all checks passed |
 | Other checks | The probe on Windows reported `baseContainerSupportsDenyPaths` and `baseContainerSupportsEnumeratePaths` as `true`. On Windows, `node.exe` showed which variables Windows adds to a supplied environment, and `dir` was denied without access to `C:\`. On Linux, the start folder without a working directory was checked from three folders, as shown in part 2. The tools helper's `containerType: 'processcontainer'` option was tried in TypeScript on Windows: it dropped 14 of the 31 read-only folders, each with an `ALL APPLICATION PACKAGES` entry in its ACL, and kept none that had one |
 | Where | On the PC used for this guide and in WSL2 on it. Not in CI |
 | Not verified | Windows on ARM64, a Windows whose display language is not English, a Windows host without PSEC support for denied paths or `enumeratePaths`, other Linux distributions and shells other than dash, LXC, macOS, and the Rust option `ToolsPolicyOptions` with ProcessContainer |
