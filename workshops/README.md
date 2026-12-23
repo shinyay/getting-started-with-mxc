@@ -14,10 +14,10 @@ The levels follow the [learning paths](../docs/en/00-learning-paths.md): L100 ru
 |---|---|---|---|---|
 | Everyone | [L100-01](L100-01-run-with-wxc-exec/README.md) | — | — | — |
 | GitHub Copilot users | [L100-02](L100-02-copilot-local-sandbox/README.md) | — | — | — |
-| App developers | [L100-03](L100-03-sdk-quickstart/README.md) | L200-01, L200-02, L200-04, L200-05 | L300-01 | — |
+| App developers | [L100-03](L100-03-sdk-quickstart/README.md) | [L200-01](L200-01-filesystem-policy/README.md), [L200-02](L200-02-network-policy/README.md), [L200-04](L200-04-ways-to-run/README.md), [L200-05](L200-05-pre-run-checks/README.md) | L300-01 | — |
 | AI agent developers | — | — | L300-02, L300-03 | L400-01, L400-02 |
-| Security engineers | — | L200-02, L200-03 | L300-01 | L400-03 |
-| Platform and CI engineers | — | L200-05 | L300-04, L300-05 | — |
+| Security engineers | — | [L200-02](L200-02-network-policy/README.md), [L200-03](L200-03-ui-policy/README.md) | L300-01 | L400-03 |
+| Platform and CI engineers | — | [L200-05](L200-05-pre-run-checks/README.md) | L300-04, L300-05 | — |
 | IT administrators | — | — | — | L400-05 |
 | Experts and contributors | — | — | — | L400-04, L400-06, L400-07, L400-08 |
 
@@ -28,11 +28,11 @@ The levels follow the [learning paths](../docs/en/00-learning-paths.md): L100 ru
 | [L100-01](L100-01-run-with-wxc-exec/README.md) | MXC without code: run a JSON request with `wxc-exec`, `--probe`, and see what is allowed and denied | Everyone | Windows | Verified on 2026-12-23 |
 | [L100-02](L100-02-copilot-local-sandbox/README.md) | Try MXC through the local sandboxing of GitHub Copilot | Copilot users | Windows, Linux | Verified on 2026-12-23 |
 | [L100-03](L100-03-sdk-quickstart/README.md) | SDK quickstart: read the input, write only to the output folder, and see a denial | App developers | Windows, Linux | Verified on 2026-12-23 |
-| L200-01 | Filesystem policy | App developers | Windows, Linux | Planned |
-| L200-02 | Network policy, with an allowlisting HTTP proxy you write yourself | Developers, security engineers | Windows, Linux | Planned |
-| L200-03 | UI policy: windows, the clipboard and input injection | Security engineers | Windows | Planned |
-| L200-04 | Ways to run a workload: run, spawn, PTY, combined output, inherited stdio, timeouts | Developers | Windows, Linux | Planned |
-| L200-05 | Before you run: support checks, available backends, probe, dry run and errors | Developers, platform engineers | Windows, Linux | Planned |
+| [L200-01](L200-01-filesystem-policy/README.md) | Filesystem policy | App developers | Windows, Linux | Verified on 2026-12-23 |
+| [L200-02](L200-02-network-policy/README.md) | Network policy, with an allowlisting HTTP proxy you write yourself | Developers, security engineers | Windows, Linux | Verified on 2026-12-23 |
+| [L200-03](L200-03-ui-policy/README.md) | UI policy: windows, the clipboard and input injection | Security engineers | Windows | Verified on 2026-12-23 |
+| [L200-04](L200-04-ways-to-run/README.md) | Ways to run a workload: run, spawn, PTY, combined output, inherited stdio, timeouts | Developers | Windows, Linux | Verified on 2026-12-23 |
+| [L200-05](L200-05-pre-run-checks/README.md) | Before you run: support checks, available backends, probe, dry run and errors | Developers, platform engineers | Windows, Linux | Verified on 2026-12-23 |
 | L300-01 | Least privilege with Learning Mode | Security engineers, developers | Windows | Planned |
 | L300-02 | Containers that keep their state: the IsolationSession lifecycle | AI agent developers | Windows, where IsolationSession is available | Planned |
 | L300-03 | Linux toolchains with WSLc | AI agent developers | Windows with WSL 3.0.5 or later | Planned |

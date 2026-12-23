@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "containment": "bubblewrap",
+  "process": {
+    "commandLine": "echo hi",
+    "timeout": 30000
+  },
+  "filesystem": {
+    "readonlyPaths": ["/tmp/../tmp"]
+  }
+}

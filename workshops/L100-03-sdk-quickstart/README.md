@@ -23,7 +23,7 @@ The lab shows MXC from the host's side. Your program, the host, prepares the fil
 
 | Language | Tools | Notes |
 |---|---|---|
-| TypeScript | Node.js 24 or later, with npm | The SDK needs Node.js 24 or later ([Node SDK README](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/README.md?plain=1#L22-L24)). Node.js runs `quickstart.ts` directly by removing the types ([Node.js: TypeScript](https://nodejs.org/docs/latest-v24.x/api/typescript.html)) |
+| TypeScript | Node.js 24 or later, with npm. On Linux, the C++ build tools ([05 Setup](../../docs/en/05-setup.md#typescript-on-linux-install-the-c-build-tools-first)) | The SDK needs Node.js 24 or later ([Node SDK README](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/README.md?plain=1#L22-L24)). Node.js runs `quickstart.ts` directly by removing the types ([Node.js: TypeScript](https://nodejs.org/docs/latest-v24.x/api/typescript.html)) |
 | C# | .NET SDK 8 or later | The project targets `net8.0`. When only a newer .NET is installed, the program runs on it |
 | Rust | A stable Rust toolchain. On Windows, the MSVC build tools; on Linux, `pkg-config` and the OpenSSL headers ([05 Setup](../../docs/en/05-setup.md#rust-on-linux-install-openssl-first)) | The first build downloads and compiles about 160 crates |
 
@@ -120,6 +120,8 @@ cargo run --locked
 `npm ci` and `cargo run --locked` install the versions in the lock files: `@microsoft/mxc-sdk` 1.3.0 and `mxc-sdk` 1.3.0. The C# project names `Microsoft.Mxc.Sdk` 1.3.0.
 
 With npm 11.21.3, which comes with Node.js 24.24.0, `npm ci` ends with a warning that `koffi` and `node-pty` have install scripts that are "not yet covered by allowScripts". In npm 11, this list is advisory, and the scripts still run ([npm approve-scripts](https://docs.npmjs.com/cli/v11/commands/npm-approve-scripts/)). The lab runs with the warning.
+
+On Linux, the install script of `node-pty` builds it from source, which needs Python 3, `make` and a C++ compiler ([05 Setup](../../docs/en/05-setup.md#typescript-on-linux-install-the-c-build-tools-first)). The SDK loads `node-pty` only to open a terminal on Windows, and this program does not open one, so on Linux you can also skip the build with `npm ci --ignore-scripts`. On the PC used for this guide, the program printed the same output on Linux after `npm ci --ignore-scripts`.
 
 ### 3. Read the output
 
@@ -284,9 +286,9 @@ The Learn page also describes an AppContainer-based fallback tier and `wxc-host-
 ## Next lab
 
 - [L100-02](../L100-02-copilot-local-sandbox/README.md): the same protection inside GitHub Copilot.
-- L200-01: every part of a file policy, including the environment.
-- L200-04: other ways to run a command: spawn, PTY and streams.
-- L200-05: the checks that you can run before you run a command.
+- [L200-01](../L200-01-filesystem-policy/README.md): every part of a file policy, including the environment.
+- [L200-04](../L200-04-ways-to-run/README.md): other ways to run a command: spawn, PTY and streams.
+- [L200-05](../L200-05-pre-run-checks/README.md): the checks that you can run before you run a command.
 
 ## Verification record
 
@@ -299,7 +301,7 @@ The Learn page also describes an AppContainer-based fallback tier and `wxc-host-
 | SDKs | `@microsoft/mxc-sdk` 1.3.0, `Microsoft.Mxc.Sdk` 1.3.0, `mxc-sdk` 1.3.0 |
 | Verify script | Windows: 16 passed. Linux, from a fresh copy (`npm ci` from registry.npmjs.org, `dotnet build`, `cargo build --locked`): 16 passed |
 | Step 4 | Run by hand with the output shown above: TypeScript and C# on Windows and Linux, and Rust on Linux. Not run in Rust on Windows, because the Windows Rust program was built on GitHub Actions without the change |
-| Other checks | A refused request raised the SDK error with `policy_validation`: a relative path in TypeScript and C# on Windows, and a path with `..` in Rust on Linux. On Windows, an `environment` without `LOCALAPPDATA` was refused, and one with `SystemRoot` and `LOCALAPPDATA` ran. On Linux, `LANG`, `LC_ALL` and a test variable set in the host session did not reach the command |
+| Other checks | A refused request raised the SDK error with `policy_validation`: a relative path in TypeScript and C# on Windows, and a path with `..` in Rust on Linux. On Windows, an `environment` without `LOCALAPPDATA` was refused, and one with `SystemRoot` and `LOCALAPPDATA` ran. On Linux, `LANG`, `LC_ALL` and a test variable set in the host session did not reach the command. On Linux, on 2026-12-23, `npm ci --ignore-scripts` (Node.js 24.13.1, npm 11.8.0) installed the packages without building `node-pty`, and the TypeScript program printed the same output |
 | Changed policies | Windows, TypeScript, through the verify script: with the input folder read-write, the step 2 check failed; with `workspace` read-only, the step 3 check failed; without the output grant, the step 1 check failed. With the input folder in both lists, writing was still denied. Step 4 ran on Windows and Linux |
 | Where | On the PC used for this guide and in WSL2 on it. Not in CI |
 | Not verified | `npm ci` from registry.npmjs.org on Windows (this PC installed the same packages from the npm cache, checked against the lock file), Windows on ARM64, a Windows whose display language is not English, Linux with a Japanese locale installed (the WSL distribution had only `C.utf8`), other Linux distributions, LXC, macOS, and Node.js 24 versions before 24.21.0 on Windows |

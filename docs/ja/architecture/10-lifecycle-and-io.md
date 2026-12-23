@@ -99,6 +99,8 @@ wxc-exec.exe policy.json --operation deprovision-session --session-id wslcsess:0
 | `policy_validation` | 形としては正しいリクエストが、バックエンドの規則に反している |
 | `backend_error` | 上記以外。詳細は `details` に入る |
 
+v1.3.0 では、1 つの場合がこの表のとおりになりません。`wslc` か `isolation_session` の機能なしでビルドすると、そのバックエンドに対するライフサイクルの操作は、検査も含めてすべて `backend_unavailable` を返します。ワンショットのリクエストは `unsupported_containment` になります（[state_aware.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/state_aware.rs#L155-L160)、[run.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/run.rs#L219-L220)）。Linux でも同じ `backend_unavailable` になり、これはほかの OS のバックエンドに対するライフサイクルの操作に、エラーの契約が割り当てているコードです（[versioning.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/versioning.md?plain=1#L887)）。Windows と Linux でのライフサイクルの場合は、[L200-05](../../../workshops/L200-05-pre-run-checks/README.ja.md) で確かめられます。
+
 実行ツールの終了コードはこのコードに従います。拒否されたリクエストは `1` で、ホストが使えないときやランタイムの障害は `-1` で終了します（[ライフサイクルの設計](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/container-lifecycle.md?plain=1#L671-L677)）。
 
 ### ProcessContainer に対するライフサイクルのフェーズ
@@ -152,7 +154,7 @@ SDK は、名前は違っても同じ起動のモードを提供しています�
 | モード | 呼び出し側が受け取るもの | 補足 |
 |---|---|---|
 | run（キャプチャした出力） | ワークロードの終了後に stdout、stderr、終了コード | ワークロードの stdin は EOF になる |
-| spawn（ストリーミング出力） | 生きたパイプと、wait、kill、dispose を持つプロセスのハンドル | IsolationSession と WSLc では stdin に書き込める |
+| spawn（ストリーミング出力） | 生きたパイプと、wait、kill、dispose を持つプロセスのハンドル | stdin に書き込める。リファレンスが挙げるのは WSLc だが、L200-04 では ProcessContainer と Bubblewrap でも書き込めた |
 | PTY | 疑似端末 | バックエンドによる。下を参照 |
 | 継承した stdio | ワークロードが呼び出し側のコンソールのハンドルをそのまま使う | v1.1.0 で追加 |
 | stdout と stderr の統合パイプ | stdout と stderr を書き込み順に 1 本のパイプで受け取る | ProcessContainer のみ。v1.2.0 で追加 |
@@ -160,8 +162,8 @@ SDK は、名前は違っても同じ起動のモードを提供しています�
 モードごとの詳細です。
 
 - **キャプチャした出力。** キャプチャする実行ではワークロードの stdin が EOF になり、生きたプロセスは wait、kill、dispose を自分で持ちます（[ライフサイクルの設計](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/container-lifecycle.md?plain=1#L325-L329)）。
-- **ストリーミング出力。** IsolationSession と WSLc は、生きたパイプでの実行に stdin、stdout、stderr を用意します（同じ情報源）。Rust では WSLc の `spawn` で stdin に書き込めます（[Rust API](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/rust/v1/api.md?plain=1#L255-L259)）。.NET では stdin を破棄すると EOF が届きます（[.NET API](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/dotnet/v1/api.md?plain=1#L144-L145)）。WSLc のプロセスを kill すると、約 1 分後にそのコンテナーが削除されます（[Rust API](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/rust/v1/api.md?plain=1#L266-L272)）。
-- **PTY。** 作成して実行（ワンショット）の PTY は IsolationSession、Bubblewrap、LXC、Seatbelt で使えます。既存のコンテナーでの PTY は IsolationSession だけです（[Rust API](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/rust/v1/api.md?plain=1#L24-L30)）。エンジンの中では、ライフサイクルの PTY 実行は Windows 365 for Agents と IsolationSession につながっています（[state_aware.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/state_aware.rs#L460-L499)）。Node の SDK は `wxc-exec` を起動して ProcessContainer の PTY も開けます。v1.3.0 からは、リクエストはコマンドラインではなく環境変数 `MXC_CONFIG_BASE64`（`--config-env`）で `wxc-exec` に渡ります（[Node API](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/node/v1/api.md?plain=1#L38-L42)、[main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/main.rs#L51-L52)、[v1.3.0](https://github.com/microsoft/mxc/releases/tag/v1.3.0)）。
+- **ストリーミング出力。** IsolationSession と WSLc は、生きたパイプでの実行に stdin、stdout、stderr を用意します（同じ情報源）。API リファレンスは、WSLc の `spawn` で stdin に書き込めると説明しています（[Rust API](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/rust/v1/api.md?plain=1#L255-L259)）。.NET では stdin を破棄すると EOF が届きます（[.NET API](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/dotnet/v1/api.md?plain=1#L144-L145)）。[L200-04](../../../workshops/L200-04-ways-to-run/README.ja.md) では、ProcessContainer と Bubblewrap でも、3 つの SDK のすべてで stdin に書き込めました。出力のストリームは、wait の前に受け取ります。wait は、誰も受け取っていないストリームを読み切って捨てるからです（[Node SDK の README](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/README.md?plain=1#L105-L107)）。L200-04 では、wait の後でストリームを受け取ると、Node と .NET の SDK は例外を投げ、Rust の `take_stdout()` はエラーなしで `None` を返しました。WSLc のプロセスを kill すると、約 1 分後にそのコンテナーが削除されます（[Rust API](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/rust/v1/api.md?plain=1#L266-L272)）。
+- **PTY。** 作成して実行（ワンショット）の PTY は IsolationSession、Bubblewrap、LXC、Seatbelt で使えます。既存のコンテナーでの PTY は IsolationSession だけです（[Rust API](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/rust/v1/api.md?plain=1#L24-L30)）。エンジンの中では、ライフサイクルの PTY 実行は Windows 365 for Agents と IsolationSession につながっています（[state_aware.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/state_aware.rs#L460-L499)）。上の 4 つ以外のバックエンドでは、ProcessContainer も含めて、ワンショットの PTY は `unsupported_containment` で失敗します（[dispatch.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/dispatch.rs#L133-L146)）。それでも Node の SDK は、Windows では `node-pty` の下で `wxc-exec` を起動して、ProcessContainer の PTY を開けます。ただし、リクエストが `processcontainer` を指定した場合だけです（[container.ts](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/src/v1/container.ts#L463-L467)）。L200-04 では、この両方を試します。v1.3.0 からは、リクエストはコマンドラインではなく環境変数 `MXC_CONFIG_BASE64`（`--config-env`）で `wxc-exec` に渡ります（[Node API](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/node/v1/api.md?plain=1#L38-L42)、[main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/main.rs#L51-L52)、[v1.3.0](https://github.com/microsoft/mxc/releases/tag/v1.3.0)）。
 - **継承した stdio。** ProcessContainer、Bubblewrap、Seatbelt で使えます（[Rust API](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/rust/v1/api.md?plain=1#L36-L42)、[v1.1.0](https://github.com/microsoft/mxc/releases/tag/v1.1.0)）。
 - **stdout と stderr の統合パイプ。** `MergedPipes` は 2 つのストリームを 1 本のパイプにまとめます。Rust では `take_stderr()` が `None` を返し、ほかのバックエンドでは `UnsupportedContainment` になります（[Rust API](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/rust/v1/api.md?plain=1#L44-L48)）。.NET には `SpawnStdio.MergedPipes` があります（[.NET API](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/dotnet/v1/api.md?plain=1#L36-L39)）。Node の V1 SDK にはなく、`SpawnStdio` は `'pipes' | 'inherit'` だけです（[Node の型](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/node/v1/types.md?plain=1#L856-L864)、[Rust の型](https://github.com/microsoft/mxc/blob/v1.3.0/docs/api-reference/rust/v1/types.md?plain=1#L807-L817)、[v1.2.0](https://github.com/microsoft/mxc/releases/tag/v1.2.0)）。
 
@@ -252,7 +254,7 @@ exit code -1
 | `"timeout": 1000` を超える空ループ | 同上 | 2026-12-22 に確認（2 回）。`backend_error` のエンベロープ、終了コード `-1` |
 | `readonlyPaths` と `cwd` に書いた `%USERPROFILE%\mxc-lab\work` | 同上 | 2026-12-22 に確認。展開されない。`readonlyPaths` では `policy_validation`（終了コード `1`）、`cwd` では子プロセスが `C:\WINDOWS\System32` で始まった（終了コード `0`） |
 | IsolationSession と WSLc のライフサイクルのフェーズ | — | このページでは実行していない。[05 IsolationSession](05-isolationsession.md) と [06 WSLc](06-wslc.md) を参照 |
-| SDK の spawn、PTY、継承した stdio、統合パイプ | — | 実行していない。API リファレンスに基づいて説明 |
+| SDK の run、spawn、PTY、継承した stdio、統合パイプ、タイムアウト | 上の PC の ProcessContainer と、WSL2（Ubuntu 24.04.1）の Bubblewrap。TypeScript、C#、Rust の SDK 1.3.0 | 2026-12-23 に [L200-04](../../../workshops/L200-04-ways-to-run/README.ja.md#検証の記録) で確認。LXC、IsolationSession、WSLc、Seatbelt では実行していない |
 
 ## まとめ
 

@@ -133,11 +133,21 @@ Install the SDK for the language you use. Each lab that uses an SDK does the sam
 
 | SDK | Command | Requirements |
 |---|---|---|
-| TypeScript | `npm install @microsoft/mxc-sdk` | Node.js 24 or later. On Windows, native stdio transfer needs Node.js 24.21.0 or later in the 24 line, or 26.8.0 or later ([Node SDK README](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/README.md?plain=1#L18-L24)). |
+| TypeScript | `npm install @microsoft/mxc-sdk` | Node.js 24 or later. On Windows, native stdio transfer needs Node.js 24.21.0 or later in the 24 line, or 26.8.0 or later ([Node SDK README](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/README.md?plain=1#L18-L24)). On Linux, the C++ build tools too; see below. |
 | C# | `dotnet add package Microsoft.Mxc.Sdk` | The package targets `net8.0` and `net10.0`. Apps that target .NET 8 or .NET 9 use the .NET 8 assembly ([.NET SDK README](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/dotnet/README.md?plain=1#L17-L22)). The quickstart on Microsoft Learn asks for the .NET 8 SDK or later. |
 | Rust | `cargo add mxc-sdk` | A stable Rust toolchain, with the MSVC build tools on Windows ([Quickstart](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/quickstart)). On Linux, `pkg-config` and the OpenSSL headers too; see below. |
 
 This guide uses version 1.3.0 of all three packages, and the outputs on this page come from that version. To get the same version, add it to the command: `npm install @microsoft/mxc-sdk@1.3.0`, `dotnet add package Microsoft.Mxc.Sdk --version 1.3.0` or `cargo add mxc-sdk@1.3.0`.
+
+### TypeScript on Linux: install the C++ build tools first
+
+`@microsoft/mxc-sdk` 1.3.0 depends on `node-pty` 1.1.0 ([package.json](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/package.json#L69-L72)). The npm package of `node-pty` has prebuilt binaries for Windows and macOS only, so on Linux its install script builds it with `node-gyp` ([node-pty package.json](https://github.com/microsoft/node-pty/blob/v1.1.0/package.json#L41)). The build needs Python 3, `make` and a C++ compiler ([node-pty README](https://github.com/microsoft/node-pty/blob/v1.1.0/README.md?plain=1#L83-L91)). Without a C++ compiler, the install stops with ``gyp ERR! stack Error: `make` failed with exit code: 2``. On Debian and Ubuntu, install the tools before you install the SDK:
+
+```bash
+sudo apt install build-essential python3
+```
+
+The SDK loads `node-pty` only to open a terminal in ProcessContainer on Windows ([process-container-pty.ts](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/src/bindings/process-container-pty.ts#L21-L29)). On Linux, you can therefore skip the build with `npm install --ignore-scripts` (or `npm ci --ignore-scripts`), which also skips the install scripts of every other package. The MXC documentation does not mention `node-pty`. We found this on Ubuntu 24.04 on 2026-12-23; lab [L200-04](../../workshops/L200-04-ways-to-run/README.md#prerequisites) has the details.
 
 ### Rust: backends are build features
 
@@ -443,7 +453,7 @@ bubblewrap (tier: -) capabilities: ProxyEnforcement
 - The Rust list is shorter because the Rust crate contains only the backends whose features you enable, and `wslc` also needs `wslcsdk.dll` next to the executable. See [Rust: backends are build features](#rust-backends-are-build-features).
 - On Linux, only Bubblewrap is listed, because LXC is not installed in this WSL2 distribution.
 
-[02 Core concepts](02-core-concepts.md#check-before-you-run) explains the other checks, and lab L200-05 uses them in detail.
+[02 Core concepts](02-core-concepts.md#check-before-you-run) explains the other checks, and lab [L200-05](../../workshops/L200-05-pre-run-checks/README.md) uses them in detail.
 
 ### Run a contained command
 
@@ -503,6 +513,7 @@ Denials look different on each OS. On Windows, reading an ungranted file fails w
 |---|---|---|
 | `lxc-exec: Permission denied`, exit code 126 | The zip does not record the executable bit | Run `chmod +x` on `lxc-exec` |
 | `cargo build` on Linux fails in `openssl-sys` | `pkg-config` or the OpenSSL headers are missing | `sudo apt install pkg-config libssl-dev` |
+| `npm install` or `npm ci` on Linux fails at `node-pty`, with ``gyp ERR! stack Error: `make` failed`` | A C++ compiler, `make` or Python 3 is missing; on Linux, `node-pty` is built from source | `sudo apt install build-essential python3`, or install with `--ignore-scripts`, as in [TypeScript on Linux](#typescript-on-linux-install-the-c-build-tools-first) |
 | `supported: false` with `ProcessContainer requires PSEC` | The host is not a Windows 11 build with PSEC, for example Windows Server | Use Windows 11 at or above the builds in [Step 1](#windows) |
 | `isolation_session` is missing from the list | The build is below the Session Isolation column, Windows has not enabled isolation sessions, the process runs without an interactive sign-in, or, in Rust, the `isolation_session` feature is off | Check each condition in [Step 1](#windows) and [Step 2](#rust-backends-are-build-features) |
 | `wslc` is missing from the list of a Rust program | The `wslc` feature is off, or `wslcsdk.dll` is not next to the executable. With Rust 1.100.1, the build leaves it in `target\debug\build` | Enable the feature and copy the DLL, as in [Rust: backends are build features](#rust-backends-are-build-features) |
@@ -522,6 +533,7 @@ Denials look different on each OS. On Windows, reading an ungranted file fails w
 | Whether the Windows Sandbox backend can run, in *Comparing MXC with other isolation technologies* | The Windows PC above | Checked on 2026-12-21 and 2026-12-22: the optional feature `Containers-DisposableClientVM` was not enabled (`Win32_OptionalFeature` install state 2), so we did not run this backend |
 | Version checks, `lxc-exec`, the three programs and the Bubblewrap requests | Ubuntu 24.04.1 on WSL2 (kernel 6.18.64.2-microsoft-standard-WSL2, WSL 3.1.0.0), bwrap 0.9.0, slirp4netns 1.2.1, iptables 1.8.10 (nf_tables). Node.js 24.13.1, .NET SDK 10.0.107, Rust 1.100.1 | Verified on 2026-12-21; `iptables --version` and the `nf_conntrack` check on 2026-12-22. `sudo` was not available, so instead of `sudo apt install pkg-config libssl-dev` we unpacked the `libssl-dev` package without installing it and passed its headers to the build through `OPENSSL_INCLUDE_DIR` and `OPENSSL_LIB_DIR` |
 | `/tmp` and `/dev/shm` in a Bubblewrap sandbox, in *Core concepts* and Figure F01, and a request with a `ui` section on Bubblewrap, in *Choosing a containment type* | The WSL2 environment above, `lxc-exec` v1.3.0 | Verified on 2026-12-21 |
+| The `node-pty` build on Linux, in *TypeScript on Linux* | The WSL2 environment above, with g++ 13.3.0, GNU Make 4.3 and Python 3.12.3 | Verified on 2026-12-23: `npm ci` built `node-pty`; with `CXX=false`, which simulates a missing compiler, it failed as shown; after `npm ci --ignore-scripts`, the program of lab L200-04 ran all its steps. A Linux without the build tools was not tried |
 | LXC | — | Not verified on this page. Lab L300-04 covers it |
 | macOS | — | Not verified |
 

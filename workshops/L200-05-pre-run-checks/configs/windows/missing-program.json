@@ -1,0 +1,8 @@
+{
+  "version": "1.0.0",
+  "containment": "processcontainer",
+  "process": {
+    "commandLine": "C:\\mxc-lab\\missing-program.exe",
+    "timeout": 30000
+  }
+}
