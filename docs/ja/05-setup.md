@@ -121,7 +121,7 @@ iptables v1.8.10 (nf_tables)
 
 この WSL2 のカーネルでは、`nf_conntrack` はモジュールではなく、カーネルに組み込まれています（`/lib/modules/$(uname -r)/modules.builtin` に載っています）。
 
-Linux のもう 1 つのバックエンドである LXC には、LXC 5.0 以降が必要です。ネットワークを使わないポリシーでなければ、root 権限も必要です（[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L37-L45)）。LXC はラボ L300-04 で扱います。
+Linux のもう 1 つのバックエンドである LXC には、LXC 5.0 以降が必要です。ネットワークを使わないポリシーでなければ、root 権限も必要です（[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L37-L45)）。LXC はラボ [L300-04](../../workshops/L300-04-linux-backends/README.ja.md) で扱います。
 
 ### macOS
 
@@ -544,7 +544,7 @@ lxc-exec policy.json
 | Bubblewrap のサンドボックスの `/tmp` と `/dev/shm`（「基本概念」と図 F01）、Bubblewrap での `ui` セクションのあるリクエスト（「封じ込め方式の選び方」） | 上の WSL2 の環境、`lxc-exec` v1.3.0 | 2026-12-21 に検証 |
 | Linux での `node-pty` のビルド（「Linux の TypeScript」） | 上の WSL2 の環境。g++ 13.3.0、GNU Make 4.3、Python 3.12.3 | 2026-12-23 に検証。`npm ci` は `node-pty` をビルドできた。コンパイラーがない状態を `CXX=false` で再現すると、上のとおりに失敗した。`npm ci --ignore-scripts` の後では、ラボ L200-04 のプログラムがすべてのステップを実行した。ビルドツールのない Linux では試していない |
 | WSLc のライフサイクルに Rust のプログラムが必要とするファイル（「Rust：バックエンドはビルド時の feature で選ぶ」） | GitHub Actions（`windows-latest`、イメージ `windows-2025-vs2026` のバージョン 20261213.340.1、Rust 1.100.1）でビルドし、上の Windows の PC で実行した Rust のプログラム | 2026-12-24 に [L300-03](../../workshops/L300-03-wslc/README.ja.md#検証の記録) で検証。ビルドは `target\debug\build` に `wslcsdk.dll` と `mxc-wslc-gateway.tar` を置き（リリースの zip と同じファイル）、デーモンはビルドしなかった。`wxc-wslc-daemon.exe` がないとプロビジョニングは `backend_unavailable` で失敗し、3 つのファイルをコピーするとラボは通った |
-| LXC | — | このページでは検証していない。ラボ L300-04 で扱う |
+| LXC | — | このページでは検証していない。ラボ [L300-04](../../workshops/L300-04-linux-backends/README.ja.md) が CI で実行する |
 | macOS | — | 検証していない |
 
 ## 次のステップ

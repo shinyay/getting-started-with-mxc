@@ -1,0 +1,6 @@
+#!/bin/sh
+# Lab L300-04: a slirp4netns that is broken on purpose. It fails every call, including the version
+# check that MXC runs before it starts a Bubblewrap sandbox with a network. MXC looks for its host
+# tools on PATH first, so putting this folder first on PATH makes MXC find this copy.
+echo "slirp4netns: this copy is broken on purpose (lab L300-04)" >&2
+exit 1

@@ -221,7 +221,7 @@ curl: (28) Connection timed out after 5002 milliseconds
 denied exit=28
 ```
 
-許可したアドレスは HTTP のリダイレクトを返しました。もう一方のアドレスはチェーンが黙って捨てたので、`curl` はタイムアウトしました。規則には数値のアドレスを使っています。ホスト名を使うには DNS が必要で、DNS の通信は `10.0.2.3:53` に向かい、規則で許可しない限り捨てられます（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L669-L676)）。
+許可したアドレスは HTTP のリダイレクトを返しました。もう一方のアドレスはチェーンが黙って捨てたので、`curl` はタイムアウトしました。規則に DNS の名前を書くと拒否されるので、規則には数値のアドレスを使っています（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L614-L618)）。コマンドでホスト名を使うには DNS が必要です。サンドボックスはホスト自身のネームサーバーを使います。この WSL2 のディストリビューションでは、それは Windows のホストです。ホストのネームサーバーがすべて systemd-resolved の `127.0.0.53` のようなループバックのアドレスだと、サンドボックスからは届きません。そのため MXC は、代わりに slirp の DNS の転送先 `10.0.2.3` をサンドボックスに使わせます（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L620-L643)）。どちらの場合も、そのアドレスへのポート 53 を規則で許可しない限り、問い合わせは捨てられます。`10.0.2.3` の場合は、MXC が起動時に警告します（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L669-L676)）。ラボ [L300-04](../../../workshops/L300-04-linux-backends/README.ja.md#3-bubblewrap-の出力を読む) で、両方の場合を見られます。
 
 <!-- figure:A07 -->
 ![図 A07：Bubblewrap はホストのネットワークを共有せず、中に作るものをモードで決める](../../../assets/figures/ja/bubblewrap-network-modes.svg)
@@ -250,6 +250,10 @@ LXC には LXC 5.0 以上が必要で、特権なしで動かすにはカーネ�
 
 `configure_filesystem_mounts` は、Bubblewrap と同じ親から子の順で LXC のマウントの設定を書きます（[filesystem_mounts.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/filesystem_mounts.rs#L120-L199)）。読み書き可能なパスと読み取り専用のパスは、コンテナーの中の同じパスにバインドします。拒否するファイルは `/dev/null` で、拒否するディレクトリは tmpfs で覆います。拒否するディレクトリの下に許可したパスがある場合は、マウントポイントを置けるように tmpfs を `size=1m` にします。拒否するパスがシンボリックリンクなら、それを解決して実際の対象を覆います。空白を含むパスは拒否し（[L16〜L28](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/filesystem_mounts.rs#L16-L28)）、`..` は Bubblewrap と共通の検査で拒否します（[lxc_runner.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/lxc_runner.rs#L1090-L1105)）。
 
+コンテナーの root ユーザーは、ホストでは使われていない ID で、ラボ L300-04 の ID の対応では 100000 です。呼び出し元でも、呼び出し元のグループでもないので、許可したパスまでの途中のフォルダーには、ほかのユーザーへの権限だけが効きます。ホームフォルダーのモードが 750 の GitHub の Ubuntu のランナーでは、ホームフォルダーの中のパスを許可すると失敗しました（[L300-04](../../../workshops/L300-04-linux-backends/README.ja.md#手順が失敗したとき)）。LXC のガイドが `chmod o+x ~` を挙げているのは、root なしで LXC を動かす場合だけです（[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L66-L74)）。
+
+MXC の 2 つの使い方は、この失敗を違う形で伝えました。`lxc-exec` は、`lxc-start` 自身のエラー `safe_mount: 1220 Permission denied - Failed to mount …` を伝えました。SDK は、コンテナーが `RUNNING` ではなく `ABORTING` になったことだけを伝えました。MXC のシグナルの監視役を組み込むのは、実行用のバイナリーだけです（[signal_cleanup.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/signal_cleanup.rs#L10-L12)）。監視役があると、`lxc-start` はフォアグラウンドで動き、そのエラー出力が残ります（[signal_cleanup.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/signal_cleanup.rs#L330-L336)）。監視役がなければ、`lxc-start` を既定のモードで実行します。このモードはコンテナーをバックグラウンドで起動し、その状態しか伝えません（[lxc_container.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/lxc_container.rs#L574-L582)）。
+
 ### ネットワークのフィルター
 
 コンテナーにインターフェイスを付けるかどうかは、`plan_network` が決めます。外向きが `deny` で `allow` の規則がなく、内向きとホストのループバックがどちらも `deny` なら、インターフェイスなしで起動します。それ以外はフィルターします（[network_iptables.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/network_iptables.rs#L32-L50)）。`egress` や `ingress` のセクションを省くと、その方向は `deny` として扱われます（[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L301-L303)）。Bubblewrap と違い、`deny` の規則だけではインターフェイスは付かず、内向きの `allow` があれば付きます。
@@ -257,6 +261,8 @@ LXC には LXC 5.0 以上が必要で、特権なしで動かすにはカーネ�
 `network_startup::configure` は、起動のたびにコンテナーのケーパビリティから `net_admin` と `net_raw` を外し、ワークロードが自分のファイアウォールを変えられないようにします。フィルターする実行では、LXC が起動時に適用する規則も書きます（[network_startup.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/network_startup.rs#L19-L27)、[lxc_container.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/lxc_container.rs#L313-L335)）。そのあとランナーが、後片付けのために内向きと外向きのチェーンを記録します（[lxc_runner.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/lxc_runner.rs#L705-L728)）。
 
 アドレスを設定していないコンテナーは、ホストの `lxc-net` のブリッジから、dnsmasq の DHCP でアドレスを得ます。MXC はそのプールで IPv4 のアドレスを予約します。予約を有効にするために `lxc-net` を再起動することがあり、この経路には BusyBox の `udhcpc` が必要です（[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L98-L143)）。30 秒以内に IPv4 のアドレスが届かなければ、`lxc-net` と dnsmasq を確かめるよう促すメッセージで起動が失敗します（[lxc_runner.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/lxc_runner.rs#L390-L420)）。[v1.3.0](https://github.com/microsoft/mxc/releases/tag/v1.3.0) では、この予約を失敗させることがあった MAC アドレスの競合が直りました。
+
+ブリッジの通信はホストが転送するので、ホストの `FORWARD` チェーンがそれを受け入れる必要があります。GitHub のランナーでは、Docker がこのチェーンのポリシーを `DROP` にしていたため、許可したアドレスもブロックされました（[Docker のドキュメント](https://docs.docker.com/engine/network/packet-filtering-firewalls/#docker-on-a-router)）。予約を有効にすると `lxc-net` が再起動し、ブリッジにつながったほかのコンテナーのネットワークが少しの間切れます（[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L121-L123)、[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L142-L143)）。実行の後、ホストで `iptables -S` を実行しても、MXC の規則はありませんでした。一方、MXC の予約用のフォルダー `/var/lib/mxc-lxc-network` と、MXC が `lxc-net` の設定に足した行はホストに残りました。`lxc-create` のイメージのキャッシュと、LXC の AppArmor のキャッシュも残りました。ラボ [L300-04](../../../workshops/L300-04-linux-backends/README.ja.md#片付け) に、その一覧と元に戻す方法があります。
 
 ループバックのプロキシの扱いも Bubblewrap と違います。MXC は実行中、コンテナー自身のループバックで待ち受け、各接続をホストのプロキシに中継します。プロキシのホストには `localhost`、`127.0.0.1`、`::1` を使えます（[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L266-L290)）。
 
@@ -288,8 +294,9 @@ Bubblewrap のガイドの比較表は、今も LXC には root が必要と書�
 |---|---|---|
 | ベースラインのサンドボックス、読み書き可能な許可の中の拒否フォルダー、`..` の拒否、`unshare -U`、存在しない拒否パスのバージョンのエラー | WSL2 上の Ubuntu 24.04.1（WSL 3.1.0.0、カーネル 6.18.64.2-microsoft-standard-WSL2）、bwrap 0.9.0、`lxc-exec` v1.3.0 | 2026-12-22 に確認。結果はこのページのとおり |
 | 隔離モードとファイアウォールで強制するモード | 同じ環境に slirp4netns 1.2.1 と iptables 1.8.10（nf_tables）、root なし | 2026-12-22 に確認。結果はこのページのとおり |
+| ファイアウォールで強制するモードでのサンドボックスのリゾルバー | 同じ環境と、GitHub の `ubuntu-24.04` と `ubuntu-22.04` のランナー | 2026-12-24 にラボ L300-04 で確認。WSL2 ではホストのネームサーバー。リゾルバーが `127.0.0.53` のランナーでは `10.0.2.3` と DNS についての警告 |
 | プロキシだけのモード | — | このページでは実行していません。ホストのループバックにプロキシが必要です |
-| LXC | — | LXC はこのページでは実行していません。この WSL2 のディストリビューションには入っていません。ラボ L300-04 で CI で実行します |
+| LXC：ID の対応がないときの拒否、ファイルシステムの許可、許可したアドレスが 1 つのブリッジ、モード 750 のホームフォルダー、Docker の `FORWARD DROP`、ホストに残るもの | GitHub の `ubuntu-24.04` のランナー（カーネル 7.0.0-1020-azure）、LXC 5.0.3、`sudo` による root | 2026-12-24 にラボ [L300-04](../../../workshops/L300-04-linux-backends/README.ja.md#検証の記録) の CI で確認。この WSL2 のディストリビューションには LXC が入っていません |
 
 ## まとめ
 
@@ -300,7 +307,7 @@ Bubblewrap のガイドの比較表は、今も LXC には root が必要と書�
 | ファイルシステムのポリシー | `--bind`、`--ro-bind`、読み取り専用の tmpfs か `/dev/null`。深いパスが勝ち、`..` は拒否 |
 | 強化 | `--cap-drop ALL`、常に有効な seccomp、新しいユーザー名前空間の禁止、起動時の関門 |
 | ネットワーク | 常に専用の名前空間。プロキシだけのモードとファイアウォールで強制するモードでは、slirp4netns と名前空間内の iptables を root なしで使う。内向きの `allow` は拒否 |
-| LXC | 専用のルートファイルシステム、特権なしの ID 対応、ネットワークのフィルターには root、DHCP には `lxc-net` |
+| LXC | 専用のルートファイルシステム、特権なしの ID 対応、ネットワークのフィルターには root、DHCP には `lxc-net`。許可したフォルダーにほかのユーザーが入れること、ホストの `FORWARD` チェーンがブリッジの通信を通すことも必要 |
 
 ## 次のステップ
 

@@ -1,0 +1,11 @@
+{
+  "name": "l300-04-linux-backends",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node linux-backends.ts"
+  },
+  "dependencies": {
+    "@microsoft/mxc-sdk": "1.3.0"
+  }
+}
