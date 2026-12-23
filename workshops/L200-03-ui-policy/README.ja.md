@@ -611,7 +611,7 @@ Remove-Item -Recurse -Force C:\mxc-ui
 
 - [L200-04](../L200-04-ways-to-run/README.ja.md)：ワークロードの実行方法。run、spawn、PTY、統合した出力、継承した stdio、タイムアウト。
 - [L200-05](../L200-05-pre-run-checks/README.ja.md)：ステップ 1 のプローブを含む、実行する前にできる確認。
-- L300-01：Learning Mode で、ワークロードに必要な最小限の権限を見つける。
+- [L300-01](../L300-01-learning-mode/README.ja.md)：Learning Mode で、ワークロードに必要な最小限の権限を見つける。
 
 ## 検証の記録
 

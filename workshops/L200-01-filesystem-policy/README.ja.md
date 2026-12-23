@@ -450,7 +450,7 @@ rm -rf node/workspace node/node_modules dotnet/workspace dotnet/bin dotnet/obj r
 - [L200-02](../L200-02-network-policy/README.ja.md)：ネットワークのポリシー。
 - [L200-03](../L200-03-ui-policy/README.ja.md)：UI のポリシーと、プログラムによって `ui.disable: false` が必要になる理由。
 - [L200-05](../L200-05-pre-run-checks/README.ja.md)：プローブを含む、コマンドを実行する前にできる確認。
-- L300-01：Learning Mode で、コマンドに必要な許可を見つける。
+- [L300-01](../L300-01-learning-mode/README.ja.md)：Learning Mode で、コマンドに必要な許可を見つける。
 
 ## 検証の記録
 

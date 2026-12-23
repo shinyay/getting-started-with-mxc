@@ -182,6 +182,7 @@ What the 18 entries show:
 
 `update_from_access_events` walks the denials ([config.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/audit/config.rs#L448-L641)):
 
+- First, `wxc-exec` drops some denials before the walk. It skips file denials whose access is `unknown`, and every file denial at or under the folder that `wxc-exec` itself runs in, its current directory ([config_inputs.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/audit/config_inputs.rs#L19-L33), [config_inputs.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/audit/config_inputs.rs#L54-L74), [compatibility.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/audit/compatibility.rs#L166-L170)). A unit test keeps the second rule ([config_inputs.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/src/audit/config_inputs.rs#L160-L179)), but [Learning Mode](https://github.com/microsoft/mxc/blob/v1.3.0/docs/learning-mode.md?plain=1#L100-L113) does not mention it. So the suggestion never grants anything inside the folder you run `--audit` from; [L300-01](../../../workshops/L300-01-learning-mode/README.md#5-let-wxc-exec-suggest-a-policy) shows the effect.
 - A write adds the exact path to `filesystem.readwritePaths`; a read adds it to `filesystem.readonlyPaths`.
 - It skips the audited binary, 8.3 short names (they might alias a denied folder), paths under `deniedPaths`, bare drive roots, and paths already covered by an existing grant.
 

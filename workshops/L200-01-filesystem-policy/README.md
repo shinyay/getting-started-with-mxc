@@ -450,7 +450,7 @@ rm -rf node/workspace node/node_modules dotnet/workspace dotnet/bin dotnet/obj r
 - [L200-02](../L200-02-network-policy/README.md): the network policy.
 - [L200-03](../L200-03-ui-policy/README.md): the UI policy, and why some programs need `ui.disable: false`.
 - [L200-05](../L200-05-pre-run-checks/README.md): checks that you can run before you run a command, including the probe.
-- L300-01: Learning Mode, which finds the grants that a command needs.
+- [L300-01](../L300-01-learning-mode/README.md): Learning Mode, which finds the grants that a command needs.
 
 ## Verification record
 

@@ -105,7 +105,7 @@ The [README](../../README.md#%EF%B8%8F-learning-paths) has a short version of th
 | A GitHub Copilot user | [01 What is MXC](01-what-is-mxc.md) → 06 GitHub Copilot and MXC → [L100-02](../../workshops/L100-02-copilot-local-sandbox/README.md) | 08 Security model | 09 Policy cookbook |
 | An app developer | [02 Core concepts](02-core-concepts.md) → [05 Setup](05-setup.md) → [L100-03](../../workshops/L100-03-sdk-quickstart/README.md) | [L200-01](../../workshops/L200-01-filesystem-policy/README.md), [L200-02](../../workshops/L200-02-network-policy/README.md), [L200-04](../../workshops/L200-04-ways-to-run/README.md), [L200-05](../../workshops/L200-05-pre-run-checks/README.md) | [03 Choosing a containment type](03-choosing-containment.md), 09 Policy cookbook |
 | An AI agent developer | [L100-03](../../workshops/L100-03-sdk-quickstart/README.md) → [L200-04](../../workshops/L200-04-ways-to-run/README.md) | L300-02, L300-03 | L400-01, L400-02, L400-03 |
-| A security engineer | 08 Security model → [L200-02](../../workshops/L200-02-network-policy/README.md), [L200-03](../../workshops/L200-03-ui-policy/README.md) | L300-01 | L400-03, [Architecture 03 Policy model](architecture/03-policy-model.md) |
+| A security engineer | 08 Security model → [L200-02](../../workshops/L200-02-network-policy/README.md), [L200-03](../../workshops/L200-03-ui-policy/README.md) | [L300-01](../../workshops/L300-01-learning-mode/README.md) | L400-03, [Architecture 03 Policy model](architecture/03-policy-model.md) |
 | A platform or CI engineer | [03 Choosing a containment type](03-choosing-containment.md) → [05 Setup](05-setup.md) → L300-04 | L300-05 | L400-06 |
 | An IT administrator | [01 What is MXC](01-what-is-mxc.md) → 07 Enterprise governance → L400-05 | 08 Security model | 14 Roadmap and future |
 | An expert or contributor | [Architecture 01 to 13](architecture/01-overview-and-layers.md) | L400-04, L400-06 | L400-07, L400-08 |
@@ -128,7 +128,7 @@ An agent runs commands that a model chooses, so the host app must decide the pol
 
 ### A security engineer
 
-Start with what MXC protects and what it does not, then test the boundaries yourself: network policy in [L200-02](../../workshops/L200-02-network-policy/README.md) and UI policy in [L200-03](../../workshops/L200-03-ui-policy/README.md). L300-01 uses Learning Mode to find the least privilege a workload needs, and L400-03 keeps secrets out of the sandbox.
+Start with what MXC protects and what it does not, then test the boundaries yourself: network policy in [L200-02](../../workshops/L200-02-network-policy/README.md) and UI policy in [L200-03](../../workshops/L200-03-ui-policy/README.md). [L300-01](../../workshops/L300-01-learning-mode/README.md) uses Learning Mode to find the least privilege a workload needs, and L400-03 keeps secrets out of the sandbox.
 
 ### A platform or CI engineer
 

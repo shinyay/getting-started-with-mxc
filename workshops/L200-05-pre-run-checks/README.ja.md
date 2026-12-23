@@ -394,7 +394,7 @@ rm -rf node/workspace node/node_modules dotnet/workspace dotnet/bin dotnet/obj r
 
 ## 次のラボ
 
-- L300-01：Learning Mode で、ワークロードに必要な最小限の権限を見つける。
+- [L300-01](../L300-01-learning-mode/README.ja.md)：Learning Mode で、ワークロードに必要な最小限の権限を見つける。
 - L300-02 と L300-03：状態を保つコンテナーをプロビジョニングし、開始し、停止する。このラボで検査したライフサイクルのリクエストを使う。
 - L300-05：1 つのポリシーをすべての OS で使い、このラボのような確認を CI で行う。
 

@@ -55,7 +55,7 @@ MXC は、2026-10-07 の [v1.0.0](https://github.com/microsoft/mxc/releases/tag/
 | 🤖 GitHub Copilot を使っている人 | GitHub Copilot と MXC → [L100-02](workshops/L100-02-copilot-local-sandbox/README.ja.md) | セキュリティモデル |
 | 🧑‍💻 アプリ開発者 | [基本概念](docs/ja/02-core-concepts.md) → [環境の準備](docs/ja/05-setup.md) → [L100-03](workshops/L100-03-sdk-quickstart/README.ja.md) | [L200-01](workshops/L200-01-filesystem-policy/README.ja.md)、[L200-02](workshops/L200-02-network-policy/README.ja.md)、[L200-04](workshops/L200-04-ways-to-run/README.ja.md)、[L200-05](workshops/L200-05-pre-run-checks/README.ja.md) |
 | 🦾 AI エージェントの開発者 | [L100-03](workshops/L100-03-sdk-quickstart/README.ja.md) → [L200-04](workshops/L200-04-ways-to-run/README.ja.md) | L300-02、L300-03、L400-01、L400-02、L400-03 |
-| 🔒 セキュリティエンジニア | セキュリティモデル → [L200-02](workshops/L200-02-network-policy/README.ja.md)、[L200-03](workshops/L200-03-ui-policy/README.ja.md) | L300-01、L400-03 |
+| 🔒 セキュリティエンジニア | セキュリティモデル → [L200-02](workshops/L200-02-network-policy/README.ja.md)、[L200-03](workshops/L200-03-ui-policy/README.ja.md) | [L300-01](workshops/L300-01-learning-mode/README.ja.md)、L400-03 |
 | 🏗️ プラットフォームや CI のエンジニア | [封じ込め方式の選び方](docs/ja/03-choosing-containment.md) → L300-04 | L300-05、L400-06 |
 | 🏢 IT 管理者 | 企業での管理 → L400-05 | セキュリティモデル |
 | 🔬 エキスパート、コントリビューター | アーキテクチャの 01〜13 | L400-04、L400-06、L400-07、L400-08 |
@@ -116,7 +116,7 @@ SDK を使うラボでは、同じことを TypeScript、C#、Rust で行いま�
 | [L200-03](workshops/L200-03-ui-policy/README.ja.md) | UI のポリシー：ウィンドウ、クリップボード、入力の注入 | セキュリティエンジニア | Windows |
 | [L200-04](workshops/L200-04-ways-to-run/README.ja.md) | ワークロードの実行方法：run、spawn、PTY、統合した出力、継承した stdio、タイムアウト | 開発者 | Windows、Linux |
 | [L200-05](workshops/L200-05-pre-run-checks/README.ja.md) | 実行前の確認：対応状況、利用できるバックエンド、プローブ、ドライラン、エラー | 開発者、プラットフォームエンジニア | Windows、Linux |
-| L300-01 | Learning Mode で最小権限のポリシーを作る | セキュリティエンジニア、開発者 | Windows |
+| [L300-01](workshops/L300-01-learning-mode/README.ja.md) | Learning Mode で最小権限のポリシーを作る | セキュリティエンジニア、開発者 | Windows |
 | L300-02 | 状態を保持するコンテナー：IsolationSession のライフサイクル | AI エージェントの開発者 | Windows（IsolationSession が使える環境） |
 | L300-03 | WSLc で Linux のツールチェーンを使う | AI エージェントの開発者 | Windows（WSL 3.0.5 以降） |
 | L300-04 | Linux のバックエンド：Bubblewrap と LXC | プラットフォームエンジニア | Linux |
@@ -170,7 +170,7 @@ SDK を使うラボでは、同じことを TypeScript、C#、Rust で行いま�
 ├── docs/
 │   ├── en/                  # ガイド、アーキテクチャ、リファレンス（英語）
 │   └── ja/                  # 同じ文書の日本語版
-├── workshops/               # ハンズオンラボ：L100 は公開済み、L200〜L400 は予定
+├── workshops/               # ハンズオンラボ：L100、L200、L300-01 は公開済み、ほかは予定
 ├── slides/                  # スライド（予定）
 ├── assets/figures/          # SVG と PNG の図と、そのソース
 ├── schemas/mxc/1.3.0/       # MXC v1.3.0 からコピーしたリクエストのスキーマ

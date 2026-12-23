@@ -55,7 +55,7 @@ Choose the path that matches your role. [Learning paths](docs/en/00-learning-pat
 | 🤖 A GitHub Copilot user | GitHub Copilot and MXC → [L100-02](workshops/L100-02-copilot-local-sandbox/README.md) | Security model |
 | 🧑‍💻 An app developer | [Core concepts](docs/en/02-core-concepts.md) → [Setup](docs/en/05-setup.md) → [L100-03](workshops/L100-03-sdk-quickstart/README.md) | [L200-01](workshops/L200-01-filesystem-policy/README.md), [L200-02](workshops/L200-02-network-policy/README.md), [L200-04](workshops/L200-04-ways-to-run/README.md), [L200-05](workshops/L200-05-pre-run-checks/README.md) |
 | 🦾 An AI agent developer | [L100-03](workshops/L100-03-sdk-quickstart/README.md) → [L200-04](workshops/L200-04-ways-to-run/README.md) | L300-02, L300-03, L400-01, L400-02, L400-03 |
-| 🔒 A security engineer | Security model → [L200-02](workshops/L200-02-network-policy/README.md), [L200-03](workshops/L200-03-ui-policy/README.md) | L300-01, L400-03 |
+| 🔒 A security engineer | Security model → [L200-02](workshops/L200-02-network-policy/README.md), [L200-03](workshops/L200-03-ui-policy/README.md) | [L300-01](workshops/L300-01-learning-mode/README.md), L400-03 |
 | 🏗️ A platform or CI engineer | [Choosing a containment type](docs/en/03-choosing-containment.md) → L300-04 | L300-05, L400-06 |
 | 🏢 An IT administrator | Enterprise governance → L400-05 | Security model |
 | 🔬 An expert or contributor | Architecture 01 to 13 | L400-04, L400-06, L400-07, L400-08 |
@@ -116,7 +116,7 @@ Labs that use an SDK do the same thing in TypeScript, C# and Rust. Each lab has 
 | [L200-03](workshops/L200-03-ui-policy/README.md) | UI policy: windows, the clipboard and input injection | Security engineers | Windows |
 | [L200-04](workshops/L200-04-ways-to-run/README.md) | Ways to run a workload: run, spawn, PTY, combined output, inherited stdio, timeouts | Developers | Windows, Linux |
 | [L200-05](workshops/L200-05-pre-run-checks/README.md) | Before you run: support checks, available backends, probe, dry run and errors | Developers, platform engineers | Windows, Linux |
-| L300-01 | Least privilege with Learning Mode | Security engineers, developers | Windows |
+| [L300-01](workshops/L300-01-learning-mode/README.md) | Least privilege with Learning Mode | Security engineers, developers | Windows |
 | L300-02 | Containers that keep their state: the IsolationSession lifecycle | AI agent developers | Windows, where IsolationSession is available |
 | L300-03 | Linux toolchains with WSLc | AI agent developers | Windows with WSL 3.0.5 or later |
 | L300-04 | Linux backends: Bubblewrap and LXC | Platform engineers | Linux |
@@ -170,7 +170,7 @@ Each lab lists exactly what it needs. In general:
 ├── docs/
 │   ├── en/                  # Guides, architecture and reference in English
 │   └── ja/                  # The same documents in Japanese
-├── workshops/               # Hands-on labs: L100 is available, L200 to L400 are planned
+├── workshops/               # Hands-on labs: L100, L200 and L300-01 are available, the rest are planned
 ├── slides/                  # Slide decks (planned)
 ├── assets/figures/          # Figures in SVG and PNG, and their sources
 ├── schemas/mxc/1.3.0/       # MXC request schemas copied from MXC v1.3.0

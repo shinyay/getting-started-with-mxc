@@ -394,7 +394,7 @@ rm -rf node/workspace node/node_modules dotnet/workspace dotnet/bin dotnet/obj r
 
 ## Next lab
 
-- L300-01: Learning Mode, to find the least privilege that a workload needs.
+- [L300-01](../L300-01-learning-mode/README.md): Learning Mode, to find the least privilege that a workload needs.
 - L300-02 and L300-03: provision, start and stop containers that keep their state, with the lifecycle requests that this lab validated.
 - L300-05: one policy on every OS, with checks like these in CI.
 

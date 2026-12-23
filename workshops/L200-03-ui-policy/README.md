@@ -611,7 +611,7 @@ Your clipboard holds the lab's text, `mxc-l200-03-host` or the verify script's o
 
 - [L200-04](../L200-04-ways-to-run/README.md): ways to run a workload: run, spawn, PTY, combined output, inherited stdio and timeouts.
 - [L200-05](../L200-05-pre-run-checks/README.md): checks before you run, including the probe of step 1.
-- L300-01: Learning Mode, to find the least privilege that a workload needs.
+- [L300-01](../L300-01-learning-mode/README.md): Learning Mode, to find the least privilege that a workload needs.
 
 ## Verification record
 
