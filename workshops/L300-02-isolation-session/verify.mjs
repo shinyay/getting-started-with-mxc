@@ -1,7 +1,8 @@
 // Verifies lab L300-02 on Windows. For each SDK language it first leaves a provisioned container
 // behind with wxc-exec, as an interrupted run would; then it builds and runs the program, checks every
-// step, and checks that both agent accounts are gone afterwards. On other systems it checks only that
-// each program stops with its message, because IsolationSession is a Windows backend.
+// step, and checks that both agent accounts are gone afterwards. It stops before it creates anything
+// if a program's workspace\container-id.txt names a container that still exists. On other systems it
+// checks only that each program stops with its message, because IsolationSession is a Windows backend.
 //
 // Usage: node verify.mjs [--lang node,dotnet,rust] [--rust-exe <path>] [--save <folder> | --replay <folder>]
 //   --lang      the languages to run (all three by default). A language whose tools are missing
@@ -149,6 +150,18 @@ function agentOf(steps) {
   return { agent, profile };
 }
 
+// The agent account that a container ID names, or null when the text is not such an ID. An
+// IsolationSession ID is "iso:" and base64url JSON with agentUserName (MXC's sandbox_id.rs, L6-L9).
+function agentFromId(id) {
+  try {
+    if (!id.startsWith('iso:')) return null;
+    const { agentUserName } = JSON.parse(Buffer.from(id.slice(4), 'base64url').toString('utf8'));
+    return typeof agentUserName === 'string' && agentUserName !== '' ? agentUserName : null;
+  } catch {
+    return null;
+  }
+}
+
 function expectStep(steps, number, pattern, details = []) {
   const step = steps.get(number);
   expect(step, `step ${number} is missing`);
@@ -244,6 +257,9 @@ function collect(name, label) {
   }
 
   const result = run(program.file, program.args, { cwd, timeoutMs: 600_000 });
+  // A program that failed, or that the time limit stopped, may have left its container. Its ID is
+  // still in container-id.txt, so remove the container at the end.
+  if (windows && existsSync(idFile)) remember(label, readFileSync(idFile, 'utf8').trim(), result.stdout);
   if (result.error) {
     checks.check(`${label}: the program runs`, () => expect(false, `could not run: ${result.error.message}`));
     return null;
@@ -252,7 +268,6 @@ function collect(name, label) {
   if (!windows) return facts;
 
   const { agent, profile } = agentOf(parseSteps(result.stdout));
-  if (agent && existsSync(idFile)) cleanup.push({ label, id: readFileSync(idFile, 'utf8').trim(), agent });
   const copied = path.join(workspace, 'result.txt');
   return {
     ...facts,
@@ -394,6 +409,36 @@ const outputs = new Map();
 // Containers that a run created, to remove at the end if a program did not.
 const cleanup = [];
 
+// Adds a container to the cleanup list, unless it is there already. The account comes from the ID,
+// or from step 4 of the output.
+function remember(label, id, stdout) {
+  if (id === '' || cleanup.some((entry) => entry.id === id)) return;
+  cleanup.push({ label, id, agent: agentFromId(id) ?? agentOf(parseSteps(stdout)).agent });
+}
+
+// The ID in container-id.txt is the only way to reach a container again, and each run starts by
+// removing the workspace. So stop before anything is created if an earlier run left the ID of a
+// container whose account still exists. An ID whose account is gone is only removed.
+if (windows && !replay) {
+  let blocked = false;
+  for (const name of selected) {
+    const { label } = languages[name];
+    const idFile = path.join(here, name, 'workspace', 'container-id.txt');
+    if (!existsSync(idFile)) continue;
+    const agent = agentFromId(readFileSync(idFile, 'utf8').trim());
+    if (agent && !accountExists(agent)) {
+      rmSync(idFile);
+      checks.note(`${label}: an earlier run left .\\workspace\\container-id.txt`, `its account ${agent} is gone, so the file was removed`);
+      continue;
+    }
+    blocked = true;
+    checks.check(`${label}: no container is left from an earlier run`, () => expect(false, agent
+      ? `.\\workspace\\container-id.txt names ${agent}, which still exists. Run the ${label} program once, which deprovisions that container first, or deprovision it as "Clean up" in the README shows; then run this script again`
+      : '.\\workspace\\container-id.txt does not hold an IsolationSession ID. Check it, and delete it if no container uses it'));
+  }
+  if (blocked) process.exit(checks.report());
+}
+
 for (const name of selected) {
   const { label } = languages[name];
   let facts;
@@ -441,11 +486,12 @@ if (outputs.size >= 2) {
 
 // Remove any container that a failed run left, so that no Windows account stays behind.
 for (const { label, id, agent } of cleanup) {
-  if (!accountExists(agent)) continue;
-  checks.check(`Cleanup: deprovision ${agent}, which the ${label} run left`, () => {
+  if (agent && !accountExists(agent)) continue;
+  checks.check(`Cleanup: deprovision ${agent ?? id}, which the ${label} run left`, () => {
+    expect(executor, 'wxc-exec was not found: deprovision it as "Clean up" in the README shows');
     const result = deprovision(id);
     expect(result.code === 0, `wxc-exec deprovision: exit ${result.code}: ${tail(result.stdout || result.stderr, 3)}`);
-    expect(!accountExists(agent), `the account ${agent} still exists`);
+    if (agent) expect(!accountExists(agent), `the account ${agent} still exists`);
     return 'deprovisioned with wxc-exec';
   });
 }

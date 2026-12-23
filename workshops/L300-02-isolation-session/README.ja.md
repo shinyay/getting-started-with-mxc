@@ -230,7 +230,7 @@ Found .\workspace\container-id.txt from an earlier run: deprovisioned that conta
 
 ### 自動で確かめる
 
-[`verify.mjs`](verify.mjs) は、各言語のプログラムをビルドして実行し、出力からすべての手順を確かめます。各プログラムを実行する前に、`wxc-exec` と [`configs/leftover.provision.json`](configs/leftover.provision.json) でコンテナーを 1 つプロビジョニングし、その ID をプログラムの `workspace\container-id.txt` に入れます（手順 4 と同じです）。実行後は、両方のアカウントがなくなったこと、プロファイルと共有フォルダーがなくなったこと、`result.txt` がコピーされたこと、`C:\Users\Public` と `%TEMP%` に何も残っていないことを確かめます。Windows が `C:\Users` に残したものも記録します。さらに、時間、エージェントの名前、手順 3 を除いて、3 つのプログラムの出力が同じであることも確かめます。最後に、失敗した実行が残したコンテナーがあれば、そのプロビジョニングを解除します。
+[`verify.mjs`](verify.mjs) は、各言語のプログラムをビルドして実行し、出力からすべての手順を確かめます。各プログラムを実行する前に、`wxc-exec` と [`configs/leftover.provision.json`](configs/leftover.provision.json) でコンテナーを 1 つプロビジョニングし、その ID をプログラムの `workspace\container-id.txt` に入れます（手順 4 と同じです）。実行後は、両方のアカウントがなくなったこと、プロファイルと共有フォルダーがなくなったこと、`result.txt` がコピーされたこと、`C:\Users\Public` と `%TEMP%` に何も残っていないことを確かめます。Windows が `C:\Users` に残したものも記録します。さらに、時間、エージェントの名前、手順 3 を除いて、3 つのプログラムの出力が同じであることも確かめます。最後に、失敗した実行が残したコンテナーがあれば、そのプロビジョニングを解除します。スクリプトが 10 分の制限時間でプログラムを止めた場合も同じです。何かを作る前には、前の実行が残した `workspace\container-id.txt` を探します。その ID のアカウントがまだ存在すれば、スクリプトは止まり、先にそのコンテナーを片付けるよう求めます（[片付け](#片付け)）。そのコンテナーにアクセスする手段は ID しかないからです。アカウントがもうなければ、ファイルを削除します。
 
 ```powershell
 node verify.mjs
@@ -297,17 +297,17 @@ Linux では、各プログラムがメッセージを出して終了コード 1
 
 ## 片付け
 
-ワークスペース、インストールしたパッケージ、ビルドの出力を削除します。ラボのフォルダーで次を実行します。
-
-```powershell
-Remove-Item -Recurse -Force -ErrorAction SilentlyContinue node\workspace, dotnet\workspace, rust\workspace, node\node_modules, dotnet\bin, dotnet\obj, rust\target
-```
-
-コンテナーのプロビジョニングを解除する前に実行が止まった場合は、そのコンテナーの ID が `workspace\container-id.txt` に残っています。プログラムをもう一度実行すれば、最初にそのコンテナーのプロビジョニングを解除します。自分で解除する場合は、その言語のフォルダーで次を実行します。
+コンテナーのプロビジョニングを解除する前に実行が止まった場合は、そのコンテナーの ID が `workspace\container-id.txt` に残り、そのアカウントも PC に残っています。そのコンテナーにアクセスする手段は ID しかないので、ワークスペースを削除する前に、そのコンテナーのプロビジョニングを解除してください。プログラムをもう一度実行すれば、最初にそのコンテナーのプロビジョニングを解除します。自分で解除する場合は、その言語のフォルダーで次を実行します。
 
 ```powershell
 wxc-exec.exe ..\configs\leftover.deprovision.json --operation deprovision --container-id (Get-Content workspace\container-id.txt)
 Remove-Item workspace\container-id.txt
+```
+
+続いて、ワークスペース、インストールしたパッケージ、ビルドの出力を削除します。ラボのフォルダーで次を実行します。
+
+```powershell
+Remove-Item -Recurse -Force -ErrorAction SilentlyContinue node\workspace, dotnet\workspace, rust\workspace, node\node_modules, dotnet\bin, dotnet\obj, rust\target
 ```
 
 アカウントがもう存在しない隠しフォルダーの一覧は、PowerShell で次のように出せます。管理者権限は要りません。

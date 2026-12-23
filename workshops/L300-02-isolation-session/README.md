@@ -230,7 +230,7 @@ Then the program runs as before, and the last `net user` reports that the accoun
 
 ### Check them automatically
 
-[`verify.mjs`](verify.mjs) builds and runs the program in each language and checks every step from the output. Before each program runs, it provisions a container with `wxc-exec` and [`configs/leftover.provision.json`](configs/leftover.provision.json), and puts its ID in the program's `workspace\container-id.txt`, as in step 4. After the run, it checks that both accounts are gone, that the profile and the shared folder are gone, that `result.txt` was copied, and that nothing is left in `C:\Users\Public` or `%TEMP%`. It notes what Windows keeps in `C:\Users`. It also checks that the three programs print the same, apart from the timings, the agents' names and step 3. At the end, it deprovisions any container that a failed run left.
+[`verify.mjs`](verify.mjs) builds and runs the program in each language and checks every step from the output. Before each program runs, it provisions a container with `wxc-exec` and [`configs/leftover.provision.json`](configs/leftover.provision.json), and puts its ID in the program's `workspace\container-id.txt`, as in step 4. After the run, it checks that both accounts are gone, that the profile and the shared folder are gone, that `result.txt` was copied, and that nothing is left in `C:\Users\Public` or `%TEMP%`. It notes what Windows keeps in `C:\Users`. It also checks that the three programs print the same, apart from the timings, the agents' names and step 3. At the end, it deprovisions any container that a failed run left, also when the script stopped a program after its ten-minute limit. Before it creates anything, it looks for a `workspace\container-id.txt` that an earlier run left: if the account in that ID still exists, the script stops and asks you to remove that container first ([Clean up](#clean-up)), because the ID is the only way to reach it; if the account is gone, it removes the file.
 
 ```powershell
 node verify.mjs
@@ -297,17 +297,17 @@ On Linux, the script checks that each program stops with its message and exit co
 
 ## Clean up
 
-Remove the workspaces, the installed packages and the build output. In the lab's folder:
-
-```powershell
-Remove-Item -Recurse -Force -ErrorAction SilentlyContinue node\workspace, dotnet\workspace, rust\workspace, node\node_modules, dotnet\bin, dotnet\obj, rust\target
-```
-
-If a run stopped before it deprovisioned its container, the container's ID is still in `workspace\container-id.txt`. Run the program again, which deprovisions that container first, or deprovision it yourself, in the folder of that language:
+If a run stopped before it deprovisioned its container, the container's ID is still in `workspace\container-id.txt`, and its account is still on your PC. Remove that container before you remove the workspaces, because the ID is the only way to reach it. Run the program again, which deprovisions that container first, or deprovision it yourself, in the folder of that language:
 
 ```powershell
 wxc-exec.exe ..\configs\leftover.deprovision.json --operation deprovision --container-id (Get-Content workspace\container-id.txt)
 Remove-Item workspace\container-id.txt
+```
+
+Then remove the workspaces, the installed packages and the build output. In the lab's folder:
+
+```powershell
+Remove-Item -Recurse -Force -ErrorAction SilentlyContinue node\workspace, dotnet\workspace, rust\workspace, node\node_modules, dotnet\bin, dotnet\obj, rust\target
 ```
 
 To list the hidden folders whose account no longer exists, run this in PowerShell. It needs no administrator rights:

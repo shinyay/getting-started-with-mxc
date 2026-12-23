@@ -151,7 +151,7 @@ try
     File.WriteAllText(At("report-tool.json"), JsonSerializer.Serialize(config, options).ReplaceLineEndings("\n") + "\n");
     Console.WriteLine($"\nSaved the request of step 1 for wxc-exec: {Shorten(At("report-tool.json"))}");
 }
-catch (InvalidOperationException error)
+catch (Exception error)
 {
     Console.Error.WriteLine(error.Message);
     return 1;

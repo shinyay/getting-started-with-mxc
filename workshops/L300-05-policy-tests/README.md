@@ -335,7 +335,7 @@ The lab's workflow, [`.github/workflows/l300-05-policy-tests.yml`](../../.github
 | Windows canary | `windows-latest` | Every check not run, in every language |
 
 - **Every runner finishes.** `fail-fast: false` keeps one runner's failure from cancelling the others, so that one run shows the state of every system.
-- **Every language runs.** The verify script skips a language whose tools are missing, and still passes. In CI that would hide a missing language, so the step fails the job when any line starts with `SKIP`.
+- **Every language runs.** The verify script skips a language whose tools are missing, and still passes. In CI that would hide a missing language, so on every runner, the job fails when a line of the verify script's report starts with `SKIP`.
 - **A host that cannot run the checks becomes a test of its own.** With `--expect-not-run`, the verify script requires each program to print twelve check lines, all `not run`, the summary `12 checks: 0 passed, 0 failed, 12 not run`, and exit code 2. The Ubuntu 24.04 job runs it before it lifts the restriction:
 
   ```yaml

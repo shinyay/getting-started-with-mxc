@@ -183,7 +183,7 @@ async function attempt(check: Check): Promise<[Status, string]> {
 }
 
 async function main(): Promise<number> {
-  const system = windows ? 'windows' : linux ? 'linux' : process.platform;
+  const system = windows ? 'windows' : linux ? 'linux' : process.platform === 'darwin' ? 'macos' : process.platform;
   console.log(`L300-05 policy tests on ${system} ${process.arch}${weaken ? ` (weakened: ${weaken})` : ''}`);
 
   // The host prepares the files and its secret. Only the commands of the checks run inside MXC.

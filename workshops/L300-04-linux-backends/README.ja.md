@@ -504,7 +504,7 @@ LXC は、ホストにもっと多くのものを残します。SDK は実行の
 | Alpine 3.23 のイメージ。GitHub のランナーでは 3.4 MB | `/var/cache/lxc/download/alpine/3.23` | 最初の実行の `lxc-create` |
 | 実行したコンテナーごとの、コンパイル済みの AppArmor のプロファイル。失敗した実行の分も含む。ラボのワークフローの 19 個のコンテナーの後で 484 KB | `/var/cache/lxc/apparmor` | LXC |
 | MXC のアドレスの予約のフォルダーと、そのロック | `/var/lib/mxc-lxc-network` | MXC（[reserve-address.sh](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/reserve-address.sh#L14-L16)） |
-| `dhcp-hostsfile=/var/lib/mxc-lxc-network/reservations` | `lxc-net` が使う dnsmasq のファイル。`lxc-net` にファイルがなければ、MXC が作る `/etc/lxc/dnsmasq.conf` | MXC。その後 `lxc-net` を再起動する（[reserve-address.sh](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/reserve-address.sh#L87-L97)、[reserve-address.sh](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/reserve-address.sh#L236-L283)） |
+| `dhcp-hostsfile=/var/lib/mxc-lxc-network/reservations` | `lxc-net` が使う dnsmasq のファイル。`lxc-net` にファイルがなければ、MXC が作る `/etc/lxc/dnsmasq.conf` | MXC。その後 `lxc-net` を再起動する（[reserve-address.sh](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/reserve-address.sh#L87-L99)、[reserve-address.sh](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/reserve-address.sh#L236-L302)） |
 | `LXC_DHCP_CONFILE=/etc/lxc/dnsmasq.conf`（`lxc-net` に dnsmasq のファイルがなかった場合） | `/etc/default/lxc` の末尾 | MXC |
 | ID マップ、`FORWARD` のポリシー、ホームフォルダーのモード | `/etc/subuid`、`/etc/subgid`、`/etc/lxc/default.conf`、ファイアウォール、`~` | 前提条件で変えたあなた |
 

@@ -114,8 +114,14 @@ jobs:
 
       - name: MXC cannot run the checks here, and every check is reported as not run
         run: |
-          node verify.mjs --expect-not-run --save "$env:RUNNER_TEMP\records"
-          if ($LASTEXITCODE -ne 0) {
+          $out = node verify.mjs --expect-not-run --save "$env:RUNNER_TEMP\records"
+          $code = $LASTEXITCODE
+          $out
+          if ($out -match '^SKIP') {
+            '::error::verify skipped checks; every language must run here'
+            exit 1
+          }
+          if ($code -ne 0) {
             '::error::Not every check was reported as not run. If a check ran, MXC now runs the checks on this runner: run them here as on Ubuntu, and update the lab.'
             exit 1
           }
