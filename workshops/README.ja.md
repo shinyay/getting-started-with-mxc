@@ -14,10 +14,10 @@
 |---|---|---|---|---|
 | すべての人 | [L100-01](L100-01-run-with-wxc-exec/README.ja.md) | — | — | — |
 | GitHub Copilot の利用者 | [L100-02](L100-02-copilot-local-sandbox/README.ja.md) | — | — | — |
-| アプリ開発者 | [L100-03](L100-03-sdk-quickstart/README.ja.md) | L200-01、L200-02、L200-04、L200-05 | L300-01 | — |
+| アプリ開発者 | [L100-03](L100-03-sdk-quickstart/README.ja.md) | [L200-01](L200-01-filesystem-policy/README.ja.md)、[L200-02](L200-02-network-policy/README.ja.md)、[L200-04](L200-04-ways-to-run/README.ja.md)、[L200-05](L200-05-pre-run-checks/README.ja.md) | L300-01 | — |
 | AI エージェントの開発者 | — | — | L300-02、L300-03 | L400-01、L400-02 |
-| セキュリティエンジニア | — | L200-02、L200-03 | L300-01 | L400-03 |
-| プラットフォームと CI のエンジニア | — | L200-05 | L300-04、L300-05 | — |
+| セキュリティエンジニア | — | [L200-02](L200-02-network-policy/README.ja.md)、[L200-03](L200-03-ui-policy/README.ja.md) | L300-01 | L400-03 |
+| プラットフォームと CI のエンジニア | — | [L200-05](L200-05-pre-run-checks/README.ja.md) | L300-04、L300-05 | — |
 | IT 管理者 | — | — | — | L400-05 |
 | エキスパートとコントリビューター | — | — | — | L400-04、L400-06、L400-07、L400-08 |
 
@@ -28,11 +28,11 @@
 | [L100-01](L100-01-run-with-wxc-exec/README.ja.md) | コードを書かずに MXC を試す：`wxc-exec` で JSON のリクエストを実行し、`--probe` と、許可と拒否を確かめる | すべての人 | Windows | 2026-12-23 に検証 |
 | [L100-02](L100-02-copilot-local-sandbox/README.ja.md) | GitHub Copilot のローカルサンドボックスで MXC を体験する | Copilot の利用者 | Windows、Linux | 2026-12-23 に検証 |
 | [L100-03](L100-03-sdk-quickstart/README.ja.md) | SDK のクイックスタート：入力を読み、出力フォルダーにだけ書き込み、拒否を確かめる | アプリ開発者 | Windows、Linux | 2026-12-23 に検証 |
-| L200-01 | ファイルシステムのポリシー | アプリ開発者 | Windows、Linux | 予定 |
-| L200-02 | ネットワークのポリシーと、自作する許可リスト式の HTTP プロキシ | 開発者、セキュリティエンジニア | Windows、Linux | 予定 |
-| L200-03 | UI のポリシー：ウィンドウ、クリップボード、入力の注入 | セキュリティエンジニア | Windows | 予定 |
-| L200-04 | ワークロードの実行方法：run、spawn、PTY、統合した出力、継承した stdio、タイムアウト | 開発者 | Windows、Linux | 予定 |
-| L200-05 | 実行前の確認：対応状況、利用できるバックエンド、プローブ、ドライラン、エラー | 開発者、プラットフォームエンジニア | Windows、Linux | 予定 |
+| [L200-01](L200-01-filesystem-policy/README.ja.md) | ファイルシステムのポリシー | アプリ開発者 | Windows、Linux | 2026-12-23 に検証 |
+| [L200-02](L200-02-network-policy/README.ja.md) | ネットワークのポリシーと、自作する許可リスト式の HTTP プロキシ | 開発者、セキュリティエンジニア | Windows、Linux | 2026-12-23 に検証 |
+| [L200-03](L200-03-ui-policy/README.ja.md) | UI のポリシー：ウィンドウ、クリップボード、入力の注入 | セキュリティエンジニア | Windows | 2026-12-23 に検証 |
+| [L200-04](L200-04-ways-to-run/README.ja.md) | ワークロードの実行方法：run、spawn、PTY、統合した出力、継承した stdio、タイムアウト | 開発者 | Windows、Linux | 2026-12-23 に検証 |
+| [L200-05](L200-05-pre-run-checks/README.ja.md) | 実行前の確認：対応状況、利用できるバックエンド、プローブ、ドライラン、エラー | 開発者、プラットフォームエンジニア | Windows、Linux | 2026-12-23 に検証 |
 | L300-01 | Learning Mode で最小権限のポリシーを作る | セキュリティエンジニア、開発者 | Windows | 予定 |
 | L300-02 | 状態を保持するコンテナー：IsolationSession のライフサイクル | AI エージェントの開発者 | Windows（IsolationSession が使える環境） | 予定 |
 | L300-03 | WSLc で Linux のツールチェーンを使う | AI エージェントの開発者 | Windows（WSL 3.0.5 以降） | 予定 |

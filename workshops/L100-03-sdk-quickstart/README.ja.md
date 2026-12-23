@@ -23,7 +23,7 @@
 
 | 言語 | ツール | 補足 |
 |---|---|---|
-| TypeScript | Node.js 24 以降と npm | SDK には Node.js 24 以降が必要です（[Node SDK の README](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/README.md?plain=1#L22-L24)）。Node.js は、型を取り除いて `quickstart.ts` を直接実行します（[Node.js: TypeScript](https://nodejs.org/docs/latest-v24.x/api/typescript.html)） |
+| TypeScript | Node.js 24 以降と npm。Linux では C++ のビルドツールも（[05 環境の準備](../../docs/ja/05-setup.md#linux-の-typescript先に-c-のビルドツールを入れる)） | SDK には Node.js 24 以降が必要です（[Node SDK の README](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/README.md?plain=1#L22-L24)）。Node.js は、型を取り除いて `quickstart.ts` を直接実行します（[Node.js: TypeScript](https://nodejs.org/docs/latest-v24.x/api/typescript.html)） |
 | C# | .NET SDK 8 以降 | プロジェクトの対象は `net8.0` です。新しい .NET しか入っていなければ、プログラムはその .NET で動きます |
 | Rust | 安定版の Rust ツールチェーン。Windows では MSVC のビルドツール、Linux では `pkg-config` と OpenSSL のヘッダー（[05 環境の準備](../../docs/ja/05-setup.md#linux-の-rust先に-openssl-を入れる)） | 最初のビルドでは、約 160 のクレートをダウンロードしてコンパイルします |
 
@@ -120,6 +120,8 @@ cargo run --locked
 `npm ci` と `cargo run --locked` は、ロックファイルにあるバージョン（`@microsoft/mxc-sdk` 1.3.0 と `mxc-sdk` 1.3.0）を入れます。C# のプロジェクトは `Microsoft.Mxc.Sdk` 1.3.0 を指定しています。
 
 Node.js 24.24.0 に付属する npm 11.21.3 では、`npm ci` の最後に、`koffi` と `node-pty` のインストールスクリプトが「not yet covered by allowScripts」だという警告が出ます。npm 11 では、この一覧は警告を出すためだけに使われ、スクリプトはそのまま実行されます（[npm approve-scripts](https://docs.npmjs.com/cli/v11/commands/npm-approve-scripts/)）。警告が出ても、ラボはそのまま動きます。
+
+Linux では、`node-pty` のインストールスクリプトがソースからビルドするため、Python 3、`make`、C++ のコンパイラーが必要です（[05 環境の準備](../../docs/ja/05-setup.md#linux-の-typescript先に-c-のビルドツールを入れる)）。SDK が `node-pty` を読み込むのは Windows で端末を開くときだけで、このプログラムは端末を開かないので、Linux では `npm ci --ignore-scripts` でビルドを省くこともできます。本ガイドで使った PC の Linux では、`npm ci --ignore-scripts` の後も、プログラムは同じ出力を表示しました。
 
 ### 3. 出力を読む
 
@@ -284,9 +286,9 @@ Learn のページには、AppContainer を使うフォールバックの層と 
 ## 次のラボ
 
 - [L100-02](../L100-02-copilot-local-sandbox/README.ja.md)：同じ保護を GitHub Copilot の中で使う。
-- L200-01：環境変数を含め、ファイルのポリシーをすべて試す。
-- L200-04：コマンドのほかの実行方法（spawn、PTY、ストリーム）。
-- L200-05：コマンドを実行する前にできる確認。
+- [L200-01](../L200-01-filesystem-policy/README.ja.md)：環境変数を含め、ファイルのポリシーをすべて試す。
+- [L200-04](../L200-04-ways-to-run/README.ja.md)：コマンドのほかの実行方法（spawn、PTY、ストリーム）。
+- [L200-05](../L200-05-pre-run-checks/README.ja.md)：コマンドを実行する前にできる確認。
 
 ## 検証の記録
 
@@ -299,7 +301,7 @@ Learn のページには、AppContainer を使うフォールバックの層と 
 | SDK | `@microsoft/mxc-sdk` 1.3.0、`Microsoft.Mxc.Sdk` 1.3.0、`mxc-sdk` 1.3.0 |
 | 検証スクリプト | Windows で 16 件すべて成功。Linux では、新しいコピー（registry.npmjs.org からの `npm ci`、`dotnet build`、`cargo build --locked`）で 16 件すべて成功 |
 | 手順 4 | 手で実行し、上に示した出力になった。TypeScript と C# は Windows と Linux、Rust は Linux で実行した。Windows の Rust のプログラムは変更を加えずに GitHub Actions でビルドしたため、Windows の Rust では実行していない |
-| そのほかの確認 | 拒否されたリクエストで、SDK が `policy_validation` のエラーを出した（Windows の TypeScript と C# で相対パス、Linux の Rust で `..` を含むパス）。Windows では、`LOCALAPPDATA` のない `environment` は拒否され、`SystemRoot` と `LOCALAPPDATA` を含むものは実行された。Linux では、ホストのセッションで設定した `LANG`、`LC_ALL`、テスト用の変数は、コマンドに届かなかった |
+| そのほかの確認 | 拒否されたリクエストで、SDK が `policy_validation` のエラーを出した（Windows の TypeScript と C# で相対パス、Linux の Rust で `..` を含むパス）。Windows では、`LOCALAPPDATA` のない `environment` は拒否され、`SystemRoot` と `LOCALAPPDATA` を含むものは実行された。Linux では、ホストのセッションで設定した `LANG`、`LC_ALL`、テスト用の変数は、コマンドに届かなかった。2026-12-23 に Linux で、`npm ci --ignore-scripts`（Node.js 24.13.1、npm 11.8.0）が `node-pty` をビルドせずにパッケージを入れ、TypeScript のプログラムは同じ出力を表示した |
 | ポリシーを変えた確認 | Windows の TypeScript で、検証スクリプトを使って確かめた。入力フォルダーを読み書き可能にするとステップ 2 の確認が、`workspace` を読み取り専用にするとステップ 3 の確認が、出力フォルダーの許可を外すとステップ 1 の確認が失敗した。入力フォルダーを両方の一覧に入れても、書き込みは拒否されたままだった。手順 4 は Windows と Linux で実行した |
 | 場所 | 本ガイドで使った PC と、その PC の WSL2。CI では実行していない |
 | 検証していないこと | Windows での registry.npmjs.org からの `npm ci`（この PC では、同じパッケージを npm のキャッシュから入れ、ロックファイルと照合した）、ARM64 の Windows、表示言語が英語でない Windows、日本語のロケールを入れた Linux（WSL のディストリビューションには `C.utf8` しかなかった）、ほかの Linux ディストリビューション、LXC、macOS、Windows での 24.21.0 より前の Node.js 24 |

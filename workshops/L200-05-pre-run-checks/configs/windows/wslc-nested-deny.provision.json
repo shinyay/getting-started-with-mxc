@@ -1,0 +1,8 @@
+{
+  "version": "1.0.0",
+  "containment": "wslc",
+  "filesystem": {
+    "readwritePaths": ["C:\\mxc-lab\\workspace"],
+    "deniedPaths": ["C:\\mxc-lab\\workspace\\secret"]
+  }
+}

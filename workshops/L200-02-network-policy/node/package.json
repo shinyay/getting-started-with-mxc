@@ -1,0 +1,11 @@
+{
+  "name": "l200-02-network-policy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node network-policy.ts"
+  },
+  "dependencies": {
+    "@microsoft/mxc-sdk": "1.3.0"
+  }
+}

@@ -5,7 +5,7 @@ English | [日本語](../../ja/reference/sources.md)
 This guide covers **MXC v1.3.0**, released on 2026-12-19. Every statement of fact in the guide links to a source listed here or to a more specific location in one of them.
 
 - Links into [microsoft/mxc](https://github.com/microsoft/mxc) are pinned to tag [`v1.3.0`](https://github.com/microsoft/mxc/tree/v1.3.0) (commit `6ed7dd96129b1acce9abcf612a353e5ef93cf20c`, 2026-12-18). The documentation check in CI fails when a link uses a branch such as `main` or points to a file or line that does not exist at that tag.
-- External pages were read on 2026-12-21 and 2026-12-22. The date next to each page is the publication date or the last-updated date shown on the page. Pages from GitHub Docs and some other sites do not show a date; they have a dash.
+- External pages were read between 2026-12-21 and 2026-12-23. The date next to each page is the publication date or the last-updated date shown on the page. Pages from GitHub Docs and some other sites do not show a date; they have a dash.
 - When the documentation and the behavior we observed differ, the guide states both and says where each came from.
 - Plans and future work described in these sources are statements made on the date shown. They are not commitments.
 
@@ -146,6 +146,11 @@ The architecture documents link to the lines of code that implement what they de
 | [Use and configure Windows Sandbox](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-configure-using-wsb-file) | 2026-03-29 |
 | [Hyper-V virtualization in Windows Server and Windows](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/overview) | 2025-08-05 |
 | [AppContainer isolation](https://learn.microsoft.com/en-us/windows/win32/secauthz/appcontainer-isolation) | 2025-07-08 |
+| [SetErrorMode function](https://learn.microsoft.com/en-us/windows/win32/api/errhandlingapi/nf-errhandlingapi-seterrormode) | 2024-06-17 |
+| [SendInput function](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput) | 2018-12-05 |
+| [PostMessageW function](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-postmessagew) | 2023-03-21 |
+| [RAWINPUTDEVICE structure](https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-rawinputdevice) | 2018-12-05 |
+| [JOBOBJECT_BASIC_UI_RESTRICTIONS structure](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_ui_restrictions) | 2018-12-05 |
 
 Microsoft Learn also publishes Japanese versions of these pages (replace `en-us` with `ja-jp` in the address). This guide cites the English pages because those are the versions we checked.
 
@@ -181,7 +186,7 @@ Microsoft Learn also publishes Japanese versions of these pages (replace `en-us`
 
 ## Other isolation technologies and tools
 
-The [comparison](../04-comparison.md) and the [setup guide](../05-setup.md) also cite these pages.
+The [comparison](../04-comparison.md), the [setup guide](../05-setup.md), [Architecture 04](../architecture/04-processcontainer.md) and the lab [L200-03](../../../workshops/L200-03-ui-policy/README.md) also cite these pages.
 
 | Source | Date |
 |---|---|
@@ -193,3 +198,4 @@ The [comparison](../04-comparison.md) and the [setup guide](../05-setup.md) also
 | gVisor: [What is gVisor?](https://gvisor.dev/docs/) | — |
 | [Firecracker](https://firecracker-microvm.github.io/) | — |
 | Node.js: [Modules: TypeScript](https://nodejs.org/docs/latest-v24.x/api/typescript.html) | — |
+| Node.js: [libuv `core.c` in v24.24.0](https://github.com/nodejs/node/blob/v24.24.0/deps/uv/src/win/core.c#L179-L182) (the error mode set at startup) | — |

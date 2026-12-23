@@ -1,0 +1,8 @@
+{
+  "version": "1.0.0",
+  "containment": "bubblewrap",
+  "process": {
+    "commandLine": "/tmp/mxc-lab-missing-program",
+    "timeout": 30000
+  }
+}

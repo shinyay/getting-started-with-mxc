@@ -1,0 +1,11 @@
+{
+  "name": "l200-01-filesystem-policy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node filesystem-policy.ts"
+  },
+  "dependencies": {
+    "@microsoft/mxc-sdk": "1.3.0"
+  }
+}

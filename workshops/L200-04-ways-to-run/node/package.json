@@ -1,0 +1,11 @@
+{
+  "name": "l200-04-ways-to-run",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node ways-to-run.ts"
+  },
+  "dependencies": {
+    "@microsoft/mxc-sdk": "1.3.0"
+  }
+}

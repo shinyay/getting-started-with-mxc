@@ -132,7 +132,7 @@ Explicit policy is not the only source of access. A BaseContainer also gets what
 
 ## Network
 
-PSEC applies per-container WFP egress filters, with explicit blocks winning over allows, and can point WinHTTP clients at a caller's loopback proxy. MXC also sets `HTTP_PROXY`, `HTTPS_PROXY` and their lowercase forms. The guide is clear about the limit: "The containment boundary is the absence of direct internet capability" ([networking.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/process-container/networking.md?plain=1#L26-L33)). The runner logs a warning that proxying is best-effort for stacks other than WinHTTP ([base_container_runner.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/base_container_runner.rs#L694-L700)).
+PSEC applies per-container WFP egress filters, with explicit blocks winning over allows, and can point WinHTTP clients at a caller's loopback proxy. For runtimes that read proxy environment variables instead, the guide says that MXC sets `HTTP_PROXY`, `HTTPS_PROXY` and their lowercase forms ([networking.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/process-container/networking.md?plain=1#L29-L31)). In v1.3.0, MXC removes `HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY` and `ALL_PROXY` in any letter case, and then sets only `HTTP_PROXY` and `HTTPS_PROXY` ([environment.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/environment.rs#L15), [environment.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/environment.rs#L132-L141)). [L200-02](../../../workshops/L200-02-network-policy/README.md#part-6-your-own-allowlisting-proxy) shows the variables inside a container. The guide is clear about the limit: "The containment boundary is the absence of direct internet capability" ([networking.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/process-container/networking.md?plain=1#L26-L33)). The runner logs a warning that proxying is best-effort for stacks other than WinHTTP ([base_container_runner.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/process_container/common/base_container_runner.rs#L694-L700)).
 
 - `ingress.default: "allow"` adds the `privateNetworkClientServer` capability, which allows private-network traffic in both directions; ProcessContainer cannot allow private outbound while denying private inbound ([networking.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/process-container/networking.md?plain=1#L37-L48), [networking.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/process-container/networking.md?plain=1#L292-L300)).
 - There are no DNS-name rules, no transparent redirection, and ingress has only the `default` and `hostLoopback` toggles ([networking.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/process-container/networking.md?plain=1#L266-L279)).
@@ -192,17 +192,31 @@ Treat this as observed behavior on one build, not a documented contract.
 
 ## PowerShell as a workload
 
-On 2026-12-21, `powershell.exe -NoProfile -Command ...` ran until its 60-second timeout while `cmd.exe` finished. On 2026-12-22 these one-shot requests were run with no filesystem or network policy:
+PowerShell does not start under the default `ui.disable: true` (the Win32k block): `powershell.exe` and `pwsh.exe` fail with `STATUS_DLL_INIT_FAILED` (0xC0000142). How the failure shows depends on the program that sends the request. Windows may show the error dialog "The application was unable to start correctly (0xc0000142)", and the failing process waits for it. Whether it does depends on the error mode, which "a child process inherits … of its parent process" ([SetErrorMode](https://learn.microsoft.com/en-us/windows/win32/api/errhandlingapi/nf-errhandlingapi-seterrormode)). [L200-03](../../../workshops/L200-03-ui-policy/README.md) shows both paths.
+
+On 2026-12-23 these one-shot requests, with no filesystem or network policy, were sent from Node.js. Node.js turns the dialogs off at startup: libuv calls `SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX)` ([core.c in Node.js v24.24.0](https://github.com/nodejs/node/blob/v24.24.0/deps/uv/src/win/core.c#L179-L182)).
 
 | Command | `ui` | Timeout | Result |
 |---|---|---|---|
-| `cmd.exe /c exit 0` | default | 30 s | Exit 0 in about 2 s |
-| `powershell.exe -NoProfile -NonInteractive -Command "exit 0"` | default | 30 s | `backend_error`: "script timed out after 30000ms" |
-| The same with `pwsh.exe` (PowerShell 7) | default | 30 s | The same timeout |
-| `powershell.exe -NoProfile -NonInteractive -Command "exit 0"` | default | 90 s | Timed out at 90 s |
-| `powershell.exe -Version` | default | 20 s | Exit `STATUS_DLL_INIT_FAILED` (0xC0000142) with the Win32k hint |
-| `powershell.exe -NoProfile -NonInteractive -Command "exit 0"` | `"disable": false` | 30 s | Exit 0 in about 27 s |
-| `pwsh.exe` and `powershell.exe` with `Write-Output ok` | `"disable": false` | 60 s | Printed `ok`, exit 0, in about 17 s and 22 s |
+| `powershell.exe -NoProfile -NonInteractive -Command "exit 0"` | default | 30 s | Exit 0xC0000142 with the Win32k hint, after 0.3 s |
+| The same with `pwsh.exe` (PowerShell 7) | default | 30 s | The same, after 0.2 s |
+| `powershell.exe -Version` | default | 30 s | The same, after 0.3 s |
+| `powershell.exe -NoProfile -NonInteractive -Command "exit 0"` | `"disable": false` | 30 s | Exit 0 after 1.7 s |
+| `Write-Output ok` in `powershell.exe` and in `pwsh.exe`, and `cmd.exe /c echo ok`, three times each | `"disable": false` | 60 s | Printed `ok`, exit 0, in 2.4–5.7 s, 0.9–1.4 s and 0.3–0.4 s |
+
+On 2026-12-21 and 2026-12-22 the requests were sent from a PowerShell window, where the dialogs are on. For each run under the default policy, the System log has an Application Popup event (event ID 26), logged within two seconds of the request, that says "`powershell.exe` - Application Error : The application was unable to start correctly (0xc0000142). Click OK to close the application." (`pwsh.exe` for the PowerShell 7 run). The 2026-12-22 runs:
+
+| Command | `ui` | Timeout | Result | Error dialog logged |
+|---|---|---|---|---|
+| `cmd.exe /c exit 0` | default | 30 s | Exit 0 in about 2 s | No |
+| `powershell.exe -NoProfile -NonInteractive -Command "exit 0"` | default | 30 s | `backend_error`: "script timed out after 30000ms" | Yes |
+| The same with `pwsh.exe` | default | 30 s | The same timeout | Yes |
+| `powershell.exe -NoProfile -NonInteractive -Command "exit 0"` | default | 90 s | Timed out at 90 s | Yes |
+| `powershell.exe -Version` | default | 20 s | Exit 0xC0000142 with the Win32k hint, after about 22 s | Yes |
+| `powershell.exe -NoProfile -NonInteractive -Command "exit 0"` | `"disable": false` | 30 s | Exit 0 in about 27 s | No |
+| `pwsh.exe` and `powershell.exe` with `Write-Output ok` | `"disable": false` | 60 s | Printed `ok`, exit 0, in about 17 s and 22 s | No |
+
+On 2026-12-21, `powershell.exe -NoProfile -Command ...` also ran until its 60-second timeout, and the same event was logged.
 
 The request that worked:
 
@@ -218,7 +232,9 @@ The request that worked:
 }
 ```
 
-In these runs, PowerShell did not finish under the default `ui.disable: true` (the Win32k block), and finished with `ui.disable: false`, but much more slowly than `cmd.exe`. The cause was not established. If a workload needs PowerShell, try `ui.disable: false` and allow a generous timeout, and weigh that this lifts the Win32k block.
+So the timeouts were the same startup failure: the process waited for the error dialog until MXC's timeout ended the run. The `-Version` run also logged the dialog but ended after about 22 s with 0xC0000142 rather than a timeout; this page did not establish why. The slow starts with `ui.disable: false` on 2026-12-22 did not recur on 2026-12-23: all seven PowerShell runs with `ui.disable: false` took less than 6 s, including runs started just after the CPU load read 95–99 %. The cause of the slow starts was not established.
+
+If a workload needs PowerShell, set `ui.disable: false`, and weigh that this lifts the Win32k block. When you send requests from a program whose error dialogs are on, such as a PowerShell or Command Prompt window, a program that fails to start can look like a timeout. Microsoft's guidance is for applications to call `SetErrorMode` with `SEM_FAILCRITICALERRORS` at startup "to prevent error mode dialogs from hanging the application" ([SetErrorMode](https://learn.microsoft.com/en-us/windows/win32/api/errhandlingapi/nf-errhandlingapi-seterrormode)).
 
 ## What was verified
 
@@ -226,7 +242,7 @@ In these runs, PowerShell did not finish under the default `ui.disable: true` (t
 |---|---|---|
 | `wxc-exec --probe`, with and without a request file | Windows 11 Enterprise 26H2, build 26300.10191, x64, wxc-exec v1.3.0 | Verified on 2026-12-22, as shown |
 | The private temporary folder | The same | Observed on 2026-12-22, as shown; not described in the reference |
-| PowerShell with the default and with `ui.disable: false` | The same | Observed on 2026-12-22, as shown; the cause of the slowness is unknown |
+| PowerShell with the default and with `ui.disable: false` | The same | Observed on 2026-12-21, 2026-12-22 and 2026-12-23, as shown; the System log events were read on 2026-12-23; the cause of the slow starts on 2026-12-22 is unknown |
 | Filesystem, network, `cwd` and `env` behavior | The same | Verified on 2026-12-22; see [architecture 03](03-policy-model.md) |
 | Merged pipes, native capture, service enumeration | — | Not run for this page |
 
@@ -240,7 +256,7 @@ In these runs, PowerShell did not finish under the default `ui.disable: true` (t
 | Filesystem | Explicit lists plus `ALL_APPLICATION_PACKAGES` ACLs; explicit denials win |
 | Network | WFP egress filters and a WinHTTP proxy; private networking is all-or-nothing |
 | UI | `ui.disable` is the Win32k block; the other limits are a job-object UI mask in the PSEC spec |
-| Observations | A bad explicit `cwd` did not fail; `TEMP` is a per-run folder; PowerShell needs `ui.disable: false` |
+| Observations | A bad explicit `cwd` did not fail; `TEMP` is a per-run folder; PowerShell needs `ui.disable: false`, and a startup failure can wait for an error dialog until the timeout |
 
 ## Next steps
 

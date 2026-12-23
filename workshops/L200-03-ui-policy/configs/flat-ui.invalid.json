@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "containment": "processcontainer",
+  "process": {
+    "commandLine": "C:\\mxc-ui\\bin\\UiProbe.exe info",
+    "timeout": 30000
+  },
+  "filesystem": {
+    "readonlyPaths": ["C:\\mxc-ui\\bin"]
+  },
+  "ui": {
+    "disable": false,
+    "clipboard": "all",
+    "isolation": "desktop"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "containment": "processcontainer",
+  "process": {
+    "commandLine": "cmd.exe /d /c echo hi",
+    "timeout": 30000
+  },
+  "filesystem": {
+    "readonlyPaths": ["workspace"]
+  }
+}

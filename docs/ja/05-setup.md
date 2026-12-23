@@ -133,11 +133,21 @@ macOS のバックエンドである Seatbelt には、macOS 15（Sequoia）以�
 
 | SDK | コマンド | 要件 |
 |---|---|---|
-| TypeScript | `npm install @microsoft/mxc-sdk` | Node.js 24 以降。Windows でネイティブの stdio の受け渡しを使うには、24 系なら 24.21.0 以降、または 26.8.0 以降が必要です（[Node SDK の README](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/README.md?plain=1#L18-L24)）。 |
+| TypeScript | `npm install @microsoft/mxc-sdk` | Node.js 24 以降。Windows でネイティブの stdio の受け渡しを使うには、24 系なら 24.21.0 以降、または 26.8.0 以降が必要です（[Node SDK の README](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/README.md?plain=1#L18-L24)）。Linux では C++ のビルドツールも必要です（下を参照）。 |
 | C# | `dotnet add package Microsoft.Mxc.Sdk` | パッケージの対象は `net8.0` と `net10.0` です。.NET 8 か .NET 9 を対象にするアプリは、.NET 8 のアセンブリを使います（[.NET SDK の README](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/dotnet/README.md?plain=1#L17-L22)）。Microsoft Learn のクイックスタートは、.NET 8 SDK 以降を求めています。 |
 | Rust | `cargo add mxc-sdk` | 安定版の Rust のツールチェーン。Windows では MSVC のビルドツールも必要です（[クイックスタート](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/quickstart)）。Linux では `pkg-config` と OpenSSL のヘッダーも必要です（下を参照）。 |
 
 このガイドでは、3 つのパッケージともバージョン 1.3.0 を使い、このページの出力もこのバージョンのものです。同じバージョンを入れるには、コマンドにバージョンを加えます：`npm install @microsoft/mxc-sdk@1.3.0`、`dotnet add package Microsoft.Mxc.Sdk --version 1.3.0`、`cargo add mxc-sdk@1.3.0`。
+
+### Linux の TypeScript：先に C++ のビルドツールを入れる
+
+`@microsoft/mxc-sdk` 1.3.0 は `node-pty` 1.1.0 に依存しています（[package.json](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/package.json#L69-L72)）。`node-pty` の npm パッケージには Windows と macOS 向けのビルド済みのバイナリしかないため、Linux ではインストールスクリプトが `node-gyp` でビルドします（[node-pty の package.json](https://github.com/microsoft/node-pty/blob/v1.1.0/package.json#L41)）。このビルドには、Python 3、`make`、C++ のコンパイラーが必要です（[node-pty の README](https://github.com/microsoft/node-pty/blob/v1.1.0/README.md?plain=1#L83-L91)）。C++ のコンパイラーがないと、インストールは ``gyp ERR! stack Error: `make` failed with exit code: 2`` で止まります。Debian と Ubuntu では、SDK を入れる前にツールを入れておきます。
+
+```bash
+sudo apt install build-essential python3
+```
+
+SDK が `node-pty` を読み込むのは、Windows の ProcessContainer で端末を開くときだけです（[container.ts](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/src/v1/container.ts#L463-L467)、[process-container-pty.ts](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/src/bindings/process-container-pty.ts#L21-L29)）。そのため Linux では、`npm install --ignore-scripts`（または `npm ci --ignore-scripts`）でビルドを省くこともできます。ただし、この場合はほかのパッケージのインストールスクリプトもすべて実行されません。MXC の文書には、`node-pty` についての記述がありません。2026-12-23 に Ubuntu 24.04 で見つけました。詳しくはラボ [L200-04](../../workshops/L200-04-ways-to-run/README.ja.md#前提条件) にあります。
 
 ### Rust：バックエンドはビルド時の feature で選ぶ
 
@@ -443,7 +453,7 @@ bubblewrap (tier: -) capabilities: ProxyEnforcement
 - Rust の一覧が短いのは、Rust のクレートには feature を有効にしたバックエンドしか含まれず、`wslc` には実行ファイルの隣の `wslcsdk.dll` も必要だからです。[Rust：バックエンドはビルド時の feature で選ぶ](#rustバックエンドはビルド時の-feature-で選ぶ)を参照してください。
 - Linux では、この WSL2 のディストリビューションに LXC を入れていないので、Bubblewrap だけが出ています。
 
-ほかの確認の方法は [02 基本概念](02-core-concepts.md#実行する前の確認) で説明していて、ラボ L200-05 で詳しく使います。
+ほかの確認の方法は [02 基本概念](02-core-concepts.md#実行する前の確認) で説明していて、ラボ [L200-05](../../workshops/L200-05-pre-run-checks/README.ja.md) で詳しく使います。
 
 ### 封じ込めたコマンドを実行する
 
@@ -503,6 +513,7 @@ lxc-exec policy.json
 |---|---|---|
 | `lxc-exec: Permission denied`、終了コード 126 | zip に実行権限が記録されていない | `lxc-exec` に `chmod +x` を実行する |
 | Linux の `cargo build` が `openssl-sys` で失敗する | `pkg-config` か OpenSSL のヘッダーがない | `sudo apt install pkg-config libssl-dev` |
+| Linux の `npm install` や `npm ci` が、``gyp ERR! stack Error: `make` failed`` を出して `node-pty` で失敗する | C++ のコンパイラー、`make`、Python 3 のどれかがない。Linux では `node-pty` をソースからビルドする | `sudo apt install build-essential python3` を実行するか、[Linux の TypeScript](#linux-の-typescript先に-c-のビルドツールを入れる)のとおりに `--ignore-scripts` を付けてインストールする |
 | `supported: false` と `ProcessContainer requires PSEC` | ホストが、PSEC のある Windows 11 のビルドではない（Windows Server など） | [手順 1](#windows) のビルド以上の Windows 11 を使う |
 | 一覧に `isolation_session` がない | ビルドがセッションの分離の列より古い、Windows が分離セッションを有効にしていない、プロセスが対話的なサインインなしで動いている、または Rust で `isolation_session` の feature が無効 | [手順 1](#windows) と[手順 2](#rustバックエンドはビルド時の-feature-で選ぶ) の条件を 1 つずつ確かめる |
 | Rust のプログラムの一覧に `wslc` がない | `wslc` の feature が無効か、`wslcsdk.dll` が実行ファイルの隣にない。Rust 1.100.1 では、ビルドが DLL を `target\debug\build` に置く | feature を有効にし、[Rust：バックエンドはビルド時の feature で選ぶ](#rustバックエンドはビルド時の-feature-で選ぶ)のとおりに DLL をコピーする |
@@ -522,6 +533,7 @@ lxc-exec policy.json
 | Windows Sandbox のバックエンドを動かせるか（「MXC とほかの分離技術の比較」） | 上の Windows の PC | 2026-12-21 と 2026-12-22 に確認。オプション機能 `Containers-DisposableClientVM` が有効になっていなかった（`Win32_OptionalFeature` のインストール状態が 2）ので、このバックエンドは動かしていない |
 | バージョンの確認、`lxc-exec`、3 つのプログラム、Bubblewrap のリクエスト | WSL2 の Ubuntu 24.04.1（カーネル 6.18.64.2-microsoft-standard-WSL2、WSL 3.1.0.0）、bwrap 0.9.0、slirp4netns 1.2.1、iptables 1.8.10（nf_tables）。Node.js 24.13.1、.NET SDK 10.0.107、Rust 1.100.1 | 2026-12-21 に検証。`iptables --version` と `nf_conntrack` の確認は 2026-12-22。`sudo` が使えなかったので、`sudo apt install pkg-config libssl-dev` の代わりに、`libssl-dev` のパッケージをインストールせずに展開し、そのヘッダーを `OPENSSL_INCLUDE_DIR` と `OPENSSL_LIB_DIR` でビルドに渡した |
 | Bubblewrap のサンドボックスの `/tmp` と `/dev/shm`（「基本概念」と図 F01）、Bubblewrap での `ui` セクションのあるリクエスト（「封じ込め方式の選び方」） | 上の WSL2 の環境、`lxc-exec` v1.3.0 | 2026-12-21 に検証 |
+| Linux での `node-pty` のビルド（「Linux の TypeScript」） | 上の WSL2 の環境。g++ 13.3.0、GNU Make 4.3、Python 3.12.3 | 2026-12-23 に検証。`npm ci` は `node-pty` をビルドできた。コンパイラーがない状態を `CXX=false` で再現すると、上のとおりに失敗した。`npm ci --ignore-scripts` の後では、ラボ L200-04 のプログラムがすべてのステップを実行した。ビルドツールのない Linux では試していない |
 | LXC | — | このページでは検証していない。ラボ L300-04 で扱う |
 | macOS | — | 検証していない |
 

@@ -53,9 +53,9 @@ Choose the path that matches your role. [Learning paths](docs/en/00-learning-pat
 |---|---|---|
 | 🟢 New to MXC | [What is MXC](docs/en/01-what-is-mxc.md) → [Core concepts](docs/en/02-core-concepts.md) → [L100-01](workshops/L100-01-run-with-wxc-exec/README.md) | [L100-02](workshops/L100-02-copilot-local-sandbox/README.md), [L100-03](workshops/L100-03-sdk-quickstart/README.md) |
 | 🤖 A GitHub Copilot user | GitHub Copilot and MXC → [L100-02](workshops/L100-02-copilot-local-sandbox/README.md) | Security model |
-| 🧑‍💻 An app developer | [Core concepts](docs/en/02-core-concepts.md) → [Setup](docs/en/05-setup.md) → [L100-03](workshops/L100-03-sdk-quickstart/README.md) | L200-01, L200-02, L200-04, L200-05 |
-| 🦾 An AI agent developer | [L100-03](workshops/L100-03-sdk-quickstart/README.md) → L200-04 | L300-02, L300-03, L400-01, L400-02, L400-03 |
-| 🔒 A security engineer | Security model → L200-02, L200-03 | L300-01, L400-03 |
+| 🧑‍💻 An app developer | [Core concepts](docs/en/02-core-concepts.md) → [Setup](docs/en/05-setup.md) → [L100-03](workshops/L100-03-sdk-quickstart/README.md) | [L200-01](workshops/L200-01-filesystem-policy/README.md), [L200-02](workshops/L200-02-network-policy/README.md), [L200-04](workshops/L200-04-ways-to-run/README.md), [L200-05](workshops/L200-05-pre-run-checks/README.md) |
+| 🦾 An AI agent developer | [L100-03](workshops/L100-03-sdk-quickstart/README.md) → [L200-04](workshops/L200-04-ways-to-run/README.md) | L300-02, L300-03, L400-01, L400-02, L400-03 |
+| 🔒 A security engineer | Security model → [L200-02](workshops/L200-02-network-policy/README.md), [L200-03](workshops/L200-03-ui-policy/README.md) | L300-01, L400-03 |
 | 🏗️ A platform or CI engineer | [Choosing a containment type](docs/en/03-choosing-containment.md) → L300-04 | L300-05, L400-06 |
 | 🏢 An IT administrator | Enterprise governance → L400-05 | Security model |
 | 🔬 An expert or contributor | Architecture 01 to 13 | L400-04, L400-06, L400-07, L400-08 |
@@ -111,11 +111,11 @@ Labs that use an SDK do the same thing in TypeScript, C# and Rust. Each lab has 
 | [L100-01](workshops/L100-01-run-with-wxc-exec/README.md) | MXC without code: run a JSON request with `wxc-exec`, `--probe`, and see what is allowed and denied | Everyone | Windows |
 | [L100-02](workshops/L100-02-copilot-local-sandbox/README.md) | Try MXC through the local sandboxing of GitHub Copilot | Copilot users | Windows, Linux |
 | [L100-03](workshops/L100-03-sdk-quickstart/README.md) | SDK quickstart: read the input, write only to the output folder, and see a denial | App developers | Windows, Linux |
-| L200-01 | Filesystem policy | App developers | Windows, Linux |
-| L200-02 | Network policy, with an allowlisting HTTP proxy you write yourself | Developers, security engineers | Windows, Linux |
-| L200-03 | UI policy: windows, the clipboard and input injection | Security engineers | Windows |
-| L200-04 | Ways to run a workload: run, spawn, PTY, combined output, inherited stdio, timeouts | Developers | Windows, Linux |
-| L200-05 | Before you run: support checks, available backends, probe, dry run and errors | Developers, platform engineers | Windows, Linux |
+| [L200-01](workshops/L200-01-filesystem-policy/README.md) | Filesystem policy | App developers | Windows, Linux |
+| [L200-02](workshops/L200-02-network-policy/README.md) | Network policy, with an allowlisting HTTP proxy you write yourself | Developers, security engineers | Windows, Linux |
+| [L200-03](workshops/L200-03-ui-policy/README.md) | UI policy: windows, the clipboard and input injection | Security engineers | Windows |
+| [L200-04](workshops/L200-04-ways-to-run/README.md) | Ways to run a workload: run, spawn, PTY, combined output, inherited stdio, timeouts | Developers | Windows, Linux |
+| [L200-05](workshops/L200-05-pre-run-checks/README.md) | Before you run: support checks, available backends, probe, dry run and errors | Developers, platform engineers | Windows, Linux |
 | L300-01 | Least privilege with Learning Mode | Security engineers, developers | Windows |
 | L300-02 | Containers that keep their state: the IsolationSession lifecycle | AI agent developers | Windows, where IsolationSession is available |
 | L300-03 | Linux toolchains with WSLc | AI agent developers | Windows with WSL 3.0.5 or later |

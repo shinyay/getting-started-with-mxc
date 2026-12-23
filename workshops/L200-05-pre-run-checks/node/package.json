@@ -1,0 +1,11 @@
+{
+  "name": "l200-05-pre-run-checks",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node pre-run-checks.ts"
+  },
+  "dependencies": {
+    "@microsoft/mxc-sdk": "1.3.0"
+  }
+}

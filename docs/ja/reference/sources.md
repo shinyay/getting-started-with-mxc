@@ -5,7 +5,7 @@
 このガイドは、2026-12-19 にリリースされた **MXC v1.3.0** を対象にしています。ガイドに書く事実には、ここに挙げた出典か、その中のより具体的な箇所へのリンクを付けます。
 
 - [microsoft/mxc](https://github.com/microsoft/mxc) へのリンクは、タグ [`v1.3.0`](https://github.com/microsoft/mxc/tree/v1.3.0)（コミット `6ed7dd96129b1acce9abcf612a353e5ef93cf20c`、2026-12-18）に固定しています。`main` などのブランチを指すリンクや、このタグに存在しないファイル・行を指すリンクがあると、CI の文書チェックが失敗します。
-- 外部のページは 2026-12-21 と 2026-12-22 に確認しました。各ページの日付は、ページに表示された公開日か更新日です。GitHub Docs などのページには日付が表示されないので、「—」にしています。
+- 外部のページは 2026-12-21 から 2026-12-23 にかけて確認しました。各ページの日付は、ページに表示された公開日か更新日です。GitHub Docs などのページには日付が表示されないので、「—」にしています。
 - 文書の記述と、私たちが確認した実際の動作が違う場合は、両方を書き、それぞれの出どころを示します。
 - 出典に書かれた計画や今後の作業は、記載の日付の時点での記述です。実現が約束されたものではありません。
 
@@ -146,6 +146,11 @@
 | [Use and configure Windows Sandbox](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-configure-using-wsb-file) | 2026-03-29 |
 | [Hyper-V virtualization in Windows Server and Windows](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/overview) | 2025-08-05 |
 | [AppContainer isolation](https://learn.microsoft.com/en-us/windows/win32/secauthz/appcontainer-isolation) | 2025-07-08 |
+| [SetErrorMode function](https://learn.microsoft.com/en-us/windows/win32/api/errhandlingapi/nf-errhandlingapi-seterrormode) | 2024-06-17 |
+| [SendInput function](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendinput) | 2018-12-05 |
+| [PostMessageW function](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-postmessagew) | 2023-03-21 |
+| [RAWINPUTDEVICE structure](https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-rawinputdevice) | 2018-12-05 |
+| [JOBOBJECT_BASIC_UI_RESTRICTIONS structure](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_ui_restrictions) | 2018-12-05 |
 
 これらのページには日本語版もあります（アドレスの `en-us` を `ja-jp` に置き換えます）。このガイドでは、内容を確認した英語版を出典にしています。
 
@@ -181,7 +186,7 @@
 
 ## ほかの分離技術とツール
 
-[比較](../04-comparison.md)と[環境の準備](../05-setup.md)では、次のページも出典にしています。
+[比較](../04-comparison.md)、[環境の準備](../05-setup.md)、[アーキテクチャ 04](../architecture/04-processcontainer.md)、ラボの [L200-03](../../../workshops/L200-03-ui-policy/README.ja.md) では、次のページも出典にしています。
 
 | 出典 | 日付 |
 |---|---|
@@ -193,3 +198,4 @@
 | gVisor：[What is gVisor?](https://gvisor.dev/docs/) | — |
 | [Firecracker](https://firecracker-microvm.github.io/) | — |
 | Node.js：[Modules: TypeScript](https://nodejs.org/docs/latest-v24.x/api/typescript.html) | — |
+| Node.js：[v24.24.0 の libuv の `core.c`](https://github.com/nodejs/node/blob/v24.24.0/deps/uv/src/win/core.c#L179-L182)（起動時に設定するエラーモード） | — |

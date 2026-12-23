@@ -1,0 +1,8 @@
+{
+  "version": "1.0.0",
+  "containment": "processcontainer",
+  "process": {
+    "commandLine": "cmd.exe /d /c exit 1",
+    "timeout": 30000
+  }
+}
