@@ -234,7 +234,7 @@ Access is denied.
 
 つまり、これらのタイムアウトも同じ起動の失敗でした。プロセスがエラーダイアログへの応答を待ち、MXC のタイムアウトで実行が打ち切られました。`-Version` の実行でもダイアログが記録されましたが、タイムアウトではなく約 22 秒で 0xC0000142 で終わりました。その理由は、このページでは突き止めていません。2026-12-22 に `ui.disable: false` で起動が遅かったことは、2026-12-23 には再現しませんでした。`ui.disable: false` での PowerShell の 7 回の実行はどれも 6 秒未満で、CPU 負荷が 95〜99% と読めた直後に始めた実行も含みます。起動が遅かった原因は突き止められていません。
 
-ワークロードに PowerShell が必要なら、`ui.disable: false` を指定してください。その場合は Win32k の禁止を解くことになる点も考慮してください。PowerShell やコマンドプロンプトのウィンドウのように、エラーダイアログが有効なプログラムからリクエストを送ると、起動に失敗したプログラムがタイムアウトのように見えることがあります。Microsoft は、アプリケーションが起動時に `SEM_FAILCRITICALERRORS` を指定して `SetErrorMode` を呼び、「エラーモードのダイアログでアプリケーションが止まらないようにする」ことを勧めています（[SetErrorMode](https://learn.microsoft.com/en-us/windows/win32/api/errhandlingapi/nf-errhandlingapi-seterrormode)）。
+ワークロードに PowerShell が必要なら、`ui.disable: false` を指定してください。その場合は Win32k の禁止を解くことになる点も考慮してください。エラーダイアログが有効なプログラムからリクエストを送ると、起動に失敗したプログラムがタイムアウトのように見えることがあります。PowerShell 7 は継承したエラーモードをそのまま使い、本ガイドで使った PowerShell 7 ではダイアログが有効でした。Windows PowerShell 5.1 は、起動時に自分でダイアログを無効にします（[L200-03 のステップ 3](../../../workshops/L200-03-ui-policy/README.ja.md#3-ui-セクションなしで-uiprobe-を実行する)）。Microsoft は、アプリケーションが起動時に `SEM_FAILCRITICALERRORS` を指定して `SetErrorMode` を呼び、「エラーモードのダイアログでアプリケーションが止まらないようにする」ことを勧めています（[SetErrorMode](https://learn.microsoft.com/en-us/windows/win32/api/errhandlingapi/nf-errhandlingapi-seterrormode)）。
 
 ## 検証した内容
 
