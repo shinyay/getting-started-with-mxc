@@ -410,7 +410,7 @@ MXC が強制するポリシーは変わっていません。変わったのは�
 | 15 | 終了コード 3。`host: could not connect` | `MXC error backend_error`。`host: could not connect` |
 | 16 | 終了コード 0。`HTTP 200`、`proxy: CONNECT example.com:443 allowed` | 同じ |
 | 17 | 終了コード 7。`CONNECT tunnel failed, response 403`、`proxy: CONNECT github.com:443 denied` | 終了コード 56。表示される行は同じ |
-| 18 | 終了コード 7。`Failed to connect to example.com:443`、`proxy: no requests` | 終了コード 6。`Could not resolve host: example.com`、`proxy: no requests` |
+| 18 | 終了コード 7。`Failed to connect to 1.1.1.1:443`、`proxy: no requests` | 終了コード 28。`Failed to connect to 1.1.1.1 port 443`、`Timeout was reached`、`proxy: no requests` |
 | 19 | 終了コード 0。`HTTPS_PROXY`、`HTTP_PROXY` | 終了コード 0。8 個の変数 |
 | 20 | `MXC error malformed_request` | `MXC error backend_error` |
 | 21 | `MXC error malformed_request` | 同じ |

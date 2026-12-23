@@ -410,7 +410,7 @@ The policy that MXC enforces did not change; your program's list did. With a pro
 | 15 | Exit 3; `host: could not connect` | `MXC error backend_error`; `host: could not connect` |
 | 16 | Exit 0; `HTTP 200`; `proxy: CONNECT example.com:443 allowed` | The same |
 | 17 | Exit 7; `CONNECT tunnel failed, response 403`; `proxy: CONNECT github.com:443 denied` | Exit 56; the same lines |
-| 18 | Exit 7; `Failed to connect to example.com:443`; `proxy: no requests` | Exit 6; `Could not resolve host: example.com`; `proxy: no requests` |
+| 18 | Exit 7; `Failed to connect to 1.1.1.1:443`; `proxy: no requests` | Exit 28; `Failed to connect to 1.1.1.1 port 443`, `Timeout was reached`; `proxy: no requests` |
 | 19 | Exit 0; `HTTPS_PROXY`, `HTTP_PROXY` | Exit 0; eight variables |
 | 20 | `MXC error malformed_request` | `MXC error backend_error` |
 | 21 | `MXC error malformed_request` | The same |
