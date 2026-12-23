@@ -1,7 +1,9 @@
 // Verifies lab L300-03 on Windows. For each SDK language it first leaves a provisioned WSLc container
 // behind with wxc-exec, as an interrupted run would; then it builds and runs the program, checks every
-// step, and checks with wxc-exec that both containers are gone afterwards. On other systems it checks
-// only that each program stops with its message, because WSLc is a Windows backend.
+// step, and checks with wxc-exec that both containers are gone afterwards. Before it creates anything,
+// it deprovisions a container whose ID an earlier run left in a program's workspace\container-id.txt,
+// as the program does when it starts. On other systems it checks only that each program stops with
+// its message, because WSLc is a Windows backend.
 //
 // Usage: node verify.mjs [--lang node,dotnet,rust] [--rust-exe <path>] [--save <folder> | --replay <folder>]
 //   --lang      the languages to run (all three by default). A language whose tools are missing
@@ -137,6 +139,7 @@ for (const name of selected) {
 const NOT_WINDOWS = 'This lab needs WSLc, a Windows backend; this host is not Windows.';
 const LEFTOVER_LINE = 'Found .\\workspace\\container-id.txt from an earlier run: deprovisioned that container';
 const CONTAINER_ID = /wslc:[0-9a-f]{32}/;
+const WHOLE_ID = new RegExp(`^${CONTAINER_ID.source}$`);
 const SECONDS = '\\(\\d+\\.\\d s\\)';
 
 // WSLc mounts C:\a\b at /mnt/c/a/b, and the programs print such a path with only its first and last
@@ -272,6 +275,13 @@ function collect(name, label) {
   }
 
   const result = run(program.file, program.args, { cwd, timeoutMs: 600_000 });
+  // A program that failed, or that the time limit stopped, may have left its container. Its ID is in
+  // container-id.txt and in step 6 of the output, so remove the container at the end.
+  const container = windows ? containerOf(parseSteps(result.stdout)) : null;
+  if (windows) {
+    remember(label, container);
+    if (existsSync(idFile)) remember(label, readFileSync(idFile, 'utf8').trim());
+  }
   if (result.error) {
     checks.check(`${label}: the program runs`, () => expect(false, `could not run: ${result.error.message}`));
     return null;
@@ -279,8 +289,6 @@ function collect(name, label) {
   const facts = { language: name, windows, code: result.code, stdout: result.stdout, stderr: result.stderr, workspace: existsSync(workspace) };
   if (!windows) return facts;
 
-  const container = containerOf(parseSteps(result.stdout));
-  if (container) cleanup.push({ label, id: container });
   const fromLinux = path.join(workspace, 'from-linux.txt');
   return {
     ...facts,
@@ -419,6 +427,47 @@ const checks = new Checks(`L300-03 verification: ${hostDescription()}, MXC SDK (
 const outputs = new Map();
 // Containers that a run created, to remove at the end if a program did not.
 const cleanup = [];
+
+// Adds a container to the cleanup list, unless it is there already.
+function remember(label, id) {
+  if (id && WHOLE_ID.test(id) && !cleanup.some((entry) => entry.id === id)) cleanup.push({ label, id });
+}
+
+// The ID in container-id.txt is the only way to reach a container again, and each run starts by
+// removing the workspace. So before anything is created, deprovision a container whose ID an earlier
+// run left, as the program does when it starts. Without wxc-exec, stop instead.
+if (windows && !replay) {
+  let blocked = false;
+  const block = (label, message) => {
+    blocked = true;
+    checks.check(`${label}: no container is left from an earlier run`, () => expect(false, message));
+  };
+  for (const name of selected) {
+    const { label } = languages[name];
+    const idFile = path.join(here, name, 'workspace', 'container-id.txt');
+    if (!existsSync(idFile)) continue;
+    const id = readFileSync(idFile, 'utf8').trim();
+    if (!WHOLE_ID.test(id)) {
+      block(label, '.\\workspace\\container-id.txt does not hold a WSLc container ID. Check it, and delete it if no container uses it');
+      continue;
+    }
+    if (!executor) {
+      block(label, `.\\workspace\\container-id.txt names ${id}, and without wxc-exec this script cannot remove it. Run the ${label} program once, which deprovisions that container first, or deprovision it as "Clean up" in the README shows; then run this script again`);
+      continue;
+    }
+    const result = deprovision(id);
+    const error = mxcError(result.stdout) ?? mxcError(result.stderr);
+    if (result.code === 0 || error?.code === 'not_provisioned') {
+      rmSync(idFile);
+      checks.note(`${label}: an earlier run left .\\workspace\\container-id.txt`, result.code === 0
+        ? `${id} still existed: the script deprovisioned it with wxc-exec and removed the file`
+        : `${id} is gone (wxc-exec deprovision: not_provisioned), so the file was removed`);
+      continue;
+    }
+    block(label, `.\\workspace\\container-id.txt names ${id}, and wxc-exec could not deprovision it: ${result.error ? result.error.message : `exit ${result.code}: ${error ? `${error.code}: ${error.message}` : tail(result.stdout || result.stderr, 3)}`}`);
+  }
+  if (blocked) process.exit(checks.report());
+}
 
 for (const name of selected) {
   const { label } = languages[name];

@@ -320,7 +320,7 @@ Found .\workspace\container-id.txt from an earlier run: deprovisioned that conta
 
 ### 自動で確かめる
 
-[`verify.mjs`](verify.mjs) は、各言語のプログラムをビルドして実行し、出力からすべての手順を確かめます。各プログラムを実行する前に、`wxc-exec` と [`configs/leftover.provision.json`](configs/leftover.provision.json) でコンテナーを 1 つプロビジョニングし、その ID をプログラムの `workspace\container-id.txt` に入れます（手順 4 と同じです）。実行後は、両方のコンテナーがなくなったことを `wxc-exec` で確かめ、`workspace\container-id.txt` が削除されたことも確かめます。パート 2 では、答えから 10 秒以内に実行が終わったことを確かめます。ライフサイクルの手順を実行したデーモンが、どこから起動したかも記録します。さらに、時間、コンテナー ID、フォルダーを除いて、3 つのプログラムの出力が同じであることも確かめます。
+[`verify.mjs`](verify.mjs) は、各言語のプログラムをビルドして実行し、出力からすべての手順を確かめます。各プログラムを実行する前に、`wxc-exec` と [`configs/leftover.provision.json`](configs/leftover.provision.json) でコンテナーを 1 つプロビジョニングし、その ID をプログラムの `workspace\container-id.txt` に入れます（手順 4 と同じです）。実行後は、両方のコンテナーがなくなったことを `wxc-exec` で確かめ、`workspace\container-id.txt` が削除されたことも確かめます。`wxc-exec` があれば、失敗した実行が残したコンテナーのプロビジョニングも解除します。10 分の制限時間でプログラムを止めた場合も同じです。何かを作る前には、前の実行が残した `workspace\container-id.txt` を探し、そのコンテナーのプロビジョニングを `wxc-exec` で解除します。プログラムが起動したときにするのと同じです。`wxc-exec` がなければ、スクリプトは止まり、先にそのコンテナーを片付けるよう求めます（[片付け](#片付け)）。パート 2 では、答えから 10 秒以内に実行が終わったことを確かめます。ライフサイクルの手順を実行したデーモンが、どこから起動したかも記録します。さらに、時間、コンテナー ID、フォルダーを除いて、3 つのプログラムの出力が同じであることも確かめます。
 
 ```powershell
 node verify.mjs
@@ -381,7 +381,7 @@ PASS  All programs print the same output from part 1 on, apart from timings, con
 | 表示 | 理由 | 対処 |
 |---|---|---|
 | 手順 1 が `no` と出力し、続けて `This host cannot run WSLc containers. See the prerequisites of this lab.` と出力する | MXC は、このホストに足りないものを WSLC SDK に尋ねる（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L28-L32)）。たとえば、WSL が 3.0.5 より古い場合。`wslc` の機能なしでビルドした Rust のプログラムも `no` を報告する | `wsl --version` を確かめ、`wsl --update` を実行する（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L878)） |
-| 手順 2 か 4 が `policy_validation: WSLC image 'alpine:latest' is not cached, and this sandbox's egress default is deny.` と出力する | イメージがワンショットの実行のストアにない | [前提条件](#前提条件)のコマンドを実行して、ストアにイメージを入れる |
+| 手順 1 の後で、プログラムが `policy_validation: WSLC image 'alpine:latest' is not cached, and this sandbox's egress default is deny.` で止まる | イメージがワンショットの実行のストアにない | [前提条件](#前提条件)のコマンドを実行して、ストアにイメージを入れる |
 | 手順 5 の後で、プログラムが `policy_validation: WSLC isolated provision refused: daemon image store slot 0 at '<folder>' is cold for image 'curlimages/curl:latest'.` で止まる | イメージがデーモンのストアのスロットにない。このメッセージは、組み込みプロキシを含むどのネットワークでも "isolated" と言う（[image.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/image.rs#L817-L828)） | デーモンが終了するのを待ってから、前提条件のコマンドを `--wslc-daemon-slots 1` 付きで実行する |
 | 手順 5 の後で、プログラムが `backend_unavailable: failed to reach the WSLc daemon: spawn wslc daemon <folder>\wxc-wslc-daemon.exe: The system cannot find the file specified.` で止まる | Rust のプログラムの隣に `wxc-wslc-daemon.exe` がない | 手順 2 のように、WSLc の 3 つのファイルをコピーする |
 | `WSLc store unavailable: the image store at <folder> is already held by another live session` | ほかのプロセスがストアを使っている。終わっていないワンショットの実行か、デーモン。デーモンは 300 秒アイドルになるまでスロットを保持する（[WSLc のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L881)） | ラボを 2 つ同時に実行したり、デーモンが動いているときにストアにイメージを入れたりしない。ほかの実行が終わるか、デーモンが終了するのを待つ |
@@ -391,17 +391,17 @@ PASS  All programs print the same output from part 1 on, apart from timings, con
 
 ## 片付け
 
-ワークスペース、インストールしたパッケージ、ビルドの出力を削除します。ラボのフォルダーで次を実行します。
-
-```powershell
-Remove-Item -Recurse -Force -ErrorAction SilentlyContinue node\workspace, dotnet\workspace, rust\workspace, node\node_modules, dotnet\bin, dotnet\obj, rust\target
-```
-
-コンテナーのプロビジョニングを解除する前に実行が止まった場合は、そのコンテナーの ID が `workspace\container-id.txt` に残っています。プログラムをもう一度実行すれば、最初にそのコンテナーのプロビジョニングを解除します。自分で解除する場合は、その言語のフォルダーで次を実行します。
+コンテナーのプロビジョニングを解除する前に実行が止まった場合は、そのコンテナーの ID が `workspace\container-id.txt` に残っています。そのコンテナーにアクセスする手段は ID しかないので、ワークスペースを削除する前に、そのコンテナーのプロビジョニングを解除してください。プログラムをもう一度実行すれば、最初にそのコンテナーのプロビジョニングを解除します。自分で解除する場合は、その言語のフォルダーで次を実行します。
 
 ```powershell
 wxc-exec.exe ..\configs\leftover.deprovision.json --operation deprovision --container-id (Get-Content workspace\container-id.txt)
 Remove-Item workspace\container-id.txt
+```
+
+続いて、ワークスペース、インストールしたパッケージ、ビルドの出力を削除します。ラボのフォルダーで次を実行します。
+
+```powershell
+Remove-Item -Recurse -Force -ErrorAction SilentlyContinue node\workspace, dotnet\workspace, rust\workspace, node\node_modules, dotnet\bin, dotnet\obj, rust\target
 ```
 
 デーモンは、コンテナーを 1 つも持たず、要求も処理しない状態が 300 秒続くと、自分で終了します。確かめるのは 15 秒ごとなので、終了するのは最後の要求から 300〜315 秒後に、終了処理の時間を足したころです。終了するときには `%TEMP%\mxc-wslc\state-aware\daemon.json` を削除します。プロビジョニングしたまま残したコンテナーがあると、デーモンは動き続けます（[main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/bin/wslc_daemon/main.rs#L19-L21)、[アイドルの判定](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/bin/wslc_daemon/main.rs#L208-L217)）。デーモンが動いているかは、次のように確かめます。

@@ -320,7 +320,7 @@ Step 3 needs an image that is not in the one-shot store. If you put `python:3.12
 
 ### Check them automatically
 
-[`verify.mjs`](verify.mjs) builds and runs the program in each language and checks every step from the output. Before each program runs, it provisions a container with `wxc-exec` and [`configs/leftover.provision.json`](configs/leftover.provision.json), and puts its ID in the program's `workspace\container-id.txt`, as in step 4. After the run, it checks with `wxc-exec` that both containers are gone, and that `workspace\container-id.txt` was removed. In part 2, it checks that the run ended less than 10 seconds after the answer. It notes where the daemon that ran the lifecycle steps was started from. It also checks that the three programs print the same, apart from the timings, the container IDs and the folders.
+[`verify.mjs`](verify.mjs) builds and runs the program in each language and checks every step from the output. Before each program runs, it provisions a container with `wxc-exec` and [`configs/leftover.provision.json`](configs/leftover.provision.json), and puts its ID in the program's `workspace\container-id.txt`, as in step 4. After the run, it checks with `wxc-exec` that both containers are gone, and that `workspace\container-id.txt` was removed. With `wxc-exec`, it also deprovisions a container that a failed run left, including one whose program the ten-minute limit stopped. Before it creates anything, it looks for a `workspace\container-id.txt` that an earlier run left, and deprovisions that container with `wxc-exec`, as the program does when it starts. Without `wxc-exec`, it stops instead and asks you to remove that container first ([Clean up](#clean-up)). In part 2, it checks that the run ended less than 10 seconds after the answer. It notes where the daemon that ran the lifecycle steps was started from. It also checks that the three programs print the same, apart from the timings, the container IDs and the folders.
 
 ```powershell
 node verify.mjs
@@ -381,7 +381,7 @@ The leftover container that the script provisions with `wxc-exec` starts the dae
 | What you see | Why | What to do |
 |---|---|---|
 | Step 1 prints `no`, then `This host cannot run WSLc containers. See the prerequisites of this lab.` | MXC asks the WSLC SDK what is missing on this host ([WSLc guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L28-L32)), for example WSL older than 3.0.5. A Rust program built without the `wslc` feature reports `no` too | Check `wsl --version`, and run `wsl --update` ([WSLc guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L878)) |
-| Step 2 or 4 prints `policy_validation: WSLC image 'alpine:latest' is not cached, and this sandbox's egress default is deny.` | The image is not in the one-shot store | Run the command of the [prerequisites](#prerequisites) that fills the stores |
+| The program stops after step 1 with `policy_validation: WSLC image 'alpine:latest' is not cached, and this sandbox's egress default is deny.` | The image is not in the one-shot store | Run the command of the [prerequisites](#prerequisites) that fills the stores |
 | The program stops after step 5 with `policy_validation: WSLC isolated provision refused: daemon image store slot 0 at '<folder>' is cold for image 'curlimages/curl:latest'.` | The image is not in the daemon's store slot. The message says "isolated" for any network, the built-in proxy included ([image.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/wslc/common/image.rs#L817-L828)) | Wait until the daemon has exited, then run the command of the prerequisites, with `--wslc-daemon-slots 1` |
 | The program stops after step 5 with `backend_unavailable: failed to reach the WSLc daemon: spawn wslc daemon <folder>\wxc-wslc-daemon.exe: The system cannot find the file specified.` | `wxc-wslc-daemon.exe` is not next to the Rust program | Copy the three WSLc files, as in step 2 |
 | `WSLc store unavailable: the image store at <folder> is already held by another live session` | Another process holds the store: a one-shot run that has not ended, or a daemon, which keeps its slot until it has been idle for 300 seconds ([WSLc guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L881)) | Don't run two copies of the lab at once, or fill the stores while a daemon runs. Wait for the other run to end, or for the daemon to exit |
@@ -391,17 +391,17 @@ The messages in the second and fourth rows were seen on the PC used for this gui
 
 ## Clean up
 
-Remove the workspaces, the installed packages and the build output. In the lab's folder:
-
-```powershell
-Remove-Item -Recurse -Force -ErrorAction SilentlyContinue node\workspace, dotnet\workspace, rust\workspace, node\node_modules, dotnet\bin, dotnet\obj, rust\target
-```
-
-If a run stopped before it deprovisioned its container, the container's ID is still in `workspace\container-id.txt`. Run the program again, which deprovisions that container first, or deprovision it yourself, in the folder of that language:
+If a run stopped before it deprovisioned its container, the container's ID is still in `workspace\container-id.txt`. Remove that container before you remove the workspaces, because the ID is the only way to reach it. Run the program again, which deprovisions that container first, or deprovision it yourself, in the folder of that language:
 
 ```powershell
 wxc-exec.exe ..\configs\leftover.deprovision.json --operation deprovision --container-id (Get-Content workspace\container-id.txt)
 Remove-Item workspace\container-id.txt
+```
+
+Then remove the workspaces, the installed packages and the build output. In the lab's folder:
+
+```powershell
+Remove-Item -Recurse -Force -ErrorAction SilentlyContinue node\workspace, dotnet\workspace, rust\workspace, node\node_modules, dotnet\bin, dotnet\obj, rust\target
 ```
 
 The daemon exits by itself once it has held no container and served no request for 300 seconds. It checks every 15 seconds, so it exits 300 to 315 seconds after the last request, plus the time it takes to shut down, and removes `%TEMP%\mxc-wslc\state-aware\daemon.json` as it exits. A container that you leave provisioned keeps it running ([main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/bin/wslc_daemon/main.rs#L19-L21), [idle check](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/bin/wslc_daemon/main.rs#L208-L217)). To see whether a daemon runs:
