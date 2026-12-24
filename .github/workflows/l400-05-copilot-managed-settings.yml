@@ -73,6 +73,20 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node verify.mjs --test-device --save "$RUNNER_TEMP/records/sandbox"
 
+      - name: The README's steps 5 and 8, as written
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          node lab.mjs managed
+          sudo install -D -m 0644 -o root -g root policies/stage-1-require-sandbox.json /etc/github-copilot/managed-settings.json
+          node lab.mjs managed
+          node lab.mjs run --no-sandbox
+          sudo install -D -m 0664 -o root -g root policies/stage-1-require-sandbox.json /etc/github-copilot/managed-settings.json
+          node lab.mjs managed
+          node lab.mjs run --no-sandbox
+          sudo rm -f /etc/github-copilot/managed-settings.json
+          sudo rmdir /etc/github-copilot
+          node lab.mjs managed
+
       - name: Remove Bubblewrap
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
@@ -128,6 +142,18 @@ jobs:
       - name: Verify, with the policies as registry values and as a file
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node verify.mjs --test-device --host unsupported --save "$env:RUNNER_TEMP\records\windows"
+
+      - name: The README's step 5 with registry values, as written
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          node lab.mjs mdm policies/stage-1-require-sandbox.json
+          # The same add and remove scripts that the command above prints.
+          $scripts = node --input-type=module -e "import { readFileSync } from 'node:fs'; import { mdmScripts, toMdmValues } from './lab.mjs'; console.log(JSON.stringify(mdmScripts(toMdmValues(JSON.parse(readFileSync('policies/stage-1-require-sandbox.json', 'utf8'))))));" | ConvertFrom-Json
+          Invoke-Expression $scripts.add
+          node lab.mjs managed
+          node lab.mjs run --no-sandbox
+          Invoke-Expression $scripts.remove
+          node lab.mjs managed
 
       - name: The records contain no tokens
         if: always()

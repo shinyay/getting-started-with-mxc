@@ -25,7 +25,8 @@
 //                  if the device already has sandbox settings in those places, and it removes only what it
 //                  added.
 //   --save         also write the record of each run to <folder>/<run>.json.
-//   --replay       check the records that --save wrote, instead of running Copilot.
+//   --replay       check the records that --save wrote, instead of running Copilot. The records may come
+//                  from the other platform: the script checks the runs of the platform that wrote them.
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -176,9 +177,11 @@ const linuxFileRuns = [
   },
 ];
 
-const deviceRuns = windows
-  ? [...managedRuns('registry', 'registry values'), ...managedRuns('file', 'file').filter((entry) => !entry.id.endsWith('user-grant') && !entry.id.endsWith('stage-2'))]
-  : [...managedRuns('file', 'file'), ...linuxFileRuns];
+function deviceRunsFor(onWindows) {
+  return onWindows
+    ? [...managedRuns('registry', 'registry values'), ...managedRuns('file', 'file').filter((entry) => !entry.id.endsWith('user-grant') && !entry.id.endsWith('stage-2'))]
+    : [...managedRuns('file', 'file'), ...linuxFileRuns];
+}
 
 // What each outcome means, as a list of problems with a record (empty when the record matches).
 function problems(record, outcome) {
@@ -300,19 +303,20 @@ const device = {
 
   apply(channel, policyFile, { mode = '0644', symlink = false } = {}) {
     const text = readFileSync(path.join(here, 'policies', policyFile), 'utf8');
+    // Each step notes what it adds before it adds it, so that a step that fails halfway is removed too.
     if (channel === 'registry') {
       const values = toMdmValues(JSON.parse(text));
       if (!readRegistryPolicy().exists) this.added.registryKeyCreated = true;
-      this.powershell(mdmScripts(values).add);
       this.added.registryValues = values;
+      this.powershell(mdmScripts(values).add);
     } else if (windows) {
       const dir = path.dirname(policyLocations.windowsFile);
       if (!existsSync(dir)) {
-        mkdirSync(dir, { recursive: true });
         this.added.windowsDirCreated = true;
+        mkdirSync(dir, { recursive: true });
       }
-      writeFileSync(policyLocations.windowsFile, text);
       this.added.windowsFile = true;
+      writeFileSync(policyLocations.windowsFile, text);
     } else {
       const dir = path.dirname(policyLocations.linuxFile);
       if (!existsSync(dir)) this.added.linuxDirCreated = true;
@@ -320,14 +324,14 @@ const device = {
       const target = symlink ? path.join(dir, 'l400-05-link-target.json') : policyLocations.linuxFile;
       const temporary = path.join(os.tmpdir(), `l400-05-${process.pid}.json`);
       writeFileSync(temporary, text);
+      this.added.linuxFiles.push(target);
       const result = run('sudo', ['-n', 'install', '-D', '-m', mode, '-o', 'root', '-g', 'root', temporary, target]);
       rmSync(temporary, { force: true });
       expect(result.code === 0, `sudo install failed: ${firstLine(result.stderr)}`);
-      this.added.linuxFiles.push(target);
       if (symlink) {
+        this.added.linuxFiles.push(policyLocations.linuxFile);
         const link = run('sudo', ['-n', 'ln', '-s', target, policyLocations.linuxFile]);
         expect(link.code === 0, `sudo ln -s failed: ${firstLine(link.stderr)}`);
-        this.added.linuxFiles.push(policyLocations.linuxFile);
       }
     }
   },
@@ -390,6 +394,8 @@ if (hostNote === undefined) {
   process.exit(1);
 }
 const checks = new Checks(`L400-05 verification: ${meta.host}, ${meta.platform}, Copilot CLI ${meta.cliVersion ?? '(not found)'}${hostNote}${replay ? ` (replay of ${replay})` : ''}`);
+// os.type() starts the host description: Windows_NT or Linux.
+const deviceRuns = deviceRunsFor(replay ? meta.host.startsWith('Windows') : windows);
 
 const haveCli = checks.check(`Copilot CLI ${minimumVersion} or later, which managed sandbox settings need`, () => {
   expect(meta.cliVersion, replay ? 'the records do not name a Copilot CLI version' : `${copilot} did not print its version; run npm ci in ${here}, or pass --copilot <path>`);
