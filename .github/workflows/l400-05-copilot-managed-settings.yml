@@ -112,6 +112,15 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node verify.mjs --test-device --host unsupported --save "$RUNNER_TEMP/records/no-bubblewrap"
 
+      - name: The README's step 7 on a host without Bubblewrap, as written
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          sudo install -D -m 0644 -o root -g root policies/stage-3-fail-if-unavailable.json /etc/github-copilot/managed-settings.json
+          node lab.mjs run --no-sandbox
+          sudo rm -f /etc/github-copilot/managed-settings.json
+          sudo rmdir /etc/github-copilot
+          node lab.mjs managed
+
       - name: The records contain no tokens
         if: always()
         run: |
