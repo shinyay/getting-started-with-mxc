@@ -476,7 +476,7 @@ sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
 
 ## 次のラボ
 
-- L400-03：プレースホルダーを本物のシークレットに差し替えるプロキシで、資格情報を守る。
+- [L400-03](../L400-03-credential-proxy/README.ja.md)：プレースホルダーを本物のシークレットに差し替えるプロキシで、資格情報を守る。
 
 ## 検証の記録
 

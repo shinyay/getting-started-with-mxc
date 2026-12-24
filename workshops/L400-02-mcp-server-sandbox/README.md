@@ -470,7 +470,7 @@ sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
 
 ## Next lab
 
-- L400-03: protect credentials with a proxy that swaps placeholders for real secrets.
+- [L400-03](../L400-03-credential-proxy/README.md): protect credentials with a proxy that swaps placeholders for real secrets.
 
 ## Verification record
 

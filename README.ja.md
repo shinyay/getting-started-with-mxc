@@ -54,8 +54,8 @@ MXC は、2026-10-07 の [v1.0.0](https://github.com/microsoft/mxc/releases/tag/
 | 🟢 MXC が初めての人 | [MXC とは](docs/ja/01-what-is-mxc.md) → [基本概念](docs/ja/02-core-concepts.md) → [L100-01](workshops/L100-01-run-with-wxc-exec/README.ja.md) | [L100-02](workshops/L100-02-copilot-local-sandbox/README.ja.md)、[L100-03](workshops/L100-03-sdk-quickstart/README.ja.md) |
 | 🤖 GitHub Copilot を使っている人 | GitHub Copilot と MXC → [L100-02](workshops/L100-02-copilot-local-sandbox/README.ja.md) | セキュリティモデル |
 | 🧑‍💻 アプリ開発者 | [基本概念](docs/ja/02-core-concepts.md) → [環境の準備](docs/ja/05-setup.md) → [L100-03](workshops/L100-03-sdk-quickstart/README.ja.md) | [L200-01](workshops/L200-01-filesystem-policy/README.ja.md)、[L200-02](workshops/L200-02-network-policy/README.ja.md)、[L200-04](workshops/L200-04-ways-to-run/README.ja.md)、[L200-05](workshops/L200-05-pre-run-checks/README.ja.md) |
-| 🦾 AI エージェントの開発者 | [L100-03](workshops/L100-03-sdk-quickstart/README.ja.md) → [L200-04](workshops/L200-04-ways-to-run/README.ja.md) | [L300-02](workshops/L300-02-isolation-session/README.ja.md)、[L300-03](workshops/L300-03-wslc/README.ja.md)、[L400-01](workshops/L400-01-agent-tool-sandbox/README.ja.md)、[L400-02](workshops/L400-02-mcp-server-sandbox/README.ja.md)、L400-03 |
-| 🔒 セキュリティエンジニア | セキュリティモデル → [L200-02](workshops/L200-02-network-policy/README.ja.md)、[L200-03](workshops/L200-03-ui-policy/README.ja.md) | [L300-01](workshops/L300-01-learning-mode/README.ja.md)、L400-03 |
+| 🦾 AI エージェントの開発者 | [L100-03](workshops/L100-03-sdk-quickstart/README.ja.md) → [L200-04](workshops/L200-04-ways-to-run/README.ja.md) | [L300-02](workshops/L300-02-isolation-session/README.ja.md)、[L300-03](workshops/L300-03-wslc/README.ja.md)、[L400-01](workshops/L400-01-agent-tool-sandbox/README.ja.md)、[L400-02](workshops/L400-02-mcp-server-sandbox/README.ja.md)、[L400-03](workshops/L400-03-credential-proxy/README.ja.md) |
+| 🔒 セキュリティエンジニア | セキュリティモデル → [L200-02](workshops/L200-02-network-policy/README.ja.md)、[L200-03](workshops/L200-03-ui-policy/README.ja.md) | [L300-01](workshops/L300-01-learning-mode/README.ja.md)、[L400-03](workshops/L400-03-credential-proxy/README.ja.md) |
 | 🏗️ プラットフォームや CI のエンジニア | [封じ込め方式の選び方](docs/ja/03-choosing-containment.md) → [L300-04](workshops/L300-04-linux-backends/README.ja.md) | [L300-05](workshops/L300-05-policy-tests/README.ja.md)、L400-06 |
 | 🏢 IT 管理者 | 企業での管理 → L400-05 | セキュリティモデル |
 | 🔬 エキスパート、コントリビューター | アーキテクチャの 01〜13 | L400-04、L400-06、L400-07、L400-08 |
@@ -123,7 +123,7 @@ SDK を使うラボでは、同じことを TypeScript、C#、Rust で行いま�
 | [L300-05](workshops/L300-05-policy-tests/README.ja.md) | 同じポリシーをすべての OS で：ネガティブテストと CI のマトリクス | プラットフォームと CI のエンジニア | Windows、Linux |
 | [L400-01](workshops/L400-01-agent-tool-sandbox/README.ja.md) | Microsoft Copilot SDK で作った AI エージェントのツール呼び出しを封じ込める | AI エージェントの開発者 | Windows、Linux |
 | [L400-02](workshops/L400-02-mcp-server-sandbox/README.ja.md) | ローカルの MCP サーバーをサンドボックスの中で動かす | AI エージェントの開発者 | Windows、Linux |
-| L400-03 | プレースホルダーを本物のシークレットに差し替えるプロキシで、資格情報を守る | セキュリティエンジニア | Windows、Linux |
+| [L400-03](workshops/L400-03-credential-proxy/README.ja.md) | プレースホルダーを本物のシークレットに差し替えるプロキシで、資格情報を守る | セキュリティエンジニア | Windows、Linux |
 | L400-04 | Dev JSON API と実験的な機能 | エキスパート | Windows |
 | L400-05 | IT 管理者向け：Copilot の managed settings と段階的な展開 | IT 管理者 | Windows |
 | L400-06 | MXC をソースからビルドし、内部を追う | コントリビューター | Windows、Linux |
@@ -170,7 +170,7 @@ SDK を使うラボでは、同じことを TypeScript、C#、Rust で行いま�
 ├── docs/
 │   ├── en/                  # ガイド、アーキテクチャ、リファレンス（英語）
 │   └── ja/                  # 同じ文書の日本語版
-├── workshops/               # ハンズオンラボ：L100〜L300、L400-01、L400-02 は公開済み、ほかは予定
+├── workshops/               # ハンズオンラボ：L100〜L300、L400-01〜L400-03 は公開済み、ほかは予定
 ├── slides/                  # スライド（予定）
 ├── assets/figures/          # SVG と PNG の図と、そのソース
 ├── schemas/mxc/1.3.0/       # MXC v1.3.0 からコピーしたリクエストのスキーマ
