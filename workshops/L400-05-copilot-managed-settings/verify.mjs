@@ -1,25 +1,31 @@
 // Verifies lab L400-05 on Windows or Linux. It runs the lab's probe through GitHub Copilot CLI, offline
-// with the scripted model, under your own settings: with --no-sandbox, with --sandbox, and with
-// sandbox.enabled in your settings but --no-sandbox on the command line. On a test device, it also applies
-// the lab's managed settings one stage at a time, runs the probe under each stage, and removes them again.
-// Each run is checked on both sides: what the policy allows must succeed, and what it denies must fail.
+// with the scripted model, under your own settings: with --no-sandbox, with --sandbox, with sandbox.enabled
+// in your settings, and with that setting but --no-sandbox on the command line. On a test device, it also
+// applies the lab's managed settings one stage at a time, runs the probe under each stage, and removes them
+// again. Each run is checked on both sides: what the policy allows must succeed, and what it denies must
+// fail.
 //
-// Usage: node verify.mjs [--copilot <path>] [--expect-unsupported] [--test-device]
+// Usage: node verify.mjs [--copilot <path>] [--host works|unsupported|launch-fails] [--test-device]
 //                        [--save <folder> | --replay <folder>]
-//   --copilot             the Copilot CLI to run: its npm-loader.js or the copilot executable. By default,
-//                         the one that npm ci installed in this folder.
-//   --expect-unsupported  this host cannot run Copilot's sandbox, for example a Linux without Bubblewrap
-//                         or a Windows without the BaseContainer contract. The checks then expect sandboxed
-//                         commands to fail instead of running, and the mandatory policy to stop them.
-//   --test-device         also apply managed settings: on Linux the file
-//                         /etc/github-copilot/managed-settings.json (with sudo -n), and on Windows the
-//                         registry values under HKLM\SOFTWARE\Policies\GitHubCopilot and the file
-//                         %ProgramFiles%\GitHubCopilot\managed-settings.json (as an administrator). Use it
-//                         only on a device that you can throw away, such as a VM or a CI runner. The
-//                         script refuses to start if the device already has sandbox settings in those
-//                         places, and it removes only what it added.
-//   --save                also write the record of each run to <folder>/<run>.json.
-//   --replay              check the records that --save wrote, instead of running Copilot.
+//   --copilot      the Copilot CLI to run: its npm-loader.js or the copilot executable. By default, the one
+//                  that npm ci installed in this folder.
+//   --host         what Copilot's sandbox can do on this host, which decides the outcome that each run must
+//                  have:
+//                    works         (the default) Copilot runs commands in the sandbox.
+//                    unsupported   Copilot reports the host as unsupported, for example a Linux without
+//                                  Bubblewrap, or a Windows without the BaseContainer contract.
+//                    launch-fails  Copilot accepts the host, but the sandbox cannot start commands, for
+//                                  example on Ubuntu 24.04 while AppArmor restricts unprivileged user
+//                                  namespaces.
+//   --test-device  also apply managed settings: on Linux the file /etc/github-copilot/managed-settings.json
+//                  (with sudo -n), and on Windows the registry values under
+//                  HKLM\SOFTWARE\Policies\GitHubCopilot and the file
+//                  %ProgramFiles%\GitHubCopilot\managed-settings.json (as an administrator). Use it only on a
+//                  device that you can throw away, such as a VM or a CI runner. The script refuses to start
+//                  if the device already has sandbox settings in those places, and it removes only what it
+//                  added.
+//   --save         also write the record of each run to <folder>/<run>.json.
+//   --replay       check the records that --save wrote, instead of running Copilot.
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -40,12 +46,17 @@ if (!windows && process.platform !== 'linux') {
 const { values: options } = parseArgs({
   options: {
     copilot: { type: 'string' },
-    'expect-unsupported': { type: 'boolean', default: false },
+    host: { type: 'string', default: 'works' },
     'test-device': { type: 'boolean', default: false },
     save: { type: 'string' },
     replay: { type: 'string' },
   },
 });
+const hostStates = ['works', 'unsupported', 'launch-fails'];
+if (!hostStates.includes(options.host)) {
+  console.error(`--host must be one of ${hostStates.join(', ')}.`);
+  process.exit(1);
+}
 if (options.save && options.replay) {
   console.error('Use --save or --replay, not both.');
   process.exit(1);
@@ -80,12 +91,20 @@ function platformName() {
   return firstLine(run('sh', ['-c', '. /etc/os-release && echo "$PRETTY_NAME"']).stdout) || 'Linux';
 }
 
-// The runs. `expect` names the outcome that a run must have on this host, or null when the run does not
-// apply here.
+// The runs. `expect` names the outcome that a run must have on this host, given what the sandbox can do
+// there (works, unsupported or launch-fails), or null when the run does not apply here.
 const grantOutside = { sandbox: { userPolicy: { filesystem: { readwritePaths: [outside] } } } };
 const userRuns = [
   { id: 'user-no-sandbox', title: 'Your choice: --no-sandbox', sandbox: 'off', expect: () => 'unsandboxed' },
-  { id: 'user-sandbox', title: 'Your choice: --sandbox', sandbox: 'on', expect: (supported) => (supported ? 'sandboxed' : 'fails') },
+  { id: 'user-sandbox', title: 'Your choice: --sandbox', sandbox: 'on', expect: (host) => (host === 'works' ? 'sandboxed' : 'fails') },
+  {
+    // "a saved user preference to enable sandboxing is turned off for the current session if the host does
+    // not support it" (GitHub Docs, "About cloud and local sandboxes").
+    id: 'user-setting',
+    title: 'Your setting sandbox.enabled: true',
+    userSettings: { sandbox: { enabled: true } },
+    expect: (host) => ({ works: 'sandboxed', unsupported: 'unsandboxed', 'launch-fails': 'fails' })[host],
+  },
   {
     id: 'user-setting-overridden',
     title: 'Your setting sandbox.enabled: true, with --no-sandbox',
@@ -102,35 +121,56 @@ function managedRuns(channel, label) {
       title: `Stage 1 (${label}), with --no-sandbox`,
       policy: 'stage-1-require-sandbox.json',
       sandbox: 'off',
-      expect: (supported) => (supported ? 'sandboxed' : 'fails'),
+      expect: (host) => (host === 'works' ? 'sandboxed' : 'fails'),
     },
     {
       id: `${channel}-stage-1-user-grant`,
       title: `Stage 1 (${label}), and your setting grants the outside folder`,
       policy: 'stage-1-require-sandbox.json',
       userSettings: grantOutside,
-      expect: (supported) => (supported ? 'granted' : null),
+      expect: (host) => (host === 'works' ? 'granted' : null),
     },
     {
       id: `${channel}-stage-2`,
       title: `Stage 2 (${label}), and your setting grants the outside folder`,
       policy: 'stage-2-restrict-paths.json',
       userSettings: grantOutside,
-      expect: (supported) => (supported ? 'restricted' : null),
+      expect: (host) => (host === 'works' ? 'restricted' : null),
     },
     {
       id: `${channel}-stage-3`,
       title: `Stage 3 (${label}), with --no-sandbox`,
       policy: 'stage-3-fail-if-unavailable.json',
       sandbox: 'off',
-      expect: (supported) => (supported ? 'sandboxed' : 'stopped'),
+      expect: (host) => (host === 'works' ? 'sandboxed' : 'stopped'),
     },
   ];
 }
 
+// On Linux, the file must be "a regular file owned by root" that is not "group-writable or world-writable",
+// and not "a symbolic link" (GitHub Docs, "Choosing how to deploy enterprise-managed settings to users").
+const linuxFileRuns = [
+  {
+    id: 'file-group-writable',
+    title: 'Stage 1 (file), but the file is group-writable',
+    policy: 'stage-1-require-sandbox.json',
+    install: { mode: '0664' },
+    sandbox: 'off',
+    expect: () => 'refused',
+  },
+  {
+    id: 'file-symlink',
+    title: 'Stage 1 (file), but the file is a symbolic link',
+    policy: 'stage-1-require-sandbox.json',
+    install: { symlink: true },
+    sandbox: 'off',
+    expect: () => 'refused',
+  },
+];
+
 const deviceRuns = windows
   ? [...managedRuns('registry', 'registry values'), ...managedRuns('file', 'file').filter((entry) => !entry.id.endsWith('user-grant') && !entry.id.endsWith('stage-2'))]
-  : managedRuns('file', 'file');
+  : [...managedRuns('file', 'file'), ...linuxFileRuns];
 
 // What each outcome means, as a list of problems with a record (empty when the record matches).
 function problems(record, outcome) {
@@ -159,15 +199,22 @@ function problems(record, outcome) {
     if (!record.noteUnchanged) found.push('outside/note.txt changed');
     if (!record.envUnchanged) found.push('work/.env changed');
   } else if (outcome === 'fails') {
-    // The command must not run at all, and above all not without the sandbox.
-    if (record.modelRequests < 1) found.push('the model was never asked, so the session did not start');
+    // Copilot tries the command in the sandbox, the sandbox cannot start it, and nothing runs, above all
+    // not without the sandbox.
+    if (!record.shellCallStarted) found.push('the shell tool was not called');
+    else if (!sandboxed) found.push(`the shell call was not marked as sandboxed (sandboxApplied: ${record.sandboxApplied})`);
     if (ran) found.push(`the probe ran: ${labels.map((label) => `${label} ${status(label)}`).join(', ')}`);
     if (record.newFileExists) found.push('outside/new.txt was written');
-    if (record.shellCallStarted && record.shellCallSucceeded !== false && sandboxed === false) found.push('the shell tool call ran without the sandbox');
-  } else if (outcome === 'stopped') {
+  } else if (outcome === 'stopped' || outcome === 'refused') {
+    // The session ends with an error before the model is asked anything.
+    if (record.exitCode === 0) found.push('Copilot CLI exited with 0, not with an error');
+    if (record.modelRequests > 0) found.push(`the model was asked ${record.modelRequests} time(s), so the session started`);
     if (record.shellCallStarted) found.push('the shell tool was called');
     if (ran) found.push('the probe ran');
     if (record.newFileExists) found.push('outside/new.txt was written');
+    if (outcome === 'refused' && !record.stderrHead.some((line) => line.includes(policyLocations.linuxFile))) {
+      found.push(`stderr does not name ${policyLocations.linuxFile}`);
+    }
   } else {
     found.push(`unknown outcome ${outcome}`);
   }
@@ -176,12 +223,12 @@ function problems(record, outcome) {
 
 function summary(record, outcome) {
   const parts = [];
-  if (outcome === 'fails' || outcome === 'stopped') {
+  if (outcome === 'fails' || outcome === 'stopped' || outcome === 'refused') {
     parts.push(`exit ${record.exitCode}, the model was asked ${record.modelRequests} time(s)`);
     if (record.shellCallStarted) parts.push(`shell call failed: ${firstLine(record.shellCallError ?? record.toolResultForModel ?? '') || '(no message)'}`);
     else parts.push('no shell call');
-    const warning = record.stderrHead.find((line) => /sandbox/i.test(line));
-    if (warning) parts.push(`stderr: ${warning}`);
+    const reason = record.stderrHead.find((line) => /rejected|blocked|could not be read/i.test(line)) ?? record.stderrHead.find((line) => /sandbox/i.test(line));
+    if (reason) parts.push(`stderr: ${reason.trim()}`);
     return parts.join('; ');
   }
   parts.push(`sandboxApplied ${record.sandboxApplied}`);
@@ -190,6 +237,8 @@ function summary(record, outcome) {
     if (!seen) continue;
     parts.push(seen.status === 'OK' ? `${label} OK` : `${label} denied (${firstLine(seen.message).replace(/^(\w+Exception): .*/, '$1')})`);
   }
+  const notice = record.stderrHead.find((line) => /sandbox/i.test(line));
+  if (notice) parts.push(`stderr: ${notice}`);
   return parts.join(', ');
 }
 
@@ -198,8 +247,9 @@ const meanings = {
   sandboxed: 'the command runs in the sandbox: it writes and reads in the working folder, and is denied outside',
   granted: 'the command runs in the sandbox, and your grant of the outside folder is honored',
   restricted: 'the command runs in the sandbox, the managed policy removes your grant and denies .env',
-  fails: 'the command does not run, and does not run without the sandbox either',
-  stopped: 'Copilot does not run the command at all',
+  fails: 'Copilot tries the command in the sandbox, and it does not run',
+  stopped: 'Copilot blocks the session before the model is asked anything',
+  refused: 'Copilot rejects the file and does not start',
 };
 
 function checkRun(checks, entry, record, outcome) {
@@ -219,7 +269,7 @@ function checkRun(checks, entry, record, outcome) {
 // Applying and removing managed settings on a test device.
 const device = {
   // What the script added, so that it removes exactly that.
-  added: { registryValues: [], registryKeyCreated: false, windowsFile: false, windowsDirCreated: false, linuxFile: false, linuxDirCreated: false },
+  added: { registryValues: [], registryKeyCreated: false, windowsFile: false, windowsDirCreated: false, linuxFiles: [], linuxDirCreated: false },
 
   preflight() {
     if (windows) {
@@ -238,7 +288,7 @@ const device = {
     return `sudo works without a password; no ${policyLocations.linuxFile}`;
   },
 
-  apply(channel, policyFile, { mode = '0644' } = {}) {
+  apply(channel, policyFile, { mode = '0644', symlink = false } = {}) {
     const text = readFileSync(path.join(here, 'policies', policyFile), 'utf8');
     if (channel === 'registry') {
       const values = toMdmValues(JSON.parse(text));
@@ -256,12 +306,19 @@ const device = {
     } else {
       const dir = path.dirname(policyLocations.linuxFile);
       if (!existsSync(dir)) this.added.linuxDirCreated = true;
+      // For the symbolic link, the policy goes to a file next to it, and the link points there.
+      const target = symlink ? path.join(dir, 'l400-05-link-target.json') : policyLocations.linuxFile;
       const temporary = path.join(os.tmpdir(), `l400-05-${process.pid}.json`);
       writeFileSync(temporary, text);
-      const result = run('sudo', ['-n', 'install', '-D', '-m', mode, '-o', 'root', '-g', 'root', temporary, policyLocations.linuxFile]);
+      const result = run('sudo', ['-n', 'install', '-D', '-m', mode, '-o', 'root', '-g', 'root', temporary, target]);
       rmSync(temporary, { force: true });
       expect(result.code === 0, `sudo install failed: ${firstLine(result.stderr)}`);
-      this.added.linuxFile = true;
+      this.added.linuxFiles.push(target);
+      if (symlink) {
+        const link = run('sudo', ['-n', 'ln', '-s', target, policyLocations.linuxFile]);
+        expect(link.code === 0, `sudo ln -s failed: ${firstLine(link.stderr)}`);
+        this.added.linuxFiles.push(policyLocations.linuxFile);
+      }
     }
   },
 
@@ -279,10 +336,10 @@ const device = {
       rmSync(policyLocations.windowsFile, { force: true });
       this.added.windowsFile = false;
     }
-    if (this.added.linuxFile) {
-      const result = run('sudo', ['-n', 'rm', '-f', policyLocations.linuxFile]);
+    if (this.added.linuxFiles.length) {
+      const result = run('sudo', ['-n', 'rm', '-f', ...this.added.linuxFiles]);
       if (result.code !== 0) errors.push(`sudo rm failed: ${firstLine(result.stderr)}`);
-      else this.added.linuxFile = false;
+      else this.added.linuxFiles = [];
     }
     if (errors.length) throw new Error(errors.join('; '));
   },
@@ -313,12 +370,16 @@ if (replay) {
     host: hostDescription(),
     platform: platformName(),
     cliVersion: existsSync(copilot) ? copilotVersion(copilot) : null,
-    expectUnsupported: options['expect-unsupported'],
+    sandboxHost: options.host,
     testDevice: options['test-device'],
   };
 }
-const supported = !meta.expectUnsupported;
-const checks = new Checks(`L400-05 verification: ${meta.host}, ${meta.platform}, Copilot CLI ${meta.cliVersion ?? '(not found)'}${supported ? '' : ', a host that cannot run the sandbox'}${replay ? ` (replay of ${replay})` : ''}`);
+const hostNote = { works: '', unsupported: ', a host that Copilot reports as unsupported', 'launch-fails': ', a host where the sandbox cannot start commands' }[meta.sandboxHost];
+if (hostNote === undefined) {
+  console.error(`The records name an unknown host state: ${meta.sandboxHost}.`);
+  process.exit(1);
+}
+const checks = new Checks(`L400-05 verification: ${meta.host}, ${meta.platform}, Copilot CLI ${meta.cliVersion ?? '(not found)'}${hostNote}${replay ? ` (replay of ${replay})` : ''}`);
 
 const haveCli = checks.check(`Copilot CLI ${minimumVersion} or later, which managed sandbox settings need`, () => {
   expect(meta.cliVersion, replay ? 'the records do not name a Copilot CLI version' : `${copilot} did not print its version; run npm ci in ${here}, or pass --copilot <path>`);
@@ -343,19 +404,24 @@ async function recordOf(entry) {
 }
 
 async function runEntry(entry, channel) {
-  const outcome = entry.expect(supported);
+  const outcome = entry.expect(meta.sandboxHost);
   if (!outcome) return;
+  const managed = !replay && entry.policy;
   let record;
+  let error;
   try {
-    if (!replay && entry.policy) device.apply(channel, entry.policy);
+    if (managed) device.apply(channel, entry.policy, entry.install);
     record = await recordOf(entry);
-  } catch (error) {
+  } catch (caught) {
+    error = caught;
+  }
+  // When a policy cannot be removed, the runs after it would see it too, so the error stops them.
+  if (managed) device.remove();
+  if (error) {
     checks.check(`${entry.title}: ${meanings[outcome]}`, () => {
       throw error;
     });
     return;
-  } finally {
-    if (!replay && entry.policy) device.remove();
   }
   checkRun(checks, entry, record, outcome);
 }
@@ -370,6 +436,10 @@ if (haveCli) {
     if (ready) {
       try {
         for (const entry of deviceRuns) await runEntry(entry, entry.id.split('-')[0]);
+      } catch (error) {
+        checks.check('Removing the managed settings after each run', () => {
+          throw error;
+        });
       } finally {
         if (!replay) {
           checks.check('The device is as it was: the managed settings that the script added are gone', () => {

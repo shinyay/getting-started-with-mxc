@@ -4,9 +4,11 @@ name: L400-05 Copilot managed settings
 # settings to /etc and to HKLM there, because the runner is deleted afterwards. Copilot CLI runs offline
 # with the lab's scripted model, so the jobs use no secrets, no Copilot sign-in and no AI model.
 #
-# On Ubuntu 24.04, verify runs three times: while AppArmor restricts unprivileged user namespaces, after
-# the restriction is lifted, when Copilot's sandbox works, and after Bubblewrap is removed. On Windows,
-# whose runner cannot run Copilot's sandbox, verify applies the policies as registry values and as a file.
+# On Ubuntu 24.04, verify runs three times: while AppArmor restricts unprivileged user namespaces, so that
+# the sandbox cannot start commands; after the restriction is lifted, when the sandbox works; and after
+# Bubblewrap is removed, when Copilot reports the host as unsupported. On Windows, whose runner Copilot
+# reports as unsupported, verify applies the policies as registry values and as a file. Each phase runs
+# even when an earlier one fails, so that one run shows every difference.
 
 on:
   pull_request:
@@ -49,6 +51,7 @@ jobs:
           node-version: 24
 
       - name: Install Bubblewrap and slirp4netns, and Copilot CLI from the lockfile
+        id: install
         run: |
           sudo apt-get update -q
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q bubblewrap slirp4netns
@@ -57,41 +60,28 @@ jobs:
           node node_modules/@github/copilot/npm-loader.js --no-auto-update --version | head -1
 
       - name: While AppArmor restricts user namespaces
-        continue-on-error: true
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           sysctl kernel.apparmor_restrict_unprivileged_userns
-          node verify.mjs --test-device --expect-unsupported --save "$RUNNER_TEMP/records/apparmor"
+          node verify.mjs --test-device --host launch-fails --save "$RUNNER_TEMP/records/apparmor"
 
       - name: Lift AppArmor's restriction (this runner is thrown away)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 
       - name: Verify, with a sandbox that works
-        continue-on-error: true
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: node verify.mjs --test-device --save "$RUNNER_TEMP/records/sandbox"
 
-      - name: A policy file that is group-writable, and one that is a symbolic link
-        continue-on-error: true
-        run: |
-          set -x
-          sudo install -D -m 0664 -o root -g root policies/stage-1-require-sandbox.json /etc/github-copilot/managed-settings.json
-          node lab.mjs managed
-          node lab.mjs run --no-sandbox || true
-          sudo rm -f /etc/github-copilot/managed-settings.json
-          sudo install -D -m 0644 -o root -g root policies/stage-1-require-sandbox.json /etc/github-copilot-target.json
-          sudo ln -s /etc/github-copilot-target.json /etc/github-copilot/managed-settings.json
-          node lab.mjs managed
-          node lab.mjs run --no-sandbox || true
-          sudo rm -f /etc/github-copilot/managed-settings.json /etc/github-copilot-target.json
-          sudo rmdir /etc/github-copilot
-
       - name: Remove Bubblewrap
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           sudo DEBIAN_FRONTEND=noninteractive apt-get remove -y -q bubblewrap
           if command -v bwrap; then echo '::error::bwrap is still on PATH'; exit 1; fi
 
       - name: Verify, on a host without Bubblewrap
-        continue-on-error: true
-        run: node verify.mjs --test-device --expect-unsupported --save "$RUNNER_TEMP/records/no-bubblewrap"
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node verify.mjs --test-device --host unsupported --save "$RUNNER_TEMP/records/no-bubblewrap"
 
       - name: The records contain no tokens
         if: always()
@@ -128,6 +118,7 @@ jobs:
           node-version: 24
 
       - name: The runner, and Copilot CLI from the lockfile
+        id: install
         run: |
           "$env:ImageOS $env:ImageVersion; $((Get-CimInstance Win32_OperatingSystem).Caption), build $([Environment]::OSVersion.Version.Build)"
           npm ci --no-audit --no-fund
@@ -135,8 +126,8 @@ jobs:
           node lab.mjs managed
 
       - name: Verify, with the policies as registry values and as a file
-        continue-on-error: true
-        run: node verify.mjs --test-device --expect-unsupported --save "$env:RUNNER_TEMP\records\windows"
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: node verify.mjs --test-device --host unsupported --save "$env:RUNNER_TEMP\records\windows"
 
       - name: The records contain no tokens
         if: always()
