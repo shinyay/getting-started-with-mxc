@@ -34,8 +34,8 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { Checks, expect, firstLine, hostDescription, run } from '../_shared/verify.mjs';
 import {
-  copilotVersion, defaultCopilot, here, labels, mdmScripts, outside, policyLocations, readRegistryPolicy,
-  runProbe, toMdmValues, windows,
+  copilotVersion, defaultCopilot, here, labels, mdmScripts, policyLocations, readRegistryPolicy,
+  runProbe, toMdmValues, userSettingsFor, windows,
 } from './lab.mjs';
 
 if (!windows && process.platform !== 'linux') {
@@ -93,7 +93,8 @@ function platformName() {
 
 // The runs. `expect` names the outcome that a run must have on this host, given what the sandbox can do
 // there (works, unsupported or launch-fails), or null when the run does not apply here.
-const grantOutside = { sandbox: { userPolicy: { filesystem: { readwritePaths: [outside] } } } };
+const grantOutside = userSettingsFor({ grantOutside: true });
+const settingEnabled = userSettingsFor({ enabled: true });
 const userRuns = [
   { id: 'user-no-sandbox', title: 'Your choice: --no-sandbox', sandbox: 'off', expect: () => 'unsandboxed' },
   { id: 'user-sandbox', title: 'Your choice: --sandbox', sandbox: 'on', expect: (host) => (host === 'works' ? 'sandboxed' : 'fails') },
@@ -102,14 +103,21 @@ const userRuns = [
     // not support it" (GitHub Docs, "About cloud and local sandboxes").
     id: 'user-setting',
     title: 'Your setting sandbox.enabled: true',
-    userSettings: { sandbox: { enabled: true } },
+    userSettings: settingEnabled,
     expect: (host) => ({ works: 'sandboxed', unsupported: 'unsandboxed', 'launch-fails': 'fails' })[host],
+  },
+  {
+    id: 'user-grant',
+    title: 'Your setting grants the outside folder, with --sandbox',
+    sandbox: 'on',
+    userSettings: grantOutside,
+    expect: (host) => (host === 'works' ? 'granted' : 'fails'),
   },
   {
     id: 'user-setting-overridden',
     title: 'Your setting sandbox.enabled: true, with --no-sandbox',
     sandbox: 'off',
-    userSettings: { sandbox: { enabled: true } },
+    userSettings: settingEnabled,
     expect: () => 'unsandboxed',
   },
 ];
@@ -223,12 +231,14 @@ function problems(record, outcome) {
 
 function summary(record, outcome) {
   const parts = [];
+  // The saved records keep the whole message; the summary shows its start.
+  const shorten = (text) => (text.length > 200 ? `${text.slice(0, 200)}…` : text);
   if (outcome === 'fails' || outcome === 'stopped' || outcome === 'refused') {
     parts.push(`exit ${record.exitCode}, the model was asked ${record.modelRequests} time(s)`);
-    if (record.shellCallStarted) parts.push(`shell call failed: ${firstLine(record.shellCallError ?? record.toolResultForModel ?? '') || '(no message)'}`);
+    if (record.shellCallStarted) parts.push(`shell call failed: ${shorten(firstLine(record.shellCallError ?? record.toolResultForModel ?? '')) || '(no message)'}`);
     else parts.push('no shell call');
     const reason = record.stderrHead.find((line) => /rejected|blocked|could not be read/i.test(line)) ?? record.stderrHead.find((line) => /sandbox/i.test(line));
-    if (reason) parts.push(`stderr: ${reason.trim()}`);
+    if (reason) parts.push(`stderr: ${shorten(reason.trim())}`);
     return parts.join('; ');
   }
   parts.push(`sandboxApplied ${record.sandboxApplied}`);
@@ -238,7 +248,7 @@ function summary(record, outcome) {
     parts.push(seen.status === 'OK' ? `${label} OK` : `${label} denied (${firstLine(seen.message).replace(/^(\w+Exception): .*/, '$1')})`);
   }
   const notice = record.stderrHead.find((line) => /sandbox/i.test(line));
-  if (notice) parts.push(`stderr: ${notice}`);
+  if (notice) parts.push(`stderr: ${shorten(notice)}`);
   return parts.join(', ');
 }
 

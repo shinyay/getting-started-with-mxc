@@ -8,11 +8,14 @@
 // that this script serves on 127.0.0.1 (`copilot help environment`).
 //
 // Usage:
-//   node lab.mjs run [--sandbox | --no-sandbox] [--user-settings <file>] [--copilot <path>]
+//   node lab.mjs run [--sandbox | --no-sandbox] [--setting-enabled] [--grant-outside]
+//                    [--user-settings <file>] [--copilot <path>]
 //       Resets ~/mxc-managed-lab, runs the probe through Copilot CLI and prints what happened.
-//       --user-settings  a settings.json to use as your own Copilot settings for this run
-//       --copilot        the Copilot CLI to run: its npm-loader.js, or the copilot executable. By default,
-//                        the one that `npm ci` installed in this folder.
+//       --setting-enabled  your settings.json turns the sandbox on: "sandbox": { "enabled": true }
+//       --grant-outside    your settings.json grants the folder next to the working folder, read and write
+//       --user-settings    a settings.json of your own to use for this run, instead of the two above
+//       --copilot          the Copilot CLI to run: its npm-loader.js, or the copilot executable. By
+//                          default, the one that `npm ci` installed in this folder.
 //   node lab.mjs managed
 //       Shows the managed settings that this device has for Copilot. It prints sandbox values, and only
 //       counts the other values, which can name your organization.
@@ -359,9 +362,18 @@ export function describe(record) {
       const seen = record.result[label];
       lines.push(`  ${label}: ${seen ? `${seen.status}${seen.message ? `: ${seen.message}` : ''}` : '(missing)'}`);
     }
-  } else lines.push('result.txt was not written: the probe did not run.');
+  } else {
+    lines.push('result.txt was not written: the probe did not run.');
+    // When the sandbox could not start the command, the tool's answer to the model says why.
+    if (record.toolResultForModel) lines.push(`The shell tool answered the model: ${record.toolResultForModel.replace(/\s+/g, ' ').trim().slice(0, 700)}`);
+  }
   if (record.stderrHead.length) lines.push('stderr:', ...record.stderrHead.map((line) => `  ${line}`));
-  if (record.managedLog.length) lines.push('Managed settings in the process log:', ...record.managedLog.map((line) => `  ${line}`));
+  // The process log says which managed settings Copilot loaded. It is shown when a sandbox key was loaded
+  // or a source was rejected; other managed keys of a device can name its organization.
+  if (record.managedLog.some((line) => /keys=\[[^\]]*sandbox|rejected/i.test(line))) {
+    const shown = record.managedLog.filter((line) => /policy loaded|effective policy resolved|rejected|failed to read/i.test(line));
+    lines.push('Managed settings in the process log:', ...shown.map((line) => `  ${line.replace(/^\[\w+\]\s+\[[^\]]+\]\s+\[managedSettings\]\s+/, '')}`));
+  }
   return lines.join('\n');
 }
 
@@ -447,6 +459,18 @@ export function mdmScripts(values) {
   return { add: add.join('\n'), remove: remove.join('\n') };
 }
 
+/**
+ * Your own Copilot settings for a run: the sandbox turned on, a grant of the outside folder, or both.
+ * The settings live in $COPILOT_HOME/settings.json under the `sandbox` key (`copilot help sandbox`).
+ */
+export function userSettingsFor({ enabled = false, grantOutside = false } = {}) {
+  if (!enabled && !grantOutside) return null;
+  const sandbox = {};
+  if (enabled) sandbox.enabled = true;
+  if (grantOutside) sandbox.userPolicy = { filesystem: { readwritePaths: [outside] } };
+  return { sandbox };
+}
+
 async function main() {
   const [verb, ...rest] = process.argv.slice(2);
   if (verb === 'run') {
@@ -455,15 +479,23 @@ async function main() {
       options: {
         sandbox: { type: 'boolean' },
         'no-sandbox': { type: 'boolean' },
+        'setting-enabled': { type: 'boolean' },
+        'grant-outside': { type: 'boolean' },
         'user-settings': { type: 'string' },
         copilot: { type: 'string' },
       },
     });
     if (values.sandbox && values['no-sandbox']) throw new Error('Use --sandbox or --no-sandbox, not both.');
+    if (values['user-settings'] && (values['setting-enabled'] || values['grant-outside'])) {
+      throw new Error('Use --user-settings, or --setting-enabled and --grant-outside, not both.');
+    }
     const copilot = path.resolve(values.copilot ?? defaultCopilot());
     if (!existsSync(copilot)) throw new Error(`${copilot} does not exist; run npm ci in ${here}, or pass --copilot <path>`);
-    const userSettings = values['user-settings'] ? JSON.parse(readFileSync(values['user-settings'], 'utf8')) : null;
+    const userSettings = values['user-settings']
+      ? JSON.parse(readFileSync(values['user-settings'], 'utf8'))
+      : userSettingsFor({ enabled: values['setting-enabled'], grantOutside: values['grant-outside'] });
     console.log(`Copilot CLI ${copilotVersion(copilot) ?? '(version unknown)'}, offline, with the scripted model. Working folder: ${work}`);
+    console.log(userSettings ? `Your settings.json for this run: ${JSON.stringify(userSettings)}` : 'Your settings.json for this run: none');
     const record = await runProbe({ copilot, sandbox: values.sandbox ? 'on' : values['no-sandbox'] ? 'off' : null, userSettings });
     console.log(describe(record));
     return 0;
@@ -484,7 +516,7 @@ async function main() {
     console.log(scripts.remove);
     return 0;
   }
-  console.error('Usage: node lab.mjs run [--sandbox | --no-sandbox] [--user-settings <file>] [--copilot <path>]\n'
+  console.error('Usage: node lab.mjs run [--sandbox | --no-sandbox] [--setting-enabled] [--grant-outside] [--user-settings <file>] [--copilot <path>]\n'
     + '       node lab.mjs managed\n'
     + '       node lab.mjs mdm <policy.json>');
   return 2;
