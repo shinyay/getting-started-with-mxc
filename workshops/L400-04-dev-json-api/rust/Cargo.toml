@@ -1,0 +1,11 @@
+[package]
+name = "l400-04-dev-json-api"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+# ProcessContainer needs no feature. Neither does preparing requests for the experimental backends:
+# preparation only parses them.
+mxc-sdk = "=1.3.0"
+serde_json = "1"
