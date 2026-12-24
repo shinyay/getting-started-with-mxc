@@ -22,8 +22,8 @@
 //                  HKLM\SOFTWARE\Policies\GitHubCopilot and the file
 //                  %ProgramFiles%\GitHubCopilot\managed-settings.json (as an administrator). Use it only on a
 //                  device that you can throw away, such as a VM or a CI runner. The script refuses to start
-//                  if the device already has sandbox settings in those places, and it removes only what it
-//                  added.
+//                  if the device already has managed settings for Copilot in those places, and it removes
+//                  only what it added.
 //   --save         also write the record of each run to <folder>/<run>.json.
 //   --replay       check the records that --save wrote, instead of running Copilot. The records may come
 //                  from the other platform: the script checks the runs of the platform that wrote them.
@@ -274,7 +274,7 @@ function checkRun(checks, entry, record, outcome) {
   // The process log shows which managed settings Copilot CLI loaded. Its format is not documented, so it
   // is shown as a note for the runs under managed settings, and not checked.
   if (entry.policy && record.managedLog?.length) {
-    const loaded = record.managedLog.filter((line) => /policy loaded|effective policy resolved|rejected|ignored|invalid|failed/i.test(line));
+    const loaded = record.managedLog.filter((line) => /policy loaded|rejected|failed to read/i.test(line));
     if (loaded.length) checks.note(`${entry.title}: the process log`, loaded.map((line) => line.replace(/^\[\w+\]\s+\[[^\]]+\]\s+\[managedSettings\]\s+/, '')).join(' | '));
   }
 }
@@ -290,10 +290,10 @@ const device = {
         '([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)']);
       expect(admin.stdout.trim() === 'True', 'this process is not running as an administrator');
       const registry = readRegistryPolicy();
-      const sandbox = registry.values.filter((value) => value.name.startsWith('sandbox'));
-      expect(sandbox.length === 0, `${policyLocations.registryKey} already has sandbox values (${sandbox.map((value) => value.name).join(', ')})`);
+      // Any value under the key means that someone manages Copilot on this device; the script leaves it alone.
+      expect(registry.values.length === 0, `${policyLocations.registryKey} already has ${registry.values.length} value(s)`);
       expect(!existsSync(policyLocations.windowsFile), `${policyLocations.windowsFile} already exists`);
-      return `administrator; no sandbox values under ${policyLocations.registryKey}, and no ${policyLocations.windowsFile}`;
+      return `administrator; no values under ${policyLocations.registryKey}, and no ${policyLocations.windowsFile}`;
     }
     const sudo = run('sudo', ['-n', 'true']);
     expect(sudo.code === 0, 'sudo -n true failed: this account cannot use sudo without a password');
@@ -448,7 +448,7 @@ if (haveCli) {
   if (!meta.testDevice) {
     checks.skip('Managed settings on a test device', 'add --test-device on a device that you can throw away, where you are an administrator or can use sudo');
   } else {
-    const ready = replay || checks.check('The test device has no sandbox settings of its own', () => device.preflight());
+    const ready = replay || checks.check('The test device is ready: the script can change it, and it has no managed settings for Copilot', () => device.preflight());
     if (ready) {
       try {
         for (const entry of deviceRuns) await runEntry(entry, entry.id.split('-')[0]);
@@ -461,8 +461,8 @@ if (haveCli) {
           checks.check('The device is as it was: the managed settings that the script added are gone', () => {
             device.finish();
             if (windows) {
-              const left = readRegistryPolicy().values.filter((value) => value.name.startsWith('sandbox'));
-              expect(left.length === 0, `sandbox values are left under ${policyLocations.registryKey}`);
+              const left = readRegistryPolicy().values;
+              expect(left.length === 0, `${left.length} value(s) are left under ${policyLocations.registryKey}`);
               expect(!existsSync(policyLocations.windowsFile), `${policyLocations.windowsFile} is left`);
             } else {
               expect(!existsSync(policyLocations.linuxFile), `${policyLocations.linuxFile} is left`);
