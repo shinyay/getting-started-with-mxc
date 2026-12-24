@@ -1,0 +1,11 @@
+<Project>
+
+  <!-- The Copilot SDK copies its runtime into the build output, and some of its files lie more than 90
+       characters deep. Under a long project path, Windows without long path support stops that copy
+       (error MSB3030), so the build output and the intermediate files go to a short folder in the temp
+       folder instead. -->
+  <PropertyGroup>
+    <ArtifactsPath>$([System.IO.Path]::Combine($([System.IO.Path]::GetTempPath()), 'l400-01-agent-tool-sandbox'))</ArtifactsPath>
+  </PropertyGroup>
+
+</Project>

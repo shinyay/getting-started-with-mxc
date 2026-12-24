@@ -1,0 +1,136 @@
+name: L400-01 agent tool sandbox
+
+# Runs lab L400-01 on GitHub's runners. The agent talks to the lab's scripted model, so the jobs need no
+# AI model, token or credits. On Ubuntu 24.04 (x64 and Arm), once AppArmor's restriction on
+# unprivileged user namespaces is lifted, Bubblewrap runs the agent's commands: verify requires every
+# language to pass all seven checks with the lab's protection, to fail each weakened part exactly as the
+# README shows, and to print the same output. Before the restriction is lifted (on x64), verify
+# --expect-not-run requires every program to report each check as not run, without starting the agent.
+# The Windows job is a canary of the same kind: MXC cannot run the checks on GitHub's Windows runner. If
+# it ever can, the job fails, and the lab should run the checks there as on Ubuntu.
+
+on:
+  pull_request:
+    paths:
+      - workshops/L400-01-agent-tool-sandbox/**
+      - workshops/_shared/**
+      - .github/workflows/l400-01-agent-tool-sandbox.yml
+  push:
+    branches: [main]
+    paths:
+      - workshops/L400-01-agent-tool-sandbox/**
+      - workshops/_shared/**
+      - .github/workflows/l400-01-agent-tool-sandbox.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+    working-directory: workshops/L400-01-agent-tool-sandbox
+
+jobs:
+  linux:
+    name: Linux (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      # slirp4netns is for the run with the network policy weakened; OpenSSL's headers are for the Rust build.
+      - name: Install Bubblewrap, slirp4netns and curl
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q bubblewrap slirp4netns curl libssl-dev pkg-config
+          echo "$(uname -m), node $(node --version), $(cargo --version), $(bwrap --version), $(slirp4netns --version | head -1), $(curl --version | head -1 | cut -d' ' -f1-2)"
+          dotnet --list-sdks
+
+      - name: With AppArmor's restriction, every check is reported as not run
+        if: matrix.runner == 'ubuntu-24.04'
+        run: |
+          sysctl kernel.apparmor_restrict_unprivileged_userns
+          node verify.mjs --expect-not-run --save "$RUNNER_TEMP/records/apparmor"
+
+      - name: Lift AppArmor's restriction (this runner is thrown away)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Verify
+        run: |
+          set +e
+          node verify.mjs --save "$RUNNER_TEMP/records/bubblewrap" > "$RUNNER_TEMP/verify.txt" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/verify.txt"
+          if grep -q '^SKIP' "$RUNNER_TEMP/verify.txt"; then echo '::error::verify skipped checks; every language must run here'; exit 1; fi
+          exit "$code"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: l400-01-${{ matrix.runner }}
+          path: ${{ runner.temp }}/records
+          retention-days: 14
+          if-no-files-found: ignore
+
+  windows:
+    name: Windows canary (windows-latest)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        # The TypeScript SDK runs whoami /user when it loads. Git Bash finds GNU whoami first, which
+        # writes an error to the program's stderr, so this job runs in PowerShell.
+        shell: pwsh
+        working-directory: workshops/L400-01-agent-tool-sandbox
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: The runner
+        run: |
+          "$env:ImageOS $env:ImageVersion; $((Get-CimInstance Win32_OperatingSystem).Caption), build $([Environment]::OSVersion.Version.Build)"
+          "node $(node --version), $(cargo --version)"
+          dotnet --list-sdks
+
+      - name: MXC cannot run the checks here, and every check is reported as not run
+        run: |
+          $out = node verify.mjs --expect-not-run --save "$env:RUNNER_TEMP\records"
+          $code = $LASTEXITCODE
+          $out
+          if ($out -match '^SKIP') {
+            '::error::verify skipped checks; every language must run here'
+            exit 1
+          }
+          if ($code -ne 0) {
+            '::error::Not every check was reported as not run. If a check ran, MXC now runs the checks on this runner: run them here as on Ubuntu, and update the lab.'
+            exit 1
+          }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: l400-01-windows-latest
+          path: ${{ runner.temp }}/records
+          retention-days: 14
+          if-no-files-found: ignore

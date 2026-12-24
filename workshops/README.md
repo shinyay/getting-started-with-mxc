@@ -15,7 +15,7 @@ The levels follow the [learning paths](../docs/en/00-learning-paths.md): L100 ru
 | Everyone | [L100-01](L100-01-run-with-wxc-exec/README.md) | — | — | — |
 | GitHub Copilot users | [L100-02](L100-02-copilot-local-sandbox/README.md) | — | — | — |
 | App developers | [L100-03](L100-03-sdk-quickstart/README.md) | [L200-01](L200-01-filesystem-policy/README.md), [L200-02](L200-02-network-policy/README.md), [L200-04](L200-04-ways-to-run/README.md), [L200-05](L200-05-pre-run-checks/README.md) | [L300-01](L300-01-learning-mode/README.md) | — |
-| AI agent developers | — | — | [L300-02](L300-02-isolation-session/README.md), [L300-03](L300-03-wslc/README.md) | L400-01, L400-02 |
+| AI agent developers | — | — | [L300-02](L300-02-isolation-session/README.md), [L300-03](L300-03-wslc/README.md) | [L400-01](L400-01-agent-tool-sandbox/README.md), L400-02 |
 | Security engineers | — | [L200-02](L200-02-network-policy/README.md), [L200-03](L200-03-ui-policy/README.md) | [L300-01](L300-01-learning-mode/README.md) | L400-03 |
 | Platform and CI engineers | — | [L200-05](L200-05-pre-run-checks/README.md) | [L300-04](L300-04-linux-backends/README.md), [L300-05](L300-05-policy-tests/README.md) | — |
 | IT administrators | — | — | — | L400-05 |
@@ -38,7 +38,7 @@ The levels follow the [learning paths](../docs/en/00-learning-paths.md): L100 ru
 | [L300-03](L300-03-wslc/README.md) | Linux toolchains with WSLc | AI agent developers | Windows with WSL 3.0.5 or later | Verified on 2026-12-24 |
 | [L300-04](L300-04-linux-backends/README.md) | Linux backends: Bubblewrap and LXC | Platform engineers | Linux | Verified on 2026-12-24 |
 | [L300-05](L300-05-policy-tests/README.md) | One policy on every OS: negative tests and a CI matrix | Platform and CI engineers | Windows, Linux | Verified on 2026-12-24 |
-| L400-01 | Contain the tool calls of an AI agent built with the GitHub Copilot SDK | AI agent developers | Windows, Linux | Planned |
+| [L400-01](L400-01-agent-tool-sandbox/README.md) | Contain the tool calls of an AI agent built with the Microsoft Copilot SDK | AI agent developers | Windows, Linux | Verified on 2026-12-24 |
 | L400-02 | Run a local MCP server in a sandbox | AI agent developers | Windows, Linux | Planned |
 | L400-03 | Protect credentials with a proxy that swaps placeholders for real secrets | Security engineers | Windows, Linux | Planned |
 | L400-04 | The Dev JSON API and experimental features | Experts | Windows | Planned |

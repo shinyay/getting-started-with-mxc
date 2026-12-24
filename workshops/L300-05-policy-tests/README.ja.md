@@ -473,7 +473,7 @@ sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
 
 ## 次のラボ
 
-- L400-01：GitHub Copilot SDK で作った AI エージェントのツール呼び出しを封じ込める。
+- [L400-01](../L400-01-agent-tool-sandbox/README.ja.md)：Microsoft Copilot SDK で作った AI エージェントのツール呼び出しを封じ込める。
 - L400-02：ローカルの MCP サーバーをサンドボックスの中で動かす。
 - L400-03：プレースホルダーを本物のシークレットに差し替えるプロキシで、資格情報を守る。
 
