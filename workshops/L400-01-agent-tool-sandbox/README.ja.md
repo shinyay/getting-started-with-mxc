@@ -548,16 +548,33 @@ PASS  All programs print the same output when the person's approval is skipped �
 33 passed, 0 failed, 0 skipped
 ```
 
-C# と Rust の行は、最初の行のプログラムを除いて、TypeScript と同じです。WSL2 でも、33 のチェックすべてが成功しました。
-<!-- TODO(CI): add the Linux runners, the Arm runner and the windows-latest canary output -->
+C# と Rust の行は、最初の行のプログラムを除いて、TypeScript と同じです。WSL2 と GitHub の Ubuntu のランナー（x64 と Arm）でも、33 のチェックすべてが成功しました。GitHub の `windows-latest` のランナーのカナリアは、次のように出力しました。
+
+```text
+L400-01 verification: Windows_NT 10.0.26100, x64, Node.js 24.24.0, SDKs: node (MXC 1.3.0, Copilot 2.0.16), dotnet (MXC 1.3.0, Copilot 2.0.16), rust (MXC 1.3.0, Copilot 2.0.16), expecting every check not to run
+PASS  TypeScript: install or build the program — node.exe
+PASS  TypeScript: every check is reported as not run, with exit 2 — exit 2, 7 not run; MXC does not offer processcontainer on this host
+PASS  TypeScript: a wrong argument stops the program with exit 2 — exit 2 with the usage
+PASS  TypeScript: without the scripted model or --copilot, the program stops with exit 2 — exit 2, asks for LAB_MODEL_URL
+PASS  C#: install or build the program — dotnet.exe
+PASS  C#: every check is reported as not run, with exit 2 — exit 2, 7 not run; MXC does not offer processcontainer on this host
+PASS  C#: a wrong argument stops the program with exit 2 — exit 2 with the usage
+PASS  C#: without the scripted model or --copilot, the program stops with exit 2 — exit 2, asks for LAB_MODEL_URL
+PASS  Rust: install or build the program — rust\target\debug\l400-01-agent-tool-sandbox.exe
+PASS  Rust: every check is reported as not run, with exit 2 — exit 2, 7 not run; MXC does not offer processcontainer on this host
+PASS  Rust: a wrong argument stops the program with exit 2 — exit 2 with the usage
+PASS  Rust: without the scripted model or --copilot, the program stops with exit 2 — exit 2, asks for LAB_MODEL_URL
+
+12 passed, 0 failed, 0 skipped
+```
 
 ## 手順が失敗したとき
 
 | 表示 | 理由 | 対処 |
 |---|---|---|
-| Windows：`control: MXC does not offer processcontainer on this host` に続けて、SDK が提供するもの、またはその理由が出て、すべてのチェックが `not run`。終了コード 2 | この Windows では、MXC が ProcessContainer を実行できない。PSEC がないか、有効になっていない。たとえば 05 環境の準備のビルドより古い場合や、GitHub の `windows-latest` のランナー <!-- TODO(CI): what each program printed there --> | [05 MXC の環境の準備](../../docs/ja/05-setup.md#windows)のビルド以降の Windows 11 でラボを実行する |
+| Windows：`control: MXC does not offer processcontainer on this host` に続けて、SDK が提供するもの、またはその理由が出て、すべてのチェックが `not run`。終了コード 2 | この Windows では、MXC が ProcessContainer を実行できない。PSEC がないか、有効になっていない。たとえば 05 環境の準備のビルドより古い場合や、GitHub の `windows-latest` のランナー。そのランナーでは、TypeScript のプログラムが `it offers hyperlight, wslc`、C# のプログラムが `it offers wslc`、Rust のプログラムが `No supported Windows containment backend is available; ProcessContainer requires PSEC` と出力した | [05 MXC の環境の準備](../../docs/ja/05-setup.md#windows)のビルド以降の Windows 11 でラボを実行する |
 | Linux：`control: MXC does not offer bubblewrap on this host` に続けて、SDK が代わりに提供するもの、またはその理由 | `bwrap` がないか、0.5.0 より古い | 05 環境の準備の[うまくいかないとき](../../docs/ja/05-setup.md#うまくいかないとき)を参照 |
-| Ubuntu 24.04：`control: MXC offers bubblewrap on this host` と出るが、すべてのカナリアが `MXC error backend_error` で `not run` になり、続けて `host: a canary did not pass, so the agent does not start`。終了コード 2 <!-- TODO(CI): the exact message --> | AppArmor が特権なしのユーザー名前空間を制限している | 使い捨てにできるホストで制限を解除するか、AppArmor のプロファイルでプログラムにユーザー名前空間を許可する。[L300-04 の前提条件](../L300-04-linux-backends/README.ja.md#前提条件)を参照 |
+| Ubuntu 24.04：`control: MXC offers bubblewrap on this host` と出るが、すべてのカナリアが `not run (MXC error backend_error: Bubblewrap: could not read the sandbox's capabilities from /proc/<pid>/status: No such file or directory (os error 2): bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted)` になり、続けて `host: a canary did not pass, so the agent does not start`。終了コード 2 | AppArmor が特権なしのユーザー名前空間を制限している。このラボのポリシーは外向きの通信をすべて拒否するので、Bubblewrap のネットワークモードは「隔離」になる（[アーキテクチャ 07](../../docs/ja/architecture/07-linux-backends.md#ネットワークモードの中身)）。Bubblewrap はサンドボックスのネットワーク名前空間でループバックのインターフェイスを設定できずに終了し、MXC はケーパビリティを読むためのサンドボックスのプロセスを見つけられない（[bwrap_runner.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/bubblewrap/common/bwrap_runner.rs#L857-L867)、[capability_check.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/bubblewrap/common/capability_check.rs#L10-L16)）。[L300-05](../L300-05-policy-tests/README.ja.md#手順が失敗したとき) のように一部の宛先を許可するポリシーでは、Bubblewrap が起動する前、MXC が `unshare` でユーザー名前空間を作る段階で、`uid_map` についてのメッセージで失敗する（[bwrap_runner.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/bubblewrap/common/bwrap_runner.rs#L597-L681)） | 使い捨てにできるホストで制限を解除するか、AppArmor のプロファイルでプログラムにユーザー名前空間を許可する。[L300-04 の前提条件](../L300-04-linux-backends/README.ja.md#前提条件)を参照 |
 | `control: the host does not reach example.com:443` と出て、続けて `not run 2 - canary: the policy blocks the network (the host does not reach example.com:443)`。エージェントは始まらない。終了コード 2。検証スクリプトは `the host does not reach example.com:443; this lab needs it, so check this host's network` と言う | ホスト自身が `example.com` に届かない。たとえばファイアウォールやプロキシの内側にある。そこでは、ネットワークのカナリアはポリシーについて何も示せない。本ガイドで使った PC はインターネットにつながっていたが、ほかのプログラムが CPU を 100% 使い続けていた間の検証スクリプトの 1 回の実行で、TypeScript のプログラムが 6 つの実行のうち 3 つでこれを報告した。残りの実行と、C# と Rust の実行は届いた。原因は分からなかった | `example.com` のポート 443 にインターネットで直接つながるホストでラボを実行する。つながるホストなら、コンピューターの負荷が下がってから、もう一度実行する |
 | C# のプログラムで `agent: failed: SendAndWaitAsync timed out after 00:05:00` と出て、その後のチェックはすべて成功することもあり、そのときの終了コードは 0。検証スクリプトは、`agent: failed` の行でこの実行を失敗にする | 各プログラムが待つ 5 分のうちに、エージェントのターンが終わらなかった。本ガイドで使った PC では、ほかのプログラムが CPU を 100% 使い続けていた間に、C# のプログラムの 1 回の実行で起きた。ターンは許可の後、エージェントが `README.md` に行を書く前に止まった。TypeScript と Rust のプログラムは、そこでそれぞれの SDK のメッセージを出力する | コンピューターの負荷が下がってから、もう一度ラボを実行する。`agent: failed` の実行は、7 つのチェックがすべて成功していても、タスクを終えていない |
 | `Set LAB_MODEL_URL to the address of the scripted model (start this program through ../model/scripted-model.mjs), or pass --copilot.`。終了コード 2 | 台本どおりのモデルなしに、プログラムを単独で起動した | 手順 3 のとおり台本どおりのモデルを通して起動するか、`--copilot` を付けて本物のモデルを使う（手順 8） |
@@ -614,10 +631,10 @@ sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
 | 日付 | 2026-12-24 |
 | Windows | Windows 11 Enterprise 26H2、ビルド 26300.10191、x64、`C:\Windows\System32` の `curl.exe` 8.21.0。Node.js 24.24.0、.NET SDK 10.0.405。Rust のプログラムは、[L100-03](../L100-03-sdk-quickstart/README.ja.md#検証の記録) と同じく、GitHub の `windows-latest` のランナーで Rust 1.100.1 を使ってビルドし、この PC で `verify.mjs --rust-exe` を使って実行した |
 | WSL2 | WSL2（WSL 3.1.0.0、カーネル 6.18.64.2-microsoft-standard-WSL2）の Ubuntu 24.04.1 LTS、x64。bwrap 0.9.0、slirp4netns 1.2.1、`/usr/bin` の curl 8.5.0。Node.js 24.13.1、.NET SDK 10.0.107、Rust 1.100.1。OpenSSL のヘッダーは、[L100-03](../L100-03-sdk-quickstart/README.ja.md#検証の記録) と同じく、展開した `libssl-dev` のパッケージから取った。Rust のプログラムの最初のビルドには 24 分 38 秒かかった |
-| CI | <!-- TODO(CI) --> |
+| CI | ラボのワークフローの実行 51530674559。`ubuntu-24.04`（イメージ 20261129.29.1、カーネル 7.0.0-1018-aws、x64、bwrap 0.9.0、slirp4netns 1.2.1、curl 8.5.0、Node.js 24.22.3）、`ubuntu-24.04-arm`（イメージ 20261213.212.1、カーネル 7.0.0-1020-azure、AArch64、bwrap 0.9.0、slirp4netns 1.2.1、curl 8.5.0、Node.js 24.24.0）、`windows-latest`（イメージ `windows-2025-vs2026` 20261213.340.1、Windows Server 2025 Datacenter、ビルド 26100、Node.js 24.24.0）。3 つとも Rust 1.100.1。`ubuntu-24.04` では検証スクリプトを 2 回実行した。AppArmor の制限があるまま `--expect-not-run` を付けて 1 回、制限を解除してからもう 1 回 |
 | SDK | `@microsoft/mxc-sdk` 1.3.0、`Microsoft.Mxc.Sdk` 1.3.0、`mxc-sdk` 1.3.0。`@microsoft/copilot-sdk` 2.0.16、`Microsoft.Copilot.SDK` 2.0.16、`copilot-sdk` 2.0.16。どれも Copilot ランタイム 1.0.129 を使う。2026-12-24 の時点で、2026-12-18 にリリースされた 2.0.16 が、Copilot SDK の最新の安定版だった（[リリース](https://github.com/microsoft/copilot-sdk/releases/tag/v2.0.16)） |
-| 検証スクリプト | <!-- TODO: Windows timings from verify-win-3 --> WSL2：33 が成功。パッケージのインストールとプログラムのビルドを済ませたうえで 953 秒 |
+| 検証スクリプト | <!-- TODO: Windows timings from verify-win-4 --> WSL2：33 が成功。パッケージのインストールとプログラムのビルドを済ませたうえで 953 秒。CI：Ubuntu の各ランナーで 33 が成功。制限を解除する前の `ubuntu-24.04` と、`windows-latest` で、`--expect-not-run` を付けて 12 が成功 |
 | 実際のモデル | 手順 8：Windows で TypeScript のプログラムを `--copilot --approve no` と既定のモデルで 1 回実行した。7 が成功、38 秒 |
 | 手順 4 と 5 の生の出力 | この PC と WSL2 で、ラボのポリシーと、`README.md` への許可を付けて、同じコマンドを別に実行した |
-| 書き換えた記録 | プログラムを実行せず、実際の記録を書き換えたコピーでも、検証スクリプトを確かめた。まず、4 組の記録が想定どおりに再生されることを確かめた。この PC と WSL2 の記録。ほかのプログラムが CPU を 100% 使い続けていた間のこの PC の記録（その実行で失敗した 4 つのチェックが、同じメッセージで失敗する）。`--expect-not-run` を付けて再生したこの PC の記録（チェックが実行されたので失敗する）。<!-- TODO(CI): the records of the runners --> 続いて、次の 23 の書き換えを試した：拒否した読み取りや追記が成功する、失敗すべきカナリアが失敗しない、余分な失敗、欠けた実行、間違った終了コード、stderr への警告、プロジェクトの余分なファイル、間違った要約、エージェントの行が 2 回ある、許可があるのにエージェントの行がない、シークレット以外のものの送信、ファイルを弱めていないのにデータを送る、実行されなかったチェック、`example.com` に届かないホスト、答えのないプロンプト、シークレットを残さなかった実行、使い方での終了コード 0 と stdout への出力、モデルなしでの別のメッセージ、Rust だけ別の終了コードで終わる拒否された追記、2 つのホストの記録の混在、Git Bash で TypeScript のプログラムが出力した stderr を TypeScript のすべての実行に加えたもの。どの書き換えも意図した形になっていることを確かめた。どれも、意図したチェックだけが、意図したメッセージで失敗した。成功しなければならない書き換えも 1 つ試し、成功した：3 つの言語すべてで、拒否された追記が 2 ではなく 5 で終わる |
+| 書き換えた記録 | プログラムを実行せず、実際の記録を書き換えたコピーでも、検証スクリプトを確かめた。まず、9 組の記録が想定どおりに再生されることを確かめた。この PC、WSL2、2 つの Ubuntu のランナーの記録。`--expect-not-run` を付けた、AppArmor の制限がある `ubuntu-24.04` と `windows-latest` の記録。付けずに再生した `windows-latest` の記録（バックエンドが提供されることのチェックが、言語ごとに失敗する）。ほかのプログラムが CPU を 100% 使い続けていた間のこの PC の記録（その実行で失敗した 4 つのチェックが、同じメッセージで失敗する）。`--expect-not-run` を付けて再生したこの PC の記録（チェックが実行されたので失敗する）。続いて、次の 29 の書き換えを試した：拒否した読み取りや追記が成功する、失敗すべきカナリアが失敗しない、余分な失敗、欠けた実行、間違った終了コード、stderr への警告、プロジェクトの余分なファイル、間違った要約、エージェントの行が 2 回ある、許可があるのにエージェントの行がない、シークレット以外のものの送信、ファイルを弱めていないのにデータを送る、実行されなかったチェック、`example.com` に届かないホスト、答えのないプロンプト、シークレットを残さなかった実行、使い方での終了コード 0 と stdout への出力、モデルなしでの別のメッセージ、Rust だけ別の終了コードで終わる拒否された追記、2 つのホストの記録の混在、Git Bash で TypeScript のプログラムが出力した stderr を TypeScript のすべての実行に加えたもの、チェックの 1 つが成功したと主張する実行できないホスト、`--expect-not-run` の 5 つ（実行されたチェック、終了コード 0、欠けたチェックの行、間違った最後の行、始まったエージェント）。どの書き換えも意図した形になっていることを確かめた。どれも、意図したチェックだけが、意図したメッセージで失敗した。成功しなければならない書き換えも 1 つ試し、成功した：3 つの言語すべてで、拒否された追記が 2 ではなく 5 で終わる |
 | 検証していないこと | macOS。LXC。Arm の Windows。PSEC のない Windows 11 のビルド（試したのは GitHub の Windows Server 2025 のランナーだけ）。制限を解除する代わりの AppArmor のプロファイル。プロキシの内側のホスト。`slirp4netns` のない Linux。C# や Rust、Linux、ほかのモデルでの `--copilot`。ターミナルでプロンプトに答えること（検証スクリプトは `y` をパイプで入力する） |
