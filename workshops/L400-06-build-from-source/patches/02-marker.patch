@@ -1,0 +1,13 @@
+diff --git a/src/mxc-sdk/src/backends/bubblewrap/common/bwrap_command.rs b/src/mxc-sdk/src/backends/bubblewrap/common/bwrap_command.rs
+index 6f2bc98..d2d0d16 100644
+--- a/src/mxc-sdk/src/backends/bubblewrap/common/bwrap_command.rs
++++ b/src/mxc-sdk/src/backends/bubblewrap/common/bwrap_command.rs
+@@ -755,6 +755,8 @@ fn default_env(request: &ExecutionRequest) -> Vec<(String, String)> {
+     }
+ 
+     entries.push(("TERM".to_string(), DEFAULT_TERM.to_string()));
++    // Lab L400-06: mark sandboxes started by a build from this checkout.
++    entries.push(("MXC_BUILT_FROM_SOURCE".to_string(), "1".to_string()));
+     entries
+ }
+ 

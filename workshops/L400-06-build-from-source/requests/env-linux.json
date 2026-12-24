@@ -1,0 +1,8 @@
+{
+  "version": "1.0.0",
+  "containment": "bubblewrap",
+  "process": {
+    "commandLine": "/bin/sh -c 'echo marker=${MXC_BUILT_FROM_SOURCE:-unset}; env | sort'",
+    "timeout": 30000
+  }
+}

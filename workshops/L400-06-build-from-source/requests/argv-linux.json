@@ -1,0 +1,8 @@
+{
+  "version": "1.0.0",
+  "containment": "bubblewrap",
+  "process": {
+    "commandLine": "/bin/sh -c 'echo argv-begin; tr \"\\\\0\" \"\\\\n\" < /proc/1/cmdline; echo argv-end'",
+    "timeout": 30000
+  }
+}
