@@ -451,7 +451,7 @@ sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
 
 ## Next lab
 
-- L400-04: the Dev JSON API and experimental features.
+- [L400-04](../L400-04-dev-json-api/README.md): the Dev JSON API and experimental features.
 
 ## Verification record
 

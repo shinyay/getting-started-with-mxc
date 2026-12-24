@@ -159,7 +159,7 @@ function reduceListing(lines) {
   let end = start + 1;
   while (end < lines.length && lines[end] !== '') end += 1;
   const listing = lines.slice(start + 1, end);
-  expect(listing.some((line) => line.startsWith('   SERVICE_NAME:')), `step 5 ran, but printed no SERVICE_NAME line: ${listing.slice(0, 3).join(' | ') || '(nothing)'}`);
+  expect(listing.some((line) => line.startsWith('   SERVICE_NAME:')), `step 5 ran, but printed no SERVICE_NAME line: ${listing.slice(0, 3).map((line) => line.trim()).join(' | ') || '(nothing)'}`);
   return { lines: [...lines.slice(0, start + 1), LISTING, ...lines.slice(end)], listed: true };
 }
 

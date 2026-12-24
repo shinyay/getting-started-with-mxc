@@ -451,7 +451,7 @@ sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
 
 ## 次のラボ
 
-- L400-04：Dev JSON API と実験的な機能。
+- [L400-04](../L400-04-dev-json-api/README.ja.md)：Dev JSON API と実験的な機能。
 
 ## 検証の記録
 
