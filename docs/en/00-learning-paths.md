@@ -108,7 +108,7 @@ The [README](../../README.md#%EF%B8%8F-learning-paths) has a short version of th
 | An AI agent developer | [L100-03](../../workshops/L100-03-sdk-quickstart/README.md) → [L200-04](../../workshops/L200-04-ways-to-run/README.md) | [L300-02](../../workshops/L300-02-isolation-session/README.md), [L300-03](../../workshops/L300-03-wslc/README.md) | [L400-01](../../workshops/L400-01-agent-tool-sandbox/README.md), [L400-02](../../workshops/L400-02-mcp-server-sandbox/README.md), [L400-03](../../workshops/L400-03-credential-proxy/README.md) |
 | A security engineer | 08 Security model → [L200-02](../../workshops/L200-02-network-policy/README.md), [L200-03](../../workshops/L200-03-ui-policy/README.md) | [L300-01](../../workshops/L300-01-learning-mode/README.md) | [L400-03](../../workshops/L400-03-credential-proxy/README.md), [Architecture 03 Policy model](architecture/03-policy-model.md) |
 | A platform or CI engineer | [03 Choosing a containment type](03-choosing-containment.md) → [05 Setup](05-setup.md) → [L300-04](../../workshops/L300-04-linux-backends/README.md) | [L300-05](../../workshops/L300-05-policy-tests/README.md) | L400-06 |
-| An IT administrator | [01 What is MXC](01-what-is-mxc.md) → 07 Enterprise governance → L400-05 | 08 Security model | 14 Roadmap and future |
+| An IT administrator | [01 What is MXC](01-what-is-mxc.md) → 07 Enterprise governance → [L400-05](../../workshops/L400-05-copilot-managed-settings/README.md) | 08 Security model | 14 Roadmap and future |
 | An expert or contributor | [Architecture 01 to 13](architecture/01-overview-and-layers.md) | [L400-04](../../workshops/L400-04-dev-json-api/README.md), L400-06 | L400-07, L400-08 |
 
 ### New to MXC
@@ -137,7 +137,7 @@ Start with what MXC protects and what it does not, then test the boundaries your
 
 ### An IT administrator
 
-Enterprise governance covers Intune, Copilot managed settings and a staged rollout. L400-05 applies Copilot managed settings to a test device. The roadmap page lists what Microsoft and GitHub have said about future work, each with its date.
+Enterprise governance covers Intune, Copilot managed settings and a staged rollout. [L400-05](../../workshops/L400-05-copilot-managed-settings/README.md) applies Copilot managed settings to a test device. The roadmap page lists what Microsoft and GitHub have said about future work, each with its date.
 
 ### An expert or contributor
 

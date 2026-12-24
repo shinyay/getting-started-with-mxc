@@ -18,7 +18,7 @@ The levels follow the [learning paths](../docs/en/00-learning-paths.md): L100 ru
 | AI agent developers | — | — | [L300-02](L300-02-isolation-session/README.md), [L300-03](L300-03-wslc/README.md) | [L400-01](L400-01-agent-tool-sandbox/README.md), [L400-02](L400-02-mcp-server-sandbox/README.md) |
 | Security engineers | — | [L200-02](L200-02-network-policy/README.md), [L200-03](L200-03-ui-policy/README.md) | [L300-01](L300-01-learning-mode/README.md) | [L400-03](L400-03-credential-proxy/README.md) |
 | Platform and CI engineers | — | [L200-05](L200-05-pre-run-checks/README.md) | [L300-04](L300-04-linux-backends/README.md), [L300-05](L300-05-policy-tests/README.md) | — |
-| IT administrators | — | — | — | L400-05 |
+| IT administrators | — | — | — | [L400-05](L400-05-copilot-managed-settings/README.md) |
 | Experts and contributors | — | — | — | [L400-04](L400-04-dev-json-api/README.md), L400-06, L400-07, L400-08 |
 
 ## All labs
@@ -42,7 +42,7 @@ The levels follow the [learning paths](../docs/en/00-learning-paths.md): L100 ru
 | [L400-02](L400-02-mcp-server-sandbox/README.md) | Run a local MCP server in a sandbox | AI agent developers | Windows, Linux | Verified on 2026-12-25 |
 | [L400-03](L400-03-credential-proxy/README.md) | Protect credentials with a proxy that swaps placeholders for real secrets | Security engineers | Windows, Linux | Verified on 2026-12-25 |
 | [L400-04](L400-04-dev-json-api/README.md) | The Dev JSON API and experimental features | Experts | Windows | Verified on 2026-12-25 |
-| L400-05 | For IT administrators: Copilot managed settings and a staged rollout | IT administrators | Windows | Planned |
+| [L400-05](L400-05-copilot-managed-settings/README.md) | For IT administrators: Copilot managed settings and a staged rollout | IT administrators | Windows, Linux | Verified on 2026-12-25 |
 | L400-06 | Build MXC from source and trace its internals | Contributors | Windows, Linux | Planned |
 | L400-07 | Windows Sandbox (experimental) | Experts | Windows with the Windows Sandbox feature | Planned |
 | L400-08 | MicroVM (NVX) and Hyperlight (experimental) | Experts | Windows x64 | Planned |
@@ -93,4 +93,4 @@ The rules for writing a lab are in [CONTRIBUTING.md](../CONTRIBUTING.md#labs).
 - **Output:** run a verify script with `node verify.mjs` in the lab's folder. It prints `PASS`, `FAIL` or `SKIP` for each check, followed by a summary, and exits with code 1 if any check failed. A skipped check gives its reason, for example a check that does not apply to the host.
 - **Checking the checks:** each verify script was also run against a setup that should fail, such as a wider policy or a stand-in for Copilot that runs commands without a sandbox, to see its checks fail.
 - **Verification record:** each lab ends with the date, the OS and its build, the versions used, where the lab ran, and what was not verified.
-- **Where:** so far, the labs have run on the PC used for this guide, with Windows 11 26H2, and in Ubuntu 24.04 on WSL2 on that PC. Each verification record gives the details. L300-04, L300-05 and L400-01 to L400-03 also run in CI on GitHub's Ubuntu runners, and the last four also on `windows-latest`, where ProcessContainer is not available, to check that they report their checks as not run there. L400-04 runs only on Windows, so its CI checks on both runners that it reports its checks as not run. CI for the other labs is planned. L100-02 will not run in CI, because it needs a Copilot sign-in and uses AI credits.
+- **Where:** so far, the labs have run on the PC used for this guide, with Windows 11 26H2, and in Ubuntu 24.04 on WSL2 on that PC. Each verification record gives the details. L300-04, L300-05 and L400-01 to L400-03 also run in CI on GitHub's Ubuntu runners, and the last four also on `windows-latest`, where ProcessContainer is not available, to check that they report their checks as not run there. L400-04 runs only on Windows, so its CI checks on both runners that it reports its checks as not run. L400-05 runs in CI on both runners with a scripted model, so it needs no sign-in, and applies the managed settings to the runners themselves, which are thrown away after each job. CI for the other labs is planned. L100-02 will not run in CI, because it needs a Copilot sign-in and uses AI credits.
