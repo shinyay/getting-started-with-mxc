@@ -1,0 +1,157 @@
+name: L400-05 Copilot managed settings
+
+# Runs lab L400-05 on GitHub's runners, which serve as throwaway test devices: the job may write managed
+# settings to /etc and to HKLM there, because the runner is deleted afterwards. Copilot CLI runs offline
+# with the lab's scripted model, so the jobs use no secrets, no Copilot sign-in and no AI model.
+#
+# On Ubuntu 24.04, verify runs three times: while AppArmor restricts unprivileged user namespaces, after
+# the restriction is lifted, when Copilot's sandbox works, and after Bubblewrap is removed. On Windows,
+# whose runner cannot run Copilot's sandbox, verify applies the policies as registry values and as a file.
+
+on:
+  pull_request:
+    paths:
+      - workshops/L400-05-copilot-managed-settings/**
+      - workshops/_shared/**
+      - .github/workflows/l400-05-copilot-managed-settings.yml
+  push:
+    branches: [main]
+    paths:
+      - workshops/L400-05-copilot-managed-settings/**
+      - workshops/_shared/**
+      - .github/workflows/l400-05-copilot-managed-settings.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+    working-directory: workshops/L400-05-copilot-managed-settings
+
+jobs:
+  linux:
+    name: Linux (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Install Bubblewrap and slirp4netns, and Copilot CLI from the lockfile
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q bubblewrap slirp4netns
+          npm ci --no-audit --no-fund
+          echo "$(uname -m), node $(node --version), $(bwrap --version), $(slirp4netns --version | head -1)"
+          node node_modules/@github/copilot/npm-loader.js --no-auto-update --version | head -1
+
+      - name: While AppArmor restricts user namespaces
+        continue-on-error: true
+        run: |
+          sysctl kernel.apparmor_restrict_unprivileged_userns
+          node verify.mjs --test-device --expect-unsupported --save "$RUNNER_TEMP/records/apparmor"
+
+      - name: Lift AppArmor's restriction (this runner is thrown away)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Verify, with a sandbox that works
+        continue-on-error: true
+        run: node verify.mjs --test-device --save "$RUNNER_TEMP/records/sandbox"
+
+      - name: A policy file that is group-writable, and one that is a symbolic link
+        continue-on-error: true
+        run: |
+          set -x
+          sudo install -D -m 0664 -o root -g root policies/stage-1-require-sandbox.json /etc/github-copilot/managed-settings.json
+          node lab.mjs managed
+          node lab.mjs run --no-sandbox || true
+          sudo rm -f /etc/github-copilot/managed-settings.json
+          sudo install -D -m 0644 -o root -g root policies/stage-1-require-sandbox.json /etc/github-copilot-target.json
+          sudo ln -s /etc/github-copilot-target.json /etc/github-copilot/managed-settings.json
+          node lab.mjs managed
+          node lab.mjs run --no-sandbox || true
+          sudo rm -f /etc/github-copilot/managed-settings.json /etc/github-copilot-target.json
+          sudo rmdir /etc/github-copilot
+
+      - name: Remove Bubblewrap
+        run: |
+          sudo DEBIAN_FRONTEND=noninteractive apt-get remove -y -q bubblewrap
+          if command -v bwrap; then echo '::error::bwrap is still on PATH'; exit 1; fi
+
+      - name: Verify, on a host without Bubblewrap
+        continue-on-error: true
+        run: node verify.mjs --test-device --expect-unsupported --save "$RUNNER_TEMP/records/no-bubblewrap"
+
+      - name: The records contain no tokens
+        if: always()
+        run: |
+          if grep -rEl 'gh[opsur]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}' "$RUNNER_TEMP/records"; then
+            echo '::error::a record contains something that looks like a GitHub token'
+            rm -rf "$RUNNER_TEMP/records"
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: l400-05-ubuntu-24.04
+          path: ${{ runner.temp }}/records
+          retention-days: 14
+          if-no-files-found: ignore
+
+  windows:
+    name: Windows (windows-latest)
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: workshops/L400-05-copilot-managed-settings
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: The runner, and Copilot CLI from the lockfile
+        run: |
+          "$env:ImageOS $env:ImageVersion; $((Get-CimInstance Win32_OperatingSystem).Caption), build $([Environment]::OSVersion.Version.Build)"
+          npm ci --no-audit --no-fund
+          node node_modules/@github/copilot/npm-loader.js --no-auto-update --version | Select-Object -First 1
+          node lab.mjs managed
+
+      - name: Verify, with the policies as registry values and as a file
+        continue-on-error: true
+        run: node verify.mjs --test-device --expect-unsupported --save "$env:RUNNER_TEMP\records\windows"
+
+      - name: The records contain no tokens
+        if: always()
+        run: |
+          $hits = Get-ChildItem "$env:RUNNER_TEMP\records" -Recurse -File -ErrorAction SilentlyContinue | Select-String -Pattern 'gh[opsur]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}' -List
+          if ($hits) {
+            '::error::a record contains something that looks like a GitHub token'
+            Remove-Item -Recurse -Force "$env:RUNNER_TEMP\records"
+            exit 1
+          }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: l400-05-windows-latest
+          path: ${{ runner.temp }}/records
+          retention-days: 14
+          if-no-files-found: ignore

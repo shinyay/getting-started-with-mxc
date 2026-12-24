@@ -1,0 +1,12 @@
+{
+  "sandbox": {
+    "enabled": true,
+    "allowBypass": false,
+    "userPolicy": {
+      "filesystem": {
+        "readwritePaths": [],
+        "deniedPaths": ["**/.env"]
+      }
+    }
+  }
+}
