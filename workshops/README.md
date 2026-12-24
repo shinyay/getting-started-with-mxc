@@ -15,7 +15,7 @@ The levels follow the [learning paths](../docs/en/00-learning-paths.md): L100 ru
 | Everyone | [L100-01](L100-01-run-with-wxc-exec/README.md) | — | — | — |
 | GitHub Copilot users | [L100-02](L100-02-copilot-local-sandbox/README.md) | — | — | — |
 | App developers | [L100-03](L100-03-sdk-quickstart/README.md) | [L200-01](L200-01-filesystem-policy/README.md), [L200-02](L200-02-network-policy/README.md), [L200-04](L200-04-ways-to-run/README.md), [L200-05](L200-05-pre-run-checks/README.md) | [L300-01](L300-01-learning-mode/README.md) | — |
-| AI agent developers | — | — | [L300-02](L300-02-isolation-session/README.md), [L300-03](L300-03-wslc/README.md) | [L400-01](L400-01-agent-tool-sandbox/README.md), L400-02 |
+| AI agent developers | — | — | [L300-02](L300-02-isolation-session/README.md), [L300-03](L300-03-wslc/README.md) | [L400-01](L400-01-agent-tool-sandbox/README.md), [L400-02](L400-02-mcp-server-sandbox/README.md) |
 | Security engineers | — | [L200-02](L200-02-network-policy/README.md), [L200-03](L200-03-ui-policy/README.md) | [L300-01](L300-01-learning-mode/README.md) | L400-03 |
 | Platform and CI engineers | — | [L200-05](L200-05-pre-run-checks/README.md) | [L300-04](L300-04-linux-backends/README.md), [L300-05](L300-05-policy-tests/README.md) | — |
 | IT administrators | — | — | — | L400-05 |
@@ -39,7 +39,7 @@ The levels follow the [learning paths](../docs/en/00-learning-paths.md): L100 ru
 | [L300-04](L300-04-linux-backends/README.md) | Linux backends: Bubblewrap and LXC | Platform engineers | Linux | Verified on 2026-12-24 |
 | [L300-05](L300-05-policy-tests/README.md) | One policy on every OS: negative tests and a CI matrix | Platform and CI engineers | Windows, Linux | Verified on 2026-12-24 |
 | [L400-01](L400-01-agent-tool-sandbox/README.md) | Contain the tool calls of an AI agent built with the Microsoft Copilot SDK | AI agent developers | Windows, Linux | Verified on 2026-12-24 |
-| L400-02 | Run a local MCP server in a sandbox | AI agent developers | Windows, Linux | Planned |
+| [L400-02](L400-02-mcp-server-sandbox/README.md) | Run a local MCP server in a sandbox | AI agent developers | Windows, Linux | Verified on 2026-12-25 |
 | L400-03 | Protect credentials with a proxy that swaps placeholders for real secrets | Security engineers | Windows, Linux | Planned |
 | L400-04 | The Dev JSON API and experimental features | Experts | Windows | Planned |
 | L400-05 | For IT administrators: Copilot managed settings and a staged rollout | IT administrators | Windows | Planned |
@@ -93,4 +93,4 @@ The rules for writing a lab are in [CONTRIBUTING.md](../CONTRIBUTING.md#labs).
 - **Output:** run a verify script with `node verify.mjs` in the lab's folder. It prints `PASS`, `FAIL` or `SKIP` for each check, followed by a summary, and exits with code 1 if any check failed. A skipped check gives its reason, for example a check that does not apply to the host.
 - **Checking the checks:** each verify script was also run against a setup that should fail, such as a wider policy or a stand-in for Copilot that runs commands without a sandbox, to see its checks fail.
 - **Verification record:** each lab ends with the date, the OS and its build, the versions used, where the lab ran, and what was not verified.
-- **Where:** so far, the labs have run on the PC used for this guide, with Windows 11 26H2, and in Ubuntu 24.04 on WSL2 on that PC. Each verification record gives the details. CI that runs the labs is planned. L100-02 will not run in CI, because it needs a Copilot sign-in and uses AI credits.
+- **Where:** so far, the labs have run on the PC used for this guide, with Windows 11 26H2, and in Ubuntu 24.04 on WSL2 on that PC. Each verification record gives the details. L300-04, L300-05, L400-01 and L400-02 also run in CI on GitHub's Ubuntu runners, and the last three also on `windows-latest`, where ProcessContainer is not available, to check that they report their checks as not run there. CI for the other labs is planned. L100-02 will not run in CI, because it needs a Copilot sign-in and uses AI credits.
