@@ -1,0 +1,10 @@
+[package]
+name = "l400-03-credential-proxy"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+# ProcessContainer on Windows and Bubblewrap on Linux need no feature.
+mxc-sdk = "=1.3.0"
+getrandom = "0.4"
