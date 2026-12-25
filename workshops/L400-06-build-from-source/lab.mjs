@@ -13,7 +13,9 @@
 //   leading symbol such as ▶ is left out, because the code writes it as a constant ({EMOJI_SECTION}).
 //   A line that starts with a label of one word, such as "launching:", is found where a string starts
 //   with that label.
-// - A bwrap option, such as --clearenv, is searched with its quotes, as the code writes it.
+// - A bwrap option, such as --clearenv, is searched with its quotes, as the code writes it. A place
+//   where the option is only a pattern of a `match` arm comes after the others: that code reads the
+//   arguments back, and the code that wrote the option is elsewhere.
 // - A line that is not found is output of the workload, or a value on a line of its own.
 // The first place found is printed, with the number of other places; --all prints every place.
 
@@ -25,6 +27,8 @@ import { parseArgs } from 'node:util';
 
 const OPTION = /^--[a-z][a-z0-9-]*$/;
 const TEST_FILE = /(?:^|\/)tests?(?:\/|\.rs$)|_tests?\.rs$/;
+// A line of a `match` arm whose patterns are strings: `"--tmpfs" => …` or `"--bind" | "--ro-bind" => {`.
+const MATCH_ARM = /^\s*\|?\s*"[^"]*"(?:\s*\|\s*"[^"]*")*\s*(?:\||=>)/;
 
 /**
  * Reads the non-test Rust code of an executor and of the engine from a clone of microsoft/mxc.
@@ -49,10 +53,14 @@ export function loadSource(mxc, tool) {
 }
 
 function places(needle, files) {
+  return findings(needle, files).map(({ place }) => place);
+}
+
+function findings(needle, files) {
   const found = [];
   for (const { file, lines } of files) {
     lines.forEach((line, index) => {
-      if (line.includes(needle)) found.push(`${file}:${index + 1}`);
+      if (line.includes(needle)) found.push({ place: `${file}:${index + 1}`, code: line });
     });
   }
   return found;
@@ -66,8 +74,10 @@ export function traceLine(text, files) {
   const line = text.trim();
   if (OPTION.test(line)) {
     const quoted = `"${line}"`;
-    const found = places(quoted, files);
-    return { text: line, searched: found.length ? quoted : null, places: found };
+    const found = findings(quoted, files);
+    const writes = found.filter(({ code }) => !MATCH_ARM.test(code));
+    const reads = found.filter(({ code }) => MATCH_ARM.test(code));
+    return { text: line, searched: found.length ? quoted : null, places: [...writes, ...reads].map(({ place }) => place) };
   }
   const words = line.replace(/^[^\x00-\x7f]+\s*/u, '').split(/\s+/);
   for (let count = words.length; count >= 2; count -= 1) {
