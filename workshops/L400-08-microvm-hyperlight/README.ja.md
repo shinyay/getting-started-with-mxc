@@ -843,7 +843,7 @@ node verify.mjs
 | `--rust-exe <path>` | `sdk` のパートで、`cargo` でビルドする代わりに、この Rust のプログラムを実行する。そのビルドの `aci-edge-sandboxes` フォルダーが隣に必要 |
 | `--expect-not-run` | 代わりに、この PC で MicroVM が起動しないことを確かめる。MicroVM のパートでは、MXC が MicroVM を起動できないことを、プログラムでは、MicroVM が要るチェックを実行しなかったと報告することを確かめる |
 | `--keep` | 検証スクリプトが作った `C:\mxc-lab-nvx` を残す |
-| `--save <folder>` | 各ステップの出力も `<folder>\record.json` に書く。ユーザー名、コンピューター名、プロファイルのパスは `<user>`、`<host>`、`C:\Users\<user>` に、ブート ID などの GUID は `<guid-1>`、`<guid-2>` などに、サンドボックスの ID は `<id-1>` などに置き換える |
+| `--save <folder>` | 各ステップの出力も `<folder>\record.json` に書く。ユーザー名とコンピューター名（単語として現れるもの）、プロファイルのパスは `<user>`、`<host>`、`C:\Users\<user>` に置き換える。`User` や `Admin` のような一般的なアカウント名は、そのまま残す。ブート ID などの GUID は `<guid-1>`、`<guid-2>` などに、サンドボックスの ID は `<id-1>` などに置き換える |
 | `--replay <folder>` | ステップを実行する代わりに、`--save` が書いた記録を確かめる |
 
 ステップの間、検証スクリプトは `wxc-exec` を別のプロセスとして実行します。Ctrl+C を押すと検証スクリプトは止まりますが、`wxc-exec` はそのステップを最後まで行い、VM を削除します。このガイドでは、これを試していません。`network` のパートは空いているポートで自分のプロキシを動かし、`hyperlight` のパートには手順 9 のランタイムが要ります。

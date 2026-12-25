@@ -144,11 +144,16 @@ const shorten = (text, length = 150) => (text.length > length ? `${text.slice(0,
 /**
  * Replaces this PC's user name, computer name and profile paths in what the steps printed, and numbers the
  * GUIDs (the guest's boot ID is one) and the 32-digit IDs of sandboxes, so that the record still shows which
- * values are the same.
+ * values are the same. Names are replaced as whole words, so that a short name cannot change an error code
+ * such as already_started, and a generic account name such as User stays, because the probe prints "user: 0".
  */
 function makeRedactor() {
+  const word = (name) => new RegExp(`(?<![A-Za-z0-9_])${escape(name)}(?![A-Za-z0-9_])`, 'gi');
+  const generic = new Set(['user', 'admin', 'administrator', 'guest', 'owner', 'root', 'test']);
   const user = os.userInfo().username;
   const host = process.env.COMPUTERNAME ?? os.hostname();
+  const userWord = (user.length >= 3 || /[^\x00-\x7f]/.test(user)) && !generic.has(user.toLowerCase()) ? word(user) : null;
+  const hostWord = host.length >= 3 ? word(host) : null;
   const numbered = (label) => {
     const seen = new Map();
     return (value) => {
@@ -160,18 +165,20 @@ function makeRedactor() {
   const guid = numbered('guid');
   const id = numbered('id');
   return (text) => {
+    // GUIDs and IDs first, so that a user or computer name made of hexadecimal letters cannot split one.
+    let out = text.replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, guid);
+    out = out.replace(/\b[0-9a-f]{32}\b/gi, id);
+    if (userWord) out = out.replace(userWord, '<user>');
+    if (hostWord) out = out.replace(hostWord, '<host>');
     // C:\Users\<name>, also with escaped backslashes, and 8.3 names; not Public.
-    let out = text.replace(/([A-Za-z]:)(\\+)Users\2(?!Public(?:\\|"|'|\s|$))[^\\\s"']+/gi, '$1$2Users$2<user>');
-    if (user.length >= 3) out = out.replace(new RegExp(escape(user), 'gi'), '<user>');
-    if (host.length >= 3) out = out.replace(new RegExp(escape(host), 'gi'), '<host>');
-    out = out.replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, guid);
-    return out.replace(/\b[0-9a-f]{32}\b/gi, id);
+    return out.replace(/([A-Za-z]:)(\\+)Users\2(?!Public(?:\\|"|'|\s|$))[^\\\s"']+/gi, '$1$2Users$2<user>');
   };
 }
 const redact = makeRedactor();
 
 let wxc;
 let scratch;
+let logCount = 0;
 
 // How long to keep reading the output of a wxc-exec that has exited while its output is still open.
 const OUTPUT_GRACE_MS = 2_000;
@@ -229,7 +236,7 @@ function runWxc(args, { cwd, timed = false } = {}) {
       stderr.push(data);
       arrive('err', data);
     });
-    child.on('error', (error) => finish({ code: null, error: error.message }));
+    child.on('error', (error) => finish({ code: null, error: redact(error.message) }));
     child.on('exit', (code) => {
       exitedMs = elapsed();
       setTimeout(() => {
@@ -280,7 +287,8 @@ function readLog(file) {
 /** Runs one step and adds what it printed to the part. */
 async function step(part, label, args, { cwd, timed = false, log = false, shown } = {}) {
   process.stdout.write(`  ${label} … `);
-  const logFile = log ? path.join(scratch, `${part.steps.length + 1}.log`) : null;
+  // wxc-exec appends to a log file, so every step of the run gets its own.
+  const logFile = log ? path.join(scratch, `${++logCount}.log`) : null;
   const result = await runWxc(logFile ? ['--log-file', logFile, ...args] : args, { cwd, timed });
   const entry = {
     label,
@@ -1060,7 +1068,7 @@ function collectSdk() {
     try {
       program = languages[name].prepare(cwd);
     } catch (error) {
-      failure = error.message;
+      failure = redact(error.message);
     }
     const entry = { language: name, sdk: sdkVersion(name), host: { os: system, arch: os.arch() } };
     if (typeof program === 'string') entry.skipped = program;
@@ -1070,10 +1078,10 @@ function collectSdk() {
       process.stdout.write(`  ${languages[name].label}: run … `);
       const started = Date.now();
       const result = run(program.file, program.args, { cwd, timeoutMs: 900_000 });
-      entry.run = { code: result.code, stdout: redact(result.stdout), stderr: redact(result.stderr), ...(result.error ? { error: result.error.message } : {}), ms: Date.now() - started };
+      entry.run = { code: result.code, stdout: redact(result.stdout), stderr: redact(result.stderr), ...(result.error ? { error: redact(result.error.message) } : {}), ms: Date.now() - started };
       console.log(`exit ${result.code} (${seconds(entry.run.ms)})`);
       const wrong = run(program.file, [...program.args, '--experimental'], { cwd, timeoutMs: 120_000 });
-      entry.usage = { code: wrong.code, stdout: redact(wrong.stdout), stderr: redact(wrong.stderr), ...(wrong.error ? { error: wrong.error.message } : {}) };
+      entry.usage = { code: wrong.code, stdout: redact(wrong.stdout), stderr: redact(wrong.stderr), ...(wrong.error ? { error: redact(wrong.error.message) } : {}) };
     }
     part.languages[name] = entry;
   }

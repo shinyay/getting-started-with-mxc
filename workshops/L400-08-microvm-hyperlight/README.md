@@ -843,7 +843,7 @@ By default it runs the part `refuse`, step 3, which starts no VM after the first
 | `--rust-exe <path>` | In the part `sdk`, runs this Rust program instead of building it with `cargo`. The `aci-edge-sandboxes` folder of its build must be beside it |
 | `--expect-not-run` | Checks instead that no MicroVM starts on this PC: the MicroVM parts must find that MXC cannot start one, and the programs must report the checks that need one as not run |
 | `--keep` | Keeps `C:\mxc-lab-nvx` if verify created it |
-| `--save <folder>` | Also writes what each step printed to `<folder>\record.json`. Your user name, the computer's name and profile paths become `<user>`, `<host>` and `C:\Users\<user>`, GUIDs such as boot IDs become `<guid-1>`, `<guid-2>` and so on, and sandbox IDs become `<id-1>` and so on |
+| `--save <folder>` | Also writes what each step printed to `<folder>\record.json`. Your user name and the computer's name, as whole words, and profile paths become `<user>`, `<host>` and `C:\Users\<user>`; a generic account name such as `User` or `Admin` stays as it is. GUIDs such as boot IDs become `<guid-1>`, `<guid-2>` and so on, and sandbox IDs become `<id-1>` and so on |
 | `--replay <folder>` | Checks a record that `--save` wrote, instead of running the steps |
 
 During a step, verify runs `wxc-exec` as a separate process. If you press Ctrl+C, verify stops, and `wxc-exec` goes on to finish its step and remove its VM; this guide did not try it. The part `network` runs its own proxy on a free port, and the part `hyperlight` needs the runtime of step 9.

@@ -7,8 +7,10 @@
 //                           running, wxc-exec and its two Windows Sandbox programs, and what the guest sees
 //                           of wxc-exec's folder
 //   node lab.mjs hold-slot  holds the host's Windows Sandbox slot, the named mutex Local\wxc-wsb-vm, until
-//                           you press Enter, so that no MXC run can start a VM meanwhile
-//   node lab.mjs clean      removes C:\mxc-lab-wsb if setup created it
+//                           you press Enter, so that no MXC run can start a VM meanwhile (after Ctrl+C, it
+//                           keeps the slot 25 s longer)
+//   node lab.mjs clean      removes C:\mxc-lab-wsb if setup created it; while a folder is still in use, it
+//                           keeps the folder, says so and exits with 1
 //
 // Only MXC uses the mutex: holding it stops MXC runs, not Windows Sandbox started in other ways.
 
@@ -57,21 +59,49 @@ export function sandboxProcesses() {
 }
 
 /**
- * Holds the host's Windows Sandbox slot with a helper PowerShell process, so that every MXC run that
- * would start a VM fails Busy instead. If the helper ends without releasing the mutex, Windows marks it
- * abandoned and MXC takes it over (os.rs L322-L326), so a slot cannot stay held by mistake.
+ * Holds the host's Windows Sandbox slot, so that every MXC run that would start a VM fails Busy instead.
+ * The holder, a PowerShell process, waits up to 30 s for the slot, for example while the holder of a
+ * verify that was stopped still holds it.
+ *
+ * Node.js puts the processes that it starts in a job object that ends them when it exits, but lets
+ * their own children leave the job (JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK). So the helper that this
+ * function starts starts the holder, and passes lines between them. An empty line releases the slot. If
+ * the holder's input ends instead, because the program that holds the slot was stopped (with Ctrl+C, for
+ * example), the holder keeps the slot 25 s longer: a lifecycle start that the program sent waits 20 s for
+ * the slot (bin/windows_sandbox_daemon/main.rs L34 and L108), and must give up rather than start a VM.
+ * If the holder ends, the helper ends too, so alive() tells whether the slot is held. If the holder
+ * ends without releasing the mutex, Windows marks it abandoned and MXC takes it over (os.rs L322-L326).
+ * (A helper started detached could not do it: Windows PowerShell without a console ran nothing.)
  * @returns {Promise<{ held: boolean, answer: string, alive: () => boolean, release: () => Promise<void> }>}
  */
 export async function holdSlot() {
-  const script = [
+  const holder = [
+    "$ProgressPreference = 'SilentlyContinue'",
     `$m = [System.Threading.Mutex]::new($false, '${SLOT_MUTEX}')`,
-    'try { $got = $m.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $got = $true }',
+    'try { $got = $m.WaitOne(30000) } catch [System.Threading.AbandonedMutexException] { $got = $true }',
     "if (-not $got) { 'busy'; exit 3 }",
     "'held'",
-    '[void][Console]::In.ReadLine()',
+    'if ($null -eq [Console]::In.ReadLine()) { Start-Sleep -Seconds 25 }',
     "$m.ReleaseMutex(); $m.Dispose(); 'released'",
   ].join('\n');
-  const helper = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], {
+  const encode = (text) => Buffer.from(text, 'utf16le').toString('base64');
+  const script = [
+    "$ProgressPreference = 'SilentlyContinue'",
+    `$psi = [System.Diagnostics.ProcessStartInfo]::new("$PSHOME\\powershell.exe", '-NoProfile -NonInteractive -EncodedCommand ${encode(holder)}')`,
+    '$psi.UseShellExecute = $false; $psi.CreateNoWindow = $true',
+    '$psi.RedirectStandardInput = $true; $psi.RedirectStandardOutput = $true',
+    '$p = [System.Diagnostics.Process]::Start($psi)',
+    '$answer = $p.StandardOutput.ReadLine()',
+    '$answer',
+    "if ($answer -ne 'held') { $p.WaitForExit(); exit 3 }",
+    '$read = [System.IO.StreamReader]::new([Console]::OpenStandardInput()).ReadLineAsync()',
+    'while (-not $read.IsCompleted -and -not $p.HasExited) { Start-Sleep -Milliseconds 100 }',
+    "if ($p.HasExited) { 'the holder ended'; exit 4 }",
+    '$p.StandardInput.WriteLine()',
+    '$p.StandardOutput.ReadToEnd().Trim()',
+    '$p.WaitForExit()',
+  ].join('\n');
+  const helper = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', encode(script)], {
     windowsHide: true,
     stdio: ['pipe', 'pipe', 'pipe'],
   });
@@ -79,7 +109,7 @@ export async function holdSlot() {
   helper.stdout.on('data', (data) => { answer += data; });
   helper.stderr.on('data', (data) => { answer += data; });
   const exited = new Promise((resolve) => helper.on('close', resolve));
-  const until = Date.now() + 30_000;
+  const until = Date.now() + 45_000;
   while (Date.now() < until && !/held|busy/.test(answer) && helper.exitCode === null) {
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
@@ -102,14 +132,31 @@ export function setupWorkspace() {
   return { created };
 }
 
-/** Removes C:\mxc-lab-wsb if setup created it, and otherwise only the file that the probe writes. */
+/**
+ * Removes C:\mxc-lab-wsb if setup created it, and otherwise only the file that the probe writes. Returns what
+ * it did, and whether something that it had to remove was in use: on the PC used for this guide, the folders
+ * that a lifecycle sandbox mapped stayed in use after deprovision, while the VM's processes still ran. The
+ * marker goes last, so that a folder that stays keeps it, and a later clean removes the folder.
+ */
 export function cleanWorkspace() {
-  if (existsSync(path.join(LAB_DIR, MARKER))) {
-    rmSync(LAB_DIR, { recursive: true, force: true });
-    return 'removed C:\\mxc-lab-wsb';
+  const inUse = (error) => {
+    if (!['EBUSY', 'EPERM', 'ENOTEMPTY'].includes(error.code)) throw error;
+    return {
+      inUse: true,
+      text: `kept ${LAB_DIR}: ${error.path ?? LAB_DIR} is in use (${error.code}). After deprovision, the folders that a sandbox mapped can stay in use for some minutes; node lab.mjs clean removes the folder when node lab.mjs check no longer lists vmmemWindowsSandbox.`,
+    };
+  };
+  try {
+    if (existsSync(path.join(LAB_DIR, MARKER))) {
+      for (const name of readdirSync(LAB_DIR)) if (name !== MARKER) rmSync(path.join(LAB_DIR, name), { recursive: true, force: true });
+      rmSync(LAB_DIR, { recursive: true, force: true });
+      return { inUse: false, text: 'removed C:\\mxc-lab-wsb' };
+    }
+    rmSync(path.join(LAB_DIR, 'out', 'result.txt'), { force: true });
+  } catch (error) {
+    return inUse(error);
   }
-  rmSync(path.join(LAB_DIR, 'out', 'result.txt'), { force: true });
-  return existsSync(LAB_DIR) ? 'kept C:\\mxc-lab-wsb (setup did not create it); removed out\\result.txt' : 'nothing to remove';
+  return { inUse: false, text: existsSync(LAB_DIR) ? 'kept C:\\mxc-lab-wsb (setup did not create it); removed out\\result.txt' : 'nothing to remove' };
 }
 
 /** The version of an executable file, from its version resource. */
@@ -168,7 +215,9 @@ if (main) {
       process.exit(0);
     });
   } else if (command === 'clean') {
-    console.log(cleanWorkspace());
+    const { inUse, text } = cleanWorkspace();
+    console.log(text);
+    if (inUse) process.exitCode = 1;
   } else {
     console.error('Usage: node lab.mjs setup | check | hold-slot | clean');
     process.exit(2);

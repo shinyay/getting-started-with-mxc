@@ -6,8 +6,10 @@
 //   run        one disposable VM that runs files\inputs\probe.cmd with configs\run.json;
 //   lifecycle  one VM through provision, start, eight exec requests, stop and deprovision.
 // A VM part takes a few minutes, and does not start while any Windows Sandbox runs on this PC. During a
-// VM step, wxc-exec runs as a detached process: if you press Ctrl+C, verify stops, and wxc-exec still
-// finishes its step and tears the VM down.
+// VM step, wxc-exec runs as a detached process. If you press Ctrl+C, verify ends at once and shows how to
+// remove each sandbox that it provisioned and has not deprovisioned; wxc-exec goes on with its step (in
+// the run part, it finishes the run and tears the VM down). In the refuse part, the helper that holds the
+// slot keeps it 25 s longer, so that a start that was waiting for the slot gives up.
 //
 // Usage: node verify.mjs [--part refuse|run|lifecycle|all] [--pause-before-stop] [--keep] [--sandbox <id>]
 //                        [--save <folder> | --replay <folder>]
@@ -17,12 +19,16 @@
 //                        running sandbox exec requests of your own.
 //   --sandbox            in the lifecycle part, use a sandbox that you provisioned with
 //                        configs\session.provision.json and started yourself, instead of provisioning and
-//                        starting one; verify still stops and deprovisions it.
-//   --keep               keep C:\mxc-lab-wsb if verify created it.
-//   --save               also write what every step printed to <folder>\record.json. Your user name, this
-//                        computer's name and profile paths are replaced with <user>, <host> and C:\Users\<user>,
-//                        and GUIDs, such as the sandbox's computer name, with <guid-1>, <guid-2> and so on (the
-//                        same GUID gets the same number).
+//                        starting one; verify still stops and deprovisions it. If no Windows Sandbox runs,
+//                        verify does not send start; if start starts the sandbox all the same, verify stops
+//                        and deprovisions it at once.
+//   --keep               keep C:\mxc-lab-wsb if verify created it. Verify also keeps it, and says so, while a
+//                        folder in it is still in use (after a VM, this can last some minutes).
+//   --save               also write what every step printed to <folder>\record.json. In what the steps print,
+//                        your user name, this computer's name and profile paths become <user>, <host> and
+//                        C:\Users\<user> (a generic account name, such as User or Admin, stays), and GUIDs,
+//                        such as the sandbox's computer name, become <guid-1>, <guid-2> and so on (the same
+//                        GUID gets the same number).
 //   --replay             check the record that --save wrote instead of running the steps.
 //
 // On a PC without Windows Sandbox, such as GitHub's Windows runner, the refuse part checks what fails
@@ -115,27 +121,38 @@ const shorten = (text, length = 150) => (text.length > length ? `${text.slice(0,
 /**
  * Replaces this PC's user name, computer name and profile paths in what the steps printed, and numbers the
  * GUIDs: the sandbox's computer name is a GUID that can stay the same from one VM to the next on a PC.
+ * Names are replaced as whole words, so that a short name cannot change an error code such as
+ * already_started, and a generic account name such as User stays, because the probe prints "user: …".
  */
 function makeRedactor() {
   const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const word = (name) => new RegExp(`(?<![A-Za-z0-9_])${escape(name)}(?![A-Za-z0-9_])`, 'gi');
+  const generic = new Set(['user', 'admin', 'administrator', 'guest', 'owner', 'root', 'test']);
   const user = os.userInfo().username;
   const host = process.env.COMPUTERNAME ?? os.hostname();
+  const userWord = (user.length >= 3 || /[^\x00-\x7f]/.test(user)) && !generic.has(user.toLowerCase()) ? word(user) : null;
+  const hostWord = host.length >= 3 ? word(host) : null;
   const guids = new Map();
   return (text) => {
-    // C:\Users\<name>, also with escaped backslashes, and 8.3 names; not Public or the guest's account.
-    let out = text.replace(/([A-Za-z]:)(\\+)Users\2(?!(?:Public|WDAGUtilityAccount)(?:\\|"|'|\s|$))[^\\\s"']+/gi, '$1$2Users$2<user>');
-    if (user.length >= 3) out = out.replace(new RegExp(escape(user), 'gi'), '<user>');
-    if (host.length >= 3) out = out.replace(new RegExp(escape(host), 'gi'), '<host>');
-    return out.replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, (guid) => {
+    // GUIDs first, so that a name made of hexadecimal letters cannot split one.
+    let out = text.replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi, (guid) => {
       const key = guid.toLowerCase();
       if (!guids.has(key)) guids.set(key, `<guid-${guids.size + 1}>`);
       return guids.get(key);
     });
+    if (userWord) out = out.replace(userWord, '<user>');
+    if (hostWord) out = out.replace(hostWord, '<host>');
+    // C:\Users\<name>, also with escaped backslashes, and 8.3 names; not Public or the guest's account.
+    return out.replace(/([A-Za-z]:)(\\+)Users\2(?!(?:Public|WDAGUtilityAccount)(?:\\|"|'|\s|$))[^\\\s"']+/gi, '$1$2Users$2<user>');
   };
 }
 const redact = makeRedactor();
 
 let wxc;
+// The sandboxes that verify provisioned or was given, and has not deprovisioned: shown after Ctrl+C.
+const openSandboxes = new Set();
+// Whether the step that runs now runs wxc-exec detached, so that it goes on after Ctrl+C.
+let runningDetached = false;
 
 // How long to keep reading the output of a wxc-exec that has exited while its output is still open.
 const OUTPUT_GRACE_MS = 2_000;
@@ -192,11 +209,17 @@ function runWxc(args, { cwd, detached = false } = {}) {
 /** Runs one step and adds what it printed to the part. */
 async function step(part, label, args, { cwd, detached = false } = {}) {
   process.stdout.write(`  ${label} … `);
+  runningDetached = detached;
   const result = await runWxc(args, { cwd, detached });
+  runningDetached = false;
   const shown = args.map((arg) => (arg.startsWith(here) ? path.relative(here, arg) : arg));
   const entry = { label, args: shown, ...(cwd ? { cwd: cwd === here ? '(the lab folder)' : cwd } : {}), ...result };
   part.steps.push(entry);
-  console.log(`exit ${entry.code} (${seconds(entry.ms)})`);
+  const operation = args.includes('--operation') ? args[args.indexOf('--operation') + 1] : null;
+  const provisioned = operation === 'provision' ? resultOf(entry)?.sandboxId : null;
+  if (provisioned) openSandboxes.add(provisioned);
+  if (operation === 'deprovision' && entry.code === 0) openSandboxes.delete(args[args.indexOf('--container-id') + 1]);
+  console.log(`exit ${entry.code} (${seconds(entry.ms)})${provisioned ? `: ${provisioned}` : ''}`);
   return entry;
 }
 
@@ -358,11 +381,21 @@ async function collectLifecycle() {
   const life = (label, phase, id, name) => step(part, label, ['--experimental', '--operation', phase, ...(id ? ['--container-id', id] : []), config(name)], { detached: true });
   let id = options.sandbox;
   if (id) {
-    // A Windows Sandbox runs: the one to check. Start answers already_started only for a sandbox that this
-    // user's MXC started, so verify goes on only then.
+    // start answers already_started only while a daemon runs this sandbox, and otherwise starts it
+    // (WSB/state_aware.rs L688-L707). So verify sends start only while a Windows Sandbox runs, and if start
+    // starts the sandbox all the same, verify stops and deprovisions it at once.
     part.attached = id;
+    openSandboxes.add(id);
+    if (sandboxProcesses().sandbox.length === 0) return { ...part, notRunning: `no Windows Sandbox runs on this PC, so ${id} is not started: start it first (step 6), or deprovision it` };
     setupWorkspace();
     const again = await life('start again', 'start', id, 'session.start.json');
+    if (again.code === 0) {
+      part.startedByVerify = true;
+      await life('stop', 'stop', id, 'session.stop.json');
+      await life('deprovision', 'deprovision', id, 'session.deprovision.json');
+      part.after = await waitForTeardown();
+      return part;
+    }
     if (errorOf(again)?.code !== 'already_started') return part;
   } else {
     const blocked = blockedBy();
@@ -610,6 +643,10 @@ function evaluateLifecycle(part, checks, record) {
     checks.check('lifecycle: no Windows Sandbox runs before the VM part', () => { throw new Error(part.blocked); });
     return;
   }
+  if (part.notRunning) {
+    checks.check('lifecycle: the sandbox given with --sandbox runs', () => { throw new Error(part.notRunning); });
+    return;
+  }
   let id = part.attached;
   if (id) {
     checks.note('lifecycle: provision and start', `not run by verify: it was given ${id}, which you provisioned and started (--sandbox)`);
@@ -632,12 +669,16 @@ function evaluateLifecycle(part, checks, record) {
       checks.note('lifecycle: start exited, and its output stayed open', 'the daemon that runs the sandbox inherited wxc-exec\'s output pipes (WSB/state_aware.rs L515-L521); verify stopped reading 2 s after wxc-exec exited');
     }
   }
-  if (!start || start.code === 0) {
+  if (part.startedByVerify) {
+    checks.check('lifecycle: start again: already_started', () => {
+      throw new Error(`exit 0: ${id} did not run, so start started it (WSB/state_aware.rs L688-L707); verify stopped and deprovisioned it`);
+    });
+  } else if (!start || start.code === 0) {
     checks.check('lifecycle: start again: already_started', () =>
       expectError(find(part, 'start again'), { exit: 1, code: 'already_started', message: new RegExp(`^sandbox ${id} is already started$`) }));
   }
   // With --sandbox, verify touches the sandbox only after start has answered already_started.
-  if (part.attached && !part.steps.some(({ label }) => label === 'exec probe.cmd')) return;
+  if (part.attached && !part.startedByVerify && !part.steps.some(({ label }) => label === 'exec probe.cmd')) return;
   if (part.steps.some(({ label }) => label === 'exec probe.cmd')) {
     const probe = find(part, 'exec probe.cmd');
     checks.check('lifecycle: exec runs the probe', () => {
@@ -742,6 +783,17 @@ if (options.replay) {
     parts: {},
   };
   const { created } = setupWorkspace();
+  // Ctrl+C ends verify at once. The wxc-exec of a VM step is detached and goes on with its step; a
+  // lifecycle sandbox runs until stop or deprovision, so verify shows how to remove the ones it left.
+  process.on('SIGINT', () => {
+    console.log(`\n\nStopped with Ctrl+C.${runningDetached ? ' The wxc-exec of the step that was running is detached and goes on with that step.' : ''}`);
+    for (const id of openSandboxes) {
+      console.log(`${id} may still be provisioned or running. This command waits for a start that is still running, stops the sandbox if it runs, and removes it:`);
+      console.log(`  & "${wxc}" --experimental --operation deprovision --container-id ${id} "${config('session.deprovision.json')}"`);
+    }
+    if (created && !options.keep) console.log(`${LAB_DIR} stays; node lab.mjs clean removes it.`);
+    process.exit(130);
+  });
   try {
     for (const name of parts) {
       console.log(`\n${name}:`);
@@ -753,7 +805,21 @@ if (options.replay) {
       record.parts[name] = await COLLECT[name]();
     }
   } finally {
-    if (created && !options.keep) cleanWorkspace();
+    // A folder that is still in use stays, and verify says so: a failed clean never loses the record or the
+    // checks. On the PC used for this guide, a lifecycle sandbox's mapped folders stayed in use after
+    // deprovision, while the VM's processes still ran.
+    if (created && !options.keep) {
+      let cleaned;
+      try {
+        cleaned = cleanWorkspace();
+      } catch (error) {
+        cleaned = { inUse: true, text: `kept ${LAB_DIR}: ${error.message}` };
+      }
+      if (cleaned.inUse) {
+        record.workspaceKept = redact(cleaned.text);
+        console.log(`\n${record.workspaceKept}`);
+      }
+    }
   }
   if (options.save) {
     mkdirSync(options.save, { recursive: true });
@@ -763,4 +829,5 @@ if (options.replay) {
 
 const checks = new Checks(`L400-07 verification${options.replay ? ' (replay)' : ''}: ${record.host.description}, wxc-exec ${record.wxcExec ?? '(version unknown)'}, Windows Sandbox ${record.host.windowsSandbox ? 'installed' : 'not installed'}`);
 for (const [name, part] of Object.entries(record.parts)) EVALUATE[name](part, checks, record);
+if (record.workspaceKept) checks.note(`${LAB_DIR} at the end`, record.workspaceKept);
 process.exit(checks.report());
