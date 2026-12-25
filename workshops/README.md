@@ -4,8 +4,6 @@ English | [日本語](README.ja.md)
 
 Labs at four levels, from a first contained command to the source code of MXC. Every lab has a verify script that checks both sides: what the policy allows works, and what it denies fails for the expected reason. Labs that use an SDK do the same thing in TypeScript, C# and Rust.
 
-The labs are published in stages. Labs without a link are planned and will be added in later updates.
-
 ## Labs by level and perspective
 
 The levels follow the [learning paths](../docs/en/00-learning-paths.md): L100 runs contained commands, L200 writes policies, L300 covers least privilege and the differences between backends, and L400 applies MXC to agents, organizations and the source code. Each lab appears in the row of the people it is written for; the learning paths suggest an order for each role.
@@ -19,7 +17,7 @@ The levels follow the [learning paths](../docs/en/00-learning-paths.md): L100 ru
 | Security engineers | — | [L200-02](L200-02-network-policy/README.md), [L200-03](L200-03-ui-policy/README.md) | [L300-01](L300-01-learning-mode/README.md) | [L400-03](L400-03-credential-proxy/README.md) |
 | Platform and CI engineers | — | [L200-05](L200-05-pre-run-checks/README.md) | [L300-04](L300-04-linux-backends/README.md), [L300-05](L300-05-policy-tests/README.md) | — |
 | IT administrators | — | — | — | [L400-05](L400-05-copilot-managed-settings/README.md) |
-| Experts and contributors | — | — | — | [L400-04](L400-04-dev-json-api/README.md), [L400-06](L400-06-build-from-source/README.md), [L400-07](L400-07-windows-sandbox/README.md), L400-08 |
+| Experts and contributors | — | — | — | [L400-04](L400-04-dev-json-api/README.md), [L400-06](L400-06-build-from-source/README.md), [L400-07](L400-07-windows-sandbox/README.md), [L400-08](L400-08-microvm-hyperlight/README.md) |
 
 ## All labs
 
@@ -45,7 +43,7 @@ The levels follow the [learning paths](../docs/en/00-learning-paths.md): L100 ru
 | [L400-05](L400-05-copilot-managed-settings/README.md) | For IT administrators: Copilot managed settings and a staged rollout | IT administrators | Windows, Linux | Verified on 2026-12-25 |
 | [L400-06](L400-06-build-from-source/README.md) | Build MXC from source and trace its internals | Contributors | Windows, Linux | Verified on 2026-12-25 |
 | [L400-07](L400-07-windows-sandbox/README.md) | Windows Sandbox (experimental) | Experts | Windows with the Windows Sandbox feature | Verified on 2026-12-25 |
-| L400-08 | MicroVM (NVX) and Hyperlight (experimental) | Experts | Windows x64 | Planned |
+| [L400-08](L400-08-microvm-hyperlight/README.md) | MicroVM (NVX) and Hyperlight (experimental) | Experts | Windows x64 with a running hypervisor | Verified on 2026-12-26 |
 
 L100-02 needs a GitHub Copilot sign-in, and one of its steps uses AI credits.
 

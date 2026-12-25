@@ -4,8 +4,6 @@
 
 最初にコマンドを封じ込めて実行するところから、MXC のソースコードまでを 4 つのレベルで扱うラボです。どのラボにも検証スクリプトがあり、両方の側を確かめます。ポリシーが許可することは動き、拒否することは想定どおりの理由で失敗します。SDK を使うラボでは、同じことを TypeScript、C#、Rust で行います。
 
-ラボは段階的に公開します。リンクのないラボは予定で、今後の更新で追加します。
-
 ## レベルと観点で探す
 
 レベルは[学習パス](../docs/ja/00-learning-paths.md)に合わせています。L100 ではコマンドを封じ込めて実行し、L200 ではポリシーを書きます。L300 では最小権限とバックエンドの違いを扱い、L400 では MXC をエージェント、組織、ソースコードに当てはめます。各ラボは、そのラボが対象にしている人の行にあります。役割ごとの順序は、学習パスを参照してください。
@@ -19,7 +17,7 @@
 | セキュリティエンジニア | — | [L200-02](L200-02-network-policy/README.ja.md)、[L200-03](L200-03-ui-policy/README.ja.md) | [L300-01](L300-01-learning-mode/README.ja.md) | [L400-03](L400-03-credential-proxy/README.ja.md) |
 | プラットフォームと CI のエンジニア | — | [L200-05](L200-05-pre-run-checks/README.ja.md) | [L300-04](L300-04-linux-backends/README.ja.md)、[L300-05](L300-05-policy-tests/README.ja.md) | — |
 | IT 管理者 | — | — | — | [L400-05](L400-05-copilot-managed-settings/README.ja.md) |
-| エキスパートとコントリビューター | — | — | — | [L400-04](L400-04-dev-json-api/README.ja.md)、[L400-06](L400-06-build-from-source/README.ja.md)、[L400-07](L400-07-windows-sandbox/README.ja.md)、L400-08 |
+| エキスパートとコントリビューター | — | — | — | [L400-04](L400-04-dev-json-api/README.ja.md)、[L400-06](L400-06-build-from-source/README.ja.md)、[L400-07](L400-07-windows-sandbox/README.ja.md)、[L400-08](L400-08-microvm-hyperlight/README.ja.md) |
 
 ## ラボの一覧
 
@@ -45,7 +43,7 @@
 | [L400-05](L400-05-copilot-managed-settings/README.ja.md) | IT 管理者向け：Copilot の managed settings と段階的な展開 | IT 管理者 | Windows、Linux | 2026-12-25 に検証 |
 | [L400-06](L400-06-build-from-source/README.ja.md) | MXC をソースからビルドし、内部を追う | コントリビューター | Windows、Linux | 2026-12-25 に検証 |
 | [L400-07](L400-07-windows-sandbox/README.ja.md) | Windows Sandbox（実験的） | エキスパート | Windows（Windows Sandbox の機能が必要） | 2026-12-25 に検証 |
-| L400-08 | MicroVM（NVX）と Hyperlight（実験的） | エキスパート | Windows x64 | 予定 |
+| [L400-08](L400-08-microvm-hyperlight/README.ja.md) | MicroVM（NVX）と Hyperlight（実験的） | エキスパート | Windows x64（ハイパーバイザーが動いている環境） | 2026-12-26 に検証 |
 
 L100-02 には GitHub Copilot へのサインインが必要で、手順の 1 つで AI クレジットを使います。
 

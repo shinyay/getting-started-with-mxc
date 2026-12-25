@@ -665,7 +665,7 @@ The `vmmemWindowsSandbox` process of the last VM goes away by itself.
 
 ## Next lab
 
-- L400-08: MicroVM, with a short Hyperlight section.
+- [L400-08](../L400-08-microvm-hyperlight/README.md): MicroVM, with a short Hyperlight section.
 
 ## Verification record
 

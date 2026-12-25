@@ -665,7 +665,7 @@ Remove-Item -Recurse -Force "$env:TEMP\wxc-wsb\oneshot\*"
 
 ## 次のラボ
 
-- L400-08：MicroVM。Hyperlight の短い節を含む。
+- [L400-08](../L400-08-microvm-hyperlight/README.ja.md)：MicroVM。Hyperlight の短い節を含む。
 
 ## 検証の記録
 

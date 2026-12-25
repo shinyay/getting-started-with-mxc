@@ -109,7 +109,7 @@ flowchart LR
 | セキュリティエンジニア | 08 セキュリティモデル → [L200-02](../../workshops/L200-02-network-policy/README.ja.md)、[L200-03](../../workshops/L200-03-ui-policy/README.ja.md) | [L300-01](../../workshops/L300-01-learning-mode/README.ja.md) | [L400-03](../../workshops/L400-03-credential-proxy/README.ja.md)、[アーキテクチャの 03 ポリシーモデル](architecture/03-policy-model.md) |
 | プラットフォームや CI のエンジニア | [03 封じ込め方式の選び方](03-choosing-containment.md) → [05 環境の準備](05-setup.md) → [L300-04](../../workshops/L300-04-linux-backends/README.ja.md) | [L300-05](../../workshops/L300-05-policy-tests/README.ja.md) | [L400-06](../../workshops/L400-06-build-from-source/README.ja.md) |
 | IT 管理者 | [01 MXC とは](01-what-is-mxc.md) → 07 企業での管理 → [L400-05](../../workshops/L400-05-copilot-managed-settings/README.ja.md) | 08 セキュリティモデル | 14 ロードマップと今後 |
-| エキスパート、コントリビューター | [アーキテクチャの 01〜13](architecture/01-overview-and-layers.md) | [L400-04](../../workshops/L400-04-dev-json-api/README.ja.md)、[L400-06](../../workshops/L400-06-build-from-source/README.ja.md) | [L400-07](../../workshops/L400-07-windows-sandbox/README.ja.md)、L400-08 |
+| エキスパート、コントリビューター | [アーキテクチャの 01〜13](architecture/01-overview-and-layers.md) | [L400-04](../../workshops/L400-04-dev-json-api/README.ja.md)、[L400-06](../../workshops/L400-06-build-from-source/README.ja.md) | [L400-07](../../workshops/L400-07-windows-sandbox/README.ja.md)、[L400-08](../../workshops/L400-08-microvm-hyperlight/README.ja.md) |
 
 ### MXC が初めての人
 
@@ -141,7 +141,7 @@ MXC が守るものと守らないものを押さえてから、境界を自分�
 
 ### エキスパート、コントリビューター
 
-[アーキテクチャの文書](architecture/01-overview-and-layers.md)では、リクエストが JSON からバックエンドに届くまでを追い、各バックエンドを詳しく説明します。[L400-04](../../workshops/L400-04-dev-json-api/README.ja.md) では開発用の契約と実験的な機能を使い、[L400-06](../../workshops/L400-06-build-from-source/README.ja.md) ではソースコードで内部を追います。[L400-07](../../workshops/L400-07-windows-sandbox/README.ja.md) と L400-08 では、ホストが対応していれば、実験的なバックエンドを試します。
+[アーキテクチャの文書](architecture/01-overview-and-layers.md)では、リクエストが JSON からバックエンドに届くまでを追い、各バックエンドを詳しく説明します。[L400-04](../../workshops/L400-04-dev-json-api/README.ja.md) では開発用の契約と実験的な機能を使い、[L400-06](../../workshops/L400-06-build-from-source/README.ja.md) ではソースコードで内部を追います。[L400-07](../../workshops/L400-07-windows-sandbox/README.ja.md) と [L400-08](../../workshops/L400-08-microvm-hyperlight/README.ja.md) では、ホストが対応していれば、実験的なバックエンドを試します。
 
 ## ラボを動かす環境
 
