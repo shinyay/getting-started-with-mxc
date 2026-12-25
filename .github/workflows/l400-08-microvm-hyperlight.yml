@@ -4,7 +4,9 @@ name: L400-08 MicroVM and Hyperlight
 # win25-vs2026 20261213.340) had Windows Hypervisor Platform enabled, and MicroVMs and Hyperlight guests
 # started there. So the Windows job runs every part of verify, with wxc-exec from the TypeScript SDK's npm
 # packages and the NVX bundle copied beside it. It checks the message for a missing Hyperlight runtime before
-# it installs the runtime with --setup-hyperlight. If a later image cannot start them, the job fails. Both jobs
+# it installs the runtime with --setup-hyperlight. If a runner cannot start a MicroVM, the job fails; on
+# 2026-12-26, one run landed on a runner whose CPU OpenVMM refused (E_CPU_UNLISTED), and the step "Why
+# MicroVMs did not start" names that cause. Both jobs
 # replay the records of the guide's runs, which checks the verify script without a hypervisor. On Ubuntu,
 # the programs say that the lab runs on Windows x64.
 
@@ -110,6 +112,7 @@ jobs:
       - name: The runner
         run: |
           "$env:ImageOS $env:ImageVersion; $((Get-CimInstance Win32_OperatingSystem).Caption), build $([Environment]::OSVersion.Version.Build)"
+          "CPU: $((Get-CimInstance Win32_Processor | Select-Object -First 1).Name)"
           "node $(node --version)"
           Push-Location rust; cargo --version; Pop-Location
           dotnet --list-sdks
@@ -165,6 +168,21 @@ jobs:
             exit 1
           }
           if ($code -ne 0) { exit 1 }
+
+      # OpenVMM in the NVX bundle refuses some CPUs at startup (README, "When a step fails"). The records
+      # hold the message, so this step tells that cause apart from a failure of the lab.
+      - name: Why MicroVMs did not start
+        if: ${{ failure() && steps.wxc.outcome == 'success' }}
+        run: |
+          $records = Get-ChildItem "$env:RUNNER_TEMP\records" -Recurse -Filter record.json -ErrorAction SilentlyContinue
+          # -Quiet would give one answer per file, and an array of False is true.
+          $hit = $records | Select-String -Pattern 'E_CPU_UNLISTED' -SimpleMatch -List | Select-Object -First 1
+          if ($hit) {
+            $cpu = (Get-CimInstance Win32_Processor | Select-Object -First 1).Name
+            "::error::MicroVMs did not start on this runner: OpenVMM refused its CPU ($cpu) with E_CPU_UNLISTED. This comes from the runner, not from the lab; run the job again to get another runner."
+          } else {
+            'The records do not show E_CPU_UNLISTED.'
+          }
 
       - name: The records of the guide's runs replay
         if: ${{ !cancelled() }}

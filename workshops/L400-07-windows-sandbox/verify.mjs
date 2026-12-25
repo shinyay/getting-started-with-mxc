@@ -191,7 +191,7 @@ function runWxc(args, { cwd, detached = false } = {}) {
     const child = spawn(wxc, args, { cwd, detached, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
     child.stdout.on('data', (data) => stdout.push(data));
     child.stderr.on('data', (data) => stderr.push(data));
-    child.on('error', (error) => finish({ code: null, error: error.message }));
+    child.on('error', (error) => finish({ code: null, error: redact(error.message) }));
     child.on('exit', (code) => {
       exitedMs = elapsed();
       setTimeout(() => {
@@ -344,7 +344,7 @@ async function collectRefuse() {
       await life('start after deprovision', 'start', id, 'session.start.json');
     }
   } catch (error) {
-    part.stopped = error.message;
+    part.stopped = redact(error.message);
   } finally {
     await slot.release();
   }
