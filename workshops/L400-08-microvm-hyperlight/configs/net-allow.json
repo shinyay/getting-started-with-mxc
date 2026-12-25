@@ -1,0 +1,16 @@
+{
+  "version": "1.1.0-alpha",
+  "containment": "microvm",
+  "microvm": {
+    "image": "mcr.microsoft.com/azurelinux/base/core:3.0"
+  },
+  "network": {
+    "egress": {
+      "default": "allow"
+    }
+  },
+  "process": {
+    "commandLine": "echo \"interfaces: $(ls /sys/class/net | tr '\\n' ' ')\"; echo \"name server: $(sed -n 's/^nameserver //p' /etc/resolv.conf 2>/dev/null | tr '\\n' ' ')\"; getent hosts example.com >/dev/null && echo \"look up example.com: found\" || echo \"look up example.com: not found\"; for t in 1.1.1.1/80 1.1.1.1/443 1.0.0.1/443; do timeout 3 bash -c \"exec 3<>/dev/tcp/$t\" 2>/dev/null; rc=$?; case $rc in 0) r=connected;; 124) r='no answer in 3 s';; *) r=\"failed at once (exit $rc)\";; esac; echo \"tcp $t: $r\"; done",
+    "timeout": 60000
+  }
+}

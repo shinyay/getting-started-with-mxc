@@ -1,0 +1,187 @@
+name: L400-08 MicroVM and Hyperlight
+
+# Runs lab L400-08 on GitHub's runners. MicroVM and Hyperlight need a hypervisor that a job on GitHub's
+# Windows runner cannot use, so the Windows job is a canary. wxc-exec comes from the TypeScript SDK's npm
+# packages, with the NVX bundle copied beside it. verify runs the part refuse, requires the MicroVM parts and
+# the programs to find that no MicroVM starts (--expect-not-run), and runs the part hyperlight without the
+# Python runtime. If a MicroVM or a Hyperlight guest ever starts on the runner, the job fails, and the lab
+# should run its checks there. Both jobs replay the records of the guide's runs, which checks the verify
+# script without a hypervisor. On Ubuntu, the programs say that the lab runs on Windows x64.
+
+on:
+  pull_request:
+    paths:
+      - workshops/L400-08-microvm-hyperlight/**
+      - workshops/_shared/**
+      - .github/workflows/l400-08-microvm-hyperlight.yml
+  push:
+    branches: [main]
+    paths:
+      - workshops/L400-08-microvm-hyperlight/**
+      - workshops/_shared/**
+      - .github/workflows/l400-08-microvm-hyperlight.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+    working-directory: workshops/L400-08-microvm-hyperlight
+
+jobs:
+  linux:
+    name: Linux (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      # OpenSSL's headers are for the Rust build. In the rust folder, rustup installs the Rust version that
+      # rust-toolchain.toml names.
+      - name: Install the build tools
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q libssl-dev pkg-config
+          echo "$(uname -m), node $(node --version)"
+          (cd rust && cargo --version)
+          dotnet --list-sdks
+
+      - name: The records of the guide's runs replay
+        run: |
+          for part in refuse run network lifecycle hyperlight sdk; do
+            node verify.mjs --replay "records/$part"
+          done
+
+      - name: Without a record, verify says that the lab runs on Windows x64 only
+        run: |
+          out=$(node verify.mjs)
+          echo "$out"
+          test "$out" = 'L400-08 runs on Windows x64 only; there is nothing to verify on this host.'
+
+      - name: The programs build, and report every check as not run
+        run: |
+          set +e
+          node verify.mjs --part sdk --save "$RUNNER_TEMP/records" > "$RUNNER_TEMP/verify.txt" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/verify.txt"
+          if grep -q '^SKIP' "$RUNNER_TEMP/verify.txt"; then echo '::error::verify skipped a language; every language must build here'; exit 1; fi
+          exit "$code"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: l400-08-ubuntu-24.04
+          path: ${{ runner.temp }}/records
+          retention-days: 14
+          if-no-files-found: ignore
+
+  windows:
+    name: Windows canary (windows-latest)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        # The TypeScript SDK runs whoami /user when it loads. Git Bash finds GNU whoami first, which
+        # writes an error to the program's stderr, so this job runs in PowerShell.
+        shell: pwsh
+        working-directory: workshops/L400-08-microvm-hyperlight
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: The runner
+        run: |
+          "$env:ImageOS $env:ImageVersion; $((Get-CimInstance Win32_OperatingSystem).Caption), build $([Environment]::OSVersion.Version.Build)"
+          "node $(node --version)"
+          Push-Location rust; cargo --version; Pop-Location
+          dotnet --list-sdks
+          "HypervisorPresent: $((Get-CimInstance Win32_ComputerSystem).HypervisorPresent)"
+          Get-CimInstance Win32_OptionalFeature -Filter "Name='HypervisorPlatform' or Name='Microsoft-Hyper-V-All'" | Select-Object Name, InstallState | Format-Table -AutoSize | Out-String
+
+      # npm ci as in step 8. The SDK's package has wxc-exec.exe in bin\x64, and the NVX bundle comes in the
+      # optional package @microsoft/mxc-sdk-nvx-runtime-win32-x64. The lab needs both in one folder, as in the
+      # x64 folder of the release zip, so the job copies them there.
+      - name: wxc-exec and the NVX bundle from the TypeScript SDK's npm packages
+        id: wxc
+        run: |
+          Push-Location node
+          npm ci --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Pop-Location
+          $dir = Join-Path $env:RUNNER_TEMP 'wxc'
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          Copy-Item node\node_modules\@microsoft\mxc-sdk\bin\x64\* $dir -Recurse
+          Copy-Item node\node_modules\@microsoft\mxc-sdk-nvx-runtime-win32-x64\aci-edge-sandboxes (Join-Path $dir 'aci-edge-sandboxes') -Recurse
+          "MXC_EXECUTOR=$(Join-Path $dir 'wxc-exec.exe')" >> $env:GITHUB_ENV
+
+      - name: node lab.mjs check
+        run: node lab.mjs check
+
+      - name: The part refuse
+        if: ${{ !cancelled() && steps.wxc.outcome == 'success' }}
+        run: |
+          node verify.mjs --save "$env:RUNNER_TEMP\records\refuse"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: No MicroVM starts here, and the programs report the checks that need one as not run
+        if: ${{ !cancelled() && steps.wxc.outcome == 'success' }}
+        run: |
+          $out = node verify.mjs --part run,network,lifecycle,sdk --expect-not-run --save "$env:RUNNER_TEMP\records\microvm"
+          $code = $LASTEXITCODE
+          $out
+          if ($out -match '^SKIP') {
+            '::error::verify skipped a language; every language must build here'
+            exit 1
+          }
+          if ($code -ne 0) {
+            '::error::A check failed. If a MicroVM started, MXC now runs MicroVMs on this runner: run the checks here, and update the lab.'
+            exit 1
+          }
+
+      - name: The part hyperlight, without the Python runtime
+        if: ${{ !cancelled() && steps.wxc.outcome == 'success' }}
+        run: |
+          node verify.mjs --part hyperlight --save "$env:RUNNER_TEMP\records\hyperlight"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: wxc-exec --setup-hyperlight=python
+        if: ${{ !cancelled() && steps.wxc.outcome == 'success' }}
+        run: |
+          $out = & $env:MXC_EXECUTOR --setup-hyperlight=python 2>&1
+          "exit $LASTEXITCODE"
+          $out
+
+      - name: The records of the guide's runs replay
+        if: ${{ !cancelled() }}
+        run: |
+          foreach ($part in 'refuse', 'run', 'network', 'lifecycle', 'hyperlight', 'sdk') {
+            node verify.mjs --replay "records/$part"
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+
+      # verify replaces the user name, the computer's name, profile paths, GUIDs and sandbox IDs in the record.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: l400-08-windows-latest
+          path: ${{ runner.temp }}/records
+          retention-days: 14
+          if-no-files-found: ignore

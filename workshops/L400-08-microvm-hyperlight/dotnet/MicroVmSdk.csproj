@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <!-- Runs on .NET 8 or, when only a newer runtime is installed, on that one. -->
+    <RollForward>Major</RollForward>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Mxc.Sdk" Version="1.3.0" />
+  </ItemGroup>
+
+  <!-- The NVX agent, OpenVMM and the guest kernel, which the build copies to an aci-edge-sandboxes folder
+       beside the program. The package builds only on Windows x64 (or for the win-x64 runtime identifier);
+       elsewhere the program builds without it and reports that the lab runs on Windows x64. -->
+  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows')) And '$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'X64'">
+    <PackageReference Include="Microsoft.Mxc.Sdk.Nvx.Runtime" Version="1.3.0" />
+  </ItemGroup>
+
+</Project>

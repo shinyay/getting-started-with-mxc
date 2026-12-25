@@ -1,0 +1,288 @@
+{
+  "createdAt": "2026-12-25T15:11:11.774Z",
+  "host": {
+    "description": "Windows_NT 10.0.26300, x64, Node.js 24.24.0",
+    "windows": "Microsoft Windows [Version 10.0.26300.10191]",
+    "hypervisor": true,
+    "hyperlightRuntime": true
+  },
+  "wxcExec": "1.3.0+6ed7dd96",
+  "options": {
+    "parts": [
+      "refuse"
+    ],
+    "expectNotRun": false
+  },
+  "parts": {
+    "refuse": {
+      "steps": [
+        {
+          "label": "without --experimental",
+          "args": [
+            "configs\\run.json"
+          ],
+          "code": -1,
+          "stdout": "",
+          "stderr": "SECTION: JSON Config (redacted)\n{\n  \"containment\": \"microvm\",\n  \"filesystem\": {\n    \"deniedPaths\": [\n      \"C:\\\\mxc-lab-nvx\\\\out\\\\private\"\n    ],\n    \"readonlyPaths\": [\n      \"C:\\\\mxc-lab-nvx\\\\inputs\"\n    ],\n    \"readwritePaths\": [\n      \"C:\\\\mxc-lab-nvx\\\\out\"\n    ]\n  },\n  \"microvm\": {\n    \"image\": \"mcr.microsoft.com/azurelinux/base/core:3.0\"\n  },\n  \"process\": {\n    \"commandLine\": \"sh /mnt/c/mxc-lab-nvx/inputs/probe.sh\",\n    \"timeout\": 60000\n  },\n  \"version\": \"1.1.0-alpha\"\n}\nSECTION: Request simplified\nScript code length: 37\nWorking directory: \nScript timeout: 60000\nContainer name: (assigned by the backend)\nSECTION: Full `ExecutionRequest` configuration (redacted)\n{\n  \"source_contract\": \"1.1.0-alpha\",\n  \"container_id\": \"\",\n  \"env\": null,\n  \"inherit_default_env\": false,\n  \"script_code\": \"sh /mnt/c/mxc-lab-nvx/inputs/probe.sh\",\n  \"working_directory\": \"\",\n  \"script_timeout\": 60000,\n  \"containment\": \"microvm\",\n  \"lifecycle\": {\n    \"destroy_on_exit\": true,\n    \"preserve_policy\": false\n  },\n  \"policy\": {\n    \"least_privilege_mode\": false,\n    \"capabilities\": [],\n    \"readwrite_paths\": [\n      \"C:\\\\mxc-lab-nvx\\\\out\"\n    ],\n    \"readonly_paths\": [\n      \"C:\\\\mxc-lab-nvx\\\\inputs\"\n    ],\n    \"enumerate_paths\": [],\n    \"denied_paths\": [\n      \"C:\\\\mxc-lab-nvx\\\\out\\\\private\"\n    ],\n    \"network_egress\": null,\n    \"network_ingress\": {\n      \"default\": \"deny\",\n      \"host_loopback\": \"deny\"\n    },\n    \"allowed_proxy_peer\": null,\n    \"ui\": {\n      \"disable\": true,\n      \"clipboard\": \"none\",\n      \"injection\": false\n    },\n    \"base_process_ui\": {\n      \"isolation\": \"container\",\n      \"desktopSystemControl\": false,\n      \"systemSettings\": \"none\",\n      \"ime\": false\n    },\n    \"capture_denials\": null\n  },\n  \"lxc_config\": {\n    \"distribution\": \"\",\n    \"release\": \"\"\n  },\n  \"wslc\": null,\n  \"seatbelt\": null,\n  \"telemetry\": null,\n  \"test_feature\": null,\n  \"windows_sandbox\": null,\n  \"hyperlight\": null,\n  \"microvm_image\": \"mcr.microsoft.com/azurelinux/base/core:3.0\",\n  \"microvm_memory_mib\": null,\n  \"experimental_enabled\": false,\n  \"dry_run\": false\n}\n[network_proxy: disabled]\n{\"error\":{\"code\":\"backend_unavailable\",\"message\":\"the 'microvm' backend is experimental; enable experimental features to use it\"}}\n",
+          "ms": 119,
+          "log": {
+            "written": true,
+            "started": []
+          }
+        },
+        {
+          "label": "probe a request",
+          "args": [
+            "--probe",
+            "--experimental",
+            "configs\\run.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "{\"error\":{\"code\":\"unsupported_containment\",\"message\":\"request-aware probe supports only ProcessContainer containment; got microvm\"}}\n",
+          "ms": 35
+        },
+        {
+          "label": "refuse-image.invalid",
+          "args": [
+            "--experimental",
+            "configs\\refuse-image.invalid.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "Configuration parse error: Invalid one-shot request: Invalid configuration at `microvm.image`: microvm.image must include a registry host and image repository, such as docker.io/library/python:3.12-alpine at line 6 column 3\n{\"error\":{\"code\":\"malformed_request\",\"message\":\"Configuration parse error: Invalid one-shot request: Invalid configuration at `microvm.image`: microvm.image must include a registry host and image repository, such as docker.io/library/python:3.12-alpine at line 6 column 3\"}}\n",
+          "ms": 91,
+          "log": {
+            "written": true,
+            "started": []
+          }
+        },
+        {
+          "label": "refuse-cwd",
+          "args": [
+            "--experimental",
+            "configs\\refuse-cwd.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"policy_validation\",\"message\":\"NVX process.cwd must be an absolute POSIX guest path\"}}\n",
+          "ms": 79,
+          "log": {
+            "written": true,
+            "started": []
+          }
+        },
+        {
+          "label": "refuse-env",
+          "args": [
+            "--experimental",
+            "configs\\refuse-env.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"policy_validation\",\"message\":\"NVX process.env requires inheritDefaultEnv=true\"}}\n",
+          "ms": 102,
+          "log": {
+            "written": true,
+            "started": []
+          }
+        },
+        {
+          "label": "refuse-proxy-env",
+          "args": [
+            "--experimental",
+            "configs\\refuse-proxy-env.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"policy_validation\",\"message\":\"NVX rejects proxy environment variables; use runtimeConfig.networkProxy\"}}\n",
+          "ms": 111,
+          "log": {
+            "written": true,
+            "started": []
+          }
+        },
+        {
+          "label": "refuse-timeout",
+          "args": [
+            "--experimental",
+            "configs\\refuse-timeout.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"policy_validation\",\"message\":\"NVX process.timeout must not exceed 3600000 ms (one hour)\"}}\n",
+          "ms": 125,
+          "log": {
+            "written": true,
+            "started": []
+          }
+        },
+        {
+          "label": "refuse-ui",
+          "args": [
+            "--experimental",
+            "configs\\refuse-ui.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"policy_validation\",\"message\":\"NVX does not support UI policy\"}}\n",
+          "ms": 60,
+          "log": {
+            "written": true,
+            "started": []
+          }
+        },
+        {
+          "label": "refuse-relative",
+          "args": [
+            "--experimental",
+            "configs\\refuse-relative.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"policy_validation\",\"message\":\"NVX signed bundled agent: malformed_request: filesystem.readonlyPaths must be an absolute host path: inputs\"}}\n",
+          "ms": 131,
+          "log": {
+            "written": true,
+            "started": []
+          }
+        },
+        {
+          "label": "refuse-missing",
+          "args": [
+            "--experimental",
+            "configs\\refuse-missing.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"policy_validation\",\"message\":\"NVX signed bundled agent: policy_validation: filesystem.readonlyPaths entry C:\\\\mxc-lab-nvx\\\\does-not-exist is not accessible\"}}\n",
+          "ms": 231,
+          "log": {
+            "written": true,
+            "started": []
+          }
+        },
+        {
+          "label": "refuse-ro-in-rw",
+          "args": [
+            "--experimental",
+            "configs\\refuse-ro-in-rw.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"policy_validation\",\"message\":\"NVX signed bundled agent: policy_validation: filesystem.readonlyPaths entry C:\\\\mxc-lab-nvx\\\\out\\\\private lies inside the filesystem.readwritePaths entry C:\\\\mxc-lab-nvx\\\\out, where the host cannot keep it read-only; instead, map that directory read-only and the paths in it that the guest writes read-write\"}}\n",
+          "ms": 266,
+          "log": {
+            "written": true,
+            "started": []
+          }
+        },
+        {
+          "label": "refuse-icmp",
+          "args": [
+            "--experimental",
+            "configs\\refuse-icmp.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"policy_validation\",\"message\":\"NVX signed bundled agent: policy_validation: OpenVMM cannot select ICMP by itself\"}}\n",
+          "ms": 148,
+          "log": {
+            "written": true,
+            "started": []
+          }
+        },
+        {
+          "label": "refuse-proxy-53",
+          "args": [
+            "--experimental",
+            "configs\\refuse-proxy-53.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"policy_validation\",\"message\":\"NVX signed bundled agent: policy_validation: a network proxy needs a port other than 53, where OpenVMM answers DNS at the guest's gateway\"}}\n",
+          "ms": 149,
+          "log": {
+            "written": true,
+            "started": []
+          }
+        },
+        {
+          "label": "refuse-proxy-alone",
+          "args": [
+            "--experimental",
+            "configs\\refuse-proxy-alone.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"policy_validation\",\"message\":\"NVX signed bundled agent: policy_validation: a network proxy needs a network section whose egress default is deny\"}}\n",
+          "ms": 162,
+          "log": {
+            "written": true,
+            "started": []
+          }
+        },
+        {
+          "label": "dry run of run",
+          "args": [
+            "--experimental",
+            "--dry-run",
+            "configs\\run.json"
+          ],
+          "code": 0,
+          "stdout": "SECTION: Request simplified\nScript code length: 37\nWorking directory: \nScript timeout: 60000\nContainer name: (assigned by the backend)\nRunner completed in 139ms\nDry run completed. Result: validation passed\n",
+          "stderr": "",
+          "ms": 176
+        },
+        {
+          "label": "dry run of refuse-cwd",
+          "args": [
+            "--experimental",
+            "--dry-run",
+            "configs\\refuse-cwd.json"
+          ],
+          "code": 1,
+          "stdout": "SECTION: Request simplified\nScript code length: 7\nWorking directory: C:\\mxc-lab-nvx\\out\nScript timeout: 60000\nContainer name: (assigned by the backend)\nRunner completed in 0ms\nDry run completed. Result: validation failed: NVX process.cwd must be an absolute POSIX guest path\n",
+          "stderr": "\n{\"error\":{\"code\":\"policy_validation\",\"message\":\"NVX process.cwd must be an absolute POSIX guest path\"}}\n",
+          "ms": 23
+        },
+        {
+          "label": "dry run of refuse-icmp",
+          "args": [
+            "--experimental",
+            "--dry-run",
+            "configs\\refuse-icmp.json"
+          ],
+          "code": 1,
+          "stdout": "SECTION: Request simplified\nScript code length: 7\nWorking directory: \nScript timeout: 60000\nContainer name: (assigned by the backend)\nRunner completed in 138ms\nDry run completed. Result: validation failed: NVX signed bundled agent: policy_validation: OpenVMM cannot select ICMP by itself\n",
+          "stderr": "\n{\"error\":{\"code\":\"policy_validation\",\"message\":\"NVX signed bundled agent: policy_validation: OpenVMM cannot select ICMP by itself\"}}\n",
+          "ms": 166
+        },
+        {
+          "label": "dry run of refuse-missing",
+          "args": [
+            "--experimental",
+            "--dry-run",
+            "configs\\refuse-missing.json"
+          ],
+          "code": 0,
+          "stdout": "WARNING: filesystem path 'C:\\mxc-lab-nvx\\does-not-exist' (in 'readonlyPaths') does not exist on the host; the backend may fail at mount time\nSECTION: Request simplified\nScript code length: 7\nWorking directory: \nScript timeout: 60000\nContainer name: (assigned by the backend)\nRunner completed in 40ms\nDry run completed. Result: validation passed\n",
+          "stderr": "",
+          "ms": 178
+        },
+        {
+          "label": "dry run of refuse-ro-in-rw",
+          "args": [
+            "--experimental",
+            "--dry-run",
+            "configs\\refuse-ro-in-rw.json"
+          ],
+          "code": 0,
+          "stdout": "SECTION: Request simplified\nScript code length: 7\nWorking directory: \nScript timeout: 60000\nContainer name: (assigned by the backend)\nRunner completed in 148ms\nDry run completed. Result: validation passed\n",
+          "stderr": "",
+          "ms": 175
+        }
+      ]
+    }
+  }
+}

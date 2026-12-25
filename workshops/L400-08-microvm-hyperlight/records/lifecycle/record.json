@@ -1,0 +1,326 @@
+{
+  "createdAt": "2026-12-25T15:11:59.257Z",
+  "host": {
+    "description": "Windows_NT 10.0.26300, x64, Node.js 24.24.0",
+    "windows": "Microsoft Windows [Version 10.0.26300.10191]",
+    "hypervisor": true,
+    "hyperlightRuntime": true
+  },
+  "wxcExec": "1.3.0+6ed7dd96",
+  "options": {
+    "parts": [
+      "lifecycle"
+    ],
+    "expectNotRun": false
+  },
+  "parts": {
+    "lifecycle": {
+      "steps": [
+        {
+          "label": "provision",
+          "args": [
+            "--experimental",
+            "--operation",
+            "provision",
+            "configs\\session.provision.json"
+          ],
+          "code": 0,
+          "stdout": "{\"result\":{\"sandboxId\":\"microvm:<id-1>\"}}\n",
+          "stderr": "",
+          "ms": 252
+        },
+        {
+          "label": "exec before start",
+          "args": [
+            "--experimental",
+            "--operation",
+            "exec",
+            "--container-id",
+            "microvm:<id-1>",
+            "configs\\read.exec.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"not_started\",\"message\":\"NVX exec failed; native error detail withheld to protect potentially sensitive proxy configuration\"}}\n",
+          "ms": 190
+        },
+        {
+          "label": "start",
+          "args": [
+            "--experimental",
+            "--operation",
+            "start",
+            "--container-id",
+            "microvm:<id-1>",
+            "configs\\session.start.json"
+          ],
+          "code": 0,
+          "stdout": "{\"result\":{}}\n",
+          "stderr": "",
+          "ms": 527
+        },
+        {
+          "label": "start again",
+          "args": [
+            "--experimental",
+            "--operation",
+            "start",
+            "--container-id",
+            "microvm:<id-1>",
+            "configs\\session.start.json"
+          ],
+          "code": 1,
+          "stdout": "{\"error\":{\"code\":\"already_started\",\"message\":\"NVX start failed; native error detail withheld to protect potentially sensitive proxy configuration; startup diagnostics withheld\"}}\n",
+          "stderr": "",
+          "ms": 284
+        },
+        {
+          "label": "exec note",
+          "args": [
+            "--experimental",
+            "--operation",
+            "exec",
+            "--container-id",
+            "microvm:<id-1>",
+            "configs\\note.exec.json"
+          ],
+          "code": 0,
+          "stdout": "boot <guid-1>\npid 1\nhello from the host\n",
+          "stderr": "",
+          "ms": 282
+        },
+        {
+          "label": "exec read",
+          "args": [
+            "--experimental",
+            "--operation",
+            "exec",
+            "--container-id",
+            "microvm:<id-1>",
+            "configs\\read.exec.json"
+          ],
+          "code": 0,
+          "stdout": "boot <guid-1>\nwritten by the first exec\n",
+          "stderr": "",
+          "ms": 212
+        },
+        {
+          "label": "exec stream",
+          "args": [
+            "--experimental",
+            "--operation",
+            "exec",
+            "--container-id",
+            "microvm:<id-1>",
+            "configs\\stream.exec.json"
+          ],
+          "code": 0,
+          "stdout": "out 1\nout 2\n",
+          "stderr": "err 1\n",
+          "ms": 2235,
+          "arrivals": [
+            {
+              "stream": "out",
+              "text": "out 1",
+              "ms": 210
+            },
+            {
+              "stream": "err",
+              "text": "err 1",
+              "ms": 220
+            },
+            {
+              "stream": "out",
+              "text": "out 2",
+              "ms": 2215
+            }
+          ]
+        },
+        {
+          "label": "exec past its timeout",
+          "args": [
+            "--experimental",
+            "--operation",
+            "exec",
+            "--container-id",
+            "microvm:<id-1>",
+            "configs\\timeout.exec.json"
+          ],
+          "code": -1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"backend_error\",\"message\":\"NVX relayed exec timed out; workload deadline elapsed\"}}\n",
+          "ms": 3093
+        },
+        {
+          "label": "exec read after the timeout",
+          "args": [
+            "--experimental",
+            "--operation",
+            "exec",
+            "--container-id",
+            "microvm:<id-1>",
+            "configs\\read.exec.json"
+          ],
+          "code": 0,
+          "stdout": "boot <guid-1>\nwritten by the first exec\n",
+          "stderr": "",
+          "ms": 178
+        },
+        {
+          "label": "exec with a network section",
+          "args": [
+            "--experimental",
+            "--operation",
+            "exec",
+            "--container-id",
+            "microvm:<id-1>",
+            "configs\\network.exec.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"policy_validation\",\"message\":\"MicroVM network policy is fixed at provision\"}}\n",
+          "ms": 35
+        },
+        {
+          "label": "stop",
+          "args": [
+            "--experimental",
+            "--operation",
+            "stop",
+            "--container-id",
+            "microvm:<id-1>",
+            "configs\\session.stop.json"
+          ],
+          "code": 0,
+          "stdout": "{\"result\":{}}\n",
+          "stderr": "",
+          "ms": 188
+        },
+        {
+          "label": "exec after stop",
+          "args": [
+            "--experimental",
+            "--operation",
+            "exec",
+            "--container-id",
+            "microvm:<id-1>",
+            "configs\\read.exec.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"not_started\",\"message\":\"NVX exec failed; native error detail withheld to protect potentially sensitive proxy configuration\"}}\n",
+          "ms": 63
+        },
+        {
+          "label": "stop again",
+          "args": [
+            "--experimental",
+            "--operation",
+            "stop",
+            "--container-id",
+            "microvm:<id-1>",
+            "configs\\session.stop.json"
+          ],
+          "code": 1,
+          "stdout": "{\"error\":{\"code\":\"already_stopped\",\"message\":\"NVX stop failed; native error detail withheld to protect potentially sensitive proxy configuration\"}}\n",
+          "stderr": "",
+          "ms": 150
+        },
+        {
+          "label": "start after stop",
+          "args": [
+            "--experimental",
+            "--operation",
+            "start",
+            "--container-id",
+            "microvm:<id-1>",
+            "configs\\session.start.json"
+          ],
+          "code": 0,
+          "stdout": "{\"result\":{}}\n",
+          "stderr": "",
+          "ms": 480
+        },
+        {
+          "label": "exec read after the second start",
+          "args": [
+            "--experimental",
+            "--operation",
+            "exec",
+            "--container-id",
+            "microvm:<id-1>",
+            "configs\\read.exec.json"
+          ],
+          "code": 0,
+          "stdout": "boot <guid-2>\nno note\n",
+          "stderr": "",
+          "ms": 236
+        },
+        {
+          "label": "stop the second time",
+          "args": [
+            "--experimental",
+            "--operation",
+            "stop",
+            "--container-id",
+            "microvm:<id-1>",
+            "configs\\session.stop.json"
+          ],
+          "code": 0,
+          "stdout": "{\"result\":{}}\n",
+          "stderr": "",
+          "ms": 195
+        },
+        {
+          "label": "deprovision",
+          "args": [
+            "--experimental",
+            "--operation",
+            "deprovision",
+            "--container-id",
+            "microvm:<id-1>",
+            "configs\\session.deprovision.json"
+          ],
+          "code": 0,
+          "stdout": "{\"result\":{}}\n",
+          "stderr": "",
+          "ms": 299
+        },
+        {
+          "label": "exec after deprovision",
+          "args": [
+            "--experimental",
+            "--operation",
+            "exec",
+            "--container-id",
+            "microvm:<id-1>",
+            "configs\\read.exec.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"stale_id\",\"message\":\"NVX exec failed; native error detail withheld to protect potentially sensitive proxy configuration\"}}\n",
+          "ms": 346
+        },
+        {
+          "label": "exec with a malformed ID",
+          "args": [
+            "--experimental",
+            "--operation",
+            "exec",
+            "--container-id",
+            "microvm:not-an-id",
+            "configs\\read.exec.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"malformed_id\",\"message\":\"MicroVM sandbox ID must contain 32 lowercase hexadecimal digits\"}}\n",
+          "ms": 94
+        }
+      ],
+      "stateFolder": {
+        "afterProvision": true,
+        "afterDeprovision": false
+      }
+    }
+  }
+}

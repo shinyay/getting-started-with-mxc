@@ -1,0 +1,139 @@
+{
+  "createdAt": "2026-12-25T15:12:15.606Z",
+  "host": {
+    "description": "Windows_NT 10.0.26300, x64, Node.js 24.24.0",
+    "windows": "Microsoft Windows [Version 10.0.26300.10191]",
+    "hypervisor": true,
+    "hyperlightRuntime": true
+  },
+  "wxcExec": "1.3.0+6ed7dd96",
+  "options": {
+    "parts": [
+      "hyperlight"
+    ],
+    "expectNotRun": false
+  },
+  "parts": {
+    "hyperlight": {
+      "steps": [
+        {
+          "label": "without --experimental",
+          "args": [
+            "configs\\hyperlight.json"
+          ],
+          "code": -1,
+          "stdout": "",
+          "stderr": "SECTION: Request simplified\nScript code length: 708\nWorking directory: \nScript timeout: 30000\nContainer name: (assigned by the backend)\n{\"error\":{\"code\":\"backend_unavailable\",\"message\":\"the 'hyperlight' backend is experimental; enable experimental features to use it\"}}\n",
+          "ms": 35
+        },
+        {
+          "label": "hyperlight.json",
+          "args": [
+            "--experimental",
+            "configs\\hyperlight.json"
+          ],
+          "code": 0,
+          "stdout": "python 3.12.15 on Unikraft\nmapped under /host: inputs out\nread inputs/hello.txt: hello from the host\nwrite inputs/new.txt: OSError 30\nwrite out/hyperlight.txt: written\ntwo seconds later\n",
+          "stderr": "to stderr\n",
+          "ms": 2157,
+          "arrivals": [
+            {
+              "stream": "out",
+              "text": "python 3.12.15 on Unikraft",
+              "ms": 120
+            },
+            {
+              "stream": "out",
+              "text": "mapped under /host: inputs out",
+              "ms": 122
+            },
+            {
+              "stream": "out",
+              "text": "read inputs/hello.txt: hello from the host",
+              "ms": 132
+            },
+            {
+              "stream": "out",
+              "text": "write inputs/new.txt: OSError 30",
+              "ms": 134
+            },
+            {
+              "stream": "out",
+              "text": "write out/hyperlight.txt: written",
+              "ms": 137
+            },
+            {
+              "stream": "err",
+              "text": "to stderr",
+              "ms": 138
+            },
+            {
+              "stream": "out",
+              "text": "two seconds later",
+              "ms": 2140
+            }
+          ]
+        },
+        {
+          "label": "hl-env.json",
+          "args": [
+            "--experimental",
+            "configs\\hl-env.json"
+          ],
+          "code": 0,
+          "stdout": "LAB = None\n",
+          "stderr": "",
+          "ms": 84
+        },
+        {
+          "label": "hl-network.json",
+          "args": [
+            "--experimental",
+            "configs\\hl-network.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"policy_validation\",\"message\":\"network.egress.default is not supported by the selected backend\"}}\n",
+          "ms": 22
+        },
+        {
+          "label": "hl-cwd.json",
+          "args": [
+            "--experimental",
+            "configs\\hl-cwd.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"policy_validation\",\"message\":\"hyperlight policy error: workingDirectory is not supported by the hyperlight backend -- guest has its own filesystem namespace\"}}\n",
+          "ms": 21
+        },
+        {
+          "label": "hl-denied-inside.json",
+          "args": [
+            "--experimental",
+            "configs\\hl-denied-inside.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"policy_validation\",\"message\":\"hyperlight policy error: deniedPaths entry \\\"C:\\\\\\\\mxc-lab-nvx\\\\\\\\out\\\\\\\\private\\\" overlaps allow list path \\\"C:\\\\\\\\mxc-lab-nvx\\\\\\\\out\\\"; Hyperlight cannot safely expose overlapping allowed and denied host paths\"}}\n",
+          "ms": 23
+        },
+        {
+          "label": "hl-file.json",
+          "args": [
+            "--experimental",
+            "configs\\hl-file.json"
+          ],
+          "code": -1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"backend_error\",\"message\":\"hyperlight runtime error: restore hyperlight snapshot: cannot open the host directory \\\\\\\\?\\\\C:\\\\mxc-lab-nvx\\\\inputs\\\\hello.txt for the guest mount /host/hello.txt: The directory name is invalid. (os error 267)\"}}\n",
+          "ms": 46
+        }
+      ],
+      "hostFiles": {
+        "written": "written by the Hyperlight guest",
+        "newFile": null
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "version": "1.1.0-alpha",
+  "containment": "microvm",
+  "microvm": {
+    "image": "mcr.microsoft.com/azurelinux/base/core:3.0",
+    "provision": {
+      "memoryMib": 512
+    }
+  },
+  "process": {
+    "commandLine": "sed -n 's/^MemTotal: *//p' /proc/meminfo; nproc",
+    "timeout": 60000
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "l400-08-microvm-hyperlight",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node microvm-sdk.ts"
+  },
+  "dependencies": {
+    "@microsoft/mxc-sdk": "1.3.0"
+  },
+  "optionalDependencies": {
+    "@microsoft/mxc-sdk-nvx-runtime-win32-x64": "1.3.0"
+  }
+}

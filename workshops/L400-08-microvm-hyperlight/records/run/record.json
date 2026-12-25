@@ -1,0 +1,141 @@
+{
+  "createdAt": "2026-12-25T15:11:19.145Z",
+  "host": {
+    "description": "Windows_NT 10.0.26300, x64, Node.js 24.24.0",
+    "windows": "Microsoft Windows [Version 10.0.26300.10191]",
+    "hypervisor": true,
+    "hyperlightRuntime": true
+  },
+  "wxcExec": "1.3.0+6ed7dd96",
+  "options": {
+    "parts": [
+      "run"
+    ],
+    "expectNotRun": false
+  },
+  "parts": {
+    "run": {
+      "steps": [
+        {
+          "label": "run.json",
+          "args": [
+            "--experimental",
+            "configs\\run.json"
+          ],
+          "code": 0,
+          "stdout": "kernel: Linux\nuser: 0\npid: 1\ncwd: /\nenvironment: PATH PWD SHLVL _ \ncpus: 1\nmemory: 241492 kB\nnetwork interfaces: lo \nmapped from C:\\mxc-lab-nvx: inputs out \nread inputs/hello.txt: hello from the host\nwrite inputs/new.txt: /mnt/c/mxc-lab-nvx/inputs/probe.sh: line 17: /mnt/c/mxc-lab-nvx/inputs/new.txt: Read-only file system\nwrite out/result.txt: written\nlist out: result.txt \nread out/private/p.txt: cat: /mnt/c/mxc-lab-nvx/out/private/p.txt: Permission denied\nread secret/token.txt: cat: /mnt/c/mxc-lab-nvx/secret/token.txt: No such file or directory\n",
+          "stderr": "",
+          "ms": 827,
+          "log": {
+            "written": true,
+            "started": [
+              {
+                "bootMode": "clone",
+                "template": "noNic",
+                "bootMilliseconds": 323
+              }
+            ]
+          }
+        },
+        {
+          "label": "exit.json",
+          "args": [
+            "--experimental",
+            "configs\\exit.json"
+          ],
+          "code": 42,
+          "stdout": "the command ends with exit 42\n",
+          "stderr": "",
+          "ms": 642
+        },
+        {
+          "label": "order.json",
+          "args": [
+            "--experimental",
+            "configs\\order.json"
+          ],
+          "code": 0,
+          "stdout": "out 1\nout 2\n",
+          "stderr": "err 1\n",
+          "ms": 2600,
+          "arrivals": [
+            {
+              "stream": "out",
+              "text": "out 1",
+              "ms": 2596
+            },
+            {
+              "stream": "out",
+              "text": "out 2",
+              "ms": 2596
+            },
+            {
+              "stream": "err",
+              "text": "err 1",
+              "ms": 2596
+            }
+          ]
+        },
+        {
+          "label": "env.json",
+          "args": [
+            "--experimental",
+            "configs\\env.json"
+          ],
+          "code": 0,
+          "stdout": "/tmp\nLAB=set by the request\nvariables: LAB PATH PWD SHLVL _ \n",
+          "stderr": "",
+          "ms": 588
+        },
+        {
+          "label": "pid1.json",
+          "args": [
+            "--experimental",
+            "configs\\pid1.json"
+          ],
+          "code": 0,
+          "stdout": "pid 1\nstill running after kill -9\n",
+          "stderr": "",
+          "ms": 589
+        },
+        {
+          "label": "timeout.json",
+          "args": [
+            "--experimental",
+            "configs\\timeout.json"
+          ],
+          "code": -1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"backend_error\",\"message\":\"NVX workload timed out\"}}\n",
+          "ms": 5594
+        },
+        {
+          "label": "memory.json",
+          "args": [
+            "--experimental",
+            "configs\\memory.json"
+          ],
+          "code": 0,
+          "stdout": "499156 kB\n1\n",
+          "stderr": "",
+          "ms": 1171,
+          "log": {
+            "written": true,
+            "started": [
+              {
+                "bootMode": "cold",
+                "coldReason": "memory-above-capacity",
+                "bootMilliseconds": 722
+              }
+            ]
+          }
+        }
+      ],
+      "hostFiles": {
+        "result": "written by the guest",
+        "newFile": null,
+        "private": "private to the host"
+      }
+    }
+  }
+}
