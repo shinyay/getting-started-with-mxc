@@ -889,7 +889,7 @@ node verify.mjs --replay records/sdk
 
 それぞれ `20 passed, 0 failed, 0 skipped`、`18 passed, 0 failed, 0 skipped, 1 noted`、`6 passed, 0 failed, 0 skipped, 1 noted`、`17 passed, 0 failed, 0 skipped`、`10 passed, 0 failed, 0 skipped`、`10 passed, 0 failed, 0 skipped` で終わります。注記（noted）は、`--log-file` が記録した起動と、ゲストのプロキシの変数を示します。
 
-TODO-CI
+GitHub のランナーでは、ワークフロー [`l400-08-microvm-hyperlight.yml`](../../.github/workflows/l400-08-microvm-hyperlight.yml) がこのラボを実行します。2026-12-26 の時点で、GitHub の Windows のランナーでは Hyper-V と Windows ハイパーバイザー プラットフォームが有効で、MicroVM と Hyperlight のゲストが起動しました。Windows のジョブは、TypeScript の SDK の npm パッケージにある `wxc-exec.exe` と、`@microsoft/mxc-sdk-nvx-runtime-win32-x64` にある NVX のバンドルを、リリースの zip と同じように 1 つのフォルダーにコピーします。そして、`refuse` のパート、Python のランタイムを入れる前の `hyperlight` のパート、`wxc-exec --setup-hyperlight=python`、`run`、`network`、`lifecycle`、`hyperlight`、`sdk` のパートを順に実行します。ランタイムを入れる前の `hyperlight` のパートでは、ランタイムがないときのメッセージを確かめます。後のイメージのランナーで MicroVM が起動しなければ、このジョブは失敗します。Ubuntu のジョブでは、ラボは Windows x64 でしか実行できないと検証スクリプトが出力すること、3 つのプログラムがビルドでき、すべてのチェックを実行しなかったと報告することを確かめます。どちらのジョブも、6 つの記録を再生します。
 
 ## 手順が失敗したとき
 
@@ -961,7 +961,7 @@ L400-08 は、このガイドの最後のラボです。[ラボのカタログ](
 | Windows | Windows 11 Enterprise 26H2、ビルド 26300.10191、x64。Hyper-V は有効、Windows ハイパーバイザー プラットフォームは無効で、ハイパーバイザーは動いている。PowerShell 7.6.11 と Windows PowerShell 5.1.26100.10229、npm 11.21.3 を含む Node.js 24.24.0、.NET SDK 10.0.405 |
 | MXC | リリースの zip の `wxc-exec.exe` 1.3.0+6ed7dd96 と、その `aci-edge-sandboxes` フォルダー（148 ファイル、69.5 MiB）。2026-12-25 には、この 148 個のファイルの SHA-256 ダイジェストが、npm パッケージ `@microsoft/mxc-sdk-nvx-runtime-win32-x64` 1.3.0、NuGet パッケージ `Microsoft.Mxc.Sdk.Nvx.Runtime` 1.3.0、`aci_edge_sandboxes` 0.1.2 を使った Rust のビルドの、それぞれのバンドルと同じだった。3 つの言語の SDK 1.3.0 |
 | ゲスト | イメージ `mcr.microsoft.com/azurelinux/base/core:3.0`。Hyperlight のランタイム `python`、`initrd-v0.21.0`、Python 3.12.15 |
-| CI | TODO-CI |
+| CI | 2026-12-26 のラボのワークフローの実行 51820121753。`windows-latest`（イメージ `windows-2025-vs2026` 20261213.340.1、Windows Server 2025 Datacenter、ビルド 26100、Hyper-V と Windows ハイパーバイザー プラットフォームが有効でハイパーバイザーが動いている、Node.js 24.24.0、Rust 1.93.1）で、npm パッケージ 1.3.0 の `wxc-exec` 1.3.0+6ed7dd96 と NVX のバンドルを使った。`refuse` のパートは 20 passed、ランタイムを入れる前の `hyperlight` のパートは 5 passed。`--setup-hyperlight=python` は、1632.4 ms のウォームアップの後、終了コード 0 で終わった。残りの 5 つのパートは 3 分 6 秒で、61 passed と 3 noted。`ubuntu-24.04` では、ラボは Windows x64 でしか実行できないと検証スクリプトが出力し、3 つのプログラムはビルドでき、すべてのチェックを実行しなかったと報告した。どちらでも、6 つの記録の再生は上のとおり。それより前の実行 51819301881 は、ワークフローの最初の版で、ランナーでは MicroVM が起動しないことを確かめるはずだったが、起動することが分かった |
 | 手順 | 書いてあるとおりに、それぞれのシェルの 1 つのセッションで実行した。PowerShell 7 では、NVX の状態も Hyperlight のランタイムもない新しい PC から 290.0 秒で、開始前の CPU 使用率は 21〜91%。Windows PowerShell 5.1 では、1 回目の実行の状態のまま 232.5 秒で、PC のほかの作業のため、手順 4〜6 の前の CPU 使用率は 80〜100%。手順の中の時間は、PowerShell 7 での 1 回目の実行のもの。この README を書いた後に、PowerShell 7 で新しい PC から 2 回目を実行した。時間、ID、手順 7 の ID のフォルダーの位置を除いて同じものを出力し、239.8 秒かかった。開始前の CPU 使用率は 32〜78%。手順 3 の初回のテストは 2026-12-26 に実行し、CPU 使用率は 15〜36% |
 | 手順 8 | TypeScript のプログラムは 7.13 秒、`dotnet run` はビルドを含めて 18.95 秒、含めずに 10.07 秒。Rust のプログラムは CI で Rust 1.93.1 を使ってビルドし（実行 51801618363）、このガイドで使った PC で 7.17 秒で動いた。その PC では、`cargo run` 自体は実行していない。機能 `hyperlight` を有効にしてビルドした Rust のプログラム（実行 51802992053）で、Hyperlight の拒否を確かめた。Cargo 1.100.1 の失敗は、実行 51800689683 のもの |
 | 検証スクリプト | 2026-12-26 に、6 つのパートを `--save` で実行した。実行前の CPU 使用率は 14〜72%：`refuse` は 20 passed、`run` は 18 passed と 1 noted、`network` は 6 passed と 1 noted、`lifecycle` は 17 passed、`hyperlight` は 10 passed、`sdk` は 10 passed |
