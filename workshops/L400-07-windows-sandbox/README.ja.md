@@ -616,11 +616,13 @@ node verify.mjs --replay records/lifecycle
 
 それぞれ `26 passed, 0 failed, 0 skipped, 1 noted`、`14 passed, 0 failed, 0 skipped, 1 noted`、`27 passed, 0 failed, 0 skipped, 4 noted` で終わります。
 
+ラボのワークフローは、Windows Sandbox のない GitHub のランナーで動きます。`windows-latest` では、TypeScript の SDK の npm パッケージの `bin\x64` フォルダーから `wxc-exec` と 2 つのプログラムを使い、`node lab.mjs check` と `node verify.mjs` を実行します。`node lab.mjs check` の 1 行目は `Windows Sandbox installed: no (enable the optional feature Containers-DisposableClientVM and restart; an administrator has to do it)` です。ワンショット実行は、フォルダーを計画する前に Windows Sandbox があるかを確かめます（[one_shot.rs L51-L56](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/windows_sandbox/lifecycle/one_shot.rs#L51-L56)）。そのためランナーでは、どのワンショットのリクエストも [手順が失敗したとき](#手順が失敗したとき) の 1 つ目のエラーで失敗します。検証スクリプトは、`refuse-file.json` と `run.json` でそれを確かめ、Windows Sandbox が必要な 10 個のチェックを飛ばします。結果は `18 passed, 0 failed, 10 skipped` です。ライフサイクルの段階は、手順 4 と同じように答えました。`provision` はファイルを拒否して ID を返し、スロットを押さえた状態の `start` は 20.0 秒待ってビジーと答えました。`ubuntu-24.04` では、`node verify.mjs` は `L400-07 runs on Windows only; there is nothing to verify on this host.` と出力します。どちらのランナーでも、3 つの記録を再生します。
+
 ## 手順が失敗したとき
 
 | 見えるもの | 理由 | 対処 |
 |---|---|---|
-| `Windows Sandbox is not available on this host. Enable the 'Containers-DisposableClientVM' optional feature and reboot.` と、`extended_error` の `WindowsSandbox.exe not found; enable the Windows Sandbox optional feature`。終了コード -1 | Windows Sandbox が有効になっていない（[error.rs L33-L37](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/windows_sandbox/lifecycle/error.rs#L33-L37)、[one_shot.rs L301-L311](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/windows_sandbox/lifecycle/one_shot.rs#L301-L311)） | 前提条件のとおりに、管理者に有効にしてもらう |
+| `Windows Sandbox is not available on this host. Enable the 'Containers-DisposableClientVM' optional feature and reboot.` と、`extended_error` の `WindowsSandbox.exe not found; enable the Windows Sandbox optional feature`。終了コード -1。`node lab.mjs check` では `Windows Sandbox installed: no (…)` | Windows Sandbox が有効になっていない（[error.rs L33-L37](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/windows_sandbox/lifecycle/error.rs#L33-L37)、[one_shot.rs L301-L311](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/windows_sandbox/lifecycle/one_shot.rs#L301-L311)） | 前提条件のとおりに、管理者に有効にしてもらう |
 | `node lab.mjs check` の `wxc-windows-sandbox-daemon.exe: missing (copy it from the same release as wxc-exec)`、または検証スクリプトの `wxc-exec needs wxc-windows-sandbox-daemon.exe and wxc-windows-sandbox-guest.exe in its folder (…)` | 2 つのプログラムが `wxc-exec.exe` の隣にない | 同じリリースからコピーする |
 | `node lab.mjs check` の `Windows Sandbox running: yes: …` | 自分かほかのツールが起動したサンドボックスが動いている | 終わるまで待つ。閉じてよいのは、自分が起動したサンドボックスだけ |
 | サンドボックスのウィンドウがないのに、`Windows Sandbox running: yes: WindowsSandboxServer.exe (…)` | Windows Sandbox のサーバーが、VM なしで動いている。このガイドで使った PC では、ほかのツールが `wsb list` を実行した後、数分間残った | 終わるまで待つか、起動したツールで止める。名前で終了させない |
@@ -631,7 +633,7 @@ node verify.mjs --replay records/lifecycle
 | `wxc-exec` は終了したのに、`start` の後でプログラムが待ち続ける | プログラムが `start` の出力を最後まで読もうとしている | 代わりに、プロセスの終了を待つ（手順 6） |
 | 自分のプログラムが起動したワンショット実行が、`received Ready from guest agent` の後で待ち続ける | `wxc-exec` は、コマンドを実行する前に標準入力を最後まで読む | 標準入力を渡さないか、閉じる（手順 5） |
 
-このガイドでは、自分の PC で次のメッセージを確かめました。Windows Sandbox がないときのエラー（機能を有効にする前の 2026-12-22）、プログラムの不足、動いているサンドボックス、ビジーの応答、2 つ目のサンドボックス、ランデブーの失敗、タイムアウト、2 種類の待ち続け。`WindowsSandboxServer.exe` の行は、MXC ではなく、同じ PC のほかのツールで観察したことに基づきます。
+このガイドでは、次のメッセージを確かめました。Windows Sandbox がないときのエラーは、自分の PC で機能を有効にする前（2026-12-22）と、GitHub の Windows のランナーで確かめました。ほかは自分の PC で確かめたもので、プログラムの不足、動いているサンドボックス、ビジーの応答、2 つ目のサンドボックス、ランデブーの失敗、タイムアウト、2 種類の待ち続けです。`WindowsSandboxServer.exe` の行は、MXC ではなく、同じ PC のほかのツールで観察したことに基づきます。
 
 ## 片付け
 
@@ -672,10 +674,11 @@ Remove-Item -Recurse -Force "$env:TEMP\wxc-wsb\oneshot\*"
 | 日付 | 2026-12-24 と 2026-12-25 |
 | Windows | Windows 11 Enterprise 26H2、ビルド 26300.10191、x64。Windows Sandbox を有効化（パッケージ 0.8.114.0）。PowerShell 7.6.11、Windows PowerShell 5.1.26100.10229、Node.js 22.24.0 |
 | MXC | リリースの zip の `wxc-exec.exe` 1.3.0+6ed7dd96 と、その 2 つのプログラム。手順 3 の `getAvailableBackends()` には TypeScript の SDK 1.3.0 |
+| CI | 2026-12-25 のラボのワークフローの実行 51755854012。`windows-latest`（イメージ `windows-2025-vs2026` 20261213.340.1、Windows Server 2025 Datacenter、ビルド 26100.34034、Windows Sandbox なし、Node.js 24.24.0）で、npm パッケージ `@microsoft/mxc-sdk` 1.3.0 の `wxc-exec` 1.3.0+6ed7dd96 を使って、`node lab.mjs check` と `refuse` のパートを実行した：18 passed、0 failed、10 skipped。`start` は 20.0 秒で諦めた。`ubuntu-24.04` では、検証スクリプトが、ラボは Windows でしか実行できないと出力した。どちらでも、3 つの記録の再生は 26、14、27 passed |
 | 手順 1〜4 | 書いてあるとおりに、それぞれのシェルの 1 つのセッションで実行した。スロットは `node lab.mjs hold-slot` で押さえた。PowerShell 7 で 67.4 秒、Windows PowerShell 5.1 で 71.4 秒で、開始前の CPU 使用率は 42〜55%。ビジーの応答は 5.0 秒、スロットを押さえた状態の `start` は 20.9 秒と 21.1 秒、スロットを押さえて実行した手順 6 の `Start-Process` の行は 20.7 秒と 21.1 秒かかった。`lab.mjs` のチェックは、MXC の環境の準備のとおりに展開したリリースの zip と、`wxc-exec.exe` だけを置いたフォルダーで実行した |
 | 手順 5 | 2026-12-25 に `node verify.mjs --part run` を実行：77.7 秒後に終了コード 0、14 passed、1 noted。実行前の CPU 使用率は 44〜63%、実行中の中央値は 83.2% |
 | 手順 6 | 2026-12-25 に、手順 6 で説明したとおり 2 回に分けて実行した。検証スクリプトを変更した後の `node verify.mjs --part lifecycle --sandbox <id>`：27 passed、4 noted。実行前の CPU 使用率は 46〜66% |
 | それ以前の実行 | 2026-12-24 に、以前のスクリプトでワンショット実行を 4 回行った。1 回目と 3 回目は 360 秒のランデブーで失敗し、2 回目は、手順 5 で説明したとおり標準入力を待ち続けた。4 回目は、ゲストエージェントの準備までに 134.3 秒、実行全体で 163.5 秒かかった。この実行中の `vmmemWindowsSandbox` のプライベートワーキングセットは、中央値 1,356 MiB、最大 2,354 MiB で、CPU 使用率の中央値は 99.4%（PC では RabbitMQ と Microsoft Defender も動いていた）。手順 5 の実行では 1,240 MiB と 2,179 MiB。VM は、オペレーティングシステムのバイナリのメモリページを「ダイレクトマップ」（direct map）でホストと共有するので（[Windows Sandbox のアーキテクチャ](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-architecture)）、これらの数値で Windows Sandbox とほかの VM を比べることはできない |
 | 検証スクリプト | `refuse` のパート：26 passed、1 noted、60.9 秒。開始前の CPU 使用率は 75〜83%。3 つの記録の再生は 26、14、27 passed |
 | 変更した記録 | 3 つの記録を変更した 33 個のコピーでもスクリプトを確かめた。どれも何も実行せずに確かめ、それぞれが意図した形になっていることも確認した。内訳は、変更が 31 個、対照が 2 個。`refuse` のパートの変更：オプトインが不要、フォルダーを確かめるドライラン、別の理由で拒否される入れ子のフォルダー、5 秒待たないビジー、重複についての `--debug` の行がない、どこから実行しても受け付けられる相対パスのフォルダー、すぐに諦めるデーモン、開始前の停止が「already stopped」と答える、押さえられていないスロット。ワンショット実行の変更：届く `process.env`、読み取り専用のフォルダーへの書き込みやホストのファイルの変更、見える secret フォルダー、成功するダウンロード、書いたファイルがホストから見えない、残ったサンドボックスのプロセス、別の更新リビジョン、余分なフォルダー、ホストの名前を持つゲスト、失敗した実行。ライフサイクルのパートの変更：別の VM を起動する 2 回目の start、消えたメモ、失われた終了コード、効かないタイムアウト、タイムアウトで止まるサンドボックス、`Provisioned` に戻す `stop`、別のサンドボックスを挙げる拒否、その間に始まるワンショット実行、失敗する `stop`、開始していないサンドボックス、`start` が失敗する一連の流れ。どの変更も、意図したチェックだけを失敗させた。2 個の対照（ゲストのビルド番号がホストと同じ場合と、`start` の出力が開いたままの一連の流れ）は、意図どおり通った |
-| 検証していないこと | Windows on Arm。表示言語が英語でない PC。ゲストのビルド番号が違う理由と、最初の 3 回のうち 2 回の起動が失敗した理由。変更後の検証スクリプトによる VM の起動。VM を起動する状態での `Start-Process` の行と、コンソールからの `exec`。停止したサンドボックスの再開始。MXC が拒否している間に、ほかのツールが起動したサンドボックス。`--force-reclaim`。VM のステップ中の Ctrl+C。C# と Rust の `getAvailableBackends()` |
+| 検証していないこと | Windows on Arm。表示言語が英語でない PC。ゲストのビルド番号が違う理由と、最初の 3 回のうち 2 回の起動が失敗した理由。変更後の検証スクリプトによる VM の起動。VM を起動する状態での `Start-Process` の行と、コンソールからの `exec`。停止したサンドボックスの再開始。Windows Sandbox のない PC で、スロットが空いているときの `start`。MXC が拒否している間に、ほかのツールが起動したサンドボックス。`--force-reclaim`。VM のステップ中の Ctrl+C。C# と Rust の `getAvailableBackends()` |
