@@ -5,6 +5,7 @@ const md = new MarkdownIt({ html: true, linkify: false });
 
 const HTML_URL_ATTR = /\b(?:href|src)\s*=\s*(["'])(.*?)\1/gi;
 const HTML_ID_ATTR = /\b(?:id|name)\s*=\s*(["'])(.*?)\1/gi;
+const LAB_ID_AT_START = /^(L[1-4]00-\d\d)\s*[:：]/;
 
 /** A line anchor such as `L10` or `L10-L20`, without the `#`. */
 export const LINE_ANCHOR = /^L(\d+)(?:-L(\d+))?$/;
@@ -29,12 +30,13 @@ export function showsPlainText(query) {
 /**
  * Parses a Markdown document into the parts the repository checks need.
  * Line numbers are 1-based. Links inside a paragraph report the paragraph's first line.
+ * `labItems` lists the list items that start with a lab ID as plain text ("- L400-05: …").
  */
 export function parseMarkdown(source) {
   const tokens = md.parse(source, {});
   const lines = source.split(/\r?\n/);
   const slugger = new GithubSlugger();
-  const result = { headings: [], links: [], fences: [], unrendered: [], ids: new Set(), tables: 0, tableRows: [] };
+  const result = { headings: [], links: [], fences: [], unrendered: [], ids: new Set(), tables: 0, tableRows: [], labItems: [] };
 
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i];
@@ -66,9 +68,15 @@ export function parseMarkdown(source) {
       case 'html_block':
         collectHtml(token.content, line, result);
         break;
-      case 'inline':
+      case 'inline': {
+        const first = token.children?.[0];
+        if (tokens[i - 1]?.type === 'paragraph_open' && tokens[i - 2]?.type === 'list_item_open' && first?.type === 'text') {
+          const id = LAB_ID_AT_START.exec(first.content)?.[1];
+          if (id) result.labItems.push({ id, line });
+        }
         walkInline(token.children ?? [], line, result);
         break;
+      }
       default:
         break;
     }

@@ -1,0 +1,11 @@
+<Project>
+
+  <!-- The NVX runtime copies its files into the build output, and some of them lie 132 characters deep.
+       Under a long project path, Windows without long path support stops that copy (error MSB3021, "exceeds
+       the OS max path limit"; the v1.3.0 release notes call it MSB3030), so the build output and the
+       intermediate files go to a short folder in the temp folder instead. -->
+  <PropertyGroup>
+    <ArtifactsPath>$([System.IO.Path]::Combine($([System.IO.Path]::GetTempPath()), 'l400-08-microvm-hyperlight'))</ArtifactsPath>
+  </PropertyGroup>
+
+</Project>

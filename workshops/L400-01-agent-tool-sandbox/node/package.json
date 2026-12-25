@@ -1,0 +1,12 @@
+{
+  "name": "l400-01-agent-tool-sandbox",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node ../model/scripted-model.mjs -- node agent-host.ts"
+  },
+  "dependencies": {
+    "@microsoft/copilot-sdk": "2.0.16",
+    "@microsoft/mxc-sdk": "1.3.0"
+  }
+}

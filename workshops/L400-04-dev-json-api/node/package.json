@@ -1,0 +1,11 @@
+{
+  "name": "l400-04-dev-json-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node dev-json-api.ts"
+  },
+  "dependencies": {
+    "@microsoft/mxc-sdk": "1.3.0"
+  }
+}

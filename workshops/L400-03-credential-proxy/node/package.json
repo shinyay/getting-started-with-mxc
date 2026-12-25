@@ -1,0 +1,11 @@
+{
+  "name": "l400-03-credential-proxy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node credential-proxy.ts"
+  },
+  "dependencies": {
+    "@microsoft/mxc-sdk": "1.3.0"
+  }
+}

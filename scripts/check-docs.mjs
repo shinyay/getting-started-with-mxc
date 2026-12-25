@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Repository checks for documentation: links and anchors, links into microsoft/mxc
 // (pinned to the release this guide covers), English/Japanese parity, unrendered bold
-// markers, publishing hygiene and npm lockfiles.
+// markers, list items that name a lab of the guide without linking it, publishing
+// hygiene and npm lockfiles.
 //
 // Usage: node scripts/check-docs.mjs [--skip-upstream]
 // MXC_SRC_DIR can point at an existing clone of microsoft/mxc; otherwise a shallow,
@@ -45,11 +46,20 @@ for (const file of files) {
   if (file.startsWith('.scratch/')) report(file, 0, 'scratch', '.scratch/ must never be committed');
 }
 
+const labFolders = new Map();
+for (const file of files) {
+  const match = /^workshops\/((L[1-4]00-\d\d)-[^/]+)\/README\.md$/.exec(file);
+  if (match) labFolders.set(match[2], match[1]);
+}
+
 const markdownFiles = files.filter((file) => file.endsWith('.md'));
 for (const file of markdownFiles) {
   const doc = markdown(file);
   for (const item of doc.unrendered) {
     report(file, item.line, 'emphasis', `"**" is shown literally: ${item.text.slice(0, 80)} (add a space or move the marker outside punctuation)`);
+  }
+  for (const item of doc.labItems) {
+    if (labFolders.has(item.id)) report(file, item.line, 'lab-link', `${item.id} is a lab of this guide: link it to workshops/${labFolders.get(item.id)}/`);
   }
   for (const link of doc.links) checkLink(file, link);
 }

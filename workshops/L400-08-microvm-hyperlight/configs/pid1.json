@@ -1,0 +1,11 @@
+{
+  "version": "1.1.0-alpha",
+  "containment": "microvm",
+  "microvm": {
+    "image": "mcr.microsoft.com/azurelinux/base/core:3.0"
+  },
+  "process": {
+    "commandLine": "echo \"pid $$\"; kill -9 $$; echo 'still running after kill -9'",
+    "timeout": 60000
+  }
+}

@@ -4,7 +4,7 @@ English | [日本語](../../ja/architecture/13-walking-through-the-source.md)
 
 > **Level:** L300–L400 · **Reading time:** about 20 minutes · **Based on:** MXC v1.3.0
 
-This page is a map of the MXC source code at the `v1.3.0` tag: what each folder holds, where to find the code for each part of a request, how the project is built and tested, and how a new feature travels through the repository. It is for readers who want to read the code, debug a backend or prepare a contribution. Lab L400-06 is the hands-on part: it builds MXC from source and traces a request through these files. This page does not build anything.
+This page is a map of the MXC source code at the `v1.3.0` tag: what each folder holds, where to find the code for each part of a request, how the project is built and tested, and how a new feature travels through the repository. It is for readers who want to read the code, debug a backend or prepare a contribution. [Lab L400-06](../../../workshops/L400-06-build-from-source/README.md) is the hands-on part: it builds MXC from source and traces a request through these files. This page does not build anything.
 
 ## A map of the repository
 
@@ -67,6 +67,8 @@ The upstream repository architecture document writes the file's path as `mxc_eng
 | `--with-hyperlight` | Adds the `hyperlight` feature (x86_64 only) |
 
 The flags map to Cargo features and .NET build properties in [build.bat](https://github.com/microsoft/mxc/blob/v1.3.0/build.bat#L40-L51). The features are defined in [src/mxc-sdk/Cargo.toml](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/Cargo.toml#L43-L58): `default` is empty, and `wslc`, `isolation_session`, `microvm` and `hyperlight` each pull in the dependencies of one backend; `test-support`, `isosession-test-support` and `schema-gen` are for tests and code generation. The executors and the FFI crate each forward a subset of these features: `wxc` has no `schema-gen`, and `mxc_ffi` has no `microvm`, `hyperlight` or `schema-gen` ([wxc](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/Cargo.toml#L31-L39), [mxc_ffi](https://github.com/microsoft/mxc/blob/v1.3.0/src/ffi/mxc_ffi/Cargo.toml#L22-L39)). On Linux and macOS, `build.sh` and `build-mac.sh` play the same role ([CONTRIBUTING.md](https://github.com/microsoft/mxc/blob/v1.3.0/CONTRIBUTING.md?plain=1#L206-L250)).
+
+MXC's official build pipeline builds the released binaries with more features than a default build: `hyperlight isolation_session microvm wslc dotnetsdk` on Windows x64, the same without `dotnetsdk` on Windows Arm64, `hyperlight` for the Linux executor, and none on macOS ([1ES.Build.Stages.yml](https://github.com/microsoft/mxc/blob/v1.3.0/.azure-pipelines/templates/1ES.Build.Stages.yml#L17-L58)). `dotnetsdk` only generates the C# bindings of `mxc_ffi` ([build.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/ffi/mxc_ffi/build.rs#L4-L14)), and `build.bat` has no flag for it. So a build without the flags differs from the released one; [lab L400-06](../../../workshops/L400-06-build-from-source/README.md#19-compare-the-probes) compares their probes.
 
 The toolchain is pinned to Rust 1.93 in [src/rust-toolchain.toml](https://github.com/microsoft/mxc/blob/v1.3.0/src/rust-toolchain.toml#L28-L31). With a newer Rust, the `wslc` feature has been seen to leave `wslcsdk.dll` in the build folder instead of next to the executable; [05 Setup](../05-setup.md#rust-backends-are-build-features) describes this and its workaround. `build.bat` also produces local SDK packages under `output\packages` ([sdk/dotnet/README.md](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/dotnet/README.md?plain=1#L364-L369)).
 
@@ -147,7 +149,10 @@ The six steps of a one-shot ProcessContainer request from wxc-exec to CreateProc
 |---|---|---|
 | `git ls-files` counts per folder | The `v1.3.0` tag, read only | 2,662 files; the counts in the map above (2026-12-22) |
 | Line numbers of the functions in the tables | The `v1.3.0` tag, read only | Each link points at the named function or call (2026-12-22) |
-| Building, tests, fuzzing, `cargo metadata` | Not run | Taken from the documents and files linked above; lab L400-06 builds from source |
+| `bash build.sh --debug` | WSL 2 (Ubuntu 24.04, x64) and GitHub's `ubuntu-24.04` and `ubuntu-24.04-arm` runners | Built `lxc-exec` and `libmxc_ffi.so`, and fmt and clippy passed, in 183 s in WSL 2 and 83 and 84 s on the runners. `./build.sh` is refused, because Git stores it without the executable bit ([lab L400-06](../../../workshops/L400-06-build-from-source/README.md#3-build-with-buildsh)) (2026-12-25) |
+| `build.bat --debug --x64`, without and with `--with-isolation-session --with-hyperlight` | GitHub's `windows-latest` runner; the probes on Windows 11 Enterprise 26H2, build 26300.10191, x64 | Both built, in 339 and 301 s. On the PC, `wxc-exec --probe` of the build without the flags reported `isolationSessionAvailable` and `hyperlightAvailable` as `false`, where the released `wxc-exec` and the build with the flags reported `true` (2026-12-25) |
+| `cargo test -p mxc-sdk --lib`, filtered to the environment tests of `bwrap_command.rs`, and the Bubblewrap characterization tests with `MXC_BWRAP_TESTS_REQUIRE_EXECUTION=1` | WSL 2 and GitHub's Linux runners | 14 and 16 tests passed. Without `lxc-exec`, all 16 characterization tests passed too, and 14 of them ran nothing (2026-12-25) |
+| The full test suites, fuzzing, `cargo metadata` | Not run | Taken from the documents and files linked above |
 
 ## Summary
 
@@ -161,7 +166,7 @@ The six steps of a one-shot ProcessContainer request from wxc-exec to CreateProc
 
 ## Next steps
 
-- Lab L400-06: build MXC from source and trace a request through these files.
+- [Lab L400-06](../../../workshops/L400-06-build-from-source/README.md): build MXC from source and trace a request through these files.
 - [01 Overview and layers](01-overview-and-layers.md)
 - [04 ProcessContainer](04-processcontainer.md)
 - [12 Diagnostics and telemetry](12-diagnostics-and-telemetry.md)

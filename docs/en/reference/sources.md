@@ -175,14 +175,18 @@ Microsoft Learn also publishes Japanese versions of these pages (replace `en-us`
 | GitHub Docs: [Understanding local sandboxing](https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/understanding-local-sandboxing) | — |
 | GitHub Docs: [Enterprise managed settings: `sandbox`](https://docs.github.com/en/copilot/reference/enterprise-administrators/enterprise-managed-settings#sandbox) | — |
 | GitHub Docs: [Deploying enterprise managed settings](https://docs.github.com/en/copilot/how-tos/administer-copilot/manage-for-enterprise/use-managed-settings/deploy-managed-settings) | — |
+| GitHub Docs: [Scope and test settings for teams](https://docs.github.com/en/copilot/how-tos/administer-copilot/manage-for-enterprise/use-managed-settings/scope-and-test-settings-for-teams) | — |
 | GitHub Docs: [Copilot CLI configuration directory reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-config-dir-reference) | — |
 | GitHub Docs: [Copilot CLI command reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference) | — |
+| Copilot CLI 1.0.129: its built-in help, `copilot help sandbox` and `copilot help environment` | — |
 | GitHub Changelog: [Cloud and local sandboxes for GitHub Copilot now in public preview](https://blog.github.com/changelog/2026-06-02-cloud-and-local-sandboxes-for-github-copilot-now-in-public-preview/) | 2026-06-02 |
 | GitHub Changelog: [Enterprise-managed sandbox in Copilot for JetBrains](https://blog.github.com/changelog/2026-09-08-enterprise-managed-sandbox-in-copilot-for-jetbrains/) | 2026-09-08 |
 | GitHub Changelog: [Local sandboxing in the GitHub Copilot app](https://blog.github.com/changelog/2026-09-23-local-sandboxing-in-the-github-copilot-app/) | 2026-09-23 |
 | GitHub Changelog: [Local sandboxing for GitHub Copilot now generally available](https://blog.github.com/changelog/2026-10-07-local-sandboxing-for-github-copilot-now-generally-available/) | 2026-10-07 |
 | GitHub Changelog: [Enterprise managed settings enforcement updates](https://blog.github.com/changelog/2026-10-13-enterprise-managed-settings-enforcement-updates/) | 2026-10-13 |
 | VS Code: [Sandbox Copilot agent sessions](https://code.visualstudio.com/docs/agents/run/agent-sandboxing) | 2026-12-15 |
+
+The quotations from GitHub Docs in [L400-05](../../../workshops/L400-05-copilot-managed-settings/README.md) were checked on 2026-12-25 against the source of these pages in the [github/docs](https://github.com/github/docs/tree/4810584fb4e8cbac9a162cda0bdcad0b35de0dea) repository, at commit `4810584`.
 
 ## Other isolation technologies and tools
 

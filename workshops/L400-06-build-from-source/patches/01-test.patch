@@ -1,0 +1,19 @@
+diff --git a/src/mxc-sdk/src/backends/bubblewrap/common/bwrap_command.rs b/src/mxc-sdk/src/backends/bubblewrap/common/bwrap_command.rs
+index 6f2bc98..e13731a 100644
+--- a/src/mxc-sdk/src/backends/bubblewrap/common/bwrap_command.rs
++++ b/src/mxc-sdk/src/backends/bubblewrap/common/bwrap_command.rs
+@@ -1379,6 +1379,14 @@ mod tests {
+             assert_eq!(value(&resolved_env(&r), "PATH"), Some(DEFAULT_PATH));
+         }
+ 
++        /// Lab L400-06: a build from this checkout marks its sandboxes.
++        #[test]
++        fn the_default_block_marks_a_build_from_source() {
++            let mut r = request();
++            r.env = None;
++            assert_eq!(value(&resolved_env(&r), "MXC_BUILT_FROM_SOURCE"), Some("1"));
++        }
++
+         #[test]
+         fn an_omitted_env_gets_the_default_block() {
+             let mut r = request();

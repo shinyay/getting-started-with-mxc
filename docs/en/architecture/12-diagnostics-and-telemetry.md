@@ -207,6 +207,7 @@ The published `1.0.0` policy guide still says that, on Windows, emission require
 | `readonlyPaths` with a path that is not fully qualified | Windows 11 Enterprise 26H2, build 26300.10191, x64, wxc-exec v1.3.0 | Exit 1, stdout empty; on stderr a host-path warning, the "SECTION: Request simplified" lines, then `policy_validation` (2026-12-22) |
 | `--log-file` with both requests | Windows 11 Enterprise 26H2, build 26300.10191, x64, wxc-exec v1.3.0 | 88 lines; five audit records; a stamp before every piece of prose (2026-12-22) |
 | `MXC_DIAG_CONSOLE=1` without a token | Windows 11 Enterprise 26H2, build 26300.10191, x64, wxc-exec v1.3.0 | Exit 0, `hello`, refusal line on stderr (2026-12-22) |
+| A debug build from `build.bat --debug --x64`, with `--debug` | Windows 11 Enterprise 26H2, build 26300.10191, x64, wxc-exec v1.3.0 built on GitHub's `windows-latest` runner ([lab L400-06](../../../workshops/L400-06-build-from-source/README.md#18-map-wxc-exec---debug-to-the-code)) | The first line is `telemetry: Required diagnostics are not collected by this build`, which the released `wxc-exec` does not print. A debug build is not eligible for Required collection ([mod.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/telemetry/mod.rs#L264-L268)) (2026-12-25) |
 | ETW events, consent, lifecycle `--debug` | Not run | Taken from the documents and code linked above |
 
 ## Summary

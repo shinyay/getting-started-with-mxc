@@ -1,0 +1,134 @@
+{
+  "createdAt": "2026-12-25T15:11:37.709Z",
+  "host": {
+    "description": "Windows_NT 10.0.26300, x64, Node.js 24.24.0",
+    "windows": "Microsoft Windows [Version 10.0.26300.10191]",
+    "hypervisor": true,
+    "hyperlightRuntime": true
+  },
+  "wxcExec": "1.3.0+6ed7dd96",
+  "options": {
+    "parts": [
+      "network"
+    ],
+    "expectNotRun": false
+  },
+  "parts": {
+    "network": {
+      "steps": [
+        {
+          "label": "net-none.json",
+          "args": [
+            "--experimental",
+            "configs\\net-none.json"
+          ],
+          "code": 0,
+          "stdout": "interfaces: lo \nname server: \nlook up example.com: not found\ntcp 1.1.1.1/80: failed at once (exit 1)\ntcp 1.1.1.1/443: failed at once (exit 1)\ntcp 1.0.0.1/443: failed at once (exit 1)\n",
+          "stderr": "",
+          "ms": 1199,
+          "log": {
+            "written": true,
+            "started": [
+              {
+                "bootMode": "clone",
+                "template": "noNic",
+                "bootMilliseconds": 489
+              }
+            ]
+          }
+        },
+        {
+          "label": "net-allow.json",
+          "args": [
+            "--experimental",
+            "configs\\net-allow.json"
+          ],
+          "code": 0,
+          "stdout": "interfaces: eth0 lo \nname server: 10.0.0.1 \nlook up example.com: found\ntcp 1.1.1.1/80: connected\ntcp 1.1.1.1/443: connected\ntcp 1.0.0.1/443: connected\n",
+          "stderr": "",
+          "ms": 1599,
+          "log": {
+            "written": true,
+            "started": [
+              {
+                "bootMode": "clone",
+                "template": "nic",
+                "bootMilliseconds": 738
+              }
+            ]
+          }
+        },
+        {
+          "label": "net-rule.json",
+          "args": [
+            "--experimental",
+            "configs\\net-rule.json"
+          ],
+          "code": 0,
+          "stdout": "interfaces: eth0 lo \nname server: \nlook up example.com: not found\ntcp 1.1.1.1/80: no answer in 3 s\ntcp 1.1.1.1/443: connected\ntcp 1.0.0.1/443: no answer in 3 s\n",
+          "stderr": "",
+          "ms": 7069,
+          "log": {
+            "written": true,
+            "started": [
+              {
+                "bootMode": "clone",
+                "template": "nic",
+                "bootMilliseconds": 406
+              }
+            ]
+          }
+        },
+        {
+          "label": "net-proxy.json",
+          "args": [
+            "--experimental",
+            "configs\\net-proxy.json (with a free port: <port>)"
+          ],
+          "code": 0,
+          "stdout": "proxy variables: HTTPS_PROXY=http://10.0.0.1:<port> HTTP_PROXY=http://10.0.0.1:<port> NO_PROXY=localhost,127.0.0.1 http_proxy=http://10.0.0.1:<port> https_proxy=http://10.0.0.1:<port> no_proxy=localhost,127.0.0.1 \nanswered by the proxy on the host, which forwards nothing: http://example.com/asked-by-the-guest\ncurl through the proxy: exit 0\ntcp 1.1.1.1/80: blocked\n",
+          "stderr": "",
+          "ms": 3795
+        },
+        {
+          "label": "loopback-allow.json",
+          "args": [
+            "--experimental",
+            "configs\\loopback-allow.json (with a free port: <port>)"
+          ],
+          "code": 0,
+          "stdout": "guest: listened on port <port> until loop/stop appeared\n",
+          "stderr": "",
+          "ms": 837,
+          "ready": true,
+          "knocks": [
+            "answered by openssl s_server (4897 bytes)",
+            "answered by openssl s_server (4897 bytes)",
+            "answered by openssl s_server (4897 bytes)"
+          ]
+        },
+        {
+          "label": "loopback-deny.json",
+          "args": [
+            "--experimental",
+            "configs\\loopback-deny.json (with a free port: <port>)"
+          ],
+          "code": 0,
+          "stdout": "guest: listened on port <port> until loop/stop appeared\n",
+          "stderr": "",
+          "ms": 792,
+          "ready": true,
+          "knocks": [
+            "failed: ECONNREFUSED",
+            "failed: ECONNREFUSED",
+            "failed: ECONNREFUSED"
+          ]
+        }
+      ],
+      "proxyLog": [
+        "GET http://example.com/asked-by-the-guest (Host: example.com)"
+      ],
+      "proxyPort": "<port>"
+    }
+  }
+}

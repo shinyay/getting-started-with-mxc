@@ -427,8 +427,8 @@ The images stay in the stores, so later runs need no pull. On the PC used for th
 ## Next lab
 
 - [L300-04](../L300-04-linux-backends/README.md): Linux backends, Bubblewrap and LXC.
-- L400-01: run an AI agent's shell commands in MXC.
-- L400-02: run a local MCP server in a container.
+- [L400-01](../L400-01-agent-tool-sandbox/README.md): run an AI agent's shell commands in MXC.
+- [L400-02](../L400-02-mcp-server-sandbox/README.md): run a local MCP server in a container.
 
 ## Verification record
 

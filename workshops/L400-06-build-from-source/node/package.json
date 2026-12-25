@@ -1,0 +1,11 @@
+{
+  "name": "l400-06-which-build",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node which-build.ts"
+  },
+  "dependencies": {
+    "@microsoft/mxc-sdk": "1.3.0"
+  }
+}

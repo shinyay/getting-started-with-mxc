@@ -1,0 +1,120 @@
+name: L400-04 Dev JSON API
+
+# Runs lab L400-04 on GitHub's runners. The lab runs on Windows only, and MXC cannot run its workload on
+# GitHub's Windows runner, so both jobs are canaries: verify --expect-not-run builds the program in every
+# language and requires it to report each check as not run, without running any step. On Ubuntu, the
+# programs say that the lab runs on Windows. If a check ever runs on the Windows runner, the job fails,
+# and the lab should run the checks there.
+
+on:
+  pull_request:
+    paths:
+      - workshops/L400-04-dev-json-api/**
+      - workshops/_shared/**
+      - .github/workflows/l400-04-dev-json-api.yml
+  push:
+    branches: [main]
+    paths:
+      - workshops/L400-04-dev-json-api/**
+      - workshops/_shared/**
+      - .github/workflows/l400-04-dev-json-api.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+    working-directory: workshops/L400-04-dev-json-api
+
+jobs:
+  linux:
+    name: Linux (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      # OpenSSL's headers are for the Rust build.
+      - name: Install the build tools
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q libssl-dev pkg-config
+          echo "$(uname -m), node $(node --version), $(cargo --version)"
+          dotnet --list-sdks
+
+      - name: The programs build, and report every check as not run
+        run: |
+          set +e
+          node verify.mjs --expect-not-run --save "$RUNNER_TEMP/records" > "$RUNNER_TEMP/verify.txt" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/verify.txt"
+          if grep -q '^SKIP' "$RUNNER_TEMP/verify.txt"; then echo '::error::verify skipped a language; every language must build here'; exit 1; fi
+          exit "$code"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: l400-04-ubuntu-24.04
+          path: ${{ runner.temp }}/records
+          retention-days: 14
+          if-no-files-found: ignore
+
+  windows:
+    name: Windows canary (windows-latest)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        # The TypeScript SDK runs whoami /user when it loads. Git Bash finds GNU whoami first, which
+        # writes an error to the program's stderr, so this job runs in PowerShell.
+        shell: pwsh
+        working-directory: workshops/L400-04-dev-json-api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: The runner
+        run: |
+          "$env:ImageOS $env:ImageVersion; $((Get-CimInstance Win32_OperatingSystem).Caption), build $([Environment]::OSVersion.Version.Build)"
+          "node $(node --version), $(cargo --version)"
+          dotnet --list-sdks
+
+      - name: MXC cannot run the workload here, and every check is reported as not run
+        run: |
+          $out = node verify.mjs --expect-not-run --save "$env:RUNNER_TEMP\records"
+          $code = $LASTEXITCODE
+          $out
+          if ($out -match '^SKIP') {
+            '::error::verify skipped a language; every language must build here'
+            exit 1
+          }
+          if ($code -ne 0) {
+            '::error::Not every check was reported as not run. If a check ran, MXC now runs the workload on this runner: run the checks here, and update the lab.'
+            exit 1
+          }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: l400-04-windows-latest
+          path: ${{ runner.temp }}/records
+          retention-days: 14
+          if-no-files-found: ignore

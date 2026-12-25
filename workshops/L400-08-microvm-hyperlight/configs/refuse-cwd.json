@@ -1,0 +1,12 @@
+{
+  "version": "1.1.0-alpha",
+  "containment": "microvm",
+  "microvm": {
+    "image": "mcr.microsoft.com/azurelinux/base/core:3.0"
+  },
+  "process": {
+    "commandLine": "echo hi",
+    "cwd": "C:\\mxc-lab-nvx\\out",
+    "timeout": 60000
+  }
+}

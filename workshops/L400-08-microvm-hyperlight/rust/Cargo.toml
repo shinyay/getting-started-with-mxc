@@ -1,0 +1,12 @@
+[package]
+name = "l400-08-microvm-hyperlight"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+# The microvm feature adds the MicroVM backend. On Windows x64 it also brings the crate aci_edge_sandboxes,
+# whose build script downloads the NVX agent bundle that its version pins (about 70 MB, from the releases
+# of Azure/aci-edge-sandbox) and copies it beside the program. Elsewhere the feature adds no backend.
+mxc-sdk = { version = "=1.3.0", features = ["microvm"] }
+serde_json = "1"

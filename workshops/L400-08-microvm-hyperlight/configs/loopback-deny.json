@@ -1,0 +1,25 @@
+{
+  "version": "1.1.0-alpha",
+  "containment": "microvm",
+  "microvm": {
+    "image": "mcr.microsoft.com/azurelinux/base/core:3.0"
+  },
+  "filesystem": {
+    "readwritePaths": [
+      "C:\\mxc-lab-nvx\\loop"
+    ]
+  },
+  "network": {
+    "egress": {
+      "default": "deny"
+    },
+    "ingress": {
+      "default": "deny",
+      "hostLoopback": "deny"
+    }
+  },
+  "process": {
+    "commandLine": "rm -f /mnt/c/mxc-lab-nvx/loop/ready /mnt/c/mxc-lab-nvx/loop/stop; cd /tmp; openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -subj /CN=guest -days 1 2>/dev/null; (openssl s_server -accept 47443 -cert cert.pem -key key.pem -naccept 4 -www > server.log 2>&1 &); for i in $(seq 1 100); do timeout 1 bash -c 'exec 3<>/dev/tcp/127.0.0.1/47443' 2>/dev/null && break; sleep 0.1; done; echo ready > /mnt/c/mxc-lab-nvx/loop/ready; for i in $(seq 1 600); do [ -e /mnt/c/mxc-lab-nvx/loop/stop ] && break; sleep 0.1; done; echo 'guest: listened on port 47443 until loop/stop appeared'",
+    "timeout": 120000
+  }
+}

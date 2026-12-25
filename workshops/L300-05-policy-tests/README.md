@@ -473,9 +473,9 @@ sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
 
 ## Next lab
 
-- L400-01: contain the tool calls of an AI agent built with the GitHub Copilot SDK.
-- L400-02: run a local MCP server in a sandbox.
-- L400-03: protect credentials with a proxy that swaps placeholders for real secrets.
+- [L400-01](../L400-01-agent-tool-sandbox/README.md): contain the tool calls of an AI agent built with the Microsoft Copilot SDK.
+- [L400-02](../L400-02-mcp-server-sandbox/README.md): run a local MCP server in a sandbox.
+- [L400-03](../L400-03-credential-proxy/README.md): protect credentials with a proxy that swaps placeholders for real secrets.
 
 ## Verification record
 

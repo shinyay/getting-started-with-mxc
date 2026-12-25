@@ -290,7 +290,7 @@ Remove-Item -Recurse -Force C:\mxc-lab
 
 - [L100-02](../L100-02-copilot-local-sandbox/README.md): the same protection inside GitHub Copilot.
 - [L100-03](../L100-03-sdk-quickstart/README.md): the same steps from code, in TypeScript, C# and Rust.
-- L200-01: every part of a file policy.
+- [L200-01](../L200-01-filesystem-policy/README.md): every part of a file policy.
 
 ## Verification record
 

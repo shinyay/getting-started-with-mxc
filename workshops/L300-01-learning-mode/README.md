@@ -423,8 +423,8 @@ The programs do not set `retainEtl`, so MXC deletes the trace of each step after
 ## Next lab
 
 - [L300-02](../L300-02-isolation-session/README.md): a container that keeps its state across commands (IsolationSession).
-- L300-05: check the same policy on each OS.
-- L400-05: what an IT administrator can set for Learning Mode in GitHub Copilot's managed settings.
+- [L300-05](../L300-05-policy-tests/README.md): check the same policy on each OS.
+- [L400-05](../L400-05-copilot-managed-settings/README.md): what an IT administrator can set for Learning Mode in GitHub Copilot's managed settings.
 
 ## Verification record
 

@@ -1,0 +1,19 @@
+{
+  "version": "1.1.0-alpha",
+  "containment": "hyperlight",
+  "hyperlight": {
+    "runtime": "python"
+  },
+  "filesystem": {
+    "readonlyPaths": [
+      "C:\\mxc-lab-nvx\\inputs"
+    ],
+    "readwritePaths": [
+      "C:\\mxc-lab-nvx\\out"
+    ]
+  },
+  "process": {
+    "commandLine": "import os, sys, time\nprint('python', sys.version.split()[0], 'on', os.uname().sysname, flush=True)\nprint('mapped under /host:', ' '.join(sorted(os.listdir('/host'))), flush=True)\nprint('read inputs/hello.txt:', open('/host/inputs/hello.txt').read().strip(), flush=True)\ntry:\n    open('/host/inputs/new.txt', 'w').write('x')\n    print('write inputs/new.txt: written', flush=True)\nexcept OSError as error:\n    print('write inputs/new.txt: OSError', error.errno, flush=True)\nopen('/host/out/hyperlight.txt', 'w').write('written by the Hyperlight guest\\n')\nprint('write out/hyperlight.txt: written', flush=True)\nprint('to stderr', file=sys.stderr, flush=True)\ntime.sleep(2)\nprint('two seconds later', flush=True)",
+    "timeout": 30000
+  }
+}

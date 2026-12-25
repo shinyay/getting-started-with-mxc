@@ -1,0 +1,7 @@
+{
+  "version": "1.1.0-alpha",
+  "process": {
+    "commandLine": "echo 'written by the first exec' > /root/note.txt; echo \"boot $(cat /proc/sys/kernel/random/boot_id)\"; echo \"pid $$\"; cat /mnt/c/mxc-lab-nvx/inputs/hello.txt",
+    "timeout": 30000
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "createdAt": "2026-12-25T06:03:37.323Z",
+  "host": {
+    "description": "Windows_NT 10.0.26300, x64, Node.js 22.24.0",
+    "windows": "Microsoft Windows [Version 10.0.26300.10191]",
+    "windowsSandbox": true
+  },
+  "wxcExec": "1.3.0+6ed7dd96",
+  "options": {
+    "parts": [
+      "lifecycle"
+    ],
+    "pauseBeforeStop": true
+  },
+  "parts": {
+    "lifecycle": {
+      "steps": [
+        {
+          "label": "start again",
+          "args": [
+            "--experimental",
+            "--operation",
+            "start",
+            "--container-id",
+            "wsb:7d41ba26",
+            "configs\\session.start.json"
+          ],
+          "code": 1,
+          "stdout": "{\"error\":{\"code\":\"already_started\",\"message\":\"sandbox wsb:7d41ba26 is already started\"}}\n",
+          "stderr": "",
+          "ms": 258
+        },
+        {
+          "label": "exec probe.cmd",
+          "args": [
+            "--experimental",
+            "--operation",
+            "exec",
+            "--container-id",
+            "wsb:7d41ba26",
+            "configs\\probe.exec.json"
+          ],
+          "code": 0,
+          "stdout": "user: WDAGUtilityAccount\r\ncomputer: <guid-1>\r\nwindows: Microsoft Windows [Version 10.0.26100.10191]\r\ncwd: C:\\mxc-lab-wsb\\out\r\nenv MXC_LAB: []\r\nlab folder: inputs\r\nlab folder: out\r\nread inputs\\hello.txt: hello from the host\r\nwrite out\\result.txt: ok\r\nwrite inputs\\hello.txt: denied\r\nsecret folder: absent\r\nguest agent in C:\\Sandbox-Guest: present\r\ndownload https://example.com: exit 28\r\ndownload http://1.1.1.1: exit 7\r\n",
+          "stderr": "curl: (28) Resolving timed out after 10013 milliseconds\r\ncurl: (7) Failed to connect to 1.1.1.1:80 after 1 ms: Could not connect to server\r\n",
+          "ms": 11266
+        },
+        {
+          "label": "exec note",
+          "args": [
+            "--experimental",
+            "--operation",
+            "exec",
+            "--container-id",
+            "wsb:7d41ba26",
+            "configs\\note.exec.json"
+          ],
+          "code": 0,
+          "stdout": "<guid-1>\r\n",
+          "stderr": "",
+          "ms": 315
+        },
+        {
+          "label": "one-shot run while the sandbox runs",
+          "args": [
+            "--experimental",
+            "configs\\run.json"
+          ],
+          "code": -1,
+          "stdout": "",
+          "stderr": "Windows Sandbox is already running and was not started by a disposable MXC run. Refusing to start a one-shot sandbox (the host allows only one running instance). Close the existing sandbox and retry.\n{\"error\":{\"code\":\"backend_error\",\"extended_error\":\"another Windows Sandbox VM owner holds the host slot: timed out acquiring named mutex \\\"Local\\\\\\\\wxc-wsb-vm\\\" after 5s\",\"message\":\"Windows Sandbox is already running and was not started by a disposable MXC run. Refusing to start a one-shot sandbox (the host allows only one running instance). Close the existing sandbox and retry.\"}}\n",
+          "ms": 5095
+        },
+        {
+          "label": "provision a second sandbox",
+          "args": [
+            "--experimental",
+            "--operation",
+            "provision",
+            "configs\\session.provision.json"
+          ],
+          "code": 0,
+          "stdout": "{\"result\":{\"sandboxId\":\"wsb:7115e4c5\"}}\n",
+          "stderr": "",
+          "ms": 119
+        },
+        {
+          "label": "start the second sandbox",
+          "args": [
+            "--experimental",
+            "--operation",
+            "start",
+            "--container-id",
+            "wsb:7115e4c5",
+            "configs\\session.start.json"
+          ],
+          "code": -1,
+          "stdout": "{\"error\":{\"code\":\"backend_unavailable\",\"message\":\"another Windows Sandbox (wsb:7d41ba26) is already active; only one is supported\"}}\n",
+          "stderr": "",
+          "ms": 93
+        },
+        {
+          "label": "deprovision the second sandbox",
+          "args": [
+            "--experimental",
+            "--operation",
+            "deprovision",
+            "--container-id",
+            "wsb:7115e4c5",
+            "configs\\session.deprovision.json"
+          ],
+          "code": 0,
+          "stdout": "{\"result\":{}}\n",
+          "stderr": "",
+          "ms": 138
+        },
+        {
+          "label": "exec note-read",
+          "args": [
+            "--experimental",
+            "--operation",
+            "exec",
+            "--container-id",
+            "wsb:7d41ba26",
+            "configs\\note-read.exec.json"
+          ],
+          "code": 0,
+          "stdout": "<guid-1>\r\nwritten by the first exec\r\n",
+          "stderr": "",
+          "ms": 294
+        },
+        {
+          "label": "exec exit 7",
+          "args": [
+            "--experimental",
+            "--operation",
+            "exec",
+            "--container-id",
+            "wsb:7d41ba26",
+            "configs\\exit7.exec.json"
+          ],
+          "code": 7,
+          "stdout": "",
+          "stderr": "",
+          "ms": 271
+        },
+        {
+          "label": "exec past its timeout",
+          "args": [
+            "--experimental",
+            "--operation",
+            "exec",
+            "--container-id",
+            "wsb:7d41ba26",
+            "configs\\timeout.exec.json"
+          ],
+          "code": -1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"backend_error\",\"message\":\"execution failed: process timed out after 5000ms\"}}\n",
+          "ms": 5234
+        },
+        {
+          "label": "exec note-read after the timeout",
+          "args": [
+            "--experimental",
+            "--operation",
+            "exec",
+            "--container-id",
+            "wsb:7d41ba26",
+            "configs\\note-read.exec.json"
+          ],
+          "code": 0,
+          "stdout": "<guid-1>\r\nwritten by the first exec\r\n",
+          "stderr": "",
+          "ms": 238
+        },
+        {
+          "label": "exec with a network section",
+          "args": [
+            "--experimental",
+            "--operation",
+            "exec",
+            "--container-id",
+            "wsb:7d41ba26",
+            "configs\\network.exec.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"policy_validation\",\"message\":\"Windows Sandbox filesystem/network policy is fixed at provision; it cannot be supplied or changed on a later phase\"}}\n",
+          "ms": 98
+        },
+        {
+          "label": "paused before stop",
+          "ms": 1025
+        },
+        {
+          "label": "stop",
+          "args": [
+            "--experimental",
+            "--operation",
+            "stop",
+            "--container-id",
+            "wsb:7d41ba26",
+            "configs\\session.stop.json"
+          ],
+          "code": 0,
+          "stdout": "{\"result\":{}}\n",
+          "stderr": "",
+          "ms": 7427
+        },
+        {
+          "label": "exec after stop",
+          "args": [
+            "--experimental",
+            "--operation",
+            "exec",
+            "--container-id",
+            "wsb:7d41ba26",
+            "configs\\note-read.exec.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"not_started\",\"message\":\"sandbox wsb:7d41ba26 is not started\"}}\n",
+          "ms": 201
+        },
+        {
+          "label": "stop again",
+          "args": [
+            "--experimental",
+            "--operation",
+            "stop",
+            "--container-id",
+            "wsb:7d41ba26",
+            "configs\\session.stop.json"
+          ],
+          "code": 1,
+          "stdout": "{\"error\":{\"code\":\"already_stopped\",\"message\":\"sandbox wsb:7d41ba26 is already stopped\"}}\n",
+          "stderr": "",
+          "ms": 166
+        },
+        {
+          "label": "deprovision",
+          "args": [
+            "--experimental",
+            "--operation",
+            "deprovision",
+            "--container-id",
+            "wsb:7d41ba26",
+            "configs\\session.deprovision.json"
+          ],
+          "code": 0,
+          "stdout": "{\"result\":{}}\n",
+          "stderr": "",
+          "ms": 214
+        }
+      ],
+      "attached": "wsb:7d41ba26",
+      "hostFiles": {
+        "result": "written in the sandbox",
+        "hello": "hello from the host"
+      },
+      "after": {
+        "sandboxGoneMs": 4374,
+        "memoryGoneMs": null,
+        "left": [
+          "vmmemWindowsSandbox"
+        ]
+      }
+    }
+  }
+}

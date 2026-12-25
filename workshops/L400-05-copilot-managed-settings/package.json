@@ -1,0 +1,8 @@
+{
+  "name": "l400-05-copilot-managed-settings",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@github/copilot": "1.0.129"
+  }
+}

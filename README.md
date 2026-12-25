@@ -54,11 +54,11 @@ Choose the path that matches your role. [Learning paths](docs/en/00-learning-pat
 | 🟢 New to MXC | [What is MXC](docs/en/01-what-is-mxc.md) → [Core concepts](docs/en/02-core-concepts.md) → [L100-01](workshops/L100-01-run-with-wxc-exec/README.md) | [L100-02](workshops/L100-02-copilot-local-sandbox/README.md), [L100-03](workshops/L100-03-sdk-quickstart/README.md) |
 | 🤖 A GitHub Copilot user | GitHub Copilot and MXC → [L100-02](workshops/L100-02-copilot-local-sandbox/README.md) | Security model |
 | 🧑‍💻 An app developer | [Core concepts](docs/en/02-core-concepts.md) → [Setup](docs/en/05-setup.md) → [L100-03](workshops/L100-03-sdk-quickstart/README.md) | [L200-01](workshops/L200-01-filesystem-policy/README.md), [L200-02](workshops/L200-02-network-policy/README.md), [L200-04](workshops/L200-04-ways-to-run/README.md), [L200-05](workshops/L200-05-pre-run-checks/README.md) |
-| 🦾 An AI agent developer | [L100-03](workshops/L100-03-sdk-quickstart/README.md) → [L200-04](workshops/L200-04-ways-to-run/README.md) | [L300-02](workshops/L300-02-isolation-session/README.md), [L300-03](workshops/L300-03-wslc/README.md), L400-01, L400-02, L400-03 |
-| 🔒 A security engineer | Security model → [L200-02](workshops/L200-02-network-policy/README.md), [L200-03](workshops/L200-03-ui-policy/README.md) | [L300-01](workshops/L300-01-learning-mode/README.md), L400-03 |
-| 🏗️ A platform or CI engineer | [Choosing a containment type](docs/en/03-choosing-containment.md) → [L300-04](workshops/L300-04-linux-backends/README.md) | [L300-05](workshops/L300-05-policy-tests/README.md), L400-06 |
-| 🏢 An IT administrator | Enterprise governance → L400-05 | Security model |
-| 🔬 An expert or contributor | Architecture 01 to 13 | L400-04, L400-06, L400-07, L400-08 |
+| 🦾 An AI agent developer | [L100-03](workshops/L100-03-sdk-quickstart/README.md) → [L200-04](workshops/L200-04-ways-to-run/README.md) | [L300-02](workshops/L300-02-isolation-session/README.md), [L300-03](workshops/L300-03-wslc/README.md), [L400-01](workshops/L400-01-agent-tool-sandbox/README.md), [L400-02](workshops/L400-02-mcp-server-sandbox/README.md), [L400-03](workshops/L400-03-credential-proxy/README.md) |
+| 🔒 A security engineer | Security model → [L200-02](workshops/L200-02-network-policy/README.md), [L200-03](workshops/L200-03-ui-policy/README.md) | [L300-01](workshops/L300-01-learning-mode/README.md), [L400-03](workshops/L400-03-credential-proxy/README.md) |
+| 🏗️ A platform or CI engineer | [Choosing a containment type](docs/en/03-choosing-containment.md) → [L300-04](workshops/L300-04-linux-backends/README.md) | [L300-05](workshops/L300-05-policy-tests/README.md), [L400-06](workshops/L400-06-build-from-source/README.md) |
+| 🏢 An IT administrator | Enterprise governance → [L400-05](workshops/L400-05-copilot-managed-settings/README.md) | Security model |
+| 🔬 An expert or contributor | Architecture 01 to 13 | [L400-04](workshops/L400-04-dev-json-api/README.md), [L400-06](workshops/L400-06-build-from-source/README.md), [L400-07](workshops/L400-07-windows-sandbox/README.md), [L400-08](workshops/L400-08-microvm-hyperlight/README.md) |
 
 ---
 
@@ -121,14 +121,14 @@ Labs that use an SDK do the same thing in TypeScript, C# and Rust. Each lab has 
 | [L300-03](workshops/L300-03-wslc/README.md) | Linux toolchains with WSLc | AI agent developers | Windows with WSL 3.0.5 or later |
 | [L300-04](workshops/L300-04-linux-backends/README.md) | Linux backends: Bubblewrap and LXC | Platform engineers | Linux |
 | [L300-05](workshops/L300-05-policy-tests/README.md) | One policy on every OS: negative tests and a CI matrix | Platform and CI engineers | Windows, Linux |
-| L400-01 | Contain the tool calls of an AI agent built with the GitHub Copilot SDK | AI agent developers | Windows, Linux |
-| L400-02 | Run a local MCP server in a sandbox | AI agent developers | Windows, Linux |
-| L400-03 | Protect credentials with a proxy that swaps placeholders for real secrets | Security engineers | Windows, Linux |
-| L400-04 | The Dev JSON API and experimental features | Experts | Windows |
-| L400-05 | For IT administrators: Copilot managed settings and a staged rollout | IT administrators | Windows |
-| L400-06 | Build MXC from source and trace its internals | Contributors | Windows, Linux |
-| L400-07 | Windows Sandbox (experimental) | Experts | Windows with the Windows Sandbox feature |
-| L400-08 | MicroVM (NVX) and Hyperlight (experimental) | Experts | Windows x64 |
+| [L400-01](workshops/L400-01-agent-tool-sandbox/README.md) | Contain the tool calls of an AI agent built with the Microsoft Copilot SDK | AI agent developers | Windows, Linux |
+| [L400-02](workshops/L400-02-mcp-server-sandbox/README.md) | Run a local MCP server in a sandbox | AI agent developers | Windows, Linux |
+| [L400-03](workshops/L400-03-credential-proxy/README.md) | Protect credentials with a proxy that swaps placeholders for real secrets | Security engineers | Windows, Linux |
+| [L400-04](workshops/L400-04-dev-json-api/README.md) | The Dev JSON API and experimental features | Experts | Windows |
+| [L400-05](workshops/L400-05-copilot-managed-settings/README.md) | For IT administrators: Copilot managed settings and a staged rollout | IT administrators | Windows, Linux |
+| [L400-06](workshops/L400-06-build-from-source/README.md) | Build MXC from source and trace its internals | Contributors | Windows, Linux |
+| [L400-07](workshops/L400-07-windows-sandbox/README.md) | Windows Sandbox (experimental) | Experts | Windows with the Windows Sandbox feature |
+| [L400-08](workshops/L400-08-microvm-hyperlight/README.md) | MicroVM (NVX) and Hyperlight (experimental) | Experts | Windows x64 with a running hypervisor |
 
 ### Reference
 
@@ -170,7 +170,7 @@ Each lab lists exactly what it needs. In general:
 ├── docs/
 │   ├── en/                  # Guides, architecture and reference in English
 │   └── ja/                  # The same documents in Japanese
-├── workshops/               # Hands-on labs: L100, L200 and L300-01 are available, the rest are planned
+├── workshops/               # Hands-on labs: all of L100 to L400 are available
 ├── slides/                  # Slide decks (planned)
 ├── assets/figures/          # Figures in SVG and PNG, and their sources
 ├── schemas/mxc/1.3.0/       # MXC request schemas copied from MXC v1.3.0

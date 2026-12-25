@@ -1,0 +1,43 @@
+{
+  "createdAt": "2026-12-25T06:13:53.546Z",
+  "host": {
+    "description": "Windows_NT 10.0.26300, x64, Node.js 22.24.0",
+    "windows": "Microsoft Windows [Version 10.0.26300.10191]",
+    "windowsSandbox": true
+  },
+  "wxcExec": "1.3.0+6ed7dd96",
+  "options": {
+    "parts": [
+      "run"
+    ],
+    "pauseBeforeStop": false
+  },
+  "parts": {
+    "run": {
+      "steps": [
+        {
+          "label": "run",
+          "args": [
+            "--experimental",
+            "configs\\run.json"
+          ],
+          "code": 0,
+          "stdout": "user: WDAGUtilityAccount\r\ncomputer: <guid-1>\r\nwindows: Microsoft Windows [Version 10.0.26100.10191]\r\ncwd: C:\\mxc-lab-wsb\\out\r\nenv MXC_LAB: []\r\nlab folder: inputs\r\nlab folder: out\r\nread inputs\\hello.txt: hello from the host\r\nwrite out\\result.txt: ok\r\nwrite inputs\\hello.txt: denied\r\nsecret folder: absent\r\nguest agent in C:\\Sandbox-Guest: present\r\ndownload https://example.com: exit 28\r\ndownload http://1.1.1.1: exit 7\r\n",
+          "stderr": "[daemon] launching \"C:\\\\WINDOWS\\\\system32\\\\WindowsSandbox.exe\" with \"C:\\\\Users\\\\<user>\\\\AppData\\\\Local\\\\Temp\\\\wxc-wsb\\\\oneshot\\\\<guid-2>\\\\config\\\\wxc-windows-sandbox.wsb\"\n[daemon] rendezvous: guest at 172.27.231.51:49702\n[daemon] 4 TCP connections established to 172.27.231.51:49702\n[daemon] guest protocol handshake ok (version 1)\n[daemon] received Ready from guest agent\ncurl: (28) Resolving timed out after 10014 milliseconds\r\ncurl: (7) Failed to connect to 1.1.1.1:80 after 2 ms: Could not connect to server\r\n",
+          "ms": 77696
+        }
+      ],
+      "hostFiles": {
+        "result": "written in the sandbox",
+        "hello": "hello from the host"
+      },
+      "after": {
+        "sandboxGoneMs": 7961,
+        "memoryGoneMs": null,
+        "left": [
+          "vmmemWindowsSandbox"
+        ]
+      }
+    }
+  }
+}
