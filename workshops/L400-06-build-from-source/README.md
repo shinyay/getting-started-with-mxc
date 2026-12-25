@@ -694,7 +694,7 @@ mv target/debug/lxc-exec.hidden target/debug/lxc-exec
       1 test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 ```
 
-The code explains it. `has_platform_exec` prints the `Using` or `SKIPPED` line and returns ([wxc_e2e_tests.rs L708-L723](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/tests/support/wxc_e2e_tests.rs#L708-L723)). Only a missing `bwrap` goes through `skip_bwrap_test`, which panics in strict mode ([L749-L756](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/tests/support/wxc_e2e_tests.rs#L749-L756)). The tests look for `lxc-exec` next to the test program first. Otherwise, they take the newest of the builds in `src/target`, debug or release, with or without the target triple ([find_binary](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/tests/support/wxc_e2e_tests.rs#L86-L119)). So a newer release build in `src/target/release` would be tested instead of your debug build. Count the `Using` lines, and check their path.
+The code explains it. `has_platform_exec` prints the `Using` or `SKIPPED` line and returns ([wxc_e2e_tests.rs L708-L723](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/tests/support/wxc_e2e_tests.rs#L708-L723)), so a missing `lxc-exec` never reaches `skip_bwrap_test`, which panics in strict mode ([L749-L756](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/tests/support/wxc_e2e_tests.rs#L749-L756)). Two other cases do: a `bwrap` that is missing, cannot run or is too old ([has_bwrap, L725-L747](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/tests/support/wxc_e2e_tests.rs#L725-L747)), and, in the four seccomp tests, a missing `python3` ([wxc_e2e_tests_e2e_bubblewrap_characterization.rs L46-L52](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/tests/wxc_e2e_tests_e2e_bubblewrap_characterization.rs#L46-L52)). The tests look for `lxc-exec` next to the test program first. Otherwise, they take the newest of the builds in `src/target`, debug or release, with or without the target triple ([find_binary](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/tests/support/wxc_e2e_tests.rs#L86-L119)). So a newer release build in `src/target/release` would be tested instead of your debug build. Count the `Using` lines, and check their path.
 
 #### 15. Run fmt and clippy as build.sh does
 
@@ -787,7 +787,7 @@ In the lab's folder, with your build. If you downloaded the builds of the workfl
 
 ```powershell
 $MXC = "$env:USERPROFILE\mxc"
-cmd /c "$MXC\src\target\x86_64-pc-windows-msvc\debug\wxc-exec.exe --debug requests\hello-windows.json > debug.txt"
+cmd /c "`"$MXC\src\target\x86_64-pc-windows-msvc\debug\wxc-exec.exe`" --debug requests\hello-windows.json > debug.txt"
 node lab.mjs trace --mxc $MXC --tool wxc --file debug.txt
 ```
 

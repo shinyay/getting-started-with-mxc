@@ -694,7 +694,7 @@ mv target/debug/lxc-exec.hidden target/debug/lxc-exec
       1 test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 ```
 
-理由はコードにあります。`has_platform_exec` は、`Using` か `SKIPPED` の行を出力して戻ります（[wxc_e2e_tests.rs L708-L723](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/tests/support/wxc_e2e_tests.rs#L708-L723)）。厳格モードで panic する `skip_bwrap_test` を通るのは、`bwrap` がないときだけです（[L749-L756](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/tests/support/wxc_e2e_tests.rs#L749-L756)）。テストは、まずテストのプログラムの隣で `lxc-exec` を探します。なければ、`src/target` にあるビルドのうち、最も新しいものを使います。デバッグかリリースか、ターゲットトリプルがあるかないかは問いません（[find_binary](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/tests/support/wxc_e2e_tests.rs#L86-L119)）。そのため、`src/target/release` にもっと新しいリリースビルドがあれば、デバッグビルドの代わりにそれがテストされます。`Using` の行を数え、そのパスを確かめてください。
+理由はコードにあります。`has_platform_exec` は、`Using` か `SKIPPED` の行を出力して戻ります（[wxc_e2e_tests.rs L708-L723](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/tests/support/wxc_e2e_tests.rs#L708-L723)）。そのため、`lxc-exec` がなくても、厳格モードで panic する `skip_bwrap_test`（[L749-L756](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/tests/support/wxc_e2e_tests.rs#L749-L756)）は通りません。これを通るのは、`bwrap` がない、実行できない、または古すぎるとき（[has_bwrap、L725-L747](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/tests/support/wxc_e2e_tests.rs#L725-L747)）と、4 つの seccomp のテストで `python3` がないとき（[wxc_e2e_tests_e2e_bubblewrap_characterization.rs L46-L52](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/tests/wxc_e2e_tests_e2e_bubblewrap_characterization.rs#L46-L52)）です。テストは、まずテストのプログラムの隣で `lxc-exec` を探します。なければ、`src/target` にあるビルドのうち、最も新しいものを使います。デバッグかリリースか、ターゲットトリプルがあるかないかは問いません（[find_binary](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/tests/support/wxc_e2e_tests.rs#L86-L119)）。そのため、`src/target/release` にもっと新しいリリースビルドがあれば、デバッグビルドの代わりにそれがテストされます。`Using` の行を数え、そのパスを確かめてください。
 
 #### 15. build.sh と同じように fmt と clippy を実行する
 
@@ -787,7 +787,7 @@ Build complete.
 
 ```powershell
 $MXC = "$env:USERPROFILE\mxc"
-cmd /c "$MXC\src\target\x86_64-pc-windows-msvc\debug\wxc-exec.exe --debug requests\hello-windows.json > debug.txt"
+cmd /c "`"$MXC\src\target\x86_64-pc-windows-msvc\debug\wxc-exec.exe`" --debug requests\hello-windows.json > debug.txt"
 node lab.mjs trace --mxc $MXC --tool wxc --file debug.txt
 ```
 
