@@ -482,7 +482,7 @@ flowchart LR
 - **`stop` の後、サンドボックスは `Stopped` になる。** コードは `Stopped` を書き（[state_aware.rs L923](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/windows_sandbox/lifecycle/state_aware.rs#L923)）、2 回目の `stop` は「is already stopped」と答えます（[L896-L902](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/windows_sandbox/lifecycle/state_aware.rs#L896-L902)）。リファレンスには、stop は「記録を `Provisioned` に戻す」（returns the record to `Provisioned`）とあります（[windows-sandbox-reference.md L211-L212](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/windows-sandbox/windows-sandbox-reference.md?plain=1#L211-L212)）。
 - **時間。** プローブの `exec` は 11.3 秒かかり、その大半は最初のダウンロードの 10 秒の制限でした。手順 5 のワンショット実行は、VM を起動するので 77.7 秒かかりました。
 
-このガイドでのライフサイクルのパートの実行は、2 回に分かれました。1 回目の検証スクリプトはサンドボックスを準備して開始し、約 100 秒後に記録が `started` になりました。ところが、`wxc-exec` が終了した後も `start` の出力が開いたままになるため（後述）、検証スクリプトは待ち続けました。そこで、この検証スクリプトを止め（サンドボックスは動いたまま残りました）、`wxc-exec` が終了した時点で各ステップを終えるように検証スクリプトを変更し、自分で開始したサンドボックスを使う `--sandbox` で、パートの残りを実行しました。表は 2 回目の実行の結果です。変更後の検証スクリプトで VM を起動したことは、まだありません。
+このガイドでのライフサイクルのパートの実行は、2 回に分かれました。1 回目の検証スクリプトはサンドボックスを準備して開始し、約 100 秒後に記録が `started` になりました。ところが、`wxc-exec` が終了した後も `start` の出力が開いたままになるため（後述）、検証スクリプトは待ち続けました。そこで、この検証スクリプトを止め（サンドボックスは動いたまま残りました）、`wxc-exec` が終了した時点で各ステップを終えるように検証スクリプトを変更し、自分で開始したサンドボックスを使う `--sandbox` で、パートの残りを実行しました。表は 2 回目の実行の結果です。2026-12-26 には、変更後の検証スクリプトで、`provision` から `deprovision` までのパート全体を VM で実行しました。結果は 29 passed、5 noted で、101.9 秒かかり、そのうち `start` は 29.3 秒でした。表にない 2 つの注記は、`start` の出力が開いたままだったことと、`deprovision` の後もラボのフォルダーが使用中のまま残ったことです（[片付け](#片付け)を参照）。
 
 停止の前に自分のリクエストをサンドボックスに送りたいときは、`--pause-before-stop` を付けます。検証スクリプトは `stop` の前に、サンドボックスの ID とコマンドの例を出力し、Enter キーを待ちます。その間に、別のウィンドウで次のように実行します。
 
@@ -518,7 +518,7 @@ wxc-exec.exe --experimental --operation deprovision --container-id $id configs\s
 Remove-Item $out, $err
 ```
 
-`exec` のリクエストを送る代わりに、サンドボックスを検証スクリプトに渡すこともできます。`node verify.mjs --part lifecycle --sandbox $id` は、`start` が `already_started` と答えることを確かめてからパートの残りを実行し、`stop` と `deprovision` で終わります。このガイドでは、スロットを押さえた状態で、`Start-Process` の行を PowerShell 7 と 5.1 で実行しました。`start` は約 21 秒後に -1 で終了し、出力のファイルには手順 4 の `backend_unavailable` の応答があり、エラーのファイルは空でした。VM を起動する状態では実行していません。
+`exec` のリクエストを送る代わりに、サンドボックスを検証スクリプトに渡すこともできます。`node verify.mjs --part lifecycle --sandbox $id` は、`start` が `already_started` と答えることを確かめてからパートの残りを実行し、`stop` と `deprovision` で終わります。`start` が `already_started` と答えるのは、そのサンドボックスをデーモンが動かしている間だけで、それ以外のときはサンドボックスを開始します（[state_aware.rs L688-L707](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/windows_sandbox/lifecycle/state_aware.rs#L688-L707)）。そのため検証スクリプトは、PC で Windows Sandbox が動いているときだけ `start` を送ります。動いていなければ、パートを失敗にして、サンドボックスには触れません。それでも `start` がサンドボックスを開始した場合は、すぐに停止して削除し、そのチェックを失敗にします。このガイドでは、1 つ目の場合を、サンドボックスを準備し、スロットを押さえて何も開始できない状態で試しました。検証スクリプトは `start` を送りませんでした。また、スロットを押さえた状態で、`Start-Process` の行を PowerShell 7 と 5.1 で実行しました。`start` は約 21 秒後に -1 で終了し、出力のファイルには手順 4 の `backend_unavailable` の応答があり、エラーのファイルは空でした。VM を起動する状態では実行していません。
 
 ### 手順 7：MXC の破棄と回復のしくみを読む
 
@@ -564,12 +564,12 @@ node verify.mjs
 |---|---|
 | `--part <parts>` | 実行するパートをカンマ区切りで指定する：`refuse`（既定）、`run`、`lifecycle`、または 3 つすべてを表す `all`。`run` と `lifecycle` は、それぞれ VM を 1 つ起動する。Windows Sandbox が 1 つでも動いていると始まらない |
 | `--pause-before-stop` | `lifecycle` のパートで、`stop` の前に Enter キーを待つ（手順 6） |
-| `--sandbox <id>` | `lifecycle` のパートで、サンドボックスを準備して開始する代わりに、`configs\session.provision.json` で自分で準備して開始したサンドボックスを使う。その場合も、停止と削除は検証スクリプトが行う |
-| `--keep` | 検証スクリプトが作った `C:\mxc-lab-wsb` を残す |
-| `--save <folder>` | 各ステップの出力も `<folder>\record.json` に書く。ユーザー名、コンピューター名、プロファイルのパスは `<user>`、`<host>`、`C:\Users\<user>` に、GUID は `<guid-1>`、`<guid-2>` などに置き換える |
+| `--sandbox <id>` | `lifecycle` のパートで、サンドボックスを準備して開始する代わりに、`configs\session.provision.json` で自分で準備して開始したサンドボックスを使う。その場合も、停止と削除は検証スクリプトが行う。Windows Sandbox が動いていないときは、そのサンドボックスに `start` を送らない（手順 6） |
+| `--keep` | 検証スクリプトが作った `C:\mxc-lab-wsb` を残す。中のフォルダーがまだ使用中のときも、検証スクリプトはフォルダーを残し、そのことを表示する（[片付け](#片付け)を参照） |
+| `--save <folder>` | 各ステップの出力も `<folder>\record.json` に書く。ユーザー名とコンピューター名（単語として現れるもの）、プロファイルのパスは `<user>`、`<host>`、`C:\Users\<user>` に置き換える。`User` や `Admin` のような一般的なアカウント名は、そのまま残す。GUID は `<guid-1>`、`<guid-2>` などに置き換える |
 | `--replay <folder>` | ステップを実行する代わりに、`--save` が書いた記録を確かめる |
 
-検証スクリプトは、VM のステップの `wxc-exec` を、標準入力のない、切り離したプロセスとして起動し、`wxc-exec` が終了した時点でそのステップを終えます。VM のステップの途中で Ctrl+C を押すと、検証スクリプトは止まりますが、`wxc-exec` はそのステップを最後まで行い、VM を破棄します。このガイドでは、これを試していません。
+検証スクリプトは、VM のステップの `wxc-exec` を、標準入力のない、切り離したプロセスとして起動し、`wxc-exec` が終了した時点でそのステップを終えます。Ctrl+C を押すと、検証スクリプトはすぐに終了しますが、実行中の VM のステップの `wxc-exec` は、そのステップを続けます。`run` のパートでは、実行を最後まで行い、VM を破棄します。ライフサイクルのサンドボックスは `stop` か `deprovision` まで動き続けるので（[windows-sandbox.md L96-L97](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/windows-sandbox/windows-sandbox.md?plain=1#L96-L97)）、検証スクリプトは、準備したまま削除していないサンドボックスごとに、`deprovision` のコマンドを表示します。このコマンドは、実行中の `start` があれば、その終わりを待ちます。どちらも同じロックを取るためです（[state_aware.rs L47](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/windows_sandbox/lifecycle/state_aware.rs#L47)、[L676-L677](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/windows_sandbox/lifecycle/state_aware.rs#L676-L677)、[L937-L938](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/windows_sandbox/lifecycle/state_aware.rs#L937-L938)）。そのうえで、サンドボックスが動いていれば停止し、削除します（[L959-L1003](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/windows_sandbox/lifecycle/state_aware.rs#L959-L1003)）。`refuse` のパートでは、スロットを押さえるヘルパーが、Ctrl+C の後も 25 秒間スロットを押さえ続けます。スロットを待つ `start` は 20 秒で諦めるので（[main.rs L34](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/bin/windows_sandbox_daemon/main.rs#L34)、[L108](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/bin/windows_sandbox_daemon/main.rs#L108)）、VM は起動しません。このガイドでは、2026-12-26 に、`start` のデーモンがスロットを待っている間に、`refuse` のパートで Ctrl+C を押しました。検証スクリプトはすぐに終了し、デーモンは 19 秒後に諦め、スロットは 26.7 秒後に空き、VM は起動せず、表示された `deprovision` のコマンドは 0 で終了しました。VM のステップの途中で Ctrl+C を押したことはありません。
 
 このガイドで使った PC での出力です。各ステップの進み具合を表す行の後の部分を示します。時間は、マシンとその負荷によって変わります。
 
@@ -632,8 +632,9 @@ node verify.mjs --replay records/lifecycle
 | `execution failed: process timed out after 5000ms` | コマンドが `process.timeout` より長くかかった | リクエストの `process.timeout` を大きくする |
 | `wxc-exec` は終了したのに、`start` の後でプログラムが待ち続ける | プログラムが `start` の出力を最後まで読もうとしている | 代わりに、プロセスの終了を待つ（手順 6） |
 | 自分のプログラムが起動したワンショット実行が、`received Ready from guest agent` の後で待ち続ける | `wxc-exec` は、コマンドを実行する前に標準入力を最後まで読む | 標準入力を渡さないか、閉じる（手順 5） |
+| `node lab.mjs clean` か検証スクリプトが `kept C:\mxc-lab-wsb: C:\mxc-lab-wsb\inputs is in use (EBUSY). …` と出力する | ライフサイクルのサンドボックスがマップしたフォルダーは、`deprovision` の後も、VM のプロセスが動いている間は使用中のまま | `node lab.mjs check` に `vmmemWindowsSandbox` が出なくなってから、`node lab.mjs clean` を実行する（[片付け](#片付け)） |
 
-このガイドでは、次のメッセージを確かめました。Windows Sandbox がないときのエラーは、自分の PC で機能を有効にする前（2026-12-22）と、GitHub の Windows のランナーで確かめました。ほかは自分の PC で確かめたもので、プログラムの不足、動いているサンドボックス、ビジーの応答、2 つ目のサンドボックス、ランデブーの失敗、タイムアウト、2 種類の待ち続けです。`WindowsSandboxServer.exe` の行は、MXC ではなく、同じ PC のほかのツールで観察したことに基づきます。
+このガイドでは、次のメッセージを確かめました。Windows Sandbox がないときのエラーは、自分の PC で機能を有効にする前（2026-12-22）と、GitHub の Windows のランナーで確かめました。ほかは自分の PC で確かめたもので、プログラムの不足、動いているサンドボックス、ビジーの応答、2 つ目のサンドボックス、ランデブーの失敗、タイムアウト、2 種類の待ち続け、使用中のフォルダーです。`WindowsSandboxServer.exe` の行は、MXC ではなく、同じ PC のほかのツールで観察したことに基づきます。
 
 ## 片付け
 
@@ -644,6 +645,8 @@ node lab.mjs clean
 ```text
 removed C:\mxc-lab-wsb
 ```
+
+ライフサイクルのサンドボックスを使った後は、そのサンドボックスがマップしたフォルダーが、`deprovision` の後も VM のプロセスが終わるまで使用中のまま残ることがあります。そのとき、検証スクリプトはラボのフォルダーを残してそのことを表示し、`clean` は `kept C:\mxc-lab-wsb: C:\mxc-lab-wsb\inputs is in use (EBUSY). …` と出力して、終了コード 1 で終わります。`node lab.mjs check` に `vmmemWindowsSandbox` が出なくなってから、もう一度実行してください。このガイドで使った PC では、2026-12-26 の 2 回のライフサイクルの実行の後、`inputs` と `out` は使用中で、サンドボックスがマップしていない `secret` は使用中ではありませんでした。VM の `vmwp.exe` と `vmmemWindowsSandbox` は、1 回目は `deprovision` の約 11 分後、2 回目は約 5.5 分後に終わり、フォルダーもそのころに使用中でなくなりました（5 秒ごとに確認）。MXC のドキュメントには、このように残った `vmmem*` のプロセスは新しい起動を妨げない、とだけ書かれています（[windows-sandbox-reference.md L256-L257](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/windows-sandbox/windows-sandbox-reference.md?plain=1#L256-L257)）。
 
 MXC は、記録を `%TEMP%\wxc-wsb` に置きます。ワンショット実行のものは `oneshot` に、ライフサイクルのサンドボックスのものは `state-aware` にあります（[windows-sandbox-reference.md L284-L299](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/windows-sandbox/windows-sandbox-reference.md?plain=1#L284-L299)）。`deprovision` は、サンドボックスのフォルダーを削除します（[windows-sandbox-reference.md L211-L213](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/windows-sandbox/windows-sandbox-reference.md?plain=1#L211-L213)）。ワンショット実行のフォルダーは、実行の後も残ることがあります。このガイドで使った PC では、ゲストのランデブーのファイルが入っていました。次のワンショット実行は、そのようなフォルダーのうち 120 秒より古いものを削除します（[teardown.rs L38](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/windows_sandbox/lifecycle/teardown.rs#L38)、[L341-L355](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/windows_sandbox/lifecycle/teardown.rs#L341-L355)）。自分で削除するには、サンドボックスが動いていないことを確かめてから、次を実行します。
 
@@ -671,14 +674,14 @@ Remove-Item -Recurse -Force "$env:TEMP\wxc-wsb\oneshot\*"
 
 | 項目 | 値 |
 |---|---|
-| 日付 | 2026-12-24 と 2026-12-25 |
+| 日付 | 2026-12-24〜2026-12-26 |
 | Windows | Windows 11 Enterprise 26H2、ビルド 26300.10191、x64。Windows Sandbox を有効化（パッケージ 0.8.114.0）。PowerShell 7.6.11、Windows PowerShell 5.1.26100.10229、Node.js 22.24.0 |
 | MXC | リリースの zip の `wxc-exec.exe` 1.3.0+6ed7dd96 と、その 2 つのプログラム。手順 3 の `getAvailableBackends()` には TypeScript の SDK 1.3.0 |
 | CI | 2026-12-25 のラボのワークフローの実行 51755854012。`windows-latest`（イメージ `windows-2025-vs2026` 20261213.340.1、Windows Server 2025 Datacenter、ビルド 26100.34034、Windows Sandbox なし、Node.js 24.24.0）で、npm パッケージ `@microsoft/mxc-sdk` 1.3.0 の `wxc-exec` 1.3.0+6ed7dd96 を使って、`node lab.mjs check` と `refuse` のパートを実行した：18 passed、0 failed、10 skipped。`start` は 20.0 秒で諦めた。`ubuntu-24.04` では、検証スクリプトが、ラボは Windows でしか実行できないと出力した。どちらでも、3 つの記録の再生は 26、14、27 passed |
 | 手順 1〜4 | 書いてあるとおりに、それぞれのシェルの 1 つのセッションで実行した。スロットは `node lab.mjs hold-slot` で押さえた。PowerShell 7 で 67.4 秒、Windows PowerShell 5.1 で 71.4 秒で、開始前の CPU 使用率は 42〜55%。ビジーの応答は 5.0 秒、スロットを押さえた状態の `start` は 20.9 秒と 21.1 秒、スロットを押さえて実行した手順 6 の `Start-Process` の行は 20.7 秒と 21.1 秒かかった。`lab.mjs` のチェックは、MXC の環境の準備のとおりに展開したリリースの zip と、`wxc-exec.exe` だけを置いたフォルダーで実行した |
 | 手順 5 | 2026-12-25 に `node verify.mjs --part run` を実行：77.7 秒後に終了コード 0、14 passed、1 noted。実行前の CPU 使用率は 44〜63%、実行中の中央値は 83.2% |
-| 手順 6 | 2026-12-25 に、手順 6 で説明したとおり 2 回に分けて実行した。検証スクリプトを変更した後の `node verify.mjs --part lifecycle --sandbox <id>`：27 passed、4 noted。実行前の CPU 使用率は 46〜66% |
+| 手順 6 | 2026-12-25 に、手順 6 で説明したとおり 2 回に分けて実行した。検証スクリプトを変更した後の `node verify.mjs --part lifecycle --sandbox <id>`：27 passed、4 noted。実行前の CPU 使用率は 46〜66%。2026-12-26 には、レビューで見つかった問題を直した後に `node verify.mjs --part lifecycle --save <folder>` を実行した：101.9 秒で 29 passed、5 noted。実行前の CPU 使用率は 0〜38%、実行中の中央値は 42%。同じ日の最初の試行では、すべてのステップが同じ終了コードで終わったが、ラボのフォルダーを削除できずにエラーで止まり、記録の保存もチェックも行われなかった。現在の検証スクリプトは、そのようなフォルダーを残し、そのことを表示する。VM の `vmwp.exe` と `vmmemWindowsSandbox` は、`deprovision` の後も、最初の試行では約 11 分、この実行では約 5.5 分動き続け、`inputs` と `out` は、それらが終わるころまで使用中だった |
 | それ以前の実行 | 2026-12-24 に、以前のスクリプトでワンショット実行を 4 回行った。1 回目と 3 回目は 360 秒のランデブーで失敗し、2 回目は、手順 5 で説明したとおり標準入力を待ち続けた。4 回目は、ゲストエージェントの準備までに 134.3 秒、実行全体で 163.5 秒かかった。この実行中の `vmmemWindowsSandbox` のプライベートワーキングセットは、中央値 1,356 MiB、最大 2,354 MiB で、CPU 使用率の中央値は 99.4%（PC では RabbitMQ と Microsoft Defender も動いていた）。手順 5 の実行では 1,240 MiB と 2,179 MiB。VM は、オペレーティングシステムのバイナリのメモリページを「ダイレクトマップ」（direct map）でホストと共有するので（[Windows Sandbox のアーキテクチャ](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-architecture)）、これらの数値で Windows Sandbox とほかの VM を比べることはできない |
-| 検証スクリプト | `refuse` のパート：26 passed、1 noted、60.9 秒。開始前の CPU 使用率は 75〜83%。3 つの記録の再生は 26、14、27 passed |
-| 変更した記録 | 3 つの記録を変更した 33 個のコピーでもスクリプトを確かめた。どれも何も実行せずに確かめ、それぞれが意図した形になっていることも確認した。内訳は、変更が 31 個、対照が 2 個。`refuse` のパートの変更：オプトインが不要、フォルダーを確かめるドライラン、別の理由で拒否される入れ子のフォルダー、5 秒待たないビジー、重複についての `--debug` の行がない、どこから実行しても受け付けられる相対パスのフォルダー、すぐに諦めるデーモン、開始前の停止が「already stopped」と答える、押さえられていないスロット。ワンショット実行の変更：届く `process.env`、読み取り専用のフォルダーへの書き込みやホストのファイルの変更、見える secret フォルダー、成功するダウンロード、書いたファイルがホストから見えない、残ったサンドボックスのプロセス、別の更新リビジョン、余分なフォルダー、ホストの名前を持つゲスト、失敗した実行。ライフサイクルのパートの変更：別の VM を起動する 2 回目の start、消えたメモ、失われた終了コード、効かないタイムアウト、タイムアウトで止まるサンドボックス、`Provisioned` に戻す `stop`、別のサンドボックスを挙げる拒否、その間に始まるワンショット実行、失敗する `stop`、開始していないサンドボックス、`start` が失敗する一連の流れ。どの変更も、意図したチェックだけを失敗させた。2 個の対照（ゲストのビルド番号がホストと同じ場合と、`start` の出力が開いたままの一連の流れ）は、意図どおり通った |
-| 検証していないこと | Windows on Arm。表示言語が英語でない PC。ゲストのビルド番号が違う理由と、最初の 3 回のうち 2 回の起動が失敗した理由。変更後の検証スクリプトによる VM の起動。VM を起動する状態での `Start-Process` の行と、コンソールからの `exec`。停止したサンドボックスの再開始。Windows Sandbox のない PC で、スロットが空いているときの `start`。MXC が拒否している間に、ほかのツールが起動したサンドボックス。`--force-reclaim`。VM のステップ中の Ctrl+C。C# と Rust の `getAvailableBackends()` |
+| 検証スクリプト | `refuse` のパート：26 passed、1 noted、60.9 秒。開始前の CPU 使用率は 75〜83%。3 つの記録の再生は 26、14、27 passed。2026-12-26 には、レビューで見つかった問題を直した後に、次を確かめた。`refuse` のパートをもう一度実行：47.2 秒で 26 passed、1 noted。同じパートを、検証スクリプトが `C:\mxc-lab-wsb\inputs` を作った直後から別のプロセスがそのフォルダーを開いたままにした状態で実行：26 passed、2 noted（2 つ目は、検証スクリプトが残したフォルダーについての注記）。その記録の再生も同じ結果だった。[自動で確かめる](#自動で確かめる)で説明した、`refuse` のパートでの Ctrl+C。スロットを押さえた状態で、準備したサンドボックスを `--sandbox` で渡すと、`start` を送らずに `the sandbox given with --sandbox runs` のチェックが失敗した |
+| 変更した記録 | 3 つの記録を変更した 36 個のコピーでもスクリプトを確かめた。どれも何も実行せずに確かめ、それぞれが意図した形になっていることも確認した。内訳は、変更が 33 個、対照が 3 個。`refuse` のパートの変更：オプトインが不要、フォルダーを確かめるドライラン、別の理由で拒否される入れ子のフォルダー、5 秒待たないビジー、重複についての `--debug` の行がない、どこから実行しても受け付けられる相対パスのフォルダー、すぐに諦めるデーモン、開始前の停止が「already stopped」と答える、押さえられていないスロット。ワンショット実行の変更：届く `process.env`、読み取り専用のフォルダーへの書き込みやホストのファイルの変更、見える secret フォルダー、成功するダウンロード、書いたファイルがホストから見えない、残ったサンドボックスのプロセス、別の更新リビジョン、余分なフォルダー、ホストの名前を持つゲスト、失敗した実行。ライフサイクルのパートの変更：別の VM を起動する 2 回目の start、消えたメモ、失われた終了コード、効かないタイムアウト、タイムアウトで止まるサンドボックス、`Provisioned` に戻す `stop`、別のサンドボックスを挙げる拒否、その間に始まるワンショット実行、失敗する `stop`、開始していないサンドボックス、`start` が失敗する一連の流れ、Windows Sandbox が動いていないときに `--sandbox` で渡したサンドボックス、`start` が開始してしまったサンドボックス。どの変更も、意図したチェックだけを失敗させた。3 個の対照（ゲストのビルド番号がホストと同じ場合、`start` の出力が開いたままの一連の流れ、最後に使用中のまま残ったラボのフォルダー）は、意図どおり通った。最後の対照では注記も出た |
+| 検証していないこと | Windows on Arm。表示言語が英語でない PC。ゲストのビルド番号が違う理由と、最初の 3 回のうち 2 回の起動が失敗した理由。VM を起動する状態での `Start-Process` の行と、コンソールからの `exec`。停止したサンドボックスの再開始。Windows Sandbox のない PC で、スロットが空いているときの `start`。MXC が拒否している間に、ほかのツールが起動したサンドボックス。`--force-reclaim`。VM のステップ中の Ctrl+C。C# と Rust の `getAvailableBackends()` |
