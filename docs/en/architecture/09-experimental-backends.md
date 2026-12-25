@@ -195,7 +195,7 @@ What these runs add to the documents:
 4. **README mark.** The README's backend table lists `hyperlight` for Linux without the experimental mark it has on Windows ([README.md](https://github.com/microsoft/mxc/blob/v1.3.0/README.md?plain=1#L55-L59)), while the registry marks Hyperlight experimental on both ([backend_registry.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/backend_registry.rs#L63-L67)).
 5. **Lifecycle list.** The schema says the backends supporting lifecycle "today" are `isolation_session`, `windows_sandbox` and `wslc` ([schema.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L791-L793)), but MicroVM and Windows 365 for Agents also support lifecycle operations.
 
-The hands-on parts are planned as two labs: L400-07 (Windows Sandbox, on a PC where the feature is enabled) and L400-08 (MicroVM, with a short Hyperlight section).
+The hands-on parts are two labs: [L400-07](../../../workshops/L400-07-windows-sandbox/README.md) (Windows Sandbox, on a PC where the feature is enabled) and L400-08 (MicroVM, with a short Hyperlight section), which is planned.
 
 ## What was verified
 

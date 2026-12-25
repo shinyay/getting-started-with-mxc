@@ -1020,7 +1020,7 @@ Remove-Item -Recurse -Force -ErrorAction SilentlyContinue node\node_modules, deb
 
 ## 次のラボ
 
-- L400-07：実験的なバックエンドである Windows Sandbox。
+- [L400-07](../L400-07-windows-sandbox/README.ja.md)：実験的なバックエンドである Windows Sandbox。
 
 ## 検証の記録
 

@@ -195,7 +195,7 @@ hello from hyperlight 3.12.15 Unikraft
 4. **README の印。** README のバックエンドの表は、Linux の `hyperlight` に、Windows では付いている実験的の印を付けていません（[README.md](https://github.com/microsoft/mxc/blob/v1.3.0/README.md?plain=1#L55-L59)）。一方、レジストリは両方で Hyperlight を実験的としています（[backend_registry.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/backend_registry.rs#L63-L67)）。
 5. **ライフサイクルの一覧。** スキーマは「現時点で」ライフサイクルに対応するバックエンドを `isolation_session`、`windows_sandbox`、`wslc` としています（[schema.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L791-L793)）。しかし、MicroVM と Windows 365 for Agents もライフサイクルの操作に対応しています。
 
-ハンズオンは 2 つのラボとして予定しています。L400-07（Windows Sandbox。機能が有効な PC で実施）と L400-08（MicroVM。Hyperlight の短い節付き）です。
+ハンズオンは 2 つのラボです。[L400-07](../../../workshops/L400-07-windows-sandbox/README.ja.md)（Windows Sandbox。機能が有効な PC で実施）と、予定している L400-08（MicroVM。Hyperlight の短い節付き）です。
 
 ## 検証した内容
 

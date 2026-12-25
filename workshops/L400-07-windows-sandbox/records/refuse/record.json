@@ -1,0 +1,335 @@
+{
+  "createdAt": "2026-12-25T06:19:10.691Z",
+  "host": {
+    "description": "Windows_NT 10.0.26300, x64, Node.js 22.24.0",
+    "windows": "Microsoft Windows [Version 10.0.26300.10191]",
+    "windowsSandbox": true
+  },
+  "wxcExec": "1.3.0+6ed7dd96",
+  "options": {
+    "parts": [
+      "refuse"
+    ],
+    "pauseBeforeStop": false
+  },
+  "parts": {
+    "refuse": {
+      "steps": [
+        {
+          "label": "without --experimental",
+          "args": [
+            "configs\\run.json"
+          ],
+          "code": -1,
+          "stdout": "",
+          "stderr": "SECTION: Request simplified\nScript code length: 31\nWorking directory: C:\\mxc-lab-wsb\\out\nScript timeout: 180000\nContainer name: (assigned by the backend)\n{\"error\":{\"code\":\"backend_unavailable\",\"message\":\"the 'windows_sandbox' backend is experimental; enable experimental features to use it\"}}\n",
+          "ms": 126
+        },
+        {
+          "label": "probe a request",
+          "args": [
+            "--probe",
+            "--experimental",
+            "configs\\run.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "{\"error\":{\"code\":\"unsupported_containment\",\"message\":\"request-aware probe supports only ProcessContainer containment; got windows_sandbox\"}}\n",
+          "ms": 112
+        },
+        {
+          "label": "dry run",
+          "args": [
+            "--experimental",
+            "--dry-run",
+            "configs\\run.json"
+          ],
+          "code": 0,
+          "stdout": "SECTION: Request simplified\nScript code length: 31\nWorking directory: C:\\mxc-lab-wsb\\out\nScript timeout: 180000\nContainer name: (assigned by the backend)\nRunner completed in 0ms\nDry run completed. Result: validation passed\n",
+          "stderr": "",
+          "ms": 99
+        },
+        {
+          "label": "dry run of a file",
+          "args": [
+            "--experimental",
+            "--dry-run",
+            "configs\\refuse-file.json"
+          ],
+          "code": 0,
+          "stdout": "SECTION: Request simplified\nScript code length: 31\nWorking directory: C:\\mxc-lab-wsb\\out\nScript timeout: 180000\nContainer name: (assigned by the backend)\nRunner completed in 0ms\nDry run completed. Result: validation passed\n",
+          "stderr": "",
+          "ms": 153
+        },
+        {
+          "label": "network section",
+          "args": [
+            "--experimental",
+            "configs\\refuse-network.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"policy_validation\",\"message\":\"network.egress.default is not supported by the selected backend\"}}\n",
+          "ms": 140
+        },
+        {
+          "label": "dry run of a network section",
+          "args": [
+            "--experimental",
+            "--dry-run",
+            "configs\\refuse-network.json"
+          ],
+          "code": 1,
+          "stdout": "SECTION: Request simplified\nScript code length: 31\nWorking directory: C:\\mxc-lab-wsb\\out\nScript timeout: 180000\nContainer name: (assigned by the backend)\nRunner completed in 0ms\nDry run completed. Result: validation failed: network.egress.default is not supported by the selected backend\n",
+          "stderr": "\n{\"error\":{\"code\":\"policy_validation\",\"message\":\"network.egress.default is not supported by the selected backend\"}}\n",
+          "ms": 92
+        },
+        {
+          "label": "refuse-file",
+          "args": [
+            "--experimental",
+            "configs\\refuse-file.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "The request's policy cannot be enforced by the Windows Sandbox backend.\n{\"error\":{\"code\":\"policy_validation\",\"extended_error\":\"mapped path \\\"C:\\\\\\\\mxc-lab-wsb\\\\\\\\inputs\\\\\\\\hello.txt\\\" is a file; Windows Sandbox can only map directories. Map its parent directory instead.\",\"message\":\"The request's policy cannot be enforced by the Windows Sandbox backend.\"}}\n",
+          "ms": 91
+        },
+        {
+          "label": "refuse-nested",
+          "args": [
+            "--experimental",
+            "configs\\refuse-nested.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "The request's policy cannot be enforced by the Windows Sandbox backend.\n{\"error\":{\"code\":\"policy_validation\",\"extended_error\":\"mapped path \\\"C:\\\\\\\\mxc-lab-wsb\\\" overlaps another mapped path \\\"C:\\\\\\\\mxc-lab-wsb\\\\\\\\out\\\"; Windows Sandbox rejects nested mapped folders\",\"message\":\"The request's policy cannot be enforced by the Windows Sandbox backend.\"}}\n",
+          "ms": 120
+        },
+        {
+          "label": "refuse-missing",
+          "args": [
+            "--experimental",
+            "configs\\refuse-missing.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "The request's policy cannot be enforced by the Windows Sandbox backend.\n{\"error\":{\"code\":\"policy_validation\",\"extended_error\":\"mapped path \\\"C:\\\\\\\\mxc-lab-wsb\\\\\\\\missing\\\" does not exist or is inaccessible (Windows Sandbox cannot map a missing host folder): The system cannot find the file specified. (os error 2)\",\"message\":\"The request's policy cannot be enforced by the Windows Sandbox backend.\"}}\n",
+          "ms": 145
+        },
+        {
+          "label": "refuse-denied-inside",
+          "args": [
+            "--experimental",
+            "configs\\refuse-denied-inside.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "The request's policy cannot be enforced by the Windows Sandbox backend.\n{\"error\":{\"code\":\"policy_validation\",\"extended_error\":\"denied path \\\"C:\\\\\\\\mxc-lab-wsb\\\\\\\\out\\\\\\\\private\\\" lies inside mapped share \\\"C:\\\\\\\\mxc-lab-wsb\\\\\\\\out\\\"; the Windows Sandbox backend cannot carve a denied subtree out of a mapped folder\",\"message\":\"The request's policy cannot be enforced by the Windows Sandbox backend.\"}}\n",
+          "ms": 117
+        },
+        {
+          "label": "refuse-both",
+          "args": [
+            "--experimental",
+            "configs\\refuse-both.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "The request's policy cannot be enforced by the Windows Sandbox backend.\n{\"error\":{\"code\":\"policy_validation\",\"extended_error\":\"path \\\"C:\\\\\\\\mxc-lab-wsb\\\\\\\\out\\\" is listed as both read-write and read-only\",\"message\":\"The request's policy cannot be enforced by the Windows Sandbox backend.\"}}\n",
+          "ms": 131
+        },
+        {
+          "label": "denied path outside the mapped folders",
+          "args": [
+            "--experimental",
+            "configs\\accept-denied-outside.json"
+          ],
+          "code": -1,
+          "stdout": "",
+          "stderr": "Windows Sandbox is already running and was not started by a disposable MXC run. Refusing to start a one-shot sandbox (the host allows only one running instance). Close the existing sandbox and retry.\n{\"error\":{\"code\":\"backend_error\",\"extended_error\":\"another Windows Sandbox VM owner holds the host slot: timed out acquiring named mutex \\\"Local\\\\\\\\wxc-wsb-vm\\\" after 5s\",\"message\":\"Windows Sandbox is already running and was not started by a disposable MXC run. Refusing to start a one-shot sandbox (the host allows only one running instance). Close the existing sandbox and retry.\"}}\n",
+          "ms": 5129
+        },
+        {
+          "label": "same folder read-write and read-only, with --debug",
+          "args": [
+            "--experimental",
+            "--debug",
+            "configs\\accept-duplicate.json"
+          ],
+          "code": -1,
+          "stdout": "Filesystem path 'C:\\mxc-lab-wsb\\out' appears in 'readwritePaths' and 'readonlyPaths'; applying most-restrictive intent (readonly)\nSECTION: Request simplified\nScript code length: 31\nWorking directory: C:\\mxc-lab-wsb\\out\nScript timeout: 180000\nContainer name: (assigned by the backend)\nRunner completed in 5012ms\nExit code: -1 (0xFFFFFFFF)\nError: Windows Sandbox is already running and was not started by a disposable MXC run. Refusing to start a one-shot sandbox (the host allows only one running instance). Close the existing sandbox and retry.\n",
+          "stderr": "Windows Sandbox is already running and was not started by a disposable MXC run. Refusing to start a one-shot sandbox (the host allows only one running instance). Close the existing sandbox and retry.\n{\"error\":{\"code\":\"backend_error\",\"extended_error\":\"another Windows Sandbox VM owner holds the host slot: timed out acquiring named mutex \\\"Local\\\\\\\\wxc-wsb-vm\\\" after 5s\",\"message\":\"Windows Sandbox is already running and was not started by a disposable MXC run. Refusing to start a one-shot sandbox (the host allows only one running instance). Close the existing sandbox and retry.\"}}\n",
+          "ms": 5133
+        },
+        {
+          "label": "relative folder, from C:\\mxc-lab-wsb",
+          "args": [
+            "--experimental",
+            "configs\\accept-relative.json"
+          ],
+          "cwd": "C:\\mxc-lab-wsb",
+          "code": -1,
+          "stdout": "",
+          "stderr": "Windows Sandbox is already running and was not started by a disposable MXC run. Refusing to start a one-shot sandbox (the host allows only one running instance). Close the existing sandbox and retry.\n{\"error\":{\"code\":\"backend_error\",\"extended_error\":\"another Windows Sandbox VM owner holds the host slot: timed out acquiring named mutex \\\"Local\\\\\\\\wxc-wsb-vm\\\" after 5s\",\"message\":\"Windows Sandbox is already running and was not started by a disposable MXC run. Refusing to start a one-shot sandbox (the host allows only one running instance). Close the existing sandbox and retry.\"}}\n",
+          "ms": 5182
+        },
+        {
+          "label": "relative folder, from the lab folder",
+          "args": [
+            "--experimental",
+            "configs\\accept-relative.json"
+          ],
+          "cwd": "(the lab folder)",
+          "code": 1,
+          "stdout": "",
+          "stderr": "The request's policy cannot be enforced by the Windows Sandbox backend.\n{\"error\":{\"code\":\"policy_validation\",\"extended_error\":\"mapped path \\\"inputs\\\" does not exist or is inaccessible (Windows Sandbox cannot map a missing host folder): The system cannot find the file specified. (os error 2)\",\"message\":\"The request's policy cannot be enforced by the Windows Sandbox backend.\"}}\n",
+          "ms": 116
+        },
+        {
+          "label": "run.json",
+          "args": [
+            "--experimental",
+            "configs\\run.json"
+          ],
+          "code": -1,
+          "stdout": "",
+          "stderr": "Windows Sandbox is already running and was not started by a disposable MXC run. Refusing to start a one-shot sandbox (the host allows only one running instance). Close the existing sandbox and retry.\n{\"error\":{\"code\":\"backend_error\",\"extended_error\":\"another Windows Sandbox VM owner holds the host slot: timed out acquiring named mutex \\\"Local\\\\\\\\wxc-wsb-vm\\\" after 5s\",\"message\":\"Windows Sandbox is already running and was not started by a disposable MXC run. Refusing to start a one-shot sandbox (the host allows only one running instance). Close the existing sandbox and retry.\"}}\n",
+          "ms": 5131
+        },
+        {
+          "label": "provision a file",
+          "args": [
+            "--experimental",
+            "--operation",
+            "provision",
+            "configs\\file.provision.json"
+          ],
+          "code": 1,
+          "stdout": "{\"error\":{\"code\":\"policy_validation\",\"message\":\"mapped path \\\"C:\\\\\\\\mxc-lab-wsb\\\\\\\\inputs\\\\\\\\hello.txt\\\" is a file; Windows Sandbox can only map directories. Map its parent directory instead.\"}}\n",
+          "stderr": "",
+          "ms": 178
+        },
+        {
+          "label": "provision",
+          "args": [
+            "--experimental",
+            "--operation",
+            "provision",
+            "configs\\session.provision.json"
+          ],
+          "code": 0,
+          "stdout": "{\"result\":{\"sandboxId\":\"wsb:656e663c\"}}\n",
+          "stderr": "",
+          "ms": 210
+        },
+        {
+          "label": "exec before start",
+          "args": [
+            "--experimental",
+            "--operation",
+            "exec",
+            "--container-id",
+            "wsb:656e663c",
+            "configs\\probe.exec.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"not_started\",\"message\":\"sandbox wsb:656e663c is not started\"}}\n",
+          "ms": 147
+        },
+        {
+          "label": "exec with a network section",
+          "args": [
+            "--experimental",
+            "--operation",
+            "exec",
+            "--container-id",
+            "wsb:656e663c",
+            "configs\\network.exec.json"
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "\n{\"error\":{\"code\":\"policy_validation\",\"message\":\"Windows Sandbox filesystem/network policy is fixed at provision; it cannot be supplied or changed on a later phase\"}}\n",
+          "ms": 145
+        },
+        {
+          "label": "start while the slot is held",
+          "args": [
+            "--experimental",
+            "--operation",
+            "start",
+            "--container-id",
+            "wsb:656e663c",
+            "configs\\session.start.json"
+          ],
+          "code": -1,
+          "stdout": "{\"error\":{\"code\":\"backend_unavailable\",\"message\":\"another Windows Sandbox VM is active on this host; only one is supported. The daemon could not acquire the VM slot; retry once the other run finishes.\"}}\n",
+          "stderr": "",
+          "ms": 20318
+        },
+        {
+          "label": "stop before start",
+          "args": [
+            "--experimental",
+            "--operation",
+            "stop",
+            "--container-id",
+            "wsb:656e663c",
+            "configs\\session.stop.json"
+          ],
+          "code": 1,
+          "stdout": "{\"error\":{\"code\":\"already_stopped\",\"message\":\"sandbox wsb:656e663c is not started\"}}\n",
+          "stderr": "",
+          "ms": 118
+        },
+        {
+          "label": "deprovision",
+          "args": [
+            "--experimental",
+            "--operation",
+            "deprovision",
+            "--container-id",
+            "wsb:656e663c",
+            "configs\\session.deprovision.json"
+          ],
+          "code": 0,
+          "stdout": "{\"result\":{}}\n",
+          "stderr": "",
+          "ms": 128
+        },
+        {
+          "label": "deprovision again",
+          "args": [
+            "--experimental",
+            "--operation",
+            "deprovision",
+            "--container-id",
+            "wsb:656e663c",
+            "configs\\session.deprovision.json"
+          ],
+          "code": 1,
+          "stdout": "{\"error\":{\"code\":\"not_provisioned\",\"message\":\"sandbox wsb:656e663c is not provisioned\"}}\n",
+          "stderr": "",
+          "ms": 122
+        },
+        {
+          "label": "start after deprovision",
+          "args": [
+            "--experimental",
+            "--operation",
+            "start",
+            "--container-id",
+            "wsb:656e663c",
+            "configs\\session.start.json"
+          ],
+          "code": 1,
+          "stdout": "{\"error\":{\"code\":\"not_provisioned\",\"message\":\"sandbox wsb:656e663c is not provisioned\"}}\n",
+          "stderr": "",
+          "ms": 116
+        }
+      ],
+      "slot": "held"
+    }
+  }
+}

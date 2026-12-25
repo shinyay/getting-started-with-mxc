@@ -1,0 +1,120 @@
+name: L400-07 Windows Sandbox
+
+# Runs lab L400-07 on GitHub's runners. GitHub's Windows runner has no Windows Sandbox, so the Windows job
+# is a canary: verify runs its default part, refuse, which starts no VM, with wxc-exec from the TypeScript
+# SDK's npm package. It checks what MXC refuses before it would start a VM, and that a one-shot run fails
+# because Windows Sandbox is missing; the checks that need Windows Sandbox are skipped. Both jobs replay
+# the records of the guide's runs, which checks the verify script without Windows Sandbox. If Windows
+# Sandbox appears on the runner, the job says so, and the part refuse then checks the busy answers.
+
+on:
+  pull_request:
+    paths:
+      - workshops/L400-07-windows-sandbox/**
+      - workshops/_shared/**
+      - workshops/L100-03-sdk-quickstart/node/package-lock.json
+      - .github/workflows/l400-07-windows-sandbox.yml
+  push:
+    branches: [main]
+    paths:
+      - workshops/L400-07-windows-sandbox/**
+      - workshops/_shared/**
+      - workshops/L100-03-sdk-quickstart/node/package-lock.json
+      - .github/workflows/l400-07-windows-sandbox.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+    working-directory: workshops/L400-07-windows-sandbox
+
+jobs:
+  linux:
+    name: Replay (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: The records of the guide's runs replay
+        run: |
+          for part in refuse run lifecycle; do
+            node verify.mjs --replay "records/$part"
+          done
+
+      - name: Without a record, verify says that the lab runs on Windows only
+        run: |
+          out=$(node verify.mjs)
+          echo "$out"
+          test "$out" = 'L400-07 runs on Windows only; there is nothing to verify on this host.'
+
+  windows:
+    name: Windows canary (windows-latest)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: workshops/L400-07-windows-sandbox
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: The runner
+        run: |
+          "$env:ImageOS $env:ImageVersion; $((Get-CimInstance Win32_OperatingSystem).Caption), build $([Environment]::OSVersion.Version.Build)"
+          "node $(node --version)"
+          if (Test-Path "$env:WINDIR\System32\WindowsSandbox.exe") {
+            '::notice::Windows Sandbox is installed on this runner: the part refuse checks the busy answers, and the VM parts could run here.'
+          }
+
+      # The package's bin\x64 folder has wxc-exec.exe and its two programs for Windows Sandbox. The lab needs
+      # no install scripts, so none run.
+      - name: wxc-exec from the TypeScript SDK's npm package
+        working-directory: workshops/L100-03-sdk-quickstart/node
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          $wxc = (Resolve-Path node_modules\@microsoft\mxc-sdk\bin\x64\wxc-exec.exe).Path
+          "MXC_EXECUTOR=$wxc" >> $env:GITHUB_ENV
+
+      - name: node lab.mjs check
+        run: node lab.mjs check
+
+      - name: The part refuse, which starts no VM
+        run: |
+          node verify.mjs --save "$env:RUNNER_TEMP\records"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: The records of the guide's runs replay
+        run: |
+          foreach ($part in 'refuse', 'run', 'lifecycle') {
+            node verify.mjs --replay "records/$part"
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+
+      # verify replaces the user name, the computer's name, profile paths and GUIDs in the record.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: l400-07-windows-latest
+          path: ${{ runner.temp }}/records
+          retention-days: 14
+          if-no-files-found: ignore

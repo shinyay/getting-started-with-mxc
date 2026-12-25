@@ -1,0 +1,20 @@
+{
+  "version": "1.1.0-alpha",
+  "containment": "windows_sandbox",
+  "filesystem": {
+    "readonlyPaths": [
+      "C:\\mxc-lab-wsb\\inputs"
+    ],
+    "readwritePaths": [
+      "C:\\mxc-lab-wsb\\out"
+    ]
+  },
+  "process": {
+    "commandLine": "C:\\mxc-lab-wsb\\inputs\\probe.cmd",
+    "cwd": "C:\\mxc-lab-wsb\\out",
+    "timeout": 180000,
+    "env": [
+      "MXC_LAB=set-by-the-request"
+    ]
+  }
+}

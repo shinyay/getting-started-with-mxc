@@ -1020,7 +1020,7 @@ Remove-Item -Recurse -Force -ErrorAction SilentlyContinue node\node_modules, deb
 
 ## Next lab
 
-- L400-07: Windows Sandbox, an experimental backend.
+- [L400-07](../L400-07-windows-sandbox/README.md): Windows Sandbox, an experimental backend.
 
 ## Verification record
 

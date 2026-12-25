@@ -58,7 +58,7 @@ Choose the path that matches your role. [Learning paths](docs/en/00-learning-pat
 | 🔒 A security engineer | Security model → [L200-02](workshops/L200-02-network-policy/README.md), [L200-03](workshops/L200-03-ui-policy/README.md) | [L300-01](workshops/L300-01-learning-mode/README.md), [L400-03](workshops/L400-03-credential-proxy/README.md) |
 | 🏗️ A platform or CI engineer | [Choosing a containment type](docs/en/03-choosing-containment.md) → [L300-04](workshops/L300-04-linux-backends/README.md) | [L300-05](workshops/L300-05-policy-tests/README.md), [L400-06](workshops/L400-06-build-from-source/README.md) |
 | 🏢 An IT administrator | Enterprise governance → [L400-05](workshops/L400-05-copilot-managed-settings/README.md) | Security model |
-| 🔬 An expert or contributor | Architecture 01 to 13 | [L400-04](workshops/L400-04-dev-json-api/README.md), [L400-06](workshops/L400-06-build-from-source/README.md), L400-07, L400-08 |
+| 🔬 An expert or contributor | Architecture 01 to 13 | [L400-04](workshops/L400-04-dev-json-api/README.md), [L400-06](workshops/L400-06-build-from-source/README.md), [L400-07](workshops/L400-07-windows-sandbox/README.md), L400-08 |
 
 ---
 
@@ -127,7 +127,7 @@ Labs that use an SDK do the same thing in TypeScript, C# and Rust. Each lab has 
 | [L400-04](workshops/L400-04-dev-json-api/README.md) | The Dev JSON API and experimental features | Experts | Windows |
 | [L400-05](workshops/L400-05-copilot-managed-settings/README.md) | For IT administrators: Copilot managed settings and a staged rollout | IT administrators | Windows, Linux |
 | [L400-06](workshops/L400-06-build-from-source/README.md) | Build MXC from source and trace its internals | Contributors | Windows, Linux |
-| L400-07 | Windows Sandbox (experimental) | Experts | Windows with the Windows Sandbox feature |
+| [L400-07](workshops/L400-07-windows-sandbox/README.md) | Windows Sandbox (experimental) | Experts | Windows with the Windows Sandbox feature |
 | L400-08 | MicroVM (NVX) and Hyperlight (experimental) | Experts | Windows x64 |
 
 ### Reference
@@ -170,7 +170,7 @@ Each lab lists exactly what it needs. In general:
 ├── docs/
 │   ├── en/                  # Guides, architecture and reference in English
 │   └── ja/                  # The same documents in Japanese
-├── workshops/               # Hands-on labs: L100 to L300 and L400-01 to L400-06 are available, the rest are planned
+├── workshops/               # Hands-on labs: L100 to L300 and L400-01 to L400-07 are available, the rest are planned
 ├── slides/                  # Slide decks (planned)
 ├── assets/figures/          # Figures in SVG and PNG, and their sources
 ├── schemas/mxc/1.3.0/       # MXC request schemas copied from MXC v1.3.0
