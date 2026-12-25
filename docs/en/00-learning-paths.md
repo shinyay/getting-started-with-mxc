@@ -107,9 +107,9 @@ The [README](../../README.md#%EF%B8%8F-learning-paths) has a short version of th
 | An app developer | [02 Core concepts](02-core-concepts.md) → [05 Setup](05-setup.md) → [L100-03](../../workshops/L100-03-sdk-quickstart/README.md) | [L200-01](../../workshops/L200-01-filesystem-policy/README.md), [L200-02](../../workshops/L200-02-network-policy/README.md), [L200-04](../../workshops/L200-04-ways-to-run/README.md), [L200-05](../../workshops/L200-05-pre-run-checks/README.md) | [03 Choosing a containment type](03-choosing-containment.md), 09 Policy cookbook |
 | An AI agent developer | [L100-03](../../workshops/L100-03-sdk-quickstart/README.md) → [L200-04](../../workshops/L200-04-ways-to-run/README.md) | [L300-02](../../workshops/L300-02-isolation-session/README.md), [L300-03](../../workshops/L300-03-wslc/README.md) | [L400-01](../../workshops/L400-01-agent-tool-sandbox/README.md), [L400-02](../../workshops/L400-02-mcp-server-sandbox/README.md), [L400-03](../../workshops/L400-03-credential-proxy/README.md) |
 | A security engineer | 08 Security model → [L200-02](../../workshops/L200-02-network-policy/README.md), [L200-03](../../workshops/L200-03-ui-policy/README.md) | [L300-01](../../workshops/L300-01-learning-mode/README.md) | [L400-03](../../workshops/L400-03-credential-proxy/README.md), [Architecture 03 Policy model](architecture/03-policy-model.md) |
-| A platform or CI engineer | [03 Choosing a containment type](03-choosing-containment.md) → [05 Setup](05-setup.md) → [L300-04](../../workshops/L300-04-linux-backends/README.md) | [L300-05](../../workshops/L300-05-policy-tests/README.md) | L400-06 |
+| A platform or CI engineer | [03 Choosing a containment type](03-choosing-containment.md) → [05 Setup](05-setup.md) → [L300-04](../../workshops/L300-04-linux-backends/README.md) | [L300-05](../../workshops/L300-05-policy-tests/README.md) | [L400-06](../../workshops/L400-06-build-from-source/README.md) |
 | An IT administrator | [01 What is MXC](01-what-is-mxc.md) → 07 Enterprise governance → [L400-05](../../workshops/L400-05-copilot-managed-settings/README.md) | 08 Security model | 14 Roadmap and future |
-| An expert or contributor | [Architecture 01 to 13](architecture/01-overview-and-layers.md) | [L400-04](../../workshops/L400-04-dev-json-api/README.md), L400-06 | L400-07, L400-08 |
+| An expert or contributor | [Architecture 01 to 13](architecture/01-overview-and-layers.md) | [L400-04](../../workshops/L400-04-dev-json-api/README.md), [L400-06](../../workshops/L400-06-build-from-source/README.md) | L400-07, L400-08 |
 
 ### New to MXC
 
@@ -133,7 +133,7 @@ Start with what MXC protects and what it does not, then test the boundaries your
 
 ### A platform or CI engineer
 
-[03 Choosing a containment type](03-choosing-containment.md) explains which backend each OS uses and what each backend can enforce. [L300-04](../../workshops/L300-04-linux-backends/README.md) covers Bubblewrap and LXC on Linux, [L300-05](../../workshops/L300-05-policy-tests/README.md) runs the same negative tests on every OS in a CI matrix, and L400-06 builds MXC from source.
+[03 Choosing a containment type](03-choosing-containment.md) explains which backend each OS uses and what each backend can enforce. [L300-04](../../workshops/L300-04-linux-backends/README.md) covers Bubblewrap and LXC on Linux, [L300-05](../../workshops/L300-05-policy-tests/README.md) runs the same negative tests on every OS in a CI matrix, and [L400-06](../../workshops/L400-06-build-from-source/README.md) builds MXC from source.
 
 ### An IT administrator
 
@@ -141,7 +141,7 @@ Enterprise governance covers Intune, Copilot managed settings and a staged rollo
 
 ### An expert or contributor
 
-The [architecture documents](architecture/01-overview-and-layers.md) follow a request from JSON to a backend and describe each backend in detail. [L400-04](../../workshops/L400-04-dev-json-api/README.md) uses the development contract and experimental features, L400-06 traces the internals in the source code, and L400-07 and L400-08 try the experimental backends where the host supports them.
+The [architecture documents](architecture/01-overview-and-layers.md) follow a request from JSON to a backend and describe each backend in detail. [L400-04](../../workshops/L400-04-dev-json-api/README.md) uses the development contract and experimental features, [L400-06](../../workshops/L400-06-build-from-source/README.md) traces the internals in the source code, and L400-07 and L400-08 try the experimental backends where the host supports them.
 
 ## Which labs run where
 

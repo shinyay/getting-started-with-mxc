@@ -207,6 +207,7 @@ v1.1.0 のリリースで、この 4 つのイベントはサポートされる�
 | 完全修飾でないパスを書いた `readonlyPaths` | Windows 11 Enterprise 26H2, build 26300.10191, x64, wxc-exec v1.3.0 | 終了コード 1、stdout は空。stderr にホストのパスの警告、"SECTION: Request simplified" の行、`policy_validation` の順（2026-12-22） |
 | 両方のリクエストに `--log-file` | Windows 11 Enterprise 26H2, build 26300.10191, x64, wxc-exec v1.3.0 | 88 行。監査レコードは 5 つ。説明文は書き込みのたびに刻印が付いた（2026-12-22） |
 | トークンなしの `MXC_DIAG_CONSOLE=1` | Windows 11 Enterprise 26H2, build 26300.10191, x64, wxc-exec v1.3.0 | 終了コード 0、`hello`、stderr に拒否の行（2026-12-22） |
+| `build.bat --debug --x64` のデバッグビルドに `--debug` | Windows 11 Enterprise 26H2, build 26300.10191, x64。wxc-exec v1.3.0 は GitHub の `windows-latest` のランナーでビルド（[ラボ L400-06](../../../workshops/L400-06-build-from-source/README.ja.md#18-wxc-exec---debug-をコードに対応させる)） | 最初の行が `telemetry: Required diagnostics are not collected by this build` で、リリース版の `wxc-exec` はこの行を出力しない。デバッグビルドは、必須イベントを収集する対象ではない（[mod.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/telemetry/mod.rs#L264-L268)）（2026-12-25） |
 | ETW イベント、同意、ライフサイクルの `--debug` | 実行していない | 上にリンクした文書とコードによる |
 
 ## まとめ

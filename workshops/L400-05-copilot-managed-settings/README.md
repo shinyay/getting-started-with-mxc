@@ -588,7 +588,7 @@ rm -rf ~/mxc-managed-lab node_modules
 
 ## Next lab
 
-- L400-06: build MXC from source and follow its internals.
+- [L400-06](../L400-06-build-from-source/README.md): build MXC from source and follow its internals.
 
 ## Verification record
 

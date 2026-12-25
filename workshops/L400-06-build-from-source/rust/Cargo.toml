@@ -5,6 +5,6 @@ edition = "2021"
 publish = false
 
 [dependencies]
-# Step 16 builds this program against your checkout instead, with
-# --config 'patch.crates-io.mxc-sdk.path="<checkout>/src/mxc-sdk"'.
+# The lab also builds this program against your clone of microsoft/mxc, with
+# --config 'patch.crates-io.mxc-sdk.path="<clone>/src/mxc-sdk"'.
 mxc-sdk = "=1.3.0"

@@ -56,9 +56,9 @@ MXC は、2026-10-07 の [v1.0.0](https://github.com/microsoft/mxc/releases/tag/
 | 🧑‍💻 アプリ開発者 | [基本概念](docs/ja/02-core-concepts.md) → [環境の準備](docs/ja/05-setup.md) → [L100-03](workshops/L100-03-sdk-quickstart/README.ja.md) | [L200-01](workshops/L200-01-filesystem-policy/README.ja.md)、[L200-02](workshops/L200-02-network-policy/README.ja.md)、[L200-04](workshops/L200-04-ways-to-run/README.ja.md)、[L200-05](workshops/L200-05-pre-run-checks/README.ja.md) |
 | 🦾 AI エージェントの開発者 | [L100-03](workshops/L100-03-sdk-quickstart/README.ja.md) → [L200-04](workshops/L200-04-ways-to-run/README.ja.md) | [L300-02](workshops/L300-02-isolation-session/README.ja.md)、[L300-03](workshops/L300-03-wslc/README.ja.md)、[L400-01](workshops/L400-01-agent-tool-sandbox/README.ja.md)、[L400-02](workshops/L400-02-mcp-server-sandbox/README.ja.md)、[L400-03](workshops/L400-03-credential-proxy/README.ja.md) |
 | 🔒 セキュリティエンジニア | セキュリティモデル → [L200-02](workshops/L200-02-network-policy/README.ja.md)、[L200-03](workshops/L200-03-ui-policy/README.ja.md) | [L300-01](workshops/L300-01-learning-mode/README.ja.md)、[L400-03](workshops/L400-03-credential-proxy/README.ja.md) |
-| 🏗️ プラットフォームや CI のエンジニア | [封じ込め方式の選び方](docs/ja/03-choosing-containment.md) → [L300-04](workshops/L300-04-linux-backends/README.ja.md) | [L300-05](workshops/L300-05-policy-tests/README.ja.md)、L400-06 |
+| 🏗️ プラットフォームや CI のエンジニア | [封じ込め方式の選び方](docs/ja/03-choosing-containment.md) → [L300-04](workshops/L300-04-linux-backends/README.ja.md) | [L300-05](workshops/L300-05-policy-tests/README.ja.md)、[L400-06](workshops/L400-06-build-from-source/README.ja.md) |
 | 🏢 IT 管理者 | 企業での管理 → [L400-05](workshops/L400-05-copilot-managed-settings/README.ja.md) | セキュリティモデル |
-| 🔬 エキスパート、コントリビューター | アーキテクチャの 01〜13 | [L400-04](workshops/L400-04-dev-json-api/README.ja.md)、L400-06、L400-07、L400-08 |
+| 🔬 エキスパート、コントリビューター | アーキテクチャの 01〜13 | [L400-04](workshops/L400-04-dev-json-api/README.ja.md)、[L400-06](workshops/L400-06-build-from-source/README.ja.md)、L400-07、L400-08 |
 
 ---
 
@@ -126,7 +126,7 @@ SDK を使うラボでは、同じことを TypeScript、C#、Rust で行いま�
 | [L400-03](workshops/L400-03-credential-proxy/README.ja.md) | プレースホルダーを本物のシークレットに差し替えるプロキシで、資格情報を守る | セキュリティエンジニア | Windows、Linux |
 | [L400-04](workshops/L400-04-dev-json-api/README.ja.md) | Dev JSON API と実験的な機能 | エキスパート | Windows |
 | [L400-05](workshops/L400-05-copilot-managed-settings/README.ja.md) | IT 管理者向け：Copilot の managed settings と段階的な展開 | IT 管理者 | Windows、Linux |
-| L400-06 | MXC をソースからビルドし、内部を追う | コントリビューター | Windows、Linux |
+| [L400-06](workshops/L400-06-build-from-source/README.ja.md) | MXC をソースからビルドし、内部を追う | コントリビューター | Windows、Linux |
 | L400-07 | Windows Sandbox（実験的） | エキスパート | Windows（Windows Sandbox の機能が必要） |
 | L400-08 | MicroVM（NVX）と Hyperlight（実験的） | エキスパート | Windows x64 |
 
@@ -170,7 +170,7 @@ SDK を使うラボでは、同じことを TypeScript、C#、Rust で行いま�
 ├── docs/
 │   ├── en/                  # ガイド、アーキテクチャ、リファレンス（英語）
 │   └── ja/                  # 同じ文書の日本語版
-├── workshops/               # ハンズオンラボ：L100〜L300、L400-01〜L400-05 は公開済み、ほかは予定
+├── workshops/               # ハンズオンラボ：L100〜L300、L400-01〜L400-06 は公開済み、ほかは予定
 ├── slides/                  # スライド（予定）
 ├── assets/figures/          # SVG と PNG の図と、そのソース
 ├── schemas/mxc/1.3.0/       # MXC v1.3.0 からコピーしたリクエストのスキーマ

@@ -4,7 +4,7 @@
 
 > **レベル：** L300〜L400 · **読む時間：** 約 20 分 · **対象：** MXC v1.3.0
 
-このページは、`v1.3.0` タグの時点の MXC のソースコードの地図です。各フォルダーに何があるか、リクエストの各部分を処理するコードがどこにあるか、プロジェクトのビルドとテストの方法、新しい機能がリポジトリの中をどう進むかを説明します。コードを読みたい人、バックエンドをデバッグしたい人、コントリビューションを準備したい人に向けています。手を動かす部分はラボ L400-06 で扱います。そこでは MXC をソースからビルドし、リクエストがここで紹介するファイルを通る様子を追います。このページでは何もビルドしません。
+このページは、`v1.3.0` タグの時点の MXC のソースコードの地図です。各フォルダーに何があるか、リクエストの各部分を処理するコードがどこにあるか、プロジェクトのビルドとテストの方法、新しい機能がリポジトリの中をどう進むかを説明します。コードを読みたい人、バックエンドをデバッグしたい人、コントリビューションを準備したい人に向けています。手を動かす部分は[ラボ L400-06](../../../workshops/L400-06-build-from-source/README.ja.md)で扱います。そこでは MXC をソースからビルドし、リクエストがここで紹介するファイルを通る様子を追います。このページでは何もビルドしません。
 
 ## リポジトリの地図
 
@@ -67,6 +67,8 @@
 | `--with-hyperlight` | `hyperlight` feature を加える（x86_64 のみ） |
 
 フラグと Cargo の feature や .NET のビルドプロパティとの対応は [build.bat](https://github.com/microsoft/mxc/blob/v1.3.0/build.bat#L40-L51) にあります。feature は [src/mxc-sdk/Cargo.toml](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/Cargo.toml#L43-L58) で定義されています。`default` は空で、`wslc`、`isolation_session`、`microvm`、`hyperlight` はそれぞれ 1 つのバックエンドの依存関係を取り込みます。`test-support`、`isosession-test-support`、`schema-gen` はテストとコード生成のためのものです。実行ツールと FFI のクレートは、これらの feature の一部だけを引き継ぎます。`wxc` には `schema-gen` がなく、`mxc_ffi` には `microvm`、`hyperlight`、`schema-gen` がありません（[wxc](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/wxc/Cargo.toml#L31-L39)、[mxc_ffi](https://github.com/microsoft/mxc/blob/v1.3.0/src/ffi/mxc_ffi/Cargo.toml#L22-L39)）。Linux と macOS では、`build.sh` と `build-mac.sh` が同じ役割を担います（[CONTRIBUTING.md](https://github.com/microsoft/mxc/blob/v1.3.0/CONTRIBUTING.md?plain=1#L206-L250)）。
+
+MXC の公式のビルドパイプラインは、既定のビルドより多くの feature を付けて、リリースするバイナリをビルドします。Windows x64 では `hyperlight isolation_session microvm wslc dotnetsdk`、Windows Arm64 ではそこから `dotnetsdk` を除いたもの、Linux の実行ツールでは `hyperlight` を付け、macOS では何も付けません（[1ES.Build.Stages.yml](https://github.com/microsoft/mxc/blob/v1.3.0/.azure-pipelines/templates/1ES.Build.Stages.yml#L17-L58)）。`dotnetsdk` は `mxc_ffi` の C# のバインディングを生成するだけで（[build.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/ffi/mxc_ffi/build.rs#L4-L14)）、`build.bat` にはこれを付けるフラグがありません。そのため、フラグを付けずにビルドしたものは、リリース版と違います。両者のプローブは、[ラボ L400-06](../../../workshops/L400-06-build-from-source/README.ja.md#19-プローブを比べる)で比べます。
 
 ツールチェーンは [src/rust-toolchain.toml](https://github.com/microsoft/mxc/blob/v1.3.0/src/rust-toolchain.toml#L28-L31) で Rust 1.93 に固定されています。これより新しい Rust では、`wslc` feature を使うと `wslcsdk.dll` が実行ファイルの隣ではなくビルド用のフォルダーに残ることが確認されています。この問題と回避策は [05 セットアップ](../05-setup.md#rustバックエンドはビルド時の-feature-で選ぶ) で説明しています。`build.bat` は、ローカル用の SDK パッケージも `output\packages` に作ります（[sdk/dotnet/README.md](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/dotnet/README.md?plain=1#L364-L369)）。
 
@@ -147,7 +149,10 @@ ProcessContainer のワンショットのリクエストが、wxc-exec から Cr
 |---|---|---|
 | フォルダーごとの `git ls-files` の件数 | `v1.3.0` タグ（読み取りのみ） | 2,662 ファイル。件数は上の地図のとおり（2026-12-22） |
 | 表に挙げた関数の行番号 | `v1.3.0` タグ（読み取りのみ） | どのリンクも、名前を挙げた関数や呼び出しを指している（2026-12-22） |
-| ビルド、テスト、ファジング、`cargo metadata` | 実行していない | 上にリンクした文書とファイルによる。ソースからのビルドはラボ L400-06 で行う |
+| `bash build.sh --debug` | WSL 2（Ubuntu 24.04、x64）と、GitHub の `ubuntu-24.04` と `ubuntu-24.04-arm` のランナー | `lxc-exec` と `libmxc_ffi.so` がビルドされ、fmt と clippy も成功した。WSL 2 で 183 秒、ランナーで 83 秒と 84 秒。Git が実行ビットなしで保存しているため、`./build.sh` は拒否される（[ラボ L400-06](../../../workshops/L400-06-build-from-source/README.ja.md#3-buildsh-でビルドする)）（2026-12-25） |
+| `build.bat --debug --x64`。`--with-isolation-session --with-hyperlight` なしとあり | GitHub の `windows-latest` のランナー。プローブは Windows 11 Enterprise 26H2, build 26300.10191, x64 | どちらもビルドでき、339 秒と 301 秒かかった。PC では、フラグなしのビルドの `wxc-exec --probe` が `isolationSessionAvailable` と `hyperlightAvailable` を `false` と報告し、リリース版の `wxc-exec` とフラグ付きのビルドは `true` と報告した（2026-12-25） |
+| `bwrap_command.rs` の環境変数のテストに絞った `cargo test -p mxc-sdk --lib` と、`MXC_BWRAP_TESTS_REQUIRE_EXECUTION=1` を付けた Bubblewrap の仕様化テスト | WSL 2 と、GitHub の Linux のランナー | 14 と 16 のテストが成功した。`lxc-exec` がなくても仕様化テストは 16 がすべて成功したが、そのうち 14 は何も実行しなかった（2026-12-25） |
+| テスト一式、ファジング、`cargo metadata` | 実行していない | 上にリンクした文書とファイルによる |
 
 ## まとめ
 
@@ -161,7 +166,7 @@ ProcessContainer のワンショットのリクエストが、wxc-exec から Cr
 
 ## 次のステップ
 
-- ラボ L400-06：MXC をソースからビルドし、リクエストがこれらのファイルを通る様子を追います。
+- [ラボ L400-06](../../../workshops/L400-06-build-from-source/README.ja.md)：MXC をソースからビルドし、リクエストがこれらのファイルを通る様子を追います。
 - [01 全体像とレイヤー](01-overview-and-layers.md)
 - [04 ProcessContainer](04-processcontainer.md)
 - [12 診断とテレメトリ](12-diagnostics-and-telemetry.md)

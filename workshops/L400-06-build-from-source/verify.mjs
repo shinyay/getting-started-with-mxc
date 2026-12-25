@@ -102,6 +102,10 @@ const WINDOWS_DEBUG_LINES = [
   [/^Runner completed in \d+ms$/, `${WXC_MAIN}:1532`],
   [/^Exit code: 0 \(0x00000000\)$/, `${WXC_MAIN}:316`],
 ];
+// Debug builds add this line: they are not routed for Microsoft telemetry, so they do not collect the
+// Required diagnostics of the request's contract (src/mxc-sdk/build/build_mxc_telemetry.rs L33-L37,
+// src/mxc-sdk/src/core/mxc_telemetry/provider_codegen.rs L139 and L167). The released wxc-exec does not print it.
+const WINDOWS_DEBUG_BUILD_LINE = [/^telemetry: Required diagnostics are not collected by this build$/, 'src/mxc-sdk/src/core/mxc_common/telemetry/mod.rs:266'];
 
 const tail = (text, count = 4) => (text ?? '').trim().split(/\r?\n/).slice(-count).join(' | ');
 const lines = (text) => (text ?? '').split(/\r?\n/).map((line) => line.replace(/\s+$/, '')).filter((line) => line !== '');
@@ -555,9 +559,16 @@ function judgeLinux(checks, record) {
     checks.check('Your lxc-exec reports the same backends as the released one', () => {
       expectOk(self.backends, 'your lxc-exec --available-backends');
       expectOk(release.backends, 'the released lxc-exec --available-backends');
-      const [mine, theirs] = [self.backends, release.backends].map((result) => JSON.stringify(JSON.parse(result.stdout)));
-      expect(mine === theirs, `yours: ${mine}; released: ${theirs}`);
-      return JSON.parse(self.backends.stdout).map((backend) => backend.backend).join(', ');
+      const [mine, theirs] = [self.backends, release.backends].map((result) => JSON.parse(result.stdout));
+      // The released lxc-exec is built with the hyperlight feature (.azure-pipelines/templates/1ES.Build.Stages.yml
+      // L34-L47), so it reports Hyperlight where /dev/kvm can be used. build.sh adds the feature only with
+      // --with-hyperlight (build.sh L27-L30).
+      const has = (list, name) => list.some((backend) => backend.backend === name);
+      const leftOut = !has(mine, 'hyperlight') && has(theirs, 'hyperlight');
+      const compared = leftOut ? theirs.filter((backend) => backend.backend !== 'hyperlight') : theirs;
+      expect(JSON.stringify(mine) === JSON.stringify(compared), `yours: ${JSON.stringify(mine)}; released: ${JSON.stringify(theirs)}`);
+      const names = mine.map((backend) => backend.backend).join(', ');
+      return leftOut ? `${names}; hyperlight only in the released one, which has the feature that build.sh adds with --with-hyperlight` : names;
     });
     checks.check('Your lxc-exec validates the request like the released one (--dry-run)', () => {
       const normal = (result) => lines(result.stdout).map((line) => line.replace(/\d+ms$/, 'Nms'));
@@ -788,9 +799,12 @@ function judgeWindows(checks, record) {
     expect(lines(result.stdout).includes(`Script code length: ${length}`), `"Script code length" is not ${length}, the length of the request's commandLine`);
     const hello = results.find(({ text }) => text === 'hello');
     expect(hello && hello.places.length === 0, 'the line of the workload maps to code');
-    return `${WINDOWS_DEBUG_LINES.length} lines; the workload's "hello" maps to nothing`;
+    const debugBuild = results.some(({ text }) => WINDOWS_DEBUG_BUILD_LINE[0].test(text));
+    if (debugBuild) expectPlaces(results, [WINDOWS_DEBUG_BUILD_LINE]);
+    return `${WINDOWS_DEBUG_LINES.length} lines${debugBuild ? ', and the telemetry line of a debug build' : ''}; the workload's "hello" maps to nothing`;
   });
-  const others = results.filter(({ text }) => text !== 'hello' && !WINDOWS_DEBUG_LINES.some(([pattern]) => pattern.test(text)));
+  const known = [...WINDOWS_DEBUG_LINES, WINDOWS_DEBUG_BUILD_LINE];
+  const others = results.filter(({ text }) => text !== 'hello' && !known.some(([pattern]) => pattern.test(text)));
   if (others.length) checks.note('Other lines', others.map(({ text, places }) => `${text} → ${places[0] ?? '-'}`).join('; '));
 
   const what = 'Your wxc-exec probes like the released one, except for the features that build.bat leaves out';

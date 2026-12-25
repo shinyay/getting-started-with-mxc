@@ -588,7 +588,7 @@ rm -rf ~/mxc-managed-lab node_modules
 
 ## 次のラボ
 
-- L400-06：MXC をソースからビルドし、内部を追う。
+- [L400-06](../L400-06-build-from-source/README.ja.md)：MXC をソースからビルドし、内部を追う。
 
 ## 検証の記録
 
