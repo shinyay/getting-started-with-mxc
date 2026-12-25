@@ -345,8 +345,8 @@ Remove-Item -LiteralPath $folder -Recurse -Force
 ## Next lab
 
 - [L300-03](../L300-03-wslc/README.md): Linux tools in WSLc containers, including one that keeps its state.
-- L400-01: run an AI agent's shell commands in MXC.
-- L400-02: run a local MCP server in a container.
+- [L400-01](../L400-01-agent-tool-sandbox/README.md): run an AI agent's shell commands in MXC.
+- [L400-02](../L400-02-mcp-server-sandbox/README.md): run a local MCP server in a container.
 
 ## Verification record
 

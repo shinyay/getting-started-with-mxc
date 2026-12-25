@@ -345,8 +345,8 @@ Remove-Item -LiteralPath $folder -Recurse -Force
 ## 次のラボ
 
 - [L300-03](../L300-03-wslc/README.ja.md)：WSLc のコンテナーで Linux のツールを使う。状態を保つコンテナーも扱う。
-- L400-01：AI エージェントのシェルコマンドを MXC で実行する。
-- L400-02：ローカルの MCP サーバーをコンテナーで動かす。
+- [L400-01](../L400-01-agent-tool-sandbox/README.ja.md)：AI エージェントのシェルコマンドを MXC で実行する。
+- [L400-02](../L400-02-mcp-server-sandbox/README.ja.md)：ローカルの MCP サーバーをコンテナーで動かす。
 
 ## 検証の記録
 

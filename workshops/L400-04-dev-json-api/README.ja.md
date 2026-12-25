@@ -496,7 +496,7 @@ Remove-Item -Recurse -Force -ErrorAction SilentlyContinue node\workspace, node\n
 
 ## 次のラボ
 
-- L400-05：IT 管理者向けの、Copilot の managed settings と段階的な展開。
+- [L400-05](../L400-05-copilot-managed-settings/README.ja.md)：IT 管理者向けの、Copilot の managed settings と段階的な展開。
 
 ## 検証の記録
 

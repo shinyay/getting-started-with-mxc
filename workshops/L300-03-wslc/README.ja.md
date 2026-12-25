@@ -427,8 +427,8 @@ MXC は、プロキシのコンテナーとネットワークを `%LOCALAPPDATA%
 ## 次のラボ
 
 - [L300-04](../L300-04-linux-backends/README.ja.md)：Linux のバックエンド（Bubblewrap と LXC）。
-- L400-01：AI エージェントのシェルコマンドを MXC で実行する。
-- L400-02：ローカルの MCP サーバーをコンテナーで動かす。
+- [L400-01](../L400-01-agent-tool-sandbox/README.ja.md)：AI エージェントのシェルコマンドを MXC で実行する。
+- [L400-02](../L400-02-mcp-server-sandbox/README.ja.md)：ローカルの MCP サーバーをコンテナーで動かす。
 
 ## 検証の記録
 

@@ -510,7 +510,7 @@ rm -rf node/node_modules dotnet/bin dotnet/obj rust/target
 
 - [L200-03](../L200-03-ui-policy/README.ja.md)：UI のポリシーと、Windows で Node.js に `ui.disable: false` が必要な理由。
 - [L200-05](../L200-05-pre-run-checks/README.ja.md)：ホストのループバックについてのプローブの項目を含む、コマンドを実行する前にできる確認。
-- L400-03：プレースホルダーを本物のシークレットに差し替えるプロキシで、資格情報を守る。パート 6 の続きです。
+- [L400-03](../L400-03-credential-proxy/README.ja.md)：プレースホルダーを本物のシークレットに差し替えるプロキシで、資格情報を守る。パート 6 の続きです。
 
 ## 検証の記録
 

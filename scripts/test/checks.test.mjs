@@ -24,6 +24,22 @@ test('heading anchors follow GitHub, including emoji and Japanese', () => {
   assert.deepEqual(slugs, ['-概要', 'step-2-run-wxc-exec', 'step-2-run-wxc-exec-1']);
 });
 
+test('list items that start with a lab ID as plain text are found, but not links, code or prose', () => {
+  const doc = parseMarkdown([
+    '- L400-05: for IT administrators.',
+    '- [L400-04](../L400-04-dev-json-api/README.md): the Dev JSON API.',
+    '- L300-01：Learning Mode。',
+    '',
+    '```text',
+    '- L200-01: inside a code block',
+    '```',
+    '',
+    'L100-01: a paragraph, not a list item.',
+    '',
+  ].join('\n'));
+  assert.deepEqual(doc.labItems, [{ id: 'L400-05', line: 1 }, { id: 'L300-01', line: 3 }]);
+});
+
 test('translated documents must keep code blocks identical unless marked', () => {
   const en = parseMarkdown('# A\n\n```powershell\nwxc-exec.exe hello.json\n```\n\n```mermaid\nflowchart LR\n  A[Host] --> B[Workload]\n```\n');
   const jaSame = parseMarkdown('# あ\n\n```powershell\nwxc-exec.exe hello.json\n```\n\n```mermaid\nflowchart LR\n  A[ホスト] --> B[ワークロード]\n```\n');

@@ -496,7 +496,7 @@ Remove-Item -Recurse -Force -ErrorAction SilentlyContinue node\workspace, node\n
 
 ## Next lab
 
-- L400-05: for IT administrators: Copilot managed settings and a staged rollout.
+- [L400-05](../L400-05-copilot-managed-settings/README.md): for IT administrators: Copilot managed settings and a staged rollout.
 
 ## Verification record
 

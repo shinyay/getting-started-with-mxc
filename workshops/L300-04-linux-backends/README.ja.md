@@ -535,8 +535,8 @@ sudo sed -i '/^root:100000:65536$/d' /etc/subuid /etc/subgid
 ## 次のラボ
 
 - [L300-05](../L300-05-policy-tests/README.ja.md)：1 つのポリシーをすべての OS で確かめる。ネガティブテストと CI のマトリクス。
-- L400-01：AI エージェントのシェルコマンドを MXC で実行する。
-- L400-02：ローカルの MCP サーバーをサンドボックスで動かす。
+- [L400-01](../L400-01-agent-tool-sandbox/README.ja.md)：AI エージェントのシェルコマンドを MXC で実行する。
+- [L400-02](../L400-02-mcp-server-sandbox/README.ja.md)：ローカルの MCP サーバーをサンドボックスで動かす。
 
 ## 検証の記録
 

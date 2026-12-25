@@ -510,7 +510,7 @@ rm -rf node/node_modules dotnet/bin dotnet/obj rust/target
 
 - [L200-03](../L200-03-ui-policy/README.md): the UI policy, and why Node.js needs `ui.disable: false` on Windows.
 - [L200-05](../L200-05-pre-run-checks/README.md): checks that you can run before you run a command, including the probe fields for host loopback.
-- L400-03: protect credentials with a proxy that swaps placeholders for real secrets. It builds on part 6.
+- [L400-03](../L400-03-credential-proxy/README.md): protect credentials with a proxy that swaps placeholders for real secrets. It builds on part 6.
 
 ## Verification record
 

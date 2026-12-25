@@ -361,10 +361,10 @@ Copilot は、ほかのセッションと同じように、実行ごとにセッ
 ## 次のラボ
 
 - [L100-03](../L100-03-sdk-quickstart/README.ja.md)：同じ種類の確認を、TypeScript、C#、Rust の自分のコードで行う。
-- L200-01：ファイルのポリシーをすべて試す。
-- L400-01：自分の AI エージェントのツール呼び出しを MXC で封じ込める。
-- L400-03：資格情報をサンドボックスに入れない。
-- L400-05：IT 管理者向けに、Copilot のサンドボックスの managed settings を扱う。
+- [L200-01](../L200-01-filesystem-policy/README.ja.md)：ファイルのポリシーをすべて試す。
+- [L400-01](../L400-01-agent-tool-sandbox/README.ja.md)：自分の AI エージェントのツール呼び出しを MXC で封じ込める。
+- [L400-03](../L400-03-credential-proxy/README.ja.md)：資格情報をサンドボックスに入れない。
+- [L400-05](../L400-05-copilot-managed-settings/README.ja.md)：IT 管理者向けに、Copilot のサンドボックスの managed settings を扱う。
 
 ## 検証の記録
 

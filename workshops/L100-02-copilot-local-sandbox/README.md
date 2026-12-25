@@ -361,10 +361,10 @@ Copilot keeps each run in its session history, like any other session.
 ## Next lab
 
 - [L100-03](../L100-03-sdk-quickstart/README.md): the same kind of check from your own code, in TypeScript, C# and Rust.
-- L200-01: every part of a file policy.
-- L400-01: contain the tool calls of your own AI agent with MXC.
-- L400-03: keep credentials out of the sandbox.
-- L400-05: for IT administrators, the managed settings of Copilot's sandbox.
+- [L200-01](../L200-01-filesystem-policy/README.md): every part of a file policy.
+- [L400-01](../L400-01-agent-tool-sandbox/README.md): contain the tool calls of your own AI agent with MXC.
+- [L400-03](../L400-03-credential-proxy/README.md): keep credentials out of the sandbox.
+- [L400-05](../L400-05-copilot-managed-settings/README.md): for IT administrators, the managed settings of Copilot's sandbox.
 
 ## Verification record
 
