@@ -1,16 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { parseMarkdown } from '../../../../../scripts/lib/markdown.mjs';
 import {
   classify,
   codeSpans,
+  decodeOutput,
   findEnvelope,
   formatReport,
   inlineCode,
   matchRows,
+  normalizeOutput,
   readExitCode,
   readPage,
   rootLinks,
@@ -171,9 +175,87 @@ test('the envelope is the last line that starts with {"error": and parses', () =
   const text = ['{"error":{"code":"malformed_request","message":"first"}}', 'noise', '{"error": not json', '  {"error":{"code":"backend_error","message":"last"}}', 'done'].join('\n');
   assert.deepEqual(findEnvelope(text), { code: 'backend_error', message: 'last', line: 4 });
   assert.equal(findEnvelope('{"error":"text"}'), null);
+  // Lines are put together only when Windows PowerShell 5.1 left its marks, and the summary in
+  // its error record is not an envelope.
+  assert.equal(findEnvelope('{"error":{"code":"backend_error",\n"message":"x"}}'), null);
+  assert.equal(findEnvelope('    + CategoryInfo          : NotSpecified: ({"error":{"code...x"}}:String) [], RemoteException\n    + FullyQualifiedErrorId : NativeCommandError'), null);
+  assert.equal(normalizeOutput(text), text);
   assert.equal(readExitCode(undefined), null);
   assert.equal(readExitCode('-1'), -1);
   assert.throws(() => readExitCode('one'));
+});
+
+// What Windows PowerShell 5.1.26100.10229 saved on 2026-12-26 for `& node emit.js 2> out.txt`,
+// node standing in for wxc-exec.exe: UTF-16LE with a byte order mark and CRLF, "<program> : "
+// before the first line, lines broken at the console's 120 columns, and PowerShell's error
+// record. The first envelope is the refusal of an empty environment by v1.3.0; the second is the
+// refusal of an unreachable share quoted in 10 Troubleshooting, with a longer path that has
+// spaces, so that PowerShell broke the line inside the quotes. The hashes are those of the files.
+const PS51_REFUSAL = [
+  "node.exe : {\"error\":{\"code\":\"policy_validation\",\"message\":\"The supplied `process.env` cannot launch a Windows process ",
+  "container because it is missing the required variable(s): SYSTEMROOT, LOCALAPPDATA. MXC uses your `process.env` (an ",
+  "empty environment) verbatim when `process.inheritDefaultEnv` is false. Set `process.inheritDefaultEnv` to true to ",
+  "layer these entries on the default user environment. Alternatively, add the missing variable(s) to `process.env` — any ",
+  "value will do because the Windows requirement is presence-only — or omit `process.env` entirely to use the default ",
+  "user environment.\"}}",
+  "At line:1 char:1",
+  "+ & node emit.js 2> out.txt",
+  "+ ~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "    + CategoryInfo          : NotSpecified: ({\"error\":{\"code...environment.\"}}:String) [], RemoteException",
+  "    + FullyQualifiedErrorId : NativeCommandError",
+  " ",
+  "",
+];
+const PS51_SHARE = [
+  "node.exe : {\"error\":{\"code\":\"malformed_request\",\"message\":\"Configuration parse error: Filesystem path ",
+  "'\\\\\\\\files.example.com\\\\Engineering Share\\\\Project Plans\\\\Quarterly Reports\\\\2026 Q4 Review\\\\Architecture Decision ",
+  "Records\\\\x' could not be checked: filesystem probe timed out after 5000ms. Refusing sandbox startup; check for an ",
+  "unreachable mount or blocked filesystem.\"}}",
+  "At line:1 char:1",
+  "+ & node emit-unc.js 2> unc.txt",
+  "+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "    + CategoryInfo          : NotSpecified: ({\"error\":{\"code... filesystem.\"}}:String) [], RemoteException",
+  "    + FullyQualifiedErrorId : NativeCommandError",
+  " ",
+  "",
+];
+const ps51File = (lines) => Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(lines.join('\r\n'), 'utf16le')]);
+const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
+
+test('output that Windows PowerShell 5.1 saved is read as the program printed it', () => {
+  const refusal = ps51File(PS51_REFUSAL);
+  const share = ps51File(PS51_SHARE);
+  assert.equal(sha256(refusal), 'b91373430b18408cdbb84704f4f87a99133c60c867783cee0c25d5117af2701e');
+  assert.equal(sha256(share), '9308627692309d98ccacd9336c02f24a82951bc524f659b3de32b6d13b01c34a');
+  const text = PS51_REFUSAL.join('\r\n');
+  assert.equal(decodeOutput(refusal), text);
+  assert.equal(decodeOutput(Buffer.from(refusal).swap16()), text);
+  assert.equal(decodeOutput(Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(text)])), text);
+  assert.equal(decodeOutput(Buffer.from(text)), text);
+
+  const envelope = findEnvelope(text);
+  assert.deepEqual([envelope.code, envelope.line, envelope.message.length], ['policy_validation', 1, 540]);
+  assert.match(envelope.message, /^The supplied `process\.env` cannot launch a Windows process container because .* presence-only — or omit `process\.env` entirely to use the default user environment\.$/);
+
+  const shareText = decodeOutput(share);
+  const unreachable = (matches) => matches.filter((m) => m.matched.some((s) => s.includes('could not be checked')));
+  assert.deepEqual(unreachable(matchRows(shareText, parsed.en.symptoms, 'windows').matches), []);
+  assert.equal(unreachable(run(shareText, 1, 'windows').matches).length, 1);
+  const lines = normalizeOutput(shareText).split('\n');
+  assert.match(lines[0], /^\{"error":\{"code":"malformed_request".*Decision Records\\\\x' could not be checked: .* blocked filesystem\."\}\}$/);
+  assert.deepEqual(lines.slice(1), PS51_SHARE.slice(4));
+
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'mxc-triage-'));
+  try {
+    const file = path.join(dir, 'stderr.txt');
+    writeFileSync(file, refusal);
+    const report = JSON.parse(execFileSync(process.execPath, [SCRIPT, '--output', file, '--exit-code', '1', '--os', 'windows', '--json'], { encoding: 'utf8' }));
+    assert.equal(report.who, 'refused');
+    assert.equal(report.envelope.code, 'policy_validation');
+    assert.match(report.matches[0].matched.join('\n'), /^The supplied `process\.env` cannot launch/m);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('table cells and code spans are read as GitHub reads them', () => {

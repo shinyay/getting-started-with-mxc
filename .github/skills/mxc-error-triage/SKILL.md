@@ -35,6 +35,8 @@ Reads the output of a failed MXC run, tells which part failed, and lists the row
    | `--doc <page>` | Read another copy of the troubleshooting page, such as a draft that you are editing. The report still links to the page in the clone |
    | `--json` | JSON instead of Markdown |
 
+   The script reads UTF-8, and UTF-16 with a byte order mark, which Windows PowerShell 5.1 writes for `2>` and `>`. It also undoes what Windows PowerShell 5.1 does to the envelope: it removes the program's name before it, and joins the lines that PowerShell broke at the width of the console.
+
 3. Read the report:
    - **Envelope**: the last line that starts with `{"error":` and parses, and its code.
    - **What failed**: MXC refused the request, the backend could not provide the sandbox or failed, the UI policy stopped the program, the command failed, or the run hung; with the section to read next.
@@ -50,5 +52,5 @@ Reads the output of a failed MXC run, tells which part failed, and lists the row
 
 ## What was verified
 
-- 14 tests with `node --test`, on Windows 11 and on Ubuntu 24.04 in WSL 2: the table of who failed, the 12 error codes and the same rows are on the page in both languages; every pattern matches the message that it comes from; the outputs that the page quotes lead to the rows that explain them; exit codes decide who failed when the envelope does not fit; and every link that a report can print points at a file and a heading that exist.
+- 15 tests with `node --test`, on Windows 11 and on Ubuntu 24.04 in WSL 2: the table of who failed, the 12 error codes and the same rows are on the page in both languages; every pattern matches the message that it comes from; the outputs that the page quotes lead to the rows that explain them; exit codes decide who failed when the envelope does not fit; every link that a report can print points at a file and a heading that exist; and output that Windows PowerShell 5.1.26100 saved with `2>` on 2026-12-26 gives the same envelope and rows as the original, both for a message that PowerShell broke between words and for one that it broke inside a quoted path.
 - The outputs that the page quotes were run again on 2026-12-26 with `wxc-exec` (ProcessContainer) and `lxc-exec` (Bubblewrap) of MXC v1.3.0.

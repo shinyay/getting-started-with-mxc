@@ -11,6 +11,9 @@
 //                   [--lang en|ja] [--doc <page>] [--json]
 // Without --output, it reads standard input. Pass stderr, and also stdout for lifecycle
 // operations (--operation), whose envelope goes to stdout, except for exec.
+// It reads UTF-8, and UTF-16 with a byte order mark, which Windows PowerShell 5.1 writes for
+// `2>` and `>`. It also undoes what Windows PowerShell 5.1 does to the envelope: the program's
+// name before it, and line breaks at the width of the console.
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -316,22 +319,81 @@ export function testPattern(pattern, text) {
   return null;
 }
 
+/**
+ * Decodes an output file or standard input: UTF-16 when it starts with a byte order mark,
+ * as Windows PowerShell 5.1 saves `2>` and `>`, and UTF-8 otherwise.
+ */
+export function decodeOutput(bytes) {
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return bytes.subarray(2).toString('utf16le');
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) {
+    return Buffer.from(bytes.subarray(2, bytes.length - (bytes.length % 2))).swap16().toString('utf16le');
+  }
+  if (bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) return bytes.subarray(3).toString('utf8');
+  return bytes.toString('utf8');
+}
+
+// Windows PowerShell 5.1 shows the first line that a program writes to stderr as
+// "<program> : <line>", breaks long lines at the width of the console, and adds an error
+// record whose last line names NativeCommandError. Rejoining the lines without a separator
+// gives back the original line: a break after a space keeps the space.
+const PS51_PREFIX = /^[^\s:]+ : (?=\{"error":)/;
+const PS51_RECORD = /FullyQualifiedErrorId\s*:\s*NativeCommandError/;
+const MAX_ENVELOPE = 65536;
+
+/**
+ * Reads the envelope that starts at lines[i]. When the output comes from Windows PowerShell
+ * 5.1, the next lines are added back while the JSON does not parse yet. Returns null, or the
+ * envelope, its JSON on one line and the number of lines that it took.
+ */
+function envelopeAt(lines, i, ps51) {
+  let json = lines[i].trimStart();
+  const prefixed = PS51_PREFIX.test(json);
+  json = json.replace(PS51_PREFIX, '');
+  if (!json.startsWith('{"error":')) return null;
+  for (let j = i; ; j++) {
+    try {
+      const value = JSON.parse(json);
+      if (typeof value?.error?.code !== 'string') return null;
+      return { code: value.error.code, message: String(value.error.message ?? ''), json: json.trimEnd(), lines: j - i + 1 };
+    } catch {
+      if (!(ps51 || prefixed) || j + 1 >= lines.length || json.length > MAX_ENVELOPE) return null;
+      json += lines[j + 1];
+    }
+  }
+}
+
 /** Finds MXC's error envelope: the last line that starts with {"error": and parses. */
 export function findEnvelope(text) {
   const lines = text.split(/\r?\n/);
+  const ps51 = PS51_RECORD.test(text);
   for (let i = lines.length - 1; i >= 0; i--) {
-    const line = lines[i].trim();
-    if (!line.startsWith('{"error":')) continue;
-    try {
-      const value = JSON.parse(line);
-      if (typeof value?.error?.code === 'string') {
-        return { code: value.error.code, message: String(value.error.message ?? ''), line: i + 1 };
-      }
-    } catch {
-      // Not JSON: keep looking.
-    }
+    const found = envelopeAt(lines, i, ps51);
+    if (found) return { code: found.code, message: found.message, line: i + 1 };
   }
   return null;
+}
+
+/**
+ * Puts each envelope that Windows PowerShell 5.1 prefixed or broke back on one line, so that
+ * the rows' patterns, which do not cross a line break inside quotes, can match its message.
+ * Any other output is returned as it is.
+ */
+export function normalizeOutput(text) {
+  const lines = text.split(/\r?\n/);
+  const ps51 = PS51_RECORD.test(text);
+  const out = [];
+  let changed = false;
+  for (let i = 0; i < lines.length; i++) {
+    const found = envelopeAt(lines, i, ps51);
+    if (found && (found.lines > 1 || found.json !== lines[i].trim())) {
+      out.push(found.json);
+      i += found.lines - 1;
+      changed = true;
+    } else {
+      out.push(lines[i]);
+    }
+  }
+  return changed ? out.join('\n') : text;
 }
 
 /** Reads an exit code as a number. Accepts decimal and 0x hexadecimal. */
@@ -412,7 +474,7 @@ export function triage({ text, exit = null, os = null, lang = 'en', page, pagePa
   const { who, envelope, notes } = classify({ text, exit });
   const whoRow = WHO.includes(who) ? parsed.who.rows[WHO.indexOf(who)] : null;
   const codeInfo = envelope ? parsed.codes.get(envelope.code) ?? null : null;
-  const found = who === 'success' ? { matches: [], otherOs: 0 } : matchRows(text, parsed.symptoms, os);
+  const found = who === 'success' ? { matches: [], otherOs: 0 } : matchRows(normalizeOutput(text), parsed.symptoms, os);
   const matches = found.matches.slice(0, 5);
   const fix = (cell) => rootLinks(cell, pagePath);
   let code = null;
@@ -538,8 +600,8 @@ function main() {
     return;
   }
   const text = args.outputs.length > 0
-    ? args.outputs.map((file) => readFileSync(file, 'utf8')).join('\n')
-    : readFileSync(0, 'utf8');
+    ? args.outputs.map((file) => decodeOutput(readFileSync(file))).join('\n')
+    : decodeOutput(readFileSync(0));
   const pagePath = `docs/${args.lang}/10-troubleshooting.md`;
   const page = readFileSync(args.doc ?? path.join(ROOT, pagePath), 'utf8');
   const report = triage({ text, exit: readExitCode(args.exit), os: args.os ?? hostOs(), lang: args.lang, page, pagePath });
