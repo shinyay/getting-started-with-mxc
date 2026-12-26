@@ -340,26 +340,60 @@ const PS51_PREFIX = /^[^\s:]+ : (?=\{"error":)/;
 const PS51_RECORD = /FullyQualifiedErrorId\s*:\s*NativeCommandError/;
 const MAX_ENVELOPE = 65536;
 
+const startsEnvelope = (line) => line.trimStart().replace(PS51_PREFIX, '').startsWith('{"error":');
+
+/**
+ * Advances a scan of JSON text over one line. Returns where the outermost object or array
+ * closes in the line, or -1 when it is still open at the end of the line.
+ */
+function closesAt(line, scan) {
+  for (let k = 0; k < line.length; k++) {
+    const c = line[k];
+    if (scan.inString) {
+      if (scan.escaped) scan.escaped = false;
+      else if (c === '\\') scan.escaped = true;
+      else if (c === '"') scan.inString = false;
+    } else if (c === '"') {
+      scan.inString = true;
+    } else if (c === '{' || c === '[') {
+      scan.depth++;
+    } else if ((c === '}' || c === ']') && --scan.depth === 0) {
+      return k;
+    }
+  }
+  return -1;
+}
+
 /**
  * Reads the envelope that starts at lines[i]. When the output comes from Windows PowerShell
- * 5.1, the next lines are added back while the JSON does not parse yet. Returns null, or the
- * envelope, its JSON on one line and the number of lines that it took.
+ * 5.1, the next lines are added back until the object closes. Each character is read once, and
+ * the joining stops at a line that starts another envelope, so crafted output cannot make it
+ * slow. Returns null, or the envelope, its JSON on one line and the number of lines that it took.
  */
 function envelopeAt(lines, i, ps51) {
-  let json = lines[i].trimStart();
-  const prefixed = PS51_PREFIX.test(json);
-  json = json.replace(PS51_PREFIX, '');
-  if (!json.startsWith('{"error":')) return null;
-  for (let j = i; ; j++) {
+  const first = lines[i].trimStart();
+  const prefixed = PS51_PREFIX.test(first);
+  const head = first.replace(PS51_PREFIX, '');
+  if (!head.startsWith('{"error":')) return null;
+  const scan = { depth: 0, inString: false, escaped: false };
+  let size = 0;
+  for (let j = i; j < lines.length; j++) {
+    if (j > i && (!(ps51 || prefixed) || size > MAX_ENVELOPE || startsEnvelope(lines[j]))) return null;
+    const line = j === i ? head : lines[j];
+    const end = closesAt(line, scan);
+    size += line.length;
+    if (end < 0) continue;
+    if (line.slice(end + 1).trim() !== '') return null;
+    const json = (j === i ? head : head + lines.slice(i + 1, j + 1).join('')).trimEnd();
     try {
       const value = JSON.parse(json);
       if (typeof value?.error?.code !== 'string') return null;
-      return { code: value.error.code, message: String(value.error.message ?? ''), json: json.trimEnd(), lines: j - i + 1 };
+      return { code: value.error.code, message: String(value.error.message ?? ''), json, lines: j - i + 1 };
     } catch {
-      if (!(ps51 || prefixed) || j + 1 >= lines.length || json.length > MAX_ENVELOPE) return null;
-      json += lines[j + 1];
+      return null;
     }
   }
+  return null;
 }
 
 /** Finds MXC's error envelope: the last line that starts with {"error": and parses. */

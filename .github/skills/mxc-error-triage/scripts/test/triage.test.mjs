@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { parseMarkdown } from '../../../../../scripts/lib/markdown.mjs';
 import {
   classify,
@@ -256,6 +257,29 @@ test('output that Windows PowerShell 5.1 saved is read as the program printed it
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('crafted output cannot make the reading of envelopes slow', () => {
+  // The reading runs in a child process that is stopped after 20 seconds: a test's own timeout
+  // cannot interrupt synchronous code. Parsing again after each joined line, as the first
+  // version did, took 30 seconds for 1,000 lines like those of `opened`.
+  const code = `
+    import { findEnvelope, normalizeOutput } from ${JSON.stringify(pathToFileURL(SCRIPT).href)};
+    const record = '    + FullyQualifiedErrorId : NativeCommandError';
+    // Each line opens an envelope that never closes, and PowerShell's mark allows joining.
+    const opened = '{"error":{"error":\\n'.repeat(5000) + record;
+    // One envelope whose message never ends, followed by many short lines.
+    const endless = '{"error":{"code":"x","message":"' + '\\na'.repeat(200000) + '\\n' + record;
+    const closed = opened + '\\n{"error":{"code":"backend_error",\\n"message":"m"}}\\n' + record;
+    const results = [opened, endless].map((text) => [findEnvelope(text), normalizeOutput(text) === text]);
+    console.log(JSON.stringify({ results, closed: findEnvelope(closed) }));
+  `;
+  const run = spawnSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8', timeout: 20_000 });
+  assert.equal(run.error?.code, undefined, 'the reading took more than 20 seconds');
+  assert.equal(run.status, 0, run.stderr);
+  const out = JSON.parse(run.stdout);
+  assert.deepEqual(out.results, [[null, true], [null, true]]);
+  assert.deepEqual(out.closed, { code: 'backend_error', message: 'm', line: 5002 });
 });
 
 test('table cells and code spans are read as GitHub reads them', () => {
