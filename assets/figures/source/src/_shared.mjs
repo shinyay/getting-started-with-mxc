@@ -6,6 +6,8 @@ export const checkedArchitecture = "2026-12-22";
 export const checkedGuides06 = "2026-12-26";
 // The guides 13 and 14: release notes, registries and announcements as read on this date.
 export const checkedGuides13 = "2026-12-26";
+// The facilitator guide in workshops/.
+export const checkedWorkshops = "2026-12-27";
 export const footer = (t, ...sources) => ({ sources: sources.map(source => t(source)), asOf: checked });
 export const footerAt = (asOf, t, ...sources) => ({ sources: sources.map(source => t(source)), asOf });
 // One footer entry made of groups. English separates the groups with semicolons, so a folder's files, listed with

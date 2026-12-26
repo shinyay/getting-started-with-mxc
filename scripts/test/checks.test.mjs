@@ -9,7 +9,8 @@ import { compareDocuments, counterpartOf, normalizeTarget } from '../lib/parity.
 import { checkLockfile, scanHygiene } from '../lib/hygiene.mjs';
 import { checkUpstreamLink, parseUpstreamUrl } from '../lib/upstream.mjs';
 import { loadValidators, parseMarker, requestFailures, unexpectedOutcome } from '../lib/configs.mjs';
-import { checkFigureFiles, updateFigureBlocks } from '../lib/figures.mjs';
+import { checkFigureFiles, figureDocuments, updateFigureBlocks } from '../lib/figures.mjs';
+import { compareQuizzes, parseQuiz } from '../lib/quiz.mjs';
 
 const validators = loadValidators(path.resolve(import.meta.dirname, '..', '..'));
 
@@ -153,6 +154,29 @@ test('figure markers become blocks that are refreshed in place, outside code blo
   assert.equal(updateFigureBlocks(first.text, 'ja', 'docs/ja/arch/x.md', figures).text, first.text);
 });
 
+test('figures are shown in docs/<lang> and in the guides named workshops/<name>.<lang>.md', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'figure-docs-'));
+  try {
+    const files = [
+      'docs/en/01-a.md', 'docs/en/architecture/02-b.md', 'docs/en/notes.txt', 'docs/ja/01-a.md',
+      'workshops/facilitator-guide.en.md', 'workshops/facilitator-guide.ja.md', 'workshops/README.md', 'workshops/README.ja.md',
+      'workshops/L100-01-x/README.md', 'workshops/L100-01-x/README.ja.md', 'workshops/quizzes/en/L100.md', 'workshops/quizzes/ja/L100.md',
+    ];
+    for (const file of files) {
+      mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+      writeFileSync(path.join(dir, file), '');
+    }
+    mkdirSync(path.join(dir, 'workshops', 'folder.en.md'));
+    assert.deepEqual(figureDocuments(dir, 'en').sort(), ['docs/en/01-a.md', 'docs/en/architecture/02-b.md', 'workshops/facilitator-guide.en.md']);
+    assert.deepEqual(figureDocuments(dir, 'ja').sort(), ['docs/ja/01-a.md', 'workshops/facilitator-guide.ja.md']);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  const figures = new Map([['W01', { id: 'W01', file: 'loop.svg', title: 'Loop', desc: 'A loop.' }]]);
+  const block = updateFigureBlocks('<!-- figure:W01 -->\n', 'en', 'workshops/facilitator-guide.en.md', figures).text;
+  assert.match(block, /!\[Figure W01: Loop\]\(\.\.\/assets\/figures\/en\/loop\.svg\)\n/);
+});
+
 test('published figure files must match the sizes and hashes in their manifest', () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'figures-'));
   try {
@@ -183,4 +207,55 @@ test('published figure files must match the sizes and hashes in their manifest',
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// One question of a knowledge check, 13 lines and a line break: heading on line 1, options on
+// lines 3 to 6, <details> on line 8, the answer on line 11 and </details> on line 13.
+const quizQuestion = (n, answer, options = 'ABCD') => [
+  `## Q${n}. Question ${n}?`,
+  '',
+  ...options.split('').map((letter) => `- **${letter}.** Option ${letter}`),
+  '',
+  '<details>',
+  '<summary>Answer</summary>',
+  '',
+  `**${answer}.** Because.`,
+  '',
+  '</details>',
+  '',
+].join('\n');
+
+test('knowledge checks are read outside code blocks, and a heading ends a question', () => {
+  const fenced = ['````markdown', '## Q9. Not a question', '```', '- **E.** Not an option', '**Z.** Not an answer', '````', ''].join('\n');
+  const source = `# Set\n\n${quizQuestion(1, 'B')}${fenced}${quizQuestion(2, 'D')}## Notes\n\n- **A.** Not an option\n`;
+  for (const text of [source, source.replace(/\n/g, '\r\n')]) {
+    const quiz = parseQuiz(text);
+    assert.deepEqual(quiz.problems, []);
+    assert.deepEqual(quiz.questions.map((q) => [q.number, q.options.join(''), q.answer]), [[1, 'ABCD', 'B'], [2, 'ABCD', 'D']]);
+  }
+});
+
+test('knowledge check problems name the question and the line', () => {
+  const problems = (source) => parseQuiz(source).problems.map((p) => `${p.line}: ${p.message}`);
+  const one = quizQuestion(1, 'A');
+  assert.deepEqual(problems(one + quizQuestion(3, 'A')), ['14: Q3 should be Q2: number the questions from 1, in order']);
+  assert.deepEqual(problems(quizQuestion(1, 'A', 'ABC')), ['1: Q1 has the options A, B, C; it needs A, B, C and D, in this order']);
+  assert.deepEqual(problems(quizQuestion(1, 'E')), ['11: Q1: the answer E is not one of its options']);
+  assert.deepEqual(problems(one.replace('**A.** Because.', '**A.** Because.\n\n**C.** Or this.')), ['13: Q1 has 2 answers; it needs exactly one']);
+  assert.deepEqual(problems(one.replace('**A.** Because.', 'Because.')), ['1: Q1 has no answer: start the answer in its <details> block with the letter in bold, such as **B.**']);
+  assert.deepEqual(problems(one.replace('</details>', '')), ['1: Q1: its <details> block is not closed']);
+  assert.deepEqual(problems(one.replace('<details>', '').replace('</details>', '')), [
+    '11: Q1: the answer A is outside its <details> block, where everyone sees it',
+    '1: Q1 has no <details> block with its answer',
+  ]);
+  assert.deepEqual(problems(`${one}\n- **E.** Late\n`), ['15: Q1: option E comes after the answer']);
+  assert.deepEqual(problems(`${one}\n<details>\n<summary>More</summary>\n\nMore.\n\n</details>\n`), ['15: Q1: a second <details> block']);
+});
+
+test('the English and Japanese knowledge checks must have the same answers', () => {
+  const en = parseQuiz(quizQuestion(1, 'B') + quizQuestion(2, 'C'));
+  const ja = parseQuiz(quizQuestion(1, 'B').replace('Question 1?', '質問 1？') + quizQuestion(2, 'A'));
+  assert.deepEqual(compareQuizzes(en, ja), ['Q2: the answer is C in en and A in ja']);
+  assert.deepEqual(compareQuizzes(en, parseQuiz(quizQuestion(1, 'B'))), ['en has 2 questions, ja 1']);
+  assert.deepEqual(compareQuizzes(en, en), []);
 });

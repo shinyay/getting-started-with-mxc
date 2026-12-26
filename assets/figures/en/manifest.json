@@ -3004,6 +3004,110 @@
         "warnings": 0,
         "r05": 0
       }
+    },
+    {
+      "id": "W01",
+      "slug": "lab-loop",
+      "file": "lab-loop.svg",
+      "title": "Predict each result before the run, then explain it with the policy",
+      "desc": "How to take each step of a lab, as a highlighted box in the middle and four stages that go round it clockwise. The box in the middle is the rule that every lab follows, “Test both sides”: what the policy allows must work, and what it denies must fail for the expected reason. A read must fail because access is denied, not because the file is missing. The first stage, at the top left, is “Predict”: before the run, ask participants what will happen, allowed or denied, and with which message or exit code. The second stage, at the top right, is “Run”: run the command of the step as the README gives it; during the workshop, close heavy programs and pause other jobs on the PCs. The third stage, at the bottom right, is “Compare”: compare with the README's output, which comes from a real run. Different times, IDs and paths are expected; different results are not. If a result differs, first find out who failed; figure F10 shows how. The fourth stage, at the bottom left, is “Explain”: with the text after the step, link the result to the policy, by the line of the request that allowed or denied it. The point to make for each lab is in the guide's table “Notes for each lab”. An arrow leads from the fourth stage back to the first, for the next step of the lab. A band at the bottom says what to do at the end of the lab: run node verify.mjs, which checks the allowed and the denied results again.",
+      "archetype": "loop",
+      "anchor": "dark-hub",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "c2f924a68f387366a00ef863cf13d9a64272cb016b4cb7670b10d802b6c04177",
+      "densitySvgSha256": "c2f924a68f387366a00ef863cf13d9a64272cb016b4cb7670b10d802b6c04177",
+      "bytes": 50865,
+      "fontsEmbedded": true,
+      "fontBytes": 26148,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 53,
+          "bytes": 7556
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 37,
+          "bytes": 5352
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 26,
+          "bytes": 4264
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 4,
+          "bytes": 1580
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 24,
+          "characters": 23,
+          "bytes": 3564
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 22,
+          "bytes": 3832
+        }
+      ],
+      "texts": 37,
+      "counts": {
+        "texts": 37,
+        "icons": 7,
+        "lines": 4,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [
+        "F10"
+      ],
+      "tags": [],
+      "errors": [],
+      "png": "lab-loop.png",
+      "render": {
+        "svgSha256": "c2f924a68f387366a00ef863cf13d9a64272cb016b4cb7670b10d802b6c04177",
+        "pngSha256": "6f3c00fc4311599c203dbe8d627a38d4f33bf911a19666bb4903d160e2489e7c",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.1581,
+          "chars": 1304,
+          "texts": 37,
+          "elements": 79
+        },
+        "widthDelta": 0.00151,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
     }
   ]
 }

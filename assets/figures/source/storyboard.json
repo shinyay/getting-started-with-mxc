@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "note": "Figures for docs 00 to 14 (F) and architecture 01 to 13 (A) of getting-started-with-mxc. One message per figure; the archetype, anchor and density change from figure to figure.",
+  "note": "Figures for docs 00 to 14 (F), architecture 01 to 13 (A), the reference pages (R) and the facilitator guide (W) of getting-started-with-mxc. One message per figure; the archetype, anchor and density change from figure to figure.",
   "figures": [
     { "id": "F00", "chapter": "basics", "archetype": "stairs", "anchor": "dark-band", "density": "low", "tone": null,
       "message": { "ja": "4 つのレベルで、最初の 1 コマンドからエージェントとソースコードまで進む", "en": "Four levels lead from a first contained command to agents and source code" } },
@@ -57,6 +57,8 @@
     { "id": "R01", "chapter": "reference", "archetype": "matrix", "anchor": "none", "density": "mid", "tone": null,
       "message": { "ja": "安定版の契約で使えるのは 6 つのバックエンドで、残りの 4 つには 1.1.0-alpha が要る", "en": "The stable contract reaches six backends; the other four need 1.1.0-alpha" } },
     { "id": "R02", "chapter": "reference", "archetype": "rows", "anchor": "dark-band", "density": "mid", "tone": null,
-      "message": { "ja": "2 つの確認を通ったリクエストでも、実行すると失敗することがある", "en": "A request that passes both checks can still fail when it runs" } }
+      "message": { "ja": "2 つの確認を通ったリクエストでも、実行すると失敗することがある", "en": "A request that passes both checks can still fail when it runs" } },
+    { "id": "W01", "chapter": "workshops", "archetype": "loop", "anchor": "dark-hub", "density": "low", "tone": null,
+      "message": { "ja": "実行する前に結果を予想し、どの結果もポリシーで説明する", "en": "Predict each result before the run, then explain it with the policy" } }
   ]
 }

@@ -54,6 +54,16 @@ README には、目的、対象者と観点、前提条件、手順、期待す�
 - 検証の記録には、日付、OS とそのビルド、WSL のバージョン、MXC と SDK のバージョン、検証の方法（手元のマシンか CI か）を書きます。検証できなかったことも書きます。
 - ラボを GitHub の Ubuntu のランナーで実行するには、[`l200-01-filesystem-policy.yml`](.github/workflows/l200-01-filesystem-policy.yml) のように、[`lab-linux.yml`](.github/workflows/lab-linux.yml) を呼び出すワークフローを追加します。`expected-skips` には、検証スクリプトが Linux で表示する `SKIP` の行を、表示されるとおりに書きます。ジョブは、チェックが失敗したときと、`SKIP` の行が違うときに失敗します。そのため、ツールのない言語がスキップされて成功することはありません。ワークフローには、ほかのワークフローと重ならない時刻の、毎週の `schedule` を付けます。ラボとそのランナーの一覧は [CI](workshops/README.ja.md#ci) にあります。
 
+## 理解度チェック
+
+理解度チェックは `workshops/quizzes/en/` と `workshops/quizzes/ja/` にあります。セットごとに 1 つのファイルで、ファイル名は両方の言語で同じです。セットの一覧は `README.md` にあります。各セットは、次の形で書きます。
+
+- 問題は、`## Q1. …は何をしますか` のようなレベル 2 の見出しで始め、1 から順に番号を付けます。日本語の問題の見出しは「。」で終えません。markdownlint が、句点で終わる見出しをエラーにするためです。
+- 見出しの後に、4 つの選択肢を `- **A.** …` から `- **D.** …` までの箇条書きで、この順に書きます。
+- 答えは、選択肢の後の `<details>` ブロックに書きます。答えは `**B.**` のような太字の記号で始め、続けて理由と、説明している手順、ラボ、ページへのリンクを書きます。
+
+`npm run check:docs` は、すべてのセットでこの形を確かめ、各問題の答えが英語と日本語で同じであることも確かめます。答えは、読み手が確かめられるように、このガイドの記述か、ラボの検証の記録をもとに書きます。
+
 ## MXC のリクエストファイル
 
 `npm run check:configs` は、[`schemas/mxc/`](schemas/mxc/README.md) にコピーした v1.3.0 のスキーマで、MXC のリクエスト JSON を検証します。スキーマは、MXC v1.3.0 が受け付ける 3 つの契約、`0.9.0-alpha`、`1.0.0`、`1.1.0-alpha` のものです。対象は次のとおりです。
@@ -86,7 +96,7 @@ README には、目的、対象者と観点、前提条件、手順、期待す�
 
 ## 図
 
-文書の図は [assets/figures/source](assets/figures/source/README.ja.md) から作ります。図の変え方は、そこで説明しています。図を置くには、`<!-- figure:F01 -->` のようなマーカーを、両方の言語で 1 行に置き、`node scripts/publish-figures.mjs` を実行します。スクリプトが、図のマニフェストから画像と詳しい説明を書き込みます。書き込まれた部分は手で編集しないでください。マニフェストと違うと、`npm run check:figures` が失敗します。
+文書と講師用ガイドの図は [assets/figures/source](assets/figures/source/README.ja.md) から作ります。図の変え方は、そこで説明しています。図を置くには、`<!-- figure:F01 -->` のようなマーカーを、両方の言語で 1 行に置き、`node scripts/publish-figures.mjs` を実行します。マーカーを置けるのは、`docs/en/` と `docs/ja/` の文書と、`workshops/<名前>.en.md` と `workshops/<名前>.ja.md` という名前のガイドです。スクリプトが、図のマニフェストから画像と詳しい説明を書き込みます。書き込まれた部分は手で編集しないでください。マニフェストと違うと、`npm run check:figures` が失敗します。
 
 ## Agent Skills
 

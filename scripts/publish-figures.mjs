@@ -8,15 +8,15 @@
 // publishes nothing. Then it copies each figure's SVG and PNG, the license files and
 // manifest.json to assets/figures/<lang>/, removes SVG, PNG and license files that the
 // manifest no longer lists, and writes each figure's image and long description where its
-// <!-- figure:<id> --> marker is in docs/<lang>/.
+// <!-- figure:<id> --> marker is in docs/<lang>/ or in a guide named workshops/<name>.<lang>.md.
 // With --check: changes nothing. Reports figure blocks that differ from
 // assets/figures/<lang>/manifest.json, unknown figure ids, figures that no document shows,
 // and published files that are missing, differ from the sizes and hashes in the manifest,
 // or are not listed in it.
 
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { FIGURE_ROOT, checkFigureFiles, manifestFiles, updateFigureBlocks } from './lib/figures.mjs';
+import { FIGURE_ROOT, checkFigureFiles, figureDocuments, manifestFiles, updateFigureBlocks } from './lib/figures.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const args = process.argv.slice(2);
@@ -48,8 +48,8 @@ for (const lang of LANGS) {
   problems.push(...checkFigureFiles(published, manifest, { label: `${FIGURE_ROOT}/${lang}`, strict: true }));
 
   const shown = new Set();
-  for (const doc of markdownFiles(path.join(root, 'docs', lang))) {
-    const relative = path.relative(root, doc).split(path.sep).join('/');
+  for (const relative of figureDocuments(root, lang)) {
+    const doc = path.join(root, relative);
     const text = readFileSync(doc, 'utf8');
     const result = updateFigureBlocks(text, lang, relative, figures);
     result.placed.forEach((id) => shown.add(id));
@@ -59,7 +59,7 @@ for (const lang of LANGS) {
     else writeFileSync(doc, result.text, 'utf8');
   }
   for (const id of figures.keys()) {
-    if (!shown.has(id)) problems.push(`figure ${id} (${lang}) is not shown in any document under docs/${lang}`);
+    if (!shown.has(id)) problems.push(`figure ${id} (${lang}) is not shown in any document under docs/${lang} or in workshops/*.${lang}.md`);
   }
 }
 
@@ -84,15 +84,6 @@ function publish(source, target) {
     if (!keep.has(`licenses/${file}`)) rmSync(path.join(target, 'licenses', file));
   }
   copyFileSync(path.join(source, 'manifest.json'), path.join(target, 'manifest.json'));
-}
-
-function markdownFiles(dir) {
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir).flatMap((name) => {
-    const full = path.join(dir, name);
-    if (statSync(full).isDirectory()) return markdownFiles(full);
-    return name.endsWith('.md') ? [full] : [];
-  });
 }
 
 for (const problem of problems) console.error(problem);

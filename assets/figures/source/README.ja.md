@@ -2,7 +2,7 @@
 
 [English](README.md) | 日本語
 
-このガイドの文書にある図は、このフォルダーから作ります。図は英語と日本語の両方があり、文書で使う SVG ファイルと、ほかの用途に使う 2 倍の大きさの PNG ファイルがあります。
+このガイドの文書と講師用ガイドにある図は、このフォルダーから作ります。図は英語と日本語の両方があり、文書で使う SVG ファイルと、ほかの用途に使う 2 倍の大きさの PNG ファイルがあります。
 
 ## 図
 
@@ -36,6 +36,7 @@
 | A13 | first-walk | [アーキテクチャ 13 ソースコードの歩き方](../../../docs/ja/architecture/13-walking-through-the-source.md) |
 | R01 | backend-contracts | [バックエンドの対応表](../../../docs/ja/reference/backend-matrix.md) |
 | R02 | pre-run-checks | [チートシート](../../../docs/ja/reference/cheat-sheet.md) |
+| W01 | lab-loop | [講師用ガイド](../../../workshops/facilitator-guide.ja.md) |
 
 ## ファイル
 
@@ -44,7 +45,7 @@
 | `figures.config.json` | 言語、document のプロファイル、色のカテゴリ（Windows と Linux）、禁止語、フォントの埋め込み |
 | `storyboard.json` | 図ごとのメッセージ、型、錨（目を引く要素）、予定した密度 |
 | `registry.json` | 状況のバッジを付ける機能の一覧。これらの図はバッジを使わないので空 |
-| `src/*.mjs` | 図ごとのファイル。両方の言語の文言と、脚注の出典を書く。ガイドの図は `<NN>-<名前>.mjs`、アーキテクチャの文書の図は `a<NN>-<名前>.mjs`。`_shared.mjs` には、共通の部品と、事実を確かめた日付（ガイドの 00〜05 は `checked`、ガイドの 06〜10 は `checkedGuides06`、アーキテクチャの文書は `checkedArchitecture`）がある |
+| `src/*.mjs` | 図ごとのファイル。両方の言語の文言と、脚注の出典を書く。ガイドの図は `<NN>-<名前>.mjs`、アーキテクチャの文書の図は `a<NN>-<名前>.mjs`、リファレンスの図は `r<NN>-<名前>.mjs`、講師用ガイドの図は `w<NN>-<名前>.mjs`。`_shared.mjs` には、共通の部品と、事実を確かめた日付（ガイドの 00〜05 は `checked`、ガイドの 06〜10 とリファレンスは `checkedGuides06`、ガイドの 13 と 14 は `checkedGuides13`、アーキテクチャの文書は `checkedArchitecture`、講師用ガイドは `checkedWorkshops`）がある |
 | `out/` | 生成物。git では無視する |
 | `../en/`、`../ja/` | 公開する図。SVG と PNG のファイル、各図の題と詳しい説明を持つ `manifest.json`、`licenses/` |
 
@@ -72,7 +73,7 @@
 
    スクリプトは、図を `assets/figures/en/` と `assets/figures/ja/` にコピーし、図を使っている文書の `<!-- figure:F01 -->` から `<!-- /figure:F01 -->` までにある、画像と詳しい説明を更新します。
 
-文書に図を置くには、`<!-- figure:F01 -->` のようなマーカーを、両方の言語で 1 行に置いてから、手順 3 を実行します。書き込まれた部分は手で編集しないでください。マニフェストと違うと、`npm run check:figures` が失敗します。
+文書に図を置くには、`<!-- figure:F01 -->` のようなマーカーを、両方の言語で 1 行に置いてから、手順 3 を実行します。スクリプトがマーカーを探すのは、`docs/en/` と `docs/ja/` の文書と、講師用ガイドのように `workshops/<名前>.en.md` と `workshops/<名前>.ja.md` という名前のガイドです。README のファイルは対象外です。書き込まれた部分は手で編集しないでください。マニフェストと違うと、`npm run check:figures` が失敗します。
 
 Skill がなくても、文書を変えてチェックを実行することはできますが、図は作り直せません。pull request で、どの図をなぜ変える必要があるかを書いてください。
 
