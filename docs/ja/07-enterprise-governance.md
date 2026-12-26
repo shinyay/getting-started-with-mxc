@@ -31,7 +31,7 @@ Microsoft Learn は、MXC をより大きなモデルの中に位置付けてい
 |---|---|---|
 | [GitHub Copilot の managed settings](#github-copilot-の-managed-settings)、キー `sandbox` | Copilot CLI、GitHub Copilot app、Agent Host を使う VS Code のセッションの、MXC が強制するローカルサンドボックス | 利用できる。このキーには、Copilot CLI 1.0.93、VS Code 1.141.0、Copilot app 1.1.26 以降が必要（[キーごとのクライアントの対応](https://docs.github.com/en/copilot/reference/enterprise-administrators/enterprise-managed-settings#client-support-by-key)） |
 | [Intune の MXC のポリシー](#intune-の-mxc-のポリシー) | MXC を組み込んだエージェントの、管理対象の Windows デバイスでの MXC のコンテナー | プライベートプレビュー。「対応はエージェントとシナリオによって異なる」（[Learn：MXC を使い始める](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/#get-started-with-mxc)） |
-| [AgentGovernance CSP](#agentgovernance-csp) | エージェントごとのポリシーの JSON。MDM で配布する | その設定は「開発中で、Windows Insider Preview のビルドにだけ適用される」（[AgentGovernance CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/agentgovernance-csp)） |
+| [AgentGovernance CSP](#agentgovernance-csp) | エージェントごとのポリシーの JSON。MDM で配布する | 一部の設定は「開発中で、Windows Insider Preview のビルドにだけ適用される」（[AgentGovernance CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/agentgovernance-csp)） |
 | [MXC のマシン全体のポリシー](#mxc-のマシン全体のポリシー) | WSLc がイメージを取得してよいレジストリと、一部の内部のリクエストの任意のテレメトリ | MXC v1.3.0 に、レジストリの値としてある。管理用テンプレートは見つからなかった |
 
 ## GitHub Copilot の managed settings
@@ -125,7 +125,7 @@ VS Code には、独自のデバイスのポリシーもあります。Copilot �
 
 ### AgentGovernance CSP
 
-Microsoft Learn は、MDM 向けの AgentGovernance 構成サービスプロバイダー（CSP）を文書化しています。「この CSP には、開発中で、Windows Insider Preview のビルドにだけ適用される設定が含まれています。」（[AgentGovernance CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/agentgovernance-csp)）どのノードも、適用される OS を Windows Insider Preview とし、エディションを Pro、Enterprise、Education、IoT Enterprise / IoT Enterprise LTSC としています。
+Microsoft Learn は、MDM 向けの AgentGovernance 構成サービスプロバイダー（CSP）を文書化しています。「この CSP には、開発中で、Windows Insider Preview のビルドにだけ適用される設定がいくつか含まれています。」（[AgentGovernance CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/agentgovernance-csp)）どのノードも、適用される OS を Windows Insider Preview とし、エディションを Pro、Enterprise、Education、IoT Enterprise / IoT Enterprise LTSC としています。
 
 | ノード | Learn の説明 |
 |---|---|

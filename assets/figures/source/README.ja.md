@@ -34,6 +34,8 @@
 | A11 | capture-pipeline | [アーキテクチャ 11 Learning Mode の内部](../../../docs/ja/architecture/11-learning-mode-internals.md) |
 | A12 | output-channels | [アーキテクチャ 12 診断とテレメトリ](../../../docs/ja/architecture/12-diagnostics-and-telemetry.md) |
 | A13 | first-walk | [アーキテクチャ 13 ソースコードの歩き方](../../../docs/ja/architecture/13-walking-through-the-source.md) |
+| R01 | backend-contracts | [バックエンドの対応表](../../../docs/ja/reference/backend-matrix.md) |
+| R02 | pre-run-checks | [チートシート](../../../docs/ja/reference/cheat-sheet.md) |
 
 ## ファイル
 

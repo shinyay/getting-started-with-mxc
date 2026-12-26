@@ -2975,6 +2975,238 @@
         "warnings": 0,
         "r05": 0
       }
+    },
+    {
+      "id": "R01",
+      "slug": "backend-contracts",
+      "file": "backend-contracts.svg",
+      "title": "安定版の契約で使えるのは 6 つのバックエンドで、残りの 4 つには 1.1.0-alpha が要る",
+      "desc": "MXC v1.3.0 の 10 のバックエンドを行に、動く場所、受け付ける契約、ライフサイクル、このガイドでの実行を列に並べた表。バックエンドのレジストリにはもう 1 つ vm があるが、これはインテントなので行に入れていない。契約の列とライフサイクルの列では、チェックの印が受け付ける、× の印が受け付けないを表す。最初の 6 行は安定版のバックエンドで、ProcessContainer（Windows 11）、IsolationSession（Windows 11）、WSLc（Windows、WSL を使う）、Bubblewrap（Linux）、LXC（Linux）、Seatbelt（macOS 15 以降）。6 つとも、安定版の契約 1.0.0（0.9.0-alpha も同じ）と開発用の契約 1.1.0-alpha の両方が受け付ける。ライフサイクルの列で受け付けるのは IsolationSession と WSLc だけで、ほかの 4 つは「ワンショットだけ」。この 2 つのセルを囲んだ枠の注 2 は、安定版でライフサイクルを持つのは IsolationSession と WSLc の 2 つで、ほかの 4 つが受け付けるのはワンショットのリクエストだけと書く。最後の 4 行は実験的なバックエンドで、Windows Sandbox（Windows）、MicroVM (NVX)（Windows x64）、Hyperlight（Windows と Linux、x64）、W365 for Agents（クラウド PC）。4 つとも安定版の契約は受け付けず、受け付けるのは 1.1.0-alpha だけ。ライフサイクルの列は、Windows Sandbox と MicroVM が受け付ける、Hyperlight が「ワンショットだけ」、W365 for Agents が「ライフサイクルだけ」。この 4 行の安定版の列を囲んだ、止めることを表す枠の注 1 は、使えるのは 1.1.0-alpha だけで、実験的な 4 つには変わる可能性がある 1.1.0-alpha と、実行時の明示的な許可が要り、本番の設定には安定版を使うと書く。このガイドでの実行の列は、ProcessContainer、IsolationSession、WSLc、Bubblewrap、Windows Sandbox、MicroVM が「実行した」、LXC が「CI だけ、sudo で」、Hyperlight が「Windows だけ」、Seatbelt と W365 for Agents が「実行していない」。",
+      "archetype": "matrix",
+      "anchor": "none",
+      "profile": "document",
+      "lang": "ja",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "e306f8db1abdf81be536f49810425efb064540e940083f2afb3b31ea17ccf947",
+      "densitySvgSha256": "e306f8db1abdf81be536f49810425efb064540e940083f2afb3b31ea17ccf947",
+      "bytes": 92349,
+      "fontsEmbedded": true,
+      "fontBytes": 48280,
+      "faces": [
+        {
+          "family": "ja",
+          "weight": 400,
+          "opsz": null,
+          "characters": 95,
+          "bytes": 17204
+        },
+        {
+          "family": "ja",
+          "weight": 700,
+          "opsz": null,
+          "characters": 44,
+          "bytes": 9408
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 43,
+          "bytes": 6140
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 21,
+          "bytes": 3420
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 9,
+          "bytes": 2072
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 18,
+          "characters": 4,
+          "bytes": 1476
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 44,
+          "bytes": 6416
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 11,
+          "bytes": 2144
+        }
+      ],
+      "texts": 70,
+      "counts": {
+        "texts": 70,
+        "icons": 26,
+        "lines": 23,
+        "data": 0
+      },
+      "anchors": 0,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "backend-contracts.png",
+      "render": {
+        "svgSha256": "e306f8db1abdf81be536f49810425efb064540e940083f2afb3b31ea17ccf947",
+        "pngSha256": "a59ced38c4f7b360be38849089aac7db7646f2ebce4906b055c55bc50a7eaa5a",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.1138,
+          "chars": 898,
+          "texts": 70,
+          "elements": 161
+        },
+        "widthDelta": 0.00151,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "R02",
+      "slug": "pre-run-checks",
+      "file": "pre-run-checks.svg",
+      "title": "2 つの確認を通ったリクエストでも、実行すると失敗することがある",
+      "desc": "4 つのリクエストファイルについて、Windows の wxc-exec を --probe 付き、--dry-run 付き、実際の実行の 3 通りで呼んだ結果の表。列は左から、リクエスト、--probe、--dry-run、実行で、結果の 3 列は、それぞれ wxc-exec を別々に呼んだもの。確認の 2 列の印は、チェックの印が止めた（終了コード 1）、× の印が通した（終了コード 0）。1 行目の relative-path.json（ポリシーに相対パス）は、--probe も --dry-run も止め、実行では MXC が拒否した（終了コード 1、policy_validation）。2 行目の env-without-systemroot.json（SYSTEMROOT のない process.env）は、--probe が通し、--dry-run が止め、実行では MXC が拒否した（終了コード 1、policy_validation）。3 行目の missing-program.json（存在しないプログラム）は、--probe も --dry-run も通し、実行では起動できなかった（終了コード -1、backend_error）。4 行目の workload-exit-1.json（コマンドが 1 で終わる）は、確認を試しておらず、実行ではコマンドが終わった（終了コード 1、エンベロープなし）。下の強調した帯は、確認にも終了コードにも限界があること。どちらの確認もプログラムを起動しない。終了コード 1 は MXC の拒否でもコマンドの終了でも出る。確実に見分けるには SDK の型付きのエラーを使う。",
+      "archetype": "rows",
+      "anchor": "dark-band",
+      "profile": "document",
+      "lang": "ja",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "f01a30ee5fef94cfe1bfd12f7f3e7572d6898b46c0b97770bd61b00fea937bfc",
+      "densitySvgSha256": "f01a30ee5fef94cfe1bfd12f7f3e7572d6898b46c0b97770bd61b00fea937bfc",
+      "bytes": 75399,
+      "fontsEmbedded": true,
+      "fontBytes": 44852,
+      "faces": [
+        {
+          "family": "ja",
+          "weight": 400,
+          "opsz": null,
+          "characters": 89,
+          "bytes": 15884
+        },
+        {
+          "family": "ja",
+          "weight": 700,
+          "opsz": null,
+          "characters": 46,
+          "bytes": 9428
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 47,
+          "bytes": 6848
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 9,
+          "bytes": 2060
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 17,
+          "bytes": 2944
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 28,
+          "bytes": 4184
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 10,
+          "bytes": 2168
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 2,
+          "bytes": 1336
+        }
+      ],
+      "texts": 34,
+      "counts": {
+        "texts": 34,
+        "icons": 7,
+        "lines": 0,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "pre-run-checks.png",
+      "render": {
+        "svgSha256": "f01a30ee5fef94cfe1bfd12f7f3e7572d6898b46c0b97770bd61b00fea937bfc",
+        "pngSha256": "0802898879a298f0429a87cdedaa429679c45815669b55ab7cf2c0ee821bfac4",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.179,
+          "chars": 775,
+          "texts": 34,
+          "elements": 76
+        },
+        "widthDelta": 0.00009,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
     }
   ]
 }

@@ -31,7 +31,7 @@ Agent identity on the device was announced as future work. The same post says: "
 |---|---|---|
 | [GitHub Copilot's managed settings](#github-copilots-managed-settings), key `sandbox` | The local sandbox of Copilot CLI, the GitHub Copilot app and VS Code sessions that use Agent Host, which MXC enforces | Available. The key needs Copilot CLI 1.0.93, VS Code 1.141.0 or the Copilot app 1.1.26 or later ([Client support by key](https://docs.github.com/en/copilot/reference/enterprise-administrators/enterprise-managed-settings#client-support-by-key)) |
 | [Intune's MXC policy](#intunes-mxc-policy) | The MXC containers of agents that integrate MXC, on managed Windows devices | Private preview: "support varies by agent and scenario" ([Learn: Get started with MXC](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/#get-started-with-mxc)) |
-| [The AgentGovernance CSP](#the-agentgovernance-csp) | Policy JSON for each agent, delivered by MDM | Its settings are "under development and only applicable for Windows Insider Preview builds" ([AgentGovernance CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/agentgovernance-csp)) |
+| [The AgentGovernance CSP](#the-agentgovernance-csp) | Policy JSON for each agent, delivered by MDM | Some of its settings are "under development and only applicable for Windows Insider Preview builds" ([AgentGovernance CSP](https://learn.microsoft.com/en-us/windows/client-management/mdm/agentgovernance-csp)) |
 | [MXC's machine policy](#mxcs-machine-policy) | Which registries WSLc may pull images from, and optional telemetry of some internal requests | In MXC v1.3.0, as registry values. No administrative template was found |
 
 ## GitHub Copilot's managed settings

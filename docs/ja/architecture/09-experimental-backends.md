@@ -104,11 +104,11 @@ MXC v1.3.0 のドキュメントには、本番用ではないバックエンド
 
 ## Windows 365 for Agents
 
-**概要。** `w365_agents` バックエンドは、リモートの Windows Cloud PC でコマンドを実行します。この統合は開発中で、承認されたテナントでしか使えません。テナントへのアクセス、プール、資格情報の準備は MXC では行いません（[w365agents-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/w365agents/w365agents-backend.md?plain=1#L5-L9)）。サービスについては [Windows 365 for Agents の概要](https://learn.microsoft.com/ja-jp/windows-365/agents/introduction-windows-365-for-agents) を参照してください。
+**概要。** `w365_agents` バックエンドは、リモートの Windows のクラウド PC でコマンドを実行します。この統合は開発中で、承認されたテナントでしか使えません。テナントへのアクセス、プール、資格情報の準備は MXC では行いません（[w365agents-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/w365agents/w365agents-backend.md?plain=1#L5-L9)）。サービスについては [Windows 365 for Agents の概要](https://learn.microsoft.com/ja-jp/windows-365/agents/introduction-windows-365-for-agents) を参照してください。
 
-**ライフサイクルのみ。** 作成して実行する方法はありません。`provision` で Cloud PC を確保し、`start` で準備ができるまで待ち、`exec` でコマンドを実行し、`stop` または `deprovision` で解放します（[w365agents-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/w365agents/w365agents-backend.md?plain=1#L11-L16)）。Rust、.NET、Node の V1.Dev JSON API は Windows、Linux、macOS で動きますが、`wxc-exec` のライフサイクルコマンドは Windows でしか使えません。型付きの API、PTY、配置セッションは使えず、ローカルのプローブでは使えるかどうかを確認しません（[w365agents-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/w365agents/w365agents-backend.md?plain=1#L18-L25)）。
+**ライフサイクルのみ。** 作成して実行する方法はありません。`provision` でクラウド PC を確保し、`start` で準備ができるまで待ち、`exec` でコマンドを実行し、`stop` または `deprovision` で解放します（[w365agents-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/w365agents/w365agents-backend.md?plain=1#L11-L16)）。Rust、.NET、Node の V1.Dev JSON API は Windows、Linux、macOS で動きますが、`wxc-exec` のライフサイクルコマンドは Windows でしか使えません。型付きの API、PTY、配置セッションは使えず、ローカルのプローブでは使えるかどうかを確認しません（[w365agents-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/w365agents/w365agents-backend.md?plain=1#L18-L25)）。
 
-**MXC が強制できることとできないこと。** ローカルのファイルシステム、ネットワーク、UI、クリップボード、プロキシのポリシーは、サービスの処理を始める前に拒否されます。MXC には Cloud PC 上でそれらを強制する手段がないためです（[w365agents-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/w365agents/w365agents-backend.md?plain=1#L44-L46)）。kill は `remote_termination_unsupported` を返し、kill でも破棄でも予約は解放されません（[w365agents-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/w365agents/w365agents-backend.md?plain=1#L276-L278)）。トークンは呼び出し側の環境変数（`W365A_GRAPH_TOKEN`、`W365A_CP_TOKEN`、`W365A_DP_TOKEN`）から読み取ります（[w365agents-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/w365agents/w365agents-backend.md?plain=1#L50-L55)）。
+**MXC が強制できることとできないこと。** ローカルのファイルシステム、ネットワーク、UI、クリップボード、プロキシのポリシーは、サービスの処理を始める前に拒否されます。MXC にはクラウド PC 上でそれらを強制する手段がないためです（[w365agents-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/w365agents/w365agents-backend.md?plain=1#L44-L46)）。kill は `remote_termination_unsupported` を返し、kill でも破棄でも予約は解放されません（[w365agents-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/w365agents/w365agents-backend.md?plain=1#L276-L278)）。トークンは呼び出し側の環境変数（`W365A_GRAPH_TOKEN`、`W365A_CP_TOKEN`、`W365A_DP_TOKEN`）から読み取ります（[w365agents-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/w365agents/w365agents-backend.md?plain=1#L50-L55)）。
 
 **プールの検出とルーティング（v1.3.0）。** `poolId` を指定しないと、provision は Microsoft Graph（`/beta/me/cloudPcPools`）から呼び出し側に割り当てられたプールを一覧し、各プールのリソースから `poolUrl` を読み取ります。そして `availableSessionsCount` が 0 より大きいプールからだけ確保します（[w365agents-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/w365agents/w365agents-backend.md?plain=1#L83-L104)）。そのあと MXC は、秘密情報を含まないルーティングの記録 `connection.json` をプールとセッションごとに保存し（[w365agents-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/w365agents/w365agents-backend.md?plain=1#L158-L167)）、`sandboxId` として `w365:{poolId}:{sessionId}` を返します（[w365agents-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/w365agents/w365agents-backend.md?plain=1#L282-L284)）。どちらも [v1.3.0 のリリース](https://github.com/microsoft/mxc/releases/tag/v1.3.0) で加わりました。一方、このバックエンドの設計文書はいまも「Proposed」のままです。[設計 1615](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/designs/1615-w365a-backend/README.md?plain=1#L5-L11) は設計の承認待ちで、[設計 1821](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/designs/1821-w365-discovery-routing/README.md?plain=1#L5-L8) は、v1.3.0 で検出とルーティングが出荷されたにもかかわらず「Implementation PRs: Not started」と書いています。
 
@@ -122,7 +122,7 @@ v1.3.0 では、Nanvix は独立したバックエンドではありません。
 
 | | MicroVM（NVX） | Windows Sandbox | Hyperlight | Windows 365 for Agents | Nanvix |
 |---|---|---|---|---|---|
-| 境界 | Linux ゲストの VM | 使い捨ての Windows VM | 実行ツールのプロセス内のユニカーネルのマイクロ VM | リモートの Cloud PC | —（名前は NVX が引き継ぎ） |
+| 境界 | Linux ゲストの VM | 使い捨ての Windows VM | 実行ツールのプロセス内のユニカーネルのマイクロ VM | リモートのクラウド PC | —（名前は NVX が引き継ぎ） |
 | ホスト OS | Windows x64 | Windows | Windows x64、Linux x86_64 | Windows、Linux、macOS（呼び出し側） | — |
 | 実行方法 | 作成して実行、ライフサイクル | 作成して実行、ライフサイクル | 作成して実行 | ライフサイクルのみ | — |
 | ネットワーク | ランタイムが宣言すればルールを適用、プロキシ | ブロック。ネットワークのポリシーはすべて拒否 | なし。ポリシーは拒否 | ローカルのポリシーは拒否 | — |
@@ -189,7 +189,7 @@ hello from hyperlight 3.12.15 Unikraft
 
 これらの実行から、ドキュメントに補足できることは次のとおりです。
 
-1. **`HypervisorPlatform` は無効でしたが、MicroVM と Hyperlight は動きました。** それでも WHP は使われています。NVX のテンプレート取得時のログ（2026-12-21 に記録）には `openvmm --hypervisor whp` と、WHP パーティションを構成した記録があります。Hyper-V が有効なこのホストでは、ドキュメントにある「有効にして再起動」の手順は不要でした。WHP が不要だという意味ではありません（[nvx.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/nvx/nvx.md?plain=1#L21-L24)、[hyperlight-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/hyperlight/hyperlight-backend.md?plain=1#L17)）。
+1. **`HypervisorPlatform` は無効でしたが、MicroVM と Hyperlight は動きました。** それでも WHP は使われています。NVX のテンプレート取得時のログ（2026-12-21 に記録）には `openvmm --hypervisor whp` と、WHP パーティションを構成した記録があります。Hyper-V が有効なこのホストでは、ドキュメントにある、機能を有効にしてホストを再起動する手順は不要でした。WHP が不要だという意味ではありません（[nvx.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/nvx/nvx.md?plain=1#L21-L24)、[hyperlight-backend.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/hyperlight/hyperlight-backend.md?plain=1#L17)）。
 2. **NuGet のランタイムのエラー。** [v1.3.0 のリリースノート](https://github.com/microsoft/mxc/releases/tag/v1.3.0) は、NVX ランタイムのパッケージの既知の制限として MSB3030 を挙げています。試したときのエラーは MSB3021 で、原因は 260 文字を超えるパスでした。2026-12-21 には、プロジェクトのフォルダーを短いパスにすると解消しました。2026-12-25 には、[L400-08](../../../workshops/L400-08-microvm-hyperlight/README.ja.md#手順が失敗したとき) のフォルダーで同じエラーが 30 回出ました。そのため、このラボの `Directory.Build.props` は、ビルドの出力を一時フォルダーの下の短いフォルダーに移しています。
 3. **SDK での Hyperlight の扱い。** 2026-12-21 には、Node は `hyperlight` を使える方式の一覧に含めていました（プローブが `hyperlightAvailable` を報告すると追加します。[platform.ts](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/src/v1/platform.ts#L288)）。しかし、ストリーミングの `runJson` で要求すると `unsupported_containment` が返りました。.NET は方式の一覧に含めず、`HyperlightAvailable` という事実だけを公開しています（[PlatformDiscovery.cs](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/dotnet/Microsoft.Mxc.Sdk/V1/PlatformDiscovery.cs#L168)）。2026-12-22 には、このページでは SDK を実行していません。[L400-08](../../../workshops/L400-08-microvm-hyperlight/README.ja.md#手順-8sdk-で同じことをする) では 2026-12-25 と 2026-12-26 に実行し、開発用の JSON API で Hyperlight を要求すると、TypeScript、C#、Rust のどれでも `unsupported_containment` が返りました。Rust のプログラムを `mxc-sdk` の機能 `hyperlight` を有効にしてビルドしても同じです（[dispatch.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/dispatch.rs#L80-L97)）。方式の一覧は確かめていません。
 4. **README の印。** README のバックエンドの表は、Linux の `hyperlight` に、Windows では付いている実験的の印を付けていません（[README.md](https://github.com/microsoft/mxc/blob/v1.3.0/README.md?plain=1#L55-L59)）。一方、レジストリは両方で Hyperlight を実験的としています（[backend_registry.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/backend_registry.rs#L63-L67)）。
@@ -216,7 +216,7 @@ hello from hyperlight 3.12.15 Unikraft
 | MicroVM | 署名済みの NVX バンドルによる Linux ゲスト。Windows x64。JSON のみ。ライフサイクルに対応 |
 | Windows Sandbox | 使い捨ての Windows VM。ネットワークのポリシーは不可。オプション機能が必要 |
 | Hyperlight | プロセス内のユニカーネル。ランタイム向けのソースを実行。ネットワークなし。作成して実行のみ |
-| Windows 365 for Agents | 承認済みテナントのみ。ライフサイクルのみ。リモートの Cloud PC。ローカルのポリシーは拒否 |
+| Windows 365 for Agents | 承認済みテナントのみ。ライフサイクルのみ。リモートのクラウド PC。ローカルのポリシーは拒否 |
 | Nanvix | 以前のランタイムは使えない。`microvm` は NVX を使う |
 
 ## 次のステップ

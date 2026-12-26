@@ -79,8 +79,8 @@ Choose the path that matches your role. [Learning paths](docs/en/00-learning-pat
 | [08 Security model](docs/en/08-security-model.md) | The threat model, what MXC protects and what it does not, remaining risks and defense in depth |
 | [09 Policy cookbook](docs/en/09-policy-cookbook.md) | Policies for common tasks |
 | [10 Troubleshooting](docs/en/10-troubleshooting.md) | Common failures and how to fix them |
-| 11 FAQ | Frequently asked questions |
-| 12 Glossary | The terms of MXC explained |
+| [11 FAQ](docs/en/11-faq.md) | Frequently asked questions |
+| [12 Glossary](docs/en/12-glossary.md) | The terms of MXC explained |
 | [13 Releases and migration](docs/en/13-releases-and-migration.md) | Changes from v0.6 to v1.3, and the known gaps between the documentation and actual behavior |
 | [14 Roadmap and future](docs/en/14-roadmap-and-future.md) | Plans and directions stated in public sources, each with its date. None of them is a commitment. |
 
@@ -136,14 +136,14 @@ Labs that use an SDK do the same thing in TypeScript, C# and Rust. Each lab has 
 |---|---|
 | [Sources](docs/en/reference/sources.md) | The sources this guide is based on, pinned to MXC v1.3.0 |
 | [Terminology](docs/en/reference/terminology.md) | The terms this guide uses in English and Japanese |
-| Backend matrix | What each backend supports |
-| Cheat sheet | Commands, request fields and APIs on one page |
+| [Backend matrix](docs/en/reference/backend-matrix.md) | What each backend supports |
+| [Cheat sheet](docs/en/reference/cheat-sheet.md) | Commands, request fields and APIs on one page |
 
 ### Other materials
 
 - Facilitator guide and knowledge checks for running the workshop (planned)
 - Slides: an introduction to MXC, and a deck for the workshop (planned)
-- Figures in SVG and PNG for documents 00 to 10, 13 and 14 and architecture 01 to 13, and their [sources](assets/figures/source/README.md). Figures for the other documents are planned
+- Figures in SVG and PNG for documents 00 to 10, 13 and 14, architecture 01 to 13, the backend matrix and the cheat sheet, and their [sources](assets/figures/source/README.md)
 - CI that runs the labs, and Agent Skills for working with MXC (planned)
 
 ---
