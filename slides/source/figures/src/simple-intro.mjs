@@ -278,8 +278,8 @@ export default [
         canvas: artwork,
         caption: t({ ja: "各レベルは前のレベルを前提にする。知っていることは飛ばしてよい", en: "Each level builds on the one before; skip what you already know" }),
         description: t({
-          ja: "次は 02 基本概念、03 封じ込め方式の選び方、05 MXC の環境の準備を読み、ラボを L100-01 から始める。",
-          en: "Start the labs with L100-01 after reading 02 Core concepts, 03 Choosing a containment type and 05 Setting up MXC.",
+          ja: "次は 02 基本概念、03 封じ込め方式の選び方、05 MXC の環境の準備を読み、ラボを L100-01 から始める。L400 では、エージェントとソースコードまで扱う。",
+          en: "Start the labs with L100-01 after reading 02 Core concepts, 03 Choosing a containment type and 05 Setting up MXC. L400 goes as far as agents and the source code.",
         }),
         sources: [t(guide.doc00), t(guide.doc01)],
       });
