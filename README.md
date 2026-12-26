@@ -144,7 +144,7 @@ Labs that use an SDK do the same thing in TypeScript, C# and Rust. Each lab has 
 - Facilitator guide and knowledge checks for running the workshop (planned)
 - Slides: an introduction to MXC, and a deck for the workshop (planned)
 - Figures in SVG and PNG for documents 00 to 10, 13 and 14, architecture 01 to 13, the backend matrix and the cheat sheet, and their [sources](assets/figures/source/README.md)
-- Agent Skills for working with MXC (planned)
+- [Agent Skills](.github/skills/README.md) that help an AI agent, such as GitHub Copilot, tell which labs a PC can run, explain why an MXC run failed, and check request files and the policies that Learning Mode suggests
 
 ---
 
@@ -175,7 +175,9 @@ Each lab lists exactly what it needs. In general:
 ├── assets/figures/          # Figures in SVG and PNG, and their sources
 ├── schemas/mxc/1.3.0/       # MXC request schemas copied from MXC v1.3.0
 ├── scripts/                 # Checks for this repository
-└── .github/workflows/       # CI
+└── .github/
+    ├── skills/              # Agent Skills for MXC
+    └── workflows/           # CI
 ```
 
 ---

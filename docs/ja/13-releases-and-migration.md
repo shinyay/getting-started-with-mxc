@@ -382,6 +382,7 @@ node scripts/release-watch.mjs
 | 拒否したファイルは「`/dev/null` でマスクされる」（[bubblewrap-backend.md L474](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L474)）とあり、空のファイルとして読めるように思える。 | 拒否したファイルを開くと、`Permission denied` で失敗する（終了コード 1）。`/dev/null` が、デバイスにアクセスできないマウントの上にバインドされているため。結果は Windows（`Access is denied.`）と同じで、空のファイルのように思わせるのは書き方だけ。 | [07 Linux のバックエンド](architecture/07-linux-backends.md#ファイルシステムのポリシーとマウント) |
 | Bubblewrap のトラブルシューティングの表は、`not installed or not on PATH` と `requires 'slirp4netns' on PATH` を挙げている（[bubblewrap-backend.md L1263-L1264](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L1263-L1264)）。 | MXC は、`/usr/bin` など 6 つの決まったフォルダーも探す（[host_tools.rs L10-L17](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/bubblewrap/common/host_tools.rs#L10-L17)）。`PATH=/nonexistent` でも、`PATH` に `slirp4netns` がなくても、実行は成功した（WSL2、2026-12-26）。 | [10 トラブルシューティング（Linux のホスト）](10-troubleshooting.md#linux-のホスト) |
 | 相対パスのエントリーは「MXC の作業ディレクトリから解決される」（[bubblewrap-backend.md L514-L519](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L514-L519)）。スキーマが相対パスを拒否するのは ProcessContainer だけ（[schema.md L579-L585](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L579-L585)）。 | 存在しない相対パスを指定すると、出るのは `backend_error` の `could not read the sandbox's capabilities from /proc/<pid>/status` と終了コード 255 だけで、パスが出てくるのは bwrap 自身の stderr の行だけ。`--dry-run` は警告を出して通る（WSL2、2026-12-26）。 | [10 トラブルシューティング](10-troubleshooting.md#mxc-がリクエストを拒否したとき) |
+| Bubblewrap、LXC、WSLC が適用の直前に行う確認では、「存在しないパスは飛ばす」（[schema.md L609-L614](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L609-L614)）。 | Bubblewrap では、存在しない完全なパスを `readonlyPaths` か `readwritePaths` に書くと、実行が止まった。`bwrap: Can't find source path <path>: No such file or directory` の後に `backend_error` が出て、終了コードは 255。MXC の確認はパスを通したが、`bwrap` がマウントできなかった。`--dry-run` は `the backend may fail at mount time` という警告を出して通す（[config_parser.rs L1211-L1226](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/config_parser.rs#L1211-L1226)）（WSL2、2026-12-26）。 | [10 トラブルシューティング](10-troubleshooting.md#mxc-がリクエストを拒否したとき) |
 
 ### Learning Mode
 
@@ -492,7 +493,7 @@ node scripts/release-watch.mjs
 - パッケージのバージョンと契約のバージョンは、別の番号です。リクエストは、`"version": "1.0.0"` のように契約を正確に指定します。
 - 0.x からの移行では、リクエストと SDK の呼び出しを書き直します。1.x の中での移行では、リクエストよりも、ホスト、パス、配置の変更が中心です。
 - 実行ツールは、SDK と同じリリースのものを使ってください。`wxc-exec` に `--version` オプションはありませんが、ファイルのバージョンでリリースが分かります。
-- 本ガイドは、v1.3.0 の文書と動作の違いを、15 の分野で 140 件見つけました。当てにする前に、上流の最新の文書を確かめてください。
+- 本ガイドは、v1.3.0 の文書と動作の違いを、15 の分野で 141 件見つけました。当てにする前に、上流の最新の文書を確かめてください。
 
 ## 次のステップ
 

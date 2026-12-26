@@ -28,13 +28,25 @@ export function showsPlainText(query) {
 }
 
 /**
+ * Blanks out the YAML front matter at the start of a document, such as the one that starts an Agent
+ * Skill's SKILL.md. GitHub shows front matter as a table, not as Markdown: parsed as Markdown, its
+ * closing `---` would turn the last line of YAML into a heading. The line count is kept, so that line
+ * numbers stay right.
+ */
+export function stripFrontMatter(source) {
+  const match = /^---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/.exec(source);
+  return match ? match[0].replace(/[^\r\n]/g, '') + source.slice(match[0].length) : source;
+}
+
+/**
  * Parses a Markdown document into the parts the repository checks need.
  * Line numbers are 1-based. Links inside a paragraph report the paragraph's first line.
  * `labItems` lists the list items that start with a lab ID as plain text ("- L400-05: …").
  */
 export function parseMarkdown(source) {
-  const tokens = md.parse(source, {});
-  const lines = source.split(/\r?\n/);
+  const text = stripFrontMatter(source);
+  const tokens = md.parse(text, {});
+  const lines = text.split(/\r?\n/);
   const slugger = new GithubSlugger();
   const result = { headings: [], links: [], fences: [], unrendered: [], ids: new Set(), tables: 0, tableRows: [], labItems: [] };
 

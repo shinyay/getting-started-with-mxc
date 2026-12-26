@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { parseMarkdown, splitHref } from '../lib/markdown.mjs';
+import { parseMarkdown, splitHref, stripFrontMatter } from '../lib/markdown.mjs';
 import { compareDocuments, counterpartOf, normalizeTarget } from '../lib/parity.mjs';
 import { checkLockfile, scanHygiene } from '../lib/hygiene.mjs';
 import { checkUpstreamLink, parseUpstreamUrl } from '../lib/upstream.mjs';
@@ -22,6 +22,15 @@ test('bold next to Japanese punctuation that GitHub shows literally is reported'
 test('heading anchors follow GitHub, including emoji and Japanese', () => {
   const slugs = parseMarkdown('# 📖 概要\n\n## Step 2: Run wxc-exec\n\n## Step 2: Run wxc-exec\n').headings.map((h) => h.slug);
   assert.deepEqual(slugs, ['-概要', 'step-2-run-wxc-exec', 'step-2-run-wxc-exec-1']);
+});
+
+test('front matter at the start adds no heading, and line numbers stay right', () => {
+  const doc = parseMarkdown('---\nname: mxc-lab-readiness\ndescription: "Checks the labs."\n---\n\n# MXC lab readiness\n\n[Setup](../05-setup.md)\n');
+  assert.deepEqual(doc.headings.map((h) => [h.level, h.text, h.line]), [[1, 'MXC lab readiness', 6]]);
+  assert.deepEqual(doc.links.map((l) => [l.href, l.line]), [['../05-setup.md', 8]]);
+  assert.equal(stripFrontMatter('---\r\nname: x\r\n---\r\n# A\r\n'), '\r\n\r\n\r\n# A\r\n');
+  // Later in a document, the same lines are a thematic break and a setext heading, as on GitHub.
+  assert.deepEqual(parseMarkdown('# A\n\n---\ntext\n---\n').headings.map((h) => h.level), [1, 2]);
 });
 
 test('list items that start with a lab ID as plain text are found, but not links, code or prose', () => {

@@ -98,8 +98,9 @@ SDK は、エンベロープをそれぞれのエラーに変えます。TypeScr
 | `policy_validation`：`WSLc: the ui section is not supported. …` | IsolationSession と WSLc は UI のポリシーを強制しないので、`ui` セクションを拒否する | `ui` を省く。そのときは UI の制限が何もかからないことを承知しておく（[L200-03 の手順 9](../../workshops/L200-03-ui-policy/README.ja.md#9-mxc-が拒否するリクエストを見る)） |
 | `policy_validation`：`WSLC image '<name>' is not cached, and this sandbox's egress default is deny.` | イメージがストアになく、ポリシーがダウンロードを遮断している | 先にストアを満たす（[L300-03](../../workshops/L300-03-wslc/README.ja.md#手順が失敗したとき)） |
 | プロキシの設定に対して、Windows では `malformed_request`、Linux では `backend_error` | リクエストに、もう一方の OS のプロキシのポリシーが入っている | OS ごとにポリシーを分ける（[09 ポリシーのレシピ集](09-policy-cookbook.md#よくある落とし穴)） |
+| `malformed_request`：`Configuration parse error: Filesystem path '\\server\share\x' could not be checked: filesystem probe timed out after 5000ms. Refusing sandbox startup; check for an unreachable mount or blocked filesystem.` | MXC は何かを起動する前に、`readonlyPaths`、`readwritePaths`、`deniedPaths` の各パスをホスト上で確かめ（[config_parser.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/config_parser.rs#L1211-L1226)）、5 秒で打ち切る（[filesystem_probe.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/filesystem_probe.rs#L11)）。ホストから到達できないサーバーの共有では、それより時間がかかる | ホストから共有に到達できることを確かめるか、コマンドに必要なものをローカルのフォルダーにコピーする |
 
-最初の 6 行は、2026-12-26 にこのページのために実行し直しました。`..` の行は WSL2 で、バージョンの行は両方の OS で、ほかの 4 行は Windows で実行しています。残りの行は、リンク先のページでの実行によるものです。
+最初の 6 行は、2026-12-26 にこのページのために実行し直しました。`..` の行は WSL2 で、バージョンの行は両方の OS で、ほかの 4 行は Windows で実行しています。最後の行は、同じ日に Windows で行ったドライランによるもので、PC から到達できないサーバーの共有を指定しました。残りの行は、リンク先のページでの実行によるものです。
 
 **Linux では、相対パスは拒否されません。** Bubblewrap は `..` を拒否しますが、相対パスは拒否しません（[filesystem_resolve.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/filesystem_resolve.rs#L20-L38)）。Bubblewrap のガイドには「相対パスのエントリは MXC の作業ディレクトリから解決される」とあり（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L514-L519)）、基準になるのは `process.cwd` ではなく、実行ツールを動かしたフォルダーです。2026-12-26 に WSL2 で、`"readonlyPaths": ["mxc-ts-rel/work"]` のポリシーを使い、ホームフォルダーで `lxc-exec` を動かすと、コマンドは `~/mxc-ts-rel/work/note.txt` を読めました。同じリクエストを `/tmp` で動かすと、終了コード 255 で失敗しました。
 
@@ -108,7 +109,7 @@ bwrap: Can't find source path /tmp/mxc-ts-rel/work: No such file or directory
 {"error":{"code":"backend_error","message":"Bubblewrap: could not read the sandbox's capabilities from /proc/<pid>/status: No such file or directory (os error 2)"}}
 ```
 
-エンベロープにはパスが出てきません。パスを示すのは、その前にある Bubblewrap の行だけです。`process.cwd` を許可した別のフォルダーにしても、パスは実行ツールのフォルダーを基準に解決されました。`"readonlyPaths": ["work"]` は `Can't find source path /tmp/work` で失敗しています。`--dry-run` は、このリクエストを通します。フォルダーが存在しないときに警告を出すだけです（[L200-05 の手順 4](../../workshops/L200-05-pre-run-checks/README.ja.md#4-コマンドラインで確かめる)）。Linux でも、完全なパスを書いてください。
+エンベロープにはパスが出てきません。パスを示すのは、その前にある Bubblewrap の行だけです。`process.cwd` を許可した別のフォルダーにしても、パスは実行ツールのフォルダーを基準に解決されました。`"readonlyPaths": ["work"]` は `Can't find source path /tmp/work` で失敗しています。存在しない完全なパスでも、同じように失敗します。同じ日に、`/tmp/gs-no-such-folder-xyz` を `readonlyPaths` か `readwritePaths` に書くと、同じ 2 行が出て、終了コード 255 で失敗しました。同じパスを `deniedPaths` に書いたときは、上に読み取り専用の許可がなければ、実行は止まりませんでした。`--dry-run` は、このリクエストを通します。フォルダーが存在しないときに警告を出すだけです（[L200-05 の手順 4](../../workshops/L200-05-pre-run-checks/README.ja.md#4-コマンドラインで確かめる)）。Linux でも、完全なパスを書いてください。
 
 ## 実行の前に：ホストに必要なもの
 
@@ -137,6 +138,8 @@ Windows では、`wxc-exec --probe <request>` で、このホストが ProcessCo
 | Ubuntu 24.04 以降で `Bubblewrap: user namespace startup exited during startup (exit status: 1): stderr: unshare: write failed /proc/self/uid_map: Operation not permitted.` | 同じ制限に、もっと早い段階で当たった。ネットワークのルールかプロキシがあると、MXC は Bubblewrap を起動する前に `unshare` でユーザー名前空間を作る（[L400-03](../../workshops/L400-03-credential-proxy/README.ja.md#手順が失敗したとき)） | 同じ |
 | `runtimeConfig.networkProxy requires 'slirp4netns'` または `requires a working slirp4netns installation` という警告か `backend_error` *（ソースから）* | `slirp4netns` がないか、MXC が最初に見つけたものが動かない | `slirp4netns` を入れる（[L300-04](../../workshops/L300-04-linux-backends/README.ja.md#手順が失敗したとき)） |
 | `Bubblewrap: root requires a reserved allocation of at least 65536 IDs in /etc/subuid` | Bubblewrap を root で動かした。root から動かすと、ワークロードは予約された下位 ID で動く | 自分のユーザーで動かす（[L300-04](../../workshops/L300-04-linux-backends/README.ja.md#手順が失敗したとき)） |
+| `bwrap: Can't find source path <path>: No such file or directory` の後に、サンドボックスのケーパビリティを読めなかったという `backend_error` | `readonlyPaths` か `readwritePaths` のパスが存在しない。相対パスは、`process.cwd` ではなく、実行ツールを動かしたフォルダーを基準に解決される | 存在するパスを、完全なパスで許可する（[MXC がリクエストを拒否したとき](#mxc-がリクエストを拒否したとき)） |
+| `Bubblewrap: missing deniedPaths entry '<path>' beneath read-only '<path>' requires bwrap 0.11.0 or newer for private read-only overlays; found <version>.` | 存在しない拒否のパスが読み取り専用の許可の下にあり、`bwrap` が 0.11.0 より古い | 先にパスを作るか、特権なしの OverlayFS が使える環境で `bwrap` 0.11.0 以降を使う（[アーキテクチャ 07](architecture/07-linux-backends.md#ファイルシステムのポリシーとマウント)） |
 | ``LXC: the LXC runtime is not available on this host — `lxc-ls --version` did not run.`` | LXC が入っていない | `sudo apt install lxc`（[L300-04](../../workshops/L300-04-linux-backends/README.ja.md#手順が失敗したとき)） |
 | `Invalid /proc/<pid>/uid_map: row 1: maps to outside ID 0.` | root に ID のマップがなく、コンテナーの root がホストの root になってしまう。MXC はコマンドを実行する前に止める | ID の範囲とマップを加える（[L300-04](../../workshops/L300-04-linux-backends/README.ja.md#前提条件)） |
 | `Received container state "ABORTING" instead of "RUNNING"` | LXC が、許可したフォルダーをマウントできない。たとえば、モード 750 のホームフォルダーの下にある場合 | フォルダーを移すか、`namei -l` が示すフォルダーに `chmod o+x` を実行する。`lxc-exec` なら `lxc-start` 自身のエラーが見える（[L300-04](../../workshops/L300-04-linux-backends/README.ja.md#手順が失敗したとき)） |
@@ -236,7 +239,7 @@ MXC は、`bwrap`、`slirp4netns` など Bubblewrap に必要なツールを、�
 | 日付 | 2026-12-26 |
 | Windows | Windows 11 Enterprise 26H2、ビルド 26300.10191、x64。リリースの `wxc-exec` v1.3.0 x64。Windows の curl 8.21.0。CPU の負荷は 12〜53% |
 | Linux | 同じ PC の WSL2：Ubuntu 24.04.1 LTS、カーネル 6.18.64.2-microsoft-standard-WSL2。Bubblewrap 0.9.0。リリースの `lxc-exec` v1.3.0 x64。curl 8.5.0。ロードアベレージは 0.34〜0.43 |
-| 方法 | Node.js のスクリプトで、`wxc-exec` で 16 件、`lxc-exec` で 11 件のリクエストを実行し、それぞれの出力と終了コードを、このページの記述と照らし合わせた。対象は、拒否されるリクエスト、失敗するコマンド、拒否されるファイル、作業フォルダーの各ケース、`dir`、タイムアウト、0xC0000142 の失敗、遮断されるネットワークの接続、`PATH` にツールがないときの Bubblewrap。Node.js は Windows のエラーのダイアログを無効にするので、0xC0000142 の実行はすぐに終わった。ほかに WSL2 で 2 回実行し、相対パスの基準になるフォルダーを確かめた |
+| 方法 | Node.js のスクリプトで、`wxc-exec` で 16 件、`lxc-exec` で 11 件のリクエストを実行し、それぞれの出力と終了コードを、このページの記述と照らし合わせた。対象は、拒否されるリクエスト、失敗するコマンド、拒否されるファイル、作業フォルダーの各ケース、`dir`、タイムアウト、0xC0000142 の失敗、遮断されるネットワークの接続、`PATH` にツールがないときの Bubblewrap。Node.js は Windows のエラーのダイアログを無効にするので、0xC0000142 の実行はすぐに終わった。ほかに WSL2 で 2 回実行し、相対パスの基準になるフォルダーを確かめた。同じ日の後ほど、CPU の負荷が 38〜61% のときに Windows でドライランを行い、拒否の表の最後の行を得た |
 | ほかのページから引いたもの（実行し直していない） | それ以外の行すべて。各行のリンク先のページに、メッセージをいつどこで見たかが書いてある |
 | 確かめていないこと | このページのための、LXC、WSLc、IsolationSession、Windows Sandbox、MicroVM、Hyperlight の失敗。macOS。ARM64 の Windows。26300 以外の Windows のビルド。英語以外の表示言語 |
 

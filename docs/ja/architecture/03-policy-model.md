@@ -141,6 +141,8 @@ Access is denied.
 
 同じフォルダーを ProcessContainer の `readonlyPaths` と `readwritePaths` の両方に書いた場合については、文書に記述がありません。2026-12-22 の実行では、そのフォルダーへの書き込みは `Access is denied.` を表示して終了コード 1 になり、`readwritePaths` だけにした同じリクエストは `WRITE=ok` を表示しました。この実行では読み取り専用が勝ちました。
 
+理由はリクエストのパーサーにあります。2 つのリストに同じ文字列があると、パーサーはバックエンドに渡す前に、厳しい方のリストのエントリだけを残し、そのことを `--debug` のときだけ表示します。厳しい順に、`deniedPaths`、`processContainer.filesystem.enumeratePaths`、`readonlyPaths`、`readwritePaths` です（[config_parser.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/config_parser.rs#L1142-L1209)）。比べるのは書かれたとおりの文字列なので、`C:\work` と `C:\WORK` のように同じフォルダーを別の書き方で書くと、両方がバックエンドに渡り、扱いはバックエンドが決めます。Windows Sandbox は、そのような組を拒否し（[L400-07 の手順 3](../../../workshops/L400-07-windows-sandbox/README.ja.md#手順-3vm-を起動する前に-mxc-が拒否するものを見る)）、両方のリストにある同じ文字列は読み取り専用として受け付けます（[手順 4](../../../workshops/L400-07-windows-sandbox/README.ja.md#手順-4mxc-が受け付けた後にビジーになるものを見る)）。
+
 ### 列挙だけのアクセス
 
 `processContainer.filesystem.enumeratePaths` を使うと、ワークロードはファイルの中身を読まずに、パスの情報を問い合わせたり一覧を取ったりできます。ProcessContainer 専用で、PSEC 1.1 の `fs_enumerate` のサポートが必要です（[スキーマ](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L569-L573)）。`leastPrivilege` とは組み合わせられません（[ポリシー 1.0.0](https://github.com/microsoft/mxc/blob/v1.3.0/docs/containment-policy/1.0.0/policy.md?plain=1#L135)）。ほかのバックエンドでは共通の検証で拒否されます（[validator.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/validator.rs#L164-L172)）。

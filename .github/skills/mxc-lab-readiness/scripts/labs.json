@@ -1,0 +1,323 @@
+{
+  "$comment": "The prerequisites of each lab, for readiness.mjs. Each entry follows the Prerequisites section of the lab's README, and of the labs named in sources, which that section refers to. test/readiness.test.mjs checks every version here against those sections.",
+  "standardSdk": {
+    "typescript": [{ "check": "node", "min": "24" }, { "check": "npm" }, { "check": "native-build" }],
+    "csharp": [{ "check": "dotnet", "min": "8" }],
+    "rust": [{ "check": "rust" }, { "check": "msvc" }, { "check": "openssl-dev" }]
+  },
+  "labs": [
+    {
+      "id": "L100-01",
+      "folder": "L100-01-run-with-wxc-exec",
+      "hosts": {
+        "windows": [{ "check": "windows-build", "column": "processcontainer" }, { "check": "executor" }]
+      },
+      "optional": [{ "check": "node", "min": "22", "for": { "en": "to run the verify script", "ja": "verify スクリプトを実行するため" } }]
+    },
+    {
+      "id": "L100-02",
+      "folder": "L100-02-copilot-local-sandbox",
+      "hosts": {
+        "windows": [{ "check": "copilot-cli" }, { "check": "windows-build", "column": "processcontainer" }, { "check": "copilot-policy" }],
+        "linux": [
+          { "check": "copilot-cli" },
+          { "check": "not-musl" },
+          { "check": "bwrap", "min": "0.5.0" },
+          { "check": "linux-network", "utilLinux": "2.35", "tun": true },
+          { "check": "userns" },
+          { "check": "copilot-policy" }
+        ]
+      },
+      "optional": [{ "check": "node", "min": "22", "for": { "en": "to run the verify script", "ja": "verify スクリプトを実行するため" } }],
+      "notes": [
+        { "en": "Sign in to Copilot CLI with an account that can use Copilot. Step 4 sends one prompt to the model, which uses AI credits.", "ja": "Copilot を使えるアカウントで Copilot CLI にサインインしておきます。手順 4 ではモデルにプロンプトを 1 回送るため、AI クレジットを消費します。" },
+        { "host": "windows", "en": "Copilot's documentation lists Windows 11 25H2 with KB5124010 or later, and 26H1 with KB5124006 or later. It does not list 26H2, where this lab passed on build 26300.10191.", "ja": "Copilot のドキュメントが挙げているのは、KB5124010 以降の Windows 11 25H2 と、KB5124006 以降の 26H1 です。26H2 は挙げていませんが、このラボはビルド 26300.10191 で成功しました。" },
+        { "en": "Do not install Copilot's proxy certificate authority for this lab.", "ja": "このラボのために Copilot のプロキシの証明機関を入れないでください。" }
+      ]
+    },
+    {
+      "id": "L100-03",
+      "folder": "L100-03-sdk-quickstart",
+      "hosts": {
+        "windows": [{ "check": "windows-build", "column": "processcontainer" }],
+        "linux": [{ "check": "bwrap", "min": "0.5.0" }, { "check": "userns" }]
+      },
+      "sdk": {}
+    },
+    {
+      "id": "L200-01",
+      "folder": "L200-01-filesystem-policy",
+      "sources": ["L100-03"],
+      "hosts": {
+        "windows": [{ "check": "windows-build", "column": "processcontainer" }],
+        "linux": [{ "check": "bwrap", "min": "0.5.0" }, { "check": "userns" }]
+      },
+      "sdk": {}
+    },
+    {
+      "id": "L200-02",
+      "folder": "L200-02-network-policy",
+      "sources": ["L100-03"],
+      "hosts": {
+        "windows": [{ "check": "windows-build", "column": "processcontainer" }, { "check": "curl" }],
+        "linux": [{ "check": "bwrap", "min": "0.5.0" }, { "check": "userns" }, { "check": "linux-network" }, { "check": "curl" }]
+      },
+      "sdk": { "all": [{ "check": "node" }] },
+      "notes": [
+        { "en": "The host needs direct internet access to 1.1.1.1 on ports 443 and 80, and to 1.0.0.1, one.one.one.one, example.com and github.com on port 443. This check does not test the network.", "ja": "ホストから 1.1.1.1 のポート 443 と 80、1.0.0.1、one.one.one.one、example.com、github.com のポート 443 に、直接インターネットで届く必要があります。この確認ではネットワークを試しません。" }
+      ]
+    },
+    {
+      "id": "L200-03",
+      "folder": "L200-03-ui-policy",
+      "hosts": {
+        "windows": [
+          { "check": "windows-build", "column": "processcontainer" },
+          { "check": "executor" },
+          { "check": "dotnet", "min": "8" },
+          { "check": "interactive-session" },
+          { "check": "probe", "field": "uiCapabilities" }
+        ]
+      },
+      "optional": [{ "check": "node", "min": "22", "for": { "en": "to run the verify script", "ja": "verify スクリプトを実行するため" } }],
+      "notes": [
+        { "en": "The lab replaces the text on your clipboard. It writes files only to C:\\mxc-ui.", "ja": "ラボはクリップボードのテキストを置き換えます。ファイルを書き込むのは C:\\mxc-ui だけです。" }
+      ]
+    },
+    {
+      "id": "L200-04",
+      "folder": "L200-04-ways-to-run",
+      "sources": ["L100-03"],
+      "hosts": {
+        "windows": [{ "check": "windows-build", "column": "processcontainer" }],
+        "linux": [{ "check": "bwrap", "min": "0.5.0" }, { "check": "userns" }]
+      },
+      "sdk": { "all": [{ "check": "node" }] }
+    },
+    {
+      "id": "L200-05",
+      "folder": "L200-05-pre-run-checks",
+      "sources": ["L100-03"],
+      "hosts": {
+        "windows": [{ "check": "windows-build", "column": "processcontainer" }],
+        "linux": [{ "check": "bwrap", "min": "0.5.0" }, { "check": "userns" }]
+      },
+      "sdk": {},
+      "optional": [{ "check": "executor", "for": { "en": "for the checks from the command line in step 4", "ja": "手順 4 のコマンドラインからの確認のため" } }]
+    },
+    {
+      "id": "L300-01",
+      "folder": "L300-01-learning-mode",
+      "sources": ["L100-03"],
+      "hosts": {
+        "windows": [{ "check": "windows-build", "column": "processcontainer" }, { "check": "probe", "field": "nativeCaptureAvailable" }]
+      },
+      "sdk": {},
+      "optional": [{ "check": "executor", "for": { "en": "for step 5", "ja": "手順 5 のため" } }]
+    },
+    {
+      "id": "L300-02",
+      "folder": "L300-02-isolation-session",
+      "sources": ["L100-03"],
+      "hosts": {
+        "windows": [
+          { "check": "windows-build", "column": "isolationsession" },
+          { "check": "interactive-session" },
+          { "check": "probe", "field": "isolationSessionAvailable" }
+        ]
+      },
+      "sdk": {},
+      "optional": [{ "check": "executor", "for": { "en": "for step 4", "ja": "手順 4 のため" } }],
+      "notes": [
+        { "en": "Each container that starts leaves a hidden folder in C:\\Users, and only an administrator can remove it. Read the warning in the lab's prerequisites first.", "ja": "起動したコンテナーごとに C:\\Users に隠しフォルダーが残り、削除できるのは管理者だけです。先にラボの前提条件にある警告を読んでください。" }
+      ]
+    },
+    {
+      "id": "L300-03",
+      "folder": "L300-03-wslc",
+      "sources": ["L100-03"],
+      "hosts": {
+        "windows": [{ "check": "wsl", "min": "3.0.5" }, { "check": "executor", "companions": "wslc" }]
+      },
+      "sdk": {},
+      "notes": [
+        { "en": "Before the lab, put the images alpine:latest and curlimages/curl:latest into the image stores with wxc-exec.exe --setup-wslc, and keep python:3.12-alpine out of them, as the lab's prerequisites show. Step 9 needs internet access to 1.1.1.1 on port 443.", "ja": "ラボの前に、前提条件のとおり wxc-exec.exe --setup-wslc でイメージ alpine:latest と curlimages/curl:latest をイメージストアに入れ、python:3.12-alpine は入れないでおきます。手順 9 には、1.1.1.1 のポート 443 へのインターネットのアクセスが必要です。" }
+      ]
+    },
+    {
+      "id": "L300-04",
+      "folder": "L300-04-linux-backends",
+      "sources": ["L100-03"],
+      "hosts": {
+        "linux": [
+          { "check": "linux-arch" },
+          { "check": "bwrap", "min": "0.5.0" },
+          { "check": "linux-network" },
+          { "check": "userns" },
+          { "check": "not-root" },
+          { "check": "python3" }
+        ]
+      },
+      "sdk": {},
+      "optional": [{ "check": "lxc", "min": "5.0", "for": { "en": "for the LXC part (steps 5 and 6), on a host that you can throw away", "ja": "手順 5 と 6 の LXC のパートのため。使い捨てにできるホストで" } }],
+      "notes": [
+        { "en": "The LXC part needs root and changes the host. Run it on a host that you can throw away, such as a VM, or let the lab's workflow run it on GitHub's runner.", "ja": "LXC のパートには root が必要で、ホストの構成を変えます。VM のような使い捨てにできるホストで実行するか、ラボのワークフローで GitHub のランナーに実行させてください。" }
+      ]
+    },
+    {
+      "id": "L300-05",
+      "folder": "L300-05-policy-tests",
+      "sources": ["L100-03"],
+      "hosts": {
+        "windows": [{ "check": "windows-build", "column": "processcontainer" }, { "check": "curl" }],
+        "linux": [{ "check": "bwrap", "min": "0.5.0" }, { "check": "userns" }, { "check": "linux-network" }, { "check": "curl" }]
+      },
+      "sdk": {},
+      "notes": [
+        { "en": "The host needs direct internet access to 1.1.1.1 on ports 443 and 80, and to 1.0.0.1 on port 443. A check whose destination the host cannot reach is reported as not run.", "ja": "ホストから 1.1.1.1 のポート 443 と 80、1.0.0.1 のポート 443 に、直接インターネットで届く必要があります。ホストから届かない宛先の確認は、実行しなかったものとして報告されます。" }
+      ]
+    },
+    {
+      "id": "L400-01",
+      "folder": "L400-01-agent-tool-sandbox",
+      "sources": ["L100-03"],
+      "hosts": {
+        "windows": [{ "check": "windows-build", "column": "processcontainer" }, { "check": "curl" }],
+        "linux": [{ "check": "bwrap", "min": "0.5.0" }, { "check": "userns" }, { "check": "curl" }]
+      },
+      "sdk": {
+        "all": [{ "check": "node", "min": "24" }],
+        "csharp": [{ "check": "dotnet", "min": "10" }],
+        "rust": [{ "check": "rust", "min": "1.94" }]
+      },
+      "notes": [
+        { "en": "The C# and Rust builds download the Copilot runtime from GitHub. The host needs access to example.com on port 443 for the canary of the network. No GitHub account or AI credits are needed, except for the optional step 8.", "ja": "C# と Rust のビルドは、Copilot のランタイムを GitHub からダウンロードします。ネットワークのカナリアには、ホストから example.com のポート 443 に届く必要があります。任意の手順 8 を除き、GitHub のアカウントも AI クレジットも要りません。" },
+        { "en": "Each SDK brings the Copilot runtime with it, so the installs and builds are large: the prerequisites list their sizes, up to 3.5 GB for the Rust build in WSL2.", "ja": "どの SDK も Copilot のランタイムを含むため、インストールとビルドは大きくなります。前提条件にそれぞれのサイズがあり、最も大きい WSL2 の Rust のビルドは 3.5 GB でした。" }
+      ]
+    },
+    {
+      "id": "L400-02",
+      "folder": "L400-02-mcp-server-sandbox",
+      "sources": ["L100-03"],
+      "hosts": {
+        "windows": [{ "check": "windows-build", "column": "processcontainer" }],
+        "linux": [{ "check": "bwrap", "min": "0.5.0" }, { "check": "userns" }]
+      },
+      "sdk": { "all": [{ "check": "node", "min": "24" }] },
+      "notes": [
+        { "en": "The host checks that it can reach example.com on port 443 before it starts the server, and reports the check for the network as not run when it cannot.", "ja": "ホストは、サーバーを起動する前に example.com のポート 443 に届くかを確かめ、届かないときはネットワークの確認を実行しなかったものとして報告します。" }
+      ]
+    },
+    {
+      "id": "L400-03",
+      "folder": "L400-03-credential-proxy",
+      "sources": ["L100-03"],
+      "hosts": {
+        "windows": [{ "check": "windows-build", "column": "processcontainer" }, { "check": "curl", "min": "8.3.0" }],
+        "linux": [{ "check": "bwrap", "min": "0.5.0" }, { "check": "userns" }, { "check": "linux-network" }, { "check": "curl", "min": "8.3.0" }]
+      },
+      "sdk": {},
+      "optional": [{ "check": "node", "min": "24", "for": { "en": "to run the verify script", "ja": "verify スクリプトを実行するため" } }]
+    },
+    {
+      "id": "L400-04",
+      "folder": "L400-04-dev-json-api",
+      "sources": ["L100-03"],
+      "hosts": {
+        "windows": [{ "check": "windows-build", "column": "processcontainer" }]
+      },
+      "sdk": {},
+      "optional": [{ "check": "node", "min": "24", "for": { "en": "to run the verify script", "ja": "verify スクリプトを実行するため" } }]
+    },
+    {
+      "id": "L400-05",
+      "folder": "L400-05-copilot-managed-settings",
+      "sources": ["L100-02"],
+      "hosts": {
+        "windows": [{ "check": "node", "min": "24" }, { "check": "npm" }, { "check": "pwsh", "min": "6" }, { "check": "copilot-policy", "testDevice": true }],
+        "linux": [{ "check": "node", "min": "24" }, { "check": "npm" }, { "check": "copilot-policy", "testDevice": true }]
+      },
+      "optional": [
+        { "host": "windows", "check": "windows-build", "column": "processcontainer", "for": { "en": "for part 1 to show the sandbox at work", "ja": "パート 1 でサンドボックスの働きを見るため" } },
+        { "host": "linux", "check": "not-musl", "for": { "en": "for part 1 to show the sandbox at work", "ja": "パート 1 でサンドボックスの働きを見るため" } },
+        { "host": "linux", "check": "bwrap", "min": "0.5.0", "for": { "en": "for part 1 to show the sandbox at work", "ja": "パート 1 でサンドボックスの働きを見るため" } },
+        { "host": "linux", "check": "linux-network", "utilLinux": "2.35", "tun": true, "for": { "en": "for part 1 to show the sandbox at work", "ja": "パート 1 でサンドボックスの働きを見るため" } },
+        { "host": "linux", "check": "userns", "for": { "en": "for part 1 to show the sandbox at work", "ja": "パート 1 でサンドボックスの働きを見るため" } }
+      ],
+      "notes": [
+        { "en": "Part 2 needs a test device that you can throw away, where you are an administrator (Windows) or can use sudo (Linux): a VM, or a CI runner. Managed settings apply to every user of the device. Do not use a device that your organization already manages.", "ja": "パート 2 には、使い捨てにできるテスト用のデバイスが必要です。Windows なら管理者であること、Linux なら sudo を使えることが条件で、VM か CI のランナーを使います。managed settings はデバイスのすべての利用者に適用されます。組織がすでに管理しているデバイスは使わないでください。" }
+      ]
+    },
+    {
+      "id": "L400-06",
+      "folder": "L400-06-build-from-source",
+      "sources": ["L100-01", "L100-03"],
+      "hosts": {
+        "linux": [
+          { "check": "distro", "id": "ubuntu", "version": "24.04" },
+          { "check": "linux-arch" },
+          { "check": "disk", "gib": 6 },
+          { "check": "git" },
+          { "check": "native-build", "required": true },
+          { "check": "openssl-dev" },
+          { "check": "bwrap", "min": "0.5.0" },
+          { "check": "userns" },
+          { "check": "rust", "rustup": true },
+          { "check": "node", "min": "24" },
+          { "check": "npm" },
+          { "check": "dotnet", "min": "8" }
+        ],
+        "windows": [
+          { "check": "windows-build", "column": "processcontainer" },
+          { "check": "windows-x64" },
+          { "check": "git" },
+          { "check": "node", "min": "24" }
+        ]
+      },
+      "optional": [
+        { "host": "windows", "check": "rust", "rustup": true, "for": { "en": "to build with build.bat (or let GitHub build it)", "ja": "build.bat でビルドするため。GitHub にビルドさせることもできます" } },
+        { "host": "windows", "check": "msvc", "for": { "en": "to build with build.bat (or let GitHub build it)", "ja": "build.bat でビルドするため。GitHub にビルドさせることもできます" } },
+        { "host": "windows", "check": "dotnet", "min": "10", "for": { "en": "to build with build.bat (or let GitHub build it)", "ja": "build.bat でビルドするため。GitHub にビルドさせることもできます" } },
+        { "host": "windows", "check": "npm", "for": { "en": "to build with build.bat (or let GitHub build it)", "ja": "build.bat でビルドするため。GitHub にビルドさせることもできます" } }
+      ],
+      "notes": [
+        { "host": "linux", "en": "The Linux part asks for Ubuntu 24.04 on x86-64 or Arm, natively or in WSL 2.", "ja": "Linux のパートが前提にしているのは、x86-64 か Arm の Ubuntu 24.04 です（ネイティブでも WSL 2 でも構いません）。" }
+      ]
+    },
+    {
+      "id": "L400-07",
+      "folder": "L400-07-windows-sandbox",
+      "hosts": {
+        "windows": [
+          { "check": "windows-sandbox" },
+          { "check": "hardware", "memoryGB": 4, "cores": 2 },
+          { "check": "disk", "gib": 1 },
+          { "check": "executor", "companions": "wsb" },
+          { "check": "windows-sandbox-idle" },
+          { "check": "node", "min": "22" }
+        ]
+      },
+      "notes": [
+        { "en": "The guest can read every file in the folder of wxc-exec.exe. Keep only MXC's files there. Check again that no Windows Sandbox runs before each step that starts a VM.", "ja": "ゲストは wxc-exec.exe のフォルダーにあるすべてのファイルを読めます。そこには MXC のファイルだけを置いてください。VM を起動する手順の前には毎回、Windows Sandbox が動いていないことを確かめてください。" }
+      ]
+    },
+    {
+      "id": "L400-08",
+      "folder": "L400-08-microvm-hyperlight",
+      "sources": ["L100-03"],
+      "hosts": {
+        "windows": [
+          { "check": "windows-x64" },
+          { "check": "hypervisor" },
+          { "check": "executor", "companions": "nvx" },
+          { "check": "node" }
+        ]
+      },
+      "sdk": { "rust": [{ "check": "rust", "rustup": true }] },
+      "sdkFor": { "en": "for step 8", "ja": "手順 8 のため" },
+      "notes": [
+        { "en": "The prerequisites list the disk space of the downloads and of what the NVX agent keeps: 1,182.2 MiB after the whole lab on the PC used for this guide.", "ja": "前提条件に、ダウンロードと NVX エージェントが残すもののディスク使用量があります。このガイドで使った PC では、ラボ全体を終えた後に 1,182.2 MiB でした。" }
+      ]
+    }
+  ]
+}
