@@ -434,11 +434,11 @@ Remove-Item -Recurse -Force "$env:LOCALAPPDATA\Microsoft\MXC\PLM\logs\<folder>"
 | Windows | Windows 11 Enterprise 26H2、ビルド 26300.10191、x64。Node.js 24.24.0。.NET SDK 10.0.405（`RollForward` が `Major` なので、プログラムは .NET 10.0.16 で動作）。リリースに含まれる `wxc-exec` v1.3.0 x64 |
 | Windows の Rust | GitHub Actions でビルドし（`windows-latest`、イメージ `windows-2025-vs2026` のバージョン 20261213.340.1、Rust 1.100.1、`x86_64-pc-windows-msvc`）、上の PC で `verify.mjs --rust-exe` を使って実行した。その PC ではビルドしていない |
 | Linux | WSL2 の Ubuntu 24.04.1、カーネル 6.18.64.2-microsoft-standard-WSL2。Node.js 24.13.1、.NET SDK 10.0.107、Rust 1.100.1 |
+| CI | 2026-12-26 のラボのワークフローの実行 51922660599。`ubuntu-24.04`（イメージ 20261129.29.1、カーネル 7.0.0-1020-azure、x64、Node.js 24.22.3、.NET SDK 11.0.100）と `ubuntu-24.04-arm`（イメージ 20261213.212.1、カーネル 7.0.0-1020-azure、AArch64、Node.js 24.24.0、.NET SDK 11.0.101）。どちらも Rust 1.100.1 |
 | SDK | `@microsoft/mxc-sdk` 1.3.0、`Microsoft.Mxc.Sdk` 1.3.0、`mxc-sdk` 1.3.0 |
-| 検証スクリプト | Windows：30 件成功。Linux：6 件成功、1 件スキップ（パート 5） |
+| 検証スクリプト | Windows：30 件成功。Linux：6 件成功、1 件スキップ（パート 5）。CI：Ubuntu の各ランナーで 6 件成功、1 件スキップ（パート 5） |
 | プログラムを変えた確認 | 検証スクリプトを Windows の TypeScript で使って確かめた。どの変更も、それを見つけるための確認で、想定どおりの理由で検出された。ステップ 2 を `block` にする（パート 2）。ステップ 5 でも記録する（パート 4）。最終的なポリシーに `secrets` フォルダーを加える（パート 3 と 4）。`enumeratePaths` を `project\data` だけにする（パート 3 と 4）。フォルダーの外の拒否も記録の行に出す（パート 1〜3）。警告を出力しない（パート 2）。前のステップのレポートを残す（パート 3。ファイルがあると、`report.txt` への許可でツールは書き込めた）。記録の名前を `step<N>x` にする（パート 1〜3）。保存するリクエストからファイルシステムのポリシーを除く（保存したリクエストの確認が失敗し、パート 5 は飛ばされた）。C# では、記録の行の空白を 1 つ増やす（同じ出力の確認）。Linux では TypeScript で、メッセージを変える、ホストを確かめる前に作業用のフォルダーを作る。`enumeratePaths` を `project` だけにしたときは、手順 4 のとおり、すべての確認が成功した |
 | `allow` と再起動 | 2026-12-23 に Windows を再起動する前は、ステップ 2 の拒否は 22 件で、3 回の実行で同じだった。再起動の後は、どの実行でも 34 件で、パート 2 で説明したエントリが加わった。`block` の記録は、再起動の前と後で同じだった。原因は分かっていない |
 | `--audit` | 再起動の前に、作業用のフォルダーを含むフォルダーで実行したときは、提案は読み取り専用の `C:\Users` と読み書き可能な `C:\WINDOWS` だった。そのポリシーでは、ツールはトークンを読み、レポートは書けなかった。再起動の後は、提案に読み書き可能な `%USERPROFILE%\.copilot` も加わり、ツールはレポートを書けた |
 | そのほかの確認 | ステップ 1〜4 を `wxc-exec` と JSON のリクエストで実行しても、同じ結果になった。ツールをフルパスで起動すると、ツールより上のフォルダーがすべて読める場合を除いて、`Access is denied.` で止まった。`enumeratePaths` に 1 つのフォルダーを入れると、コマンドはその 1 階層下と 2 階層下のフォルダーの一覧を取れ、上のフォルダーの一覧は取れなかった。`processContainer.learningMode: true` だけでは、記録は書かれなかった |
-| 場所 | 本ガイドで使った PC と、その PC の WSL2。CI では実行していない |
 | 検証していないこと | ネイティブのキャプチャがない Windows のホスト（メッセージは Linux でだけ確かめた）。ARM64 の Windows と、26300 以外のビルドの Windows。表示言語が英語でない Windows。`retainEtl`。ネットワークの拒否（ツールはネットワークを使わない）。macOS の Learning Mode |

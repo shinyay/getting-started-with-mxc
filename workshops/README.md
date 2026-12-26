@@ -95,7 +95,7 @@ The rules for writing a lab are in [CONTRIBUTING.md](../CONTRIBUTING.md#labs).
 
 ## CI
 
-GitHub Actions runs the labs on GitHub's runners. Each lab's workflow runs when a pull request or a push to `main` changes the lab, and every Monday on a schedule, so that a change in the runner images or in the packages shows up even when the lab does not change. Each run uploads the verify script's output as an artifact, kept for 14 days. The labs that run commands in Bubblewrap first lift AppArmor's restriction on unprivileged user namespaces, which is safe there because each runner is thrown away after its job.
+GitHub Actions runs the labs on GitHub's runners. Each lab's workflow runs when a pull request or a push to `main` changes the lab, and every Monday on a schedule, so that a change in the runner images or in the packages shows up even when the lab does not change. Each job uploads the verify script's output as an artifact, kept for 14 days, except L400-07's Ubuntu job, which uploads nothing. The labs that run commands in Bubblewrap first lift AppArmor's restriction on unprivileged user namespaces, which is safe there because each runner is thrown away after its job.
 
 | Lab | Runners | What CI checks |
 |---|---|---|

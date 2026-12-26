@@ -298,10 +298,10 @@ Learn のページには、AppContainer を使うフォールバックの層と 
 | Windows | Windows 11 Enterprise 26H2、ビルド 26300.10191、x64。Node.js 24.24.0 と npm 11.21.3。.NET SDK 9.0.321（プログラムは .NET 8 で動作）と .NET SDK 10.0.405（.NET 10 で動作） |
 | Windows の Rust | GitHub Actions でビルドし（`windows-latest`、イメージ `windows-2025-vs2026` のバージョン 20261213.340.1、Rust 1.100.1、`x86_64-pc-windows-msvc`）、上の PC で `verify.mjs --rust-exe` を使って実行した。その PC ではビルドしていない |
 | Linux | WSL2 の Ubuntu 24.04.1、カーネル 6.18.64.2-microsoft-standard-WSL2、bwrap 0.9.0。Node.js 24.13.1 と npm 11.8.0、.NET SDK 10.0.107、Rust 1.100.1。`sudo` が使えなかったため、OpenSSL のヘッダーは `libssl-dev` パッケージを展開したものを、`OPENSSL_INCLUDE_DIR` と `OPENSSL_LIB_DIR` で指定した |
+| CI | 2026-12-26 のラボのワークフローの実行 51922660639。`ubuntu-24.04`（イメージ 20261129.29.1、カーネル 7.0.0-1020-azure、x64、Node.js 24.22.3、.NET SDK 11.0.100）と `ubuntu-24.04-arm`（イメージ 20261213.212.1、カーネル 7.0.0-1020-azure、AArch64、Node.js 24.24.0、.NET SDK 11.0.101）。どちらも bwrap 0.9.0、slirp4netns 1.2.1、curl 8.5.0、Rust 1.100.1 |
 | SDK | `@microsoft/mxc-sdk` 1.3.0、`Microsoft.Mxc.Sdk` 1.3.0、`mxc-sdk` 1.3.0 |
-| 検証スクリプト | Windows で 16 件すべて成功。Linux では、新しいコピー（registry.npmjs.org からの `npm ci`、`dotnet build`、`cargo build --locked`）で 16 件すべて成功 |
+| 検証スクリプト | Windows で 16 件すべて成功。Linux では、新しいコピー（registry.npmjs.org からの `npm ci`、`dotnet build`、`cargo build --locked`）で 16 件すべて成功。CI では、Ubuntu の各ランナーで 16 件すべて成功 |
 | 手順 4 | 手で実行し、上に示した出力になった。TypeScript と C# は Windows と Linux、Rust は Linux で実行した。Windows の Rust のプログラムは変更を加えずに GitHub Actions でビルドしたため、Windows の Rust では実行していない |
 | そのほかの確認 | 拒否されたリクエストで、SDK が `policy_validation` のエラーを出した（Windows の TypeScript と C# で相対パス、Linux の Rust で `..` を含むパス）。Windows では、`LOCALAPPDATA` のない `environment` は拒否され、`SystemRoot` と `LOCALAPPDATA` を含むものは実行された。Linux では、ホストのセッションで設定した `LANG`、`LC_ALL`、テスト用の変数は、コマンドに届かなかった。2026-12-23 に Linux で、`npm ci --ignore-scripts`（Node.js 24.13.1、npm 11.8.0）が `node-pty` をビルドせずにパッケージを入れ、TypeScript のプログラムは同じ出力を表示した |
 | ポリシーを変えた確認 | Windows の TypeScript で、検証スクリプトを使って確かめた。入力フォルダーを読み書き可能にするとステップ 2 の確認が、`workspace` を読み取り専用にするとステップ 3 の確認が、出力フォルダーの許可を外すとステップ 1 の確認が失敗した。入力フォルダーを両方の一覧に入れても、書き込みは拒否されたままだった。手順 4 は Windows と Linux で実行した |
-| 場所 | 本ガイドで使った PC と、その PC の WSL2。CI では実行していない |
 | 検証していないこと | Windows での registry.npmjs.org からの `npm ci`（この PC では、同じパッケージを npm のキャッシュから入れ、ロックファイルと照合した）、ARM64 の Windows、表示言語が英語でない Windows、日本語のロケールを入れた Linux（WSL のディストリビューションには `C.utf8` しかなかった）、ほかの Linux ディストリビューション、LXC、macOS、Windows での 24.21.0 より前の Node.js 24 |
