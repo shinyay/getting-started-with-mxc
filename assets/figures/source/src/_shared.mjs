@@ -2,6 +2,8 @@
 // Every fact in these figures was checked against MXC v1.3.0 and its documentation on these dates.
 export const checked = "2026-12-21";
 export const checkedArchitecture = "2026-12-22";
+// The guides 06 to 10.
+export const checkedGuides06 = "2026-12-26";
 export const footer = (t, ...sources) => ({ sources: sources.map(source => t(source)), asOf: checked });
 export const footerAt = (asOf, t, ...sources) => ({ sources: sources.map(source => t(source)), asOf });
 // One footer entry made of groups. English separates the groups with semicolons, so a folder's files, listed with

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "skill": "0.16.0",
+  "skill": "0.18.0",
   "generator": {
-    "node": "24.24.0",
+    "node": "22.24.0",
     "icu": "78.3",
     "unicode": "17.0",
     "zlib": "1.4-02826db",
@@ -764,6 +764,554 @@
       }
     },
     {
+      "id": "F06",
+      "slug": "copilot-and-mxc",
+      "file": "copilot-and-mxc.svg",
+      "title": "Copilot がポリシーを決め、MXC が OS ごとのバックエンドで強制する",
+      "desc": "GitHub Copilot のローカルサンドボックスで、Copilot と MXC がどう役割を分けるかを、中央の MXC と左右の 5 つの枠で示した図。中央の強調した箱は MXC で、Copilot のローカルサンドボックスを支える。既定で拒否し、許可していないパスはコマンドから使えない。別の VM もコンテナーも使わず、分離の方式の中では軽量な側にある。左の 1 つ目の枠はホストアプリとしての Copilot で、Copilot CLI、Copilot app、VS Code が当たる。サンドボックスのプロセスを始める前に、作業ディレクトリ、利用者の設定、組織の managed settings、Copilot 自身による許可からポリシーを決める。/sandbox policy で、実際に適用されるポリシーを表示できる。左の 2 つ目の枠はワークロードで、シェルのコマンドとそれが起動するプログラム、ファイルの検索、既定ではローカルの MCP サーバーと LSP サーバーも、サンドボックスで動く。右の 3 つの枠は、上から Windows、macOS、Linux のバックエンドと、Copilot CLI がそこで必要とするもの。Windows は ProcessContainer で、BaseContainer を使い、Windows 11 25H2 なら KB5124010 以降、26H1 なら KB5124006 以降が要る。GitHub Docs は 26H2 を挙げていない。macOS は Seatbelt で、macOS 15（Sequoia）以降。古い macOS でも止めないが、テストされていない。Linux は Bubblewrap で、PATH 上の bwrap 0.5.0 以降と、既定のネットワークのための slirp4netns などが要り、musl ベースのシステムは対象外。下の帯は、サンドボックスの対象外のものの一部で、Copilot の組み込みのファイルツール、リモートの MCP サーバー、マスクしていない環境変数、Windows での直接の接続を挙げている。Copilot クラウドエージェントとクラウドのセッションは MXC を使わない。",
+      "archetype": "hub",
+      "anchor": "dark-hub",
+      "profile": "document",
+      "lang": "ja",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "d0b913c6076e7e999279b0b21863c2275cf78e908a7a0a0fb028fe024988aa4e",
+      "densitySvgSha256": "d0b913c6076e7e999279b0b21863c2275cf78e908a7a0a0fb028fe024988aa4e",
+      "bytes": 91843,
+      "fontsEmbedded": true,
+      "fontBytes": 54676,
+      "faces": [
+        {
+          "family": "ja",
+          "weight": 400,
+          "opsz": null,
+          "characters": 151,
+          "bytes": 25276
+        },
+        {
+          "family": "ja",
+          "weight": 700,
+          "opsz": null,
+          "characters": 31,
+          "bytes": 6484
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 38,
+          "bytes": 5440
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 42,
+          "bytes": 5764
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 9,
+          "bytes": 2348
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 14,
+          "bytes": 2764
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 24,
+          "characters": 26,
+          "bytes": 4020
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 11,
+          "bytes": 2580
+        }
+      ],
+      "texts": 39,
+      "counts": {
+        "texts": 39,
+        "icons": 7,
+        "lines": 9,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [
+        "blue",
+        "orange"
+      ],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "copilot-and-mxc.png",
+      "render": {
+        "svgSha256": "d0b913c6076e7e999279b0b21863c2275cf78e908a7a0a0fb028fe024988aa4e",
+        "pngSha256": "40ec118415fbca67b62a483bd106b1fdb058f392bded264db380f21e932c99bd",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.2682,
+          "chars": 1012,
+          "texts": 39,
+          "elements": 86
+        },
+        "widthDelta": 0.00016,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "F07",
+      "slug": "staged-rollout",
+      "file": "staged-rollout.svg",
+      "title": "観察から始めて、5 つの段階で展開する",
+      "desc": "MXC を組織に展開する 5 つの段階を、観察から始めて左から右へ上がる階段で示した図。Microsoft のプレイブック（2026-11-17）の段階で、各段に、プレイブックが求めることと、本ガイドで使えるものを書いた。段階 1 は強制する前に観察する段で、ワークロードの実際の動きを記録し、記録は承認ではなく根拠として扱う。本ガイドでは L300-01。段階 2 は最小限のポリシーを書く段で、ワークロードに必要なフォルダー、ドメイン、ツールだけを許可し、例外ごとに理由、担当者、見直しの日付、ロールバックを記録する。本ガイドでは 09 と L400-05。段階 3 はリングで検証する段で、リング 0 の技術的な検証からリング 3 の広い展開へ進み、次へ進める基準を先に決める。本ガイドでは L300-05 と L400-05。段階 4 は強制の度合いを確信に合わせる段で、ミッションクリティカルなワークロードでは、緊急時の代替手段に期間の限定、承認、記録、見直し、担当者を伴わせ、代替手段で手放すものを知る。本ガイドでは 06 の learningMode。最後の段階 5 は見出しを強調した段で、オプトアウトと元に戻す方法を残す。除外を展開の正式な機能として試し、Copilot では設定を取り除けばその段階を戻せる。本ガイドでは L400-05 の手順 10。階段の下の、右へ広がる帯は監視と対応で、Defender は早いリングで監査モード、成熟したリングでブロックモードにする。",
+      "archetype": "stairs",
+      "anchor": "dark-band",
+      "profile": "document",
+      "lang": "ja",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "c1427bc755babc68a2232028278186775076118ce1a8238177c98c400e4b17d7",
+      "densitySvgSha256": "c1427bc755babc68a2232028278186775076118ce1a8238177c98c400e4b17d7",
+      "bytes": 81941,
+      "fontsEmbedded": true,
+      "fontBytes": 50080,
+      "faces": [
+        {
+          "family": "ja",
+          "weight": 400,
+          "opsz": null,
+          "characters": 135,
+          "bytes": 24080
+        },
+        {
+          "family": "ja",
+          "weight": 700,
+          "opsz": null,
+          "characters": 57,
+          "bytes": 11964
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 43,
+          "bytes": 6224
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 15,
+          "bytes": 3196
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 16,
+          "bytes": 3280
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 2,
+          "bytes": 1336
+        }
+      ],
+      "texts": 62,
+      "counts": {
+        "texts": 62,
+        "icons": 0,
+        "lines": 6,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "staged-rollout.png",
+      "render": {
+        "svgSha256": "c1427bc755babc68a2232028278186775076118ce1a8238177c98c400e4b17d7",
+        "pngSha256": "2a7c8bfdefef6aff7cada2b8992a1c2342b9391cca7df1cb6d7a78e88f92fccb",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.093,
+          "chars": 705,
+          "texts": 62,
+          "elements": 79
+        },
+        "widthDelta": 0.00036,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "F08",
+      "slug": "defense-in-depth",
+      "file": "defense-in-depth.svg",
+      "title": "1 つの層では足りない。1 つが弱まっても、ほかの層が持ちこたえる",
+      "desc": "1 つの層では足りず、1 つが弱まってもほかの層が持ちこたえることを、上から下へ積んだ 5 つの層で示した図。本ガイドの文書 08 の表「多層防御」の 10 行を、この図で 5 つの層にまとめ、組織の上限から、リクエストごとの確認までの順に並べた。各層は、左に層の名前、中央にその層が加えるもの、右にその層を示すラボと文書がある。1 つ目の層は組織（管理者）で、ユーザーが広げられない上限を加える。ここには、Copilot の managed settings と、アクセスの上限となる Intune の MXC のポリシー（プライベートプレビュー）が入る。示しているのは L400-05 と 07 企業での管理。2 つ目はホストアプリ（信頼される側）で、既定で拒否するポリシーを加える。ポリシーは記録した実行をもとに作り、失敗すべきことのテストで確かめる。示しているのは L400-01、09、L300-01、03、L300-05。3 つ目はサンドボックス（MXC とバックエンド）で、ツールサーバーも中で動かす。隠れた指示に従う MCP サーバーも、許可されたことしかできない。示しているのは L400-02。4 つ目は出口（ネットワークと資格情報）で、ホストのプロキシだけが外への道になる。ホスト名での許可、ログ、リクエストごとの判断が加わり、ワークロードはプレースホルダーだけを持つ。示しているのは L200-02、09、L400-03。5 つ目は人と確認（リクエストごと）で、アクセスを広げる求めは人へ回り、結果はホストが確かめる。求めはモデルには回らず、ホストは出力を信頼しない。示しているのは L400-01 と L400-02。下の帯は表の最後の行で、更新も層の 1 つであり、修正は MXC の新しいリリースで届くこと。",
+      "archetype": "layers",
+      "anchor": "none",
+      "profile": "document",
+      "lang": "ja",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "fb2979b4395f13a42c57d13dedd361e409f92226b134bb5a3bc2271c45c146ba",
+      "densitySvgSha256": "fb2979b4395f13a42c57d13dedd361e409f92226b134bb5a3bc2271c45c146ba",
+      "bytes": 79668,
+      "fontsEmbedded": true,
+      "fontBytes": 50356,
+      "faces": [
+        {
+          "family": "ja",
+          "weight": 400,
+          "opsz": null,
+          "characters": 125,
+          "bytes": 21596
+        },
+        {
+          "family": "ja",
+          "weight": 700,
+          "opsz": null,
+          "characters": 85,
+          "bytes": 15312
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 40,
+          "bytes": 6104
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 29,
+          "bytes": 4444
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 5,
+          "bytes": 1636
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 2,
+          "bytes": 1264
+        }
+      ],
+      "texts": 33,
+      "counts": {
+        "texts": 33,
+        "icons": 1,
+        "lines": 0,
+        "data": 0
+      },
+      "anchors": 0,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "defense-in-depth.png",
+      "render": {
+        "svgSha256": "fb2979b4395f13a42c57d13dedd361e409f92226b134bb5a3bc2271c45c146ba",
+        "pngSha256": "c5c42099f7f4fb0066bdd4b8ee3f8a32d84b86ef8104c95214735c5974da15e5",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.0835,
+          "chars": 686,
+          "texts": 33,
+          "elements": 57
+        },
+        "widthDelta": 0.00017,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "F09",
+      "slug": "denials-per-os",
+      "file": "denials-per-os.svg",
+      "title": "同じ拒否でも、Windows と Linux では表示が違う",
+      "desc": "同じ拒否でも、Windows と Linux では表示が違うことを示す表。行は、コマンドが止められた 8 つの場面。列は Windows（ProcessContainer）と Linux（Bubblewrap）。セルは、2026-12-26 に wxc-exec と lxc-exec で実行したときに表示されたメッセージの要点。ファイルの 4 行では、Windows はどれも「Access is denied.」と表示した。Linux は、許可のないファイルと拒否したフォルダー内を読むと No such file or directory、拒否したファイルを読むと Permission denied、読み取り専用の場所に書くと Read-only file system と表示した。Linux の最初の 3 つのセルは枠で囲み、注 1 を付けた。注 1 によると、Linux では隠し方が表示に出る。許可のないパスは存在せず、拒否したフォルダーは空で、拒否したファイルは開けない /dev/null になる。ルールにないアドレスに接続する場面と、プロキシを通らずに接続する場面では、Windows は curl: (7) で、それぞれ 5 ms と 4 ms で失敗し、Linux は curl: (28) で、5 秒でタイムアウトした。Linux のこの 2 つのセルは枠で囲み、注 2 を付けた。Linux はタイムアウトし、Windows はすぐ失敗した。ルールかプロキシがあると、Linux の curl は自分のタイムアウトまで待った。プロキシが断るホストに接続すると、どちらも応答 403 だが、curl の終了コードは Windows が 7、Linux が 56。process.timeout を超えると、どちらも backend_error で、終了コードは Windows が -1、Linux が 255。この 2 行は 1 つの枠で囲み、注 3 を付けた。終了コードは OS ごとに違って見える。同じ 403 でも、2 つの版の curl は 7 と 56 を返し、Linux のシェルは -1 を 255 と表示する。終了コードではなく、403 や backend_error を確かめる。下の強調した帯は結論で、特定のメッセージではなく、アクセスが失敗することを確かめる。成功すべきことと一緒に失敗すべきことを OS ごとに試し、どのクライアントにもタイムアウトを付ける。",
+      "archetype": "matrix",
+      "anchor": "dark-band",
+      "profile": "document",
+      "lang": "ja",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "b1928dfba7d90ef12692a6cac26869bce004ff4ca491e540c7f47e55b7163aed",
+      "densitySvgSha256": "b1928dfba7d90ef12692a6cac26869bce004ff4ca491e540c7f47e55b7163aed",
+      "bytes": 93997,
+      "fontsEmbedded": true,
+      "fontBytes": 57404,
+      "faces": [
+        {
+          "family": "ja",
+          "weight": 400,
+          "opsz": null,
+          "characters": 110,
+          "bytes": 18616
+        },
+        {
+          "family": "ja",
+          "weight": 700,
+          "opsz": null,
+          "characters": 89,
+          "bytes": 16136
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 54,
+          "bytes": 7688
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 29,
+          "bytes": 4144
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 11,
+          "bytes": 2240
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 18,
+          "characters": 10,
+          "bytes": 2348
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 23,
+          "bytes": 3868
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 11,
+          "bytes": 2364
+        }
+      ],
+      "texts": 51,
+      "counts": {
+        "texts": 51,
+        "icons": 1,
+        "lines": 20,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "denials-per-os.png",
+      "render": {
+        "svgSha256": "b1928dfba7d90ef12692a6cac26869bce004ff4ca491e540c7f47e55b7163aed",
+        "pngSha256": "a4df63f4024546de948d159c09a796def92f2e972d96c5cc5e9df637e994a507",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.196,
+          "chars": 1049,
+          "texts": 51,
+          "elements": 90
+        },
+        "widthDelta": 0.00151,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "F10",
+      "slug": "who-failed",
+      "file": "who-failed.svg",
+      "title": "まず、何が失敗したかを見分ける：MXC、バックエンド、コマンド",
+      "desc": "実行がうまくいかなかったときに、何が失敗したかを見分けるための表。行は失敗しうる 3 つ、列は失敗したもの、見えるもの、終了コード、次に読む節。1 行目は MXC がリクエストを拒否した場合で、何も起動していない。stderr の最後に {\"error\":{\"code\":…}} の 1 行があり、コードは malformed_request や policy_validation など。終了コードは 1 で、次に読むのは「MXC がリクエストを拒否したとき」。2 行目は、バックエンドがサンドボックスを用意または実行できなかった場合。backend_unavailable はバックエンドに必要なものがホストにないこと、backend_error はサンドボックスが起動しなかったか、実行が失敗したかタイムアウトしたことを表す。終了コードは -1 で、Linux のシェルでは 255 と表示される。次に読むのは「実行の前に：ホストに必要なもの」と「遅い実行、タイムアウト、終わらない実行」。3 行目は、コマンドがサンドボックスの中で動き、失敗した場合で、エンベロープはなく、終了コードとメッセージはコマンド自身のもの。その終了コードが 1 や 255 のこともある。次に読むのは「サンドボックスの中でコマンドが失敗したとき」。下の帯は見分けにくい場合で、Windows で UI のポリシーにより起動できないプログラム（0xC0000142）は、backend_error でも終了コードはプログラムのものになる。また、コマンドもエンベロープに似た行を出せるので、確実に分けるには SDK の型付きのエラーを使う。",
+      "archetype": "rows",
+      "anchor": "none",
+      "profile": "document",
+      "lang": "ja",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "2a94e91c616dfe0b454708e7dd8243b148f3e1992ddacfb2b7b108323689d86a",
+      "densitySvgSha256": "2a94e91c616dfe0b454708e7dd8243b148f3e1992ddacfb2b7b108323689d86a",
+      "bytes": 73103,
+      "fontsEmbedded": true,
+      "fontBytes": 44740,
+      "faces": [
+        {
+          "family": "ja",
+          "weight": 400,
+          "opsz": null,
+          "characters": 103,
+          "bytes": 17568
+        },
+        {
+          "family": "ja",
+          "weight": 700,
+          "opsz": null,
+          "characters": 57,
+          "bytes": 11212
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 37,
+          "bytes": 5396
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 37,
+          "bytes": 5308
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 7,
+          "bytes": 2020
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 6,
+          "bytes": 1692
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 3,
+          "bytes": 1544
+        }
+      ],
+      "texts": 39,
+      "counts": {
+        "texts": 39,
+        "icons": 1,
+        "lines": 0,
+        "data": 0
+      },
+      "anchors": 0,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "who-failed.png",
+      "render": {
+        "svgSha256": "2a94e91c616dfe0b454708e7dd8243b148f3e1992ddacfb2b7b108323689d86a",
+        "pngSha256": "ae5e8e63058252f82f10a73ef6bddac97f0999d98602fbb994c10ef39b4296ce",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.0763,
+          "chars": 789,
+          "texts": 39,
+          "elements": 65
+        },
+        "widthDelta": 0.00151,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
       "id": "A01",
       "slug": "clients-and-engine",
       "file": "clients-and-engine.svg",
@@ -1422,7 +1970,7 @@
       "slug": "bubblewrap-network-modes",
       "file": "bubblewrap-network-modes.svg",
       "title": "Bubblewrap はホストのネットワークを共有せず、中に作るものをモードで決める",
-      "desc": "Bubblewrap の 3 つのネットワークモードを列に並べ、同じ問いに答える行で比べた表の図。どのモードも専用のネットワーク名前空間を使い、ホストのネットワークは共有しない。モードは egress とプロキシの指定で決まる。列は、隔離、プロキシだけ、ファイアウォールで強制。選ばれる条件：隔離は egress がないか規則のない deny で、プロキシもないとき。プロキシだけは、実行時のプロキシと規則のない egress の deny があるとき。ファイアウォールで強制は、allow か deny の規則があるか、egress が allow のとき。MXC が作るもの：隔離はループバックだけで、ほかのインターフェイスはない。プロキシだけは tap0 の slirp4netns と、プロキシだけを開ける既定 DROP のチェーン。ファイアウォールで強制は slirp4netns と、ポリシーから作る外向きと内向きのチェーン。ホストに要るもの：隔離は bwrap 0.5.0 以上、ほかの 2 つは bwrap 0.5.0 以上、slirp4netns、iptables、unshare、nsenter。この PC での結果：隔離では lo だけがあり、1.1.1.1 への curl は失敗した（終了コード 7）。プロキシだけは、ホストのループバックにプロキシが要るため実行していない。ファイアウォールで強制では、1.1.1.1:443 は許可されて 301 を返し、8.8.8.8 は時間切れになった（終了コード 28）。下の赤い帯は、どのモードでも拒否されるもの。ingress.default か ingress.hostLoopback を allow にしたものと、egress の allow や規則と組み合わせたプロキシ。",
+      "desc": "Bubblewrap の 3 つのネットワークモードを列に並べ、同じ問いに答える行で比べた表の図。どのモードも専用のネットワーク名前空間を使い、ホストのネットワークは共有しない。モードは egress とプロキシの指定で決まる。列は、隔離、プロキシだけ、ファイアウォールで強制。選ばれる条件：隔離は egress がないか規則のない deny で、プロキシもないとき。プロキシだけは、実行時のプロキシと規則のない egress の deny があるとき。ファイアウォールで強制は、allow か deny の規則があるか、egress が allow のとき。MXC が作るもの：隔離はループバックだけで、ほかのインターフェイスはない。プロキシだけは tap0 の slirp4netns と、プロキシだけを開ける既定 DROP のチェーン。ファイアウォールで強制は slirp4netns と、ポリシーから作る外向きと内向きのチェーン。ホストに要るもの：隔離は bwrap 0.5.0 以上、ほかの 2 つは bwrap 0.5.0 以上、slirp4netns、iptables、unshare、nsenter。この PC での結果：隔離では lo だけがあり、1.1.1.1 への curl は失敗した（終了コード 7）。プロキシだけは、ホストのループバックにプロキシが要るため実行していない。ファイアウォールで強制では、1.1.1.1:443 は許可されて 301 を返し、8.8.8.8 はタイムアウトした（終了コード 28）。下の赤い帯は、どのモードでも拒否されるもの。ingress.default か ingress.hostLoopback を allow にしたものと、egress の allow や規則と組み合わせたプロキシ。",
       "archetype": "columns",
       "anchor": "dark-band",
       "profile": "document",
@@ -1436,18 +1984,18 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "2a53607394d76b65ac827b9e5ef42bf400ffe9c3230ea889fe60b50f08f62eba",
-      "densitySvgSha256": "2a53607394d76b65ac827b9e5ef42bf400ffe9c3230ea889fe60b50f08f62eba",
-      "bytes": 74197,
+      "svgSha256": "60758c4202955b40a6cb6ac3089eda7ad6245a82514229d14e93c33e46125f5b",
+      "densitySvgSha256": "60758c4202955b40a6cb6ac3089eda7ad6245a82514229d14e93c33e46125f5b",
+      "bytes": 74160,
       "fontsEmbedded": true,
-      "fontBytes": 44764,
+      "fontBytes": 44736,
       "faces": [
         {
           "family": "ja",
           "weight": 400,
           "opsz": null,
           "characters": 92,
-          "bytes": 16108
+          "bytes": 16080
         },
         {
           "family": "ja",
@@ -1510,12 +2058,12 @@
       "errors": [],
       "png": "bubblewrap-network-modes.png",
       "render": {
-        "svgSha256": "2a53607394d76b65ac827b9e5ef42bf400ffe9c3230ea889fe60b50f08f62eba",
-        "pngSha256": "28c9f2eaf3511e0ea750491dd6da9295e31c644ee12536ca35e351981f0dd553",
+        "svgSha256": "60758c4202955b40a6cb6ac3089eda7ad6245a82514229d14e93c33e46125f5b",
+        "pngSha256": "5cc3428b1f7f0f4d3f91bf71c6cdba2d8ca9399f46e2c2228fc5f6d6e3e67622",
         "browser": "159.0.4402.78",
         "density": {
-          "ink": 0.2272,
-          "chars": 901,
+          "ink": 0.2271,
+          "chars": 903,
           "texts": 38,
           "elements": 73
         },

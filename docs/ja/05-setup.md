@@ -31,7 +31,7 @@ MXC は、SDK からも実行ツールからも使えます（[README.md](https:
 
 どちらも、MXC のリポジトリのクローンは要りません。Node.js と .NET のパッケージにはネイティブのランタイムのアセットが含まれ、Rust のクレートは SDK、エンジン、選んだバックエンドをアプリに組み込んでビルドします（[README.md](https://github.com/microsoft/mxc/blob/v1.3.0/README.md?plain=1#L63-L74)）。両方を使うときは、SDK のパッケージと同じリリースの実行ツールを使ってください（[MXC のリリース](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/releases)）。
 
-GitHub Copilot から MXC を使うなら、どちらも要りません。GitHub Copilot のローカルサンドボックスは、MXC を基盤にしています（[GitHub Changelog、2026-10-07](https://blog.github.com/changelog/2026-10-07-local-sandboxing-for-github-copilot-now-generally-available/)）。これは「06 GitHub Copilot と MXC」のページと、ラボ [L100-02](../../workshops/L100-02-copilot-local-sandbox/README.ja.md) で扱います。
+GitHub Copilot から MXC を使うなら、どちらも要りません。GitHub Copilot のローカルサンドボックスは、MXC を基盤にしています（[GitHub Changelog、2026-10-07](https://blog.github.com/changelog/2026-10-07-local-sandboxing-for-github-copilot-now-generally-available/)）。これは [06 GitHub Copilot と MXC](06-github-copilot-and-mxc.md) と、ラボ [L100-02](../../workshops/L100-02-copilot-local-sandbox/README.ja.md) で扱います。
 
 ## 手順 1：ホストを確かめる
 

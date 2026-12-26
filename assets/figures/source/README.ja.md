@@ -14,6 +14,11 @@
 | F03 | backend-controls | [03 封じ込め方式の選び方](../../../docs/ja/03-choosing-containment.md) |
 | F04 | isolation-comparison | [04 比較](../../../docs/ja/04-comparison.md) |
 | F05 | setup-steps | [05 環境の準備](../../../docs/ja/05-setup.md) |
+| F06 | copilot-and-mxc | [06 GitHub Copilot と MXC](../../../docs/ja/06-github-copilot-and-mxc.md) |
+| F07 | staged-rollout | [07 企業での管理](../../../docs/ja/07-enterprise-governance.md) |
+| F08 | defense-in-depth | [08 セキュリティモデル](../../../docs/ja/08-security-model.md) |
+| F09 | denials-per-os | [09 ポリシーのレシピ集](../../../docs/ja/09-policy-cookbook.md) |
+| F10 | who-failed | [10 トラブルシューティング](../../../docs/ja/10-troubleshooting.md) |
 | A01 | clients-and-engine | [アーキテクチャ 01 全体像とレイヤー](../../../docs/ja/architecture/01-overview-and-layers.md) |
 | A02 | request-checks | [アーキテクチャ 02 契約とスキーマ](../../../docs/ja/architecture/02-contracts-and-schemas.md) |
 | A03 | policy-rules | [アーキテクチャ 03 ポリシーモデル](../../../docs/ja/architecture/03-policy-model.md) |
@@ -35,7 +40,7 @@
 | `figures.config.json` | 言語、document のプロファイル、色のカテゴリ（Windows と Linux）、禁止語、フォントの埋め込み |
 | `storyboard.json` | 図ごとのメッセージ、型、錨（目を引く要素）、予定した密度 |
 | `registry.json` | 状況のバッジを付ける機能の一覧。これらの図はバッジを使わないので空 |
-| `src/*.mjs` | 図ごとのファイル。両方の言語の文言と、脚注の出典を書く。ガイドの図は `<NN>-<名前>.mjs`、アーキテクチャの文書の図は `a<NN>-<名前>.mjs`。`_shared.mjs` には、共通の部品と、事実を確かめた日付（ガイドは `checked`、アーキテクチャの文書は `checkedArchitecture`）がある |
+| `src/*.mjs` | 図ごとのファイル。両方の言語の文言と、脚注の出典を書く。ガイドの図は `<NN>-<名前>.mjs`、アーキテクチャの文書の図は `a<NN>-<名前>.mjs`。`_shared.mjs` には、共通の部品と、事実を確かめた日付（ガイドの 00〜05 は `checked`、ガイドの 06〜10 は `checkedGuides06`、アーキテクチャの文書は `checkedArchitecture`）がある |
 | `out/` | 生成物。git では無視する |
 | `../en/`、`../ja/` | 公開する図。SVG と PNG のファイル、各図の題と詳しい説明を持つ `manifest.json`、`licenses/` |
 

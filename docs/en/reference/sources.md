@@ -5,7 +5,7 @@ English | [日本語](../../ja/reference/sources.md)
 This guide covers **MXC v1.3.0**, released on 2026-12-19. Every statement of fact in the guide links to a source listed here or to a more specific location in one of them.
 
 - Links into [microsoft/mxc](https://github.com/microsoft/mxc) are pinned to tag [`v1.3.0`](https://github.com/microsoft/mxc/tree/v1.3.0) (commit `6ed7dd96129b1acce9abcf612a353e5ef93cf20c`, 2026-12-18). The documentation check in CI fails when a link uses a branch such as `main` or points to a file or line that does not exist at that tag.
-- External pages were read between 2026-12-21 and 2026-12-23. The date next to each page is the publication date or the last-updated date shown on the page. Pages from GitHub Docs and some other sites do not show a date; they have a dash.
+- External pages were read between 2026-12-21 and 2026-12-26. The date next to each page is the publication date or the last-updated date shown on the page. Pages from GitHub Docs and some other sites do not show a date; they have a dash.
 - When the documentation and the behavior we observed differ, the guide states both and says where each came from.
 - Plans and future work described in these sources are statements made on the date shown. They are not commitments.
 
@@ -98,6 +98,7 @@ This guide covers **MXC v1.3.0**, released on 2026-12-19. Every statement of fac
 | [`docs/development/build-and-test/`](https://github.com/microsoft/mxc/tree/v1.3.0/docs/development/build-and-test) | Building, testing, fuzzing and CI validation |
 | [`docs/development/guides/authoring-a-new-feature.md`](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md) | How a new feature goes from proposal to release: design review, the order of pull requests, and tests |
 | [`CONTRIBUTING.md`](https://github.com/microsoft/mxc/blob/v1.3.0/CONTRIBUTING.md) | Build and test commands for contributors |
+| [`SECURITY.md`](https://github.com/microsoft/mxc/blob/v1.3.0/SECURITY.md) | How to report a security vulnerability: not in a public issue, but as [https://aka.ms/SECURITY.md](https://aka.ms/SECURITY.md) describes |
 
 ### Source code
 
@@ -185,6 +186,9 @@ Microsoft Learn also publishes Japanese versions of these pages (replace `en-us`
 | GitHub Changelog: [Local sandboxing for GitHub Copilot now generally available](https://blog.github.com/changelog/2026-10-07-local-sandboxing-for-github-copilot-now-generally-available/) | 2026-10-07 |
 | GitHub Changelog: [Enterprise managed settings enforcement updates](https://blog.github.com/changelog/2026-10-13-enterprise-managed-settings-enforcement-updates/) | 2026-10-13 |
 | VS Code: [Sandbox Copilot agent sessions](https://code.visualstudio.com/docs/agents/run/agent-sandboxing) | 2026-12-15 |
+| VS Code: [Manage AI settings in enterprise environments](https://code.visualstudio.com/docs/enterprise/manage-ai-settings) | 2026-12-15 |
+| Microsoft Copilot SDK (formerly GitHub Copilot SDK): [release v2.0.16](https://github.com/microsoft/copilot-sdk/releases/tag/v2.0.16), and its source at that tag, such as `SandboxConfig` in [`nodejs/src/generated/rpc.ts`](https://github.com/microsoft/copilot-sdk/blob/v2.0.16/nodejs/src/generated/rpc.ts) | 2026-12-18 |
+| Copilot CLI's link to the supported Windows versions, [https://aka.ms/ghcp-sandbox-os-support](https://aka.ms/ghcp-sandbox-os-support). On 2026-12-26 it led to the Microsoft Support page "September 22, 2026—KB5124010 (OS Builds 26300.9550, 26200.9550, and 26100.9550) Preview" | 2026-09-22 |
 
 The quotations from GitHub Docs in [L400-05](../../../workshops/L400-05-copilot-managed-settings/README.md) were checked on 2026-12-25 against the source of these pages in the [github/docs](https://github.com/github/docs/tree/4810584fb4e8cbac9a162cda0bdcad0b35de0dea) repository, at commit `4810584`.
 

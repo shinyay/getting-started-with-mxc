@@ -52,12 +52,12 @@ Choose the path that matches your role. [Learning paths](docs/en/00-learning-pat
 | If you are… | Start with | Then |
 |---|---|---|
 | 🟢 New to MXC | [What is MXC](docs/en/01-what-is-mxc.md) → [Core concepts](docs/en/02-core-concepts.md) → [L100-01](workshops/L100-01-run-with-wxc-exec/README.md) | [L100-02](workshops/L100-02-copilot-local-sandbox/README.md), [L100-03](workshops/L100-03-sdk-quickstart/README.md) |
-| 🤖 A GitHub Copilot user | GitHub Copilot and MXC → [L100-02](workshops/L100-02-copilot-local-sandbox/README.md) | Security model |
+| 🤖 A GitHub Copilot user | [GitHub Copilot and MXC](docs/en/06-github-copilot-and-mxc.md) → [L100-02](workshops/L100-02-copilot-local-sandbox/README.md) | [Security model](docs/en/08-security-model.md) |
 | 🧑‍💻 An app developer | [Core concepts](docs/en/02-core-concepts.md) → [Setup](docs/en/05-setup.md) → [L100-03](workshops/L100-03-sdk-quickstart/README.md) | [L200-01](workshops/L200-01-filesystem-policy/README.md), [L200-02](workshops/L200-02-network-policy/README.md), [L200-04](workshops/L200-04-ways-to-run/README.md), [L200-05](workshops/L200-05-pre-run-checks/README.md) |
 | 🦾 An AI agent developer | [L100-03](workshops/L100-03-sdk-quickstart/README.md) → [L200-04](workshops/L200-04-ways-to-run/README.md) | [L300-02](workshops/L300-02-isolation-session/README.md), [L300-03](workshops/L300-03-wslc/README.md), [L400-01](workshops/L400-01-agent-tool-sandbox/README.md), [L400-02](workshops/L400-02-mcp-server-sandbox/README.md), [L400-03](workshops/L400-03-credential-proxy/README.md) |
-| 🔒 A security engineer | Security model → [L200-02](workshops/L200-02-network-policy/README.md), [L200-03](workshops/L200-03-ui-policy/README.md) | [L300-01](workshops/L300-01-learning-mode/README.md), [L400-03](workshops/L400-03-credential-proxy/README.md) |
+| 🔒 A security engineer | [Security model](docs/en/08-security-model.md) → [L200-02](workshops/L200-02-network-policy/README.md), [L200-03](workshops/L200-03-ui-policy/README.md) | [L300-01](workshops/L300-01-learning-mode/README.md), [L400-03](workshops/L400-03-credential-proxy/README.md) |
 | 🏗️ A platform or CI engineer | [Choosing a containment type](docs/en/03-choosing-containment.md) → [L300-04](workshops/L300-04-linux-backends/README.md) | [L300-05](workshops/L300-05-policy-tests/README.md), [L400-06](workshops/L400-06-build-from-source/README.md) |
-| 🏢 An IT administrator | Enterprise governance → [L400-05](workshops/L400-05-copilot-managed-settings/README.md) | Security model |
+| 🏢 An IT administrator | [Enterprise governance](docs/en/07-enterprise-governance.md) → [L400-05](workshops/L400-05-copilot-managed-settings/README.md) | [Security model](docs/en/08-security-model.md) |
 | 🔬 An expert or contributor | Architecture 01 to 13 | [L400-04](workshops/L400-04-dev-json-api/README.md), [L400-06](workshops/L400-06-build-from-source/README.md), [L400-07](workshops/L400-07-windows-sandbox/README.md), [L400-08](workshops/L400-08-microvm-hyperlight/README.md) |
 
 ---
@@ -74,11 +74,11 @@ Choose the path that matches your role. [Learning paths](docs/en/00-learning-pat
 | [03 Choosing a containment type](docs/en/03-choosing-containment.md) | The backends and how to choose one |
 | [04 Comparison](docs/en/04-comparison.md) | Docker, Dev Containers, Windows Sandbox, VMs, AppContainer, gVisor and Firecracker, and Copilot's cloud sandboxes |
 | [05 Setup](docs/en/05-setup.md) | Requirements for each OS, installing the SDKs and `wxc-exec`, and checking that everything works |
-| 06 GitHub Copilot and MXC | Local sandboxing in Copilot CLI, the GitHub Copilot app and VS Code |
-| 07 Enterprise governance | Intune, Copilot managed settings, staged rollout, Microsoft Entra Agent ID, Defender, Purview, Agent 365 and Windows 365 |
-| 08 Security model | The threat model, what MXC protects and what it does not, remaining risks and defense in depth |
-| 09 Policy cookbook | Policies for common tasks |
-| 10 Troubleshooting | Common failures and how to fix them |
+| [06 GitHub Copilot and MXC](docs/en/06-github-copilot-and-mxc.md) | Local sandboxing in Copilot CLI, the GitHub Copilot app and VS Code |
+| [07 Enterprise governance](docs/en/07-enterprise-governance.md) | Intune, Copilot managed settings, staged rollout, Microsoft Entra Agent ID, Defender, Purview, Agent 365 and Windows 365 |
+| [08 Security model](docs/en/08-security-model.md) | The threat model, what MXC protects and what it does not, remaining risks and defense in depth |
+| [09 Policy cookbook](docs/en/09-policy-cookbook.md) | Policies for common tasks |
+| [10 Troubleshooting](docs/en/10-troubleshooting.md) | Common failures and how to fix them |
 | 11 FAQ | Frequently asked questions |
 | 12 Glossary | The terms of MXC explained |
 | 13 Releases and migration | Changes from v0.6 to v1.3, and the known gaps between the documentation and actual behavior |
@@ -143,7 +143,7 @@ Labs that use an SDK do the same thing in TypeScript, C# and Rust. Each lab has 
 
 - Facilitator guide and knowledge checks for running the workshop (planned)
 - Slides: an introduction to MXC, and a deck for the workshop (planned)
-- Figures in SVG and PNG for documents 00 to 05 and architecture 01 to 13, and their [sources](assets/figures/source/README.md). Figures for the other documents are planned
+- Figures in SVG and PNG for documents 00 to 10 and architecture 01 to 13, and their [sources](assets/figures/source/README.md). Figures for the other documents are planned
 - CI that runs the labs, and Agent Skills for working with MXC (planned)
 
 ---

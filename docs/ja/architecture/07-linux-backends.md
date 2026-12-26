@@ -102,7 +102,7 @@ ls: cannot access '/home': No such file or directory
 | `readwritePaths` | `--bind` | 読み取り専用のベースラインの上で読み書き可能 |
 | `readonlyPaths` | `--ro-bind`。下に存在しない拒否パスがあれば `--overlay-src` と `--ro-overlay` | 読み取り専用 |
 | `deniedPaths`（ディレクトリ、または存在しないパス） | `--tmpfs` のあと `--remount-ro` | 空の読み取り専用ディレクトリ |
-| `deniedPaths`（ファイル） | `--ro-bind /dev/null` | 空のファイル（種類はファイルのまま） |
+| `deniedPaths`（ファイル） | `--ro-bind /dev/null` | デバイスへのアクセスを許さないマウントの `/dev/null`。キャラクター型のデバイスで、開けない（`Permission denied`） |
 
 マウントは親から子の順に並ぶので、どのリストに書いたかに関係なく、より深いパスの指定が勝ちます。次のリクエストは `/tmp/gs-arch07/work` を読み書き可能にし、その中の `secret` フォルダーを拒否します。ホストでは、このフォルダーに `token.txt` があります。
 
@@ -133,6 +133,8 @@ sh: 1: cannot create /tmp/gs-arch07/work/secret/new.txt: Read-only file system
 ```
 
 拒否したフォルダーは、空の読み取り専用の tmpfs になります。中のファイルは存在せず、何も書き込めません。ホストでは `token.txt` は残っており、`new.txt` は作られていませんでした。
+
+拒否したファイルは、空のファイルとしても読めません。2026-12-26 に、WSL2 の bwrap 0.9.0 で、フォルダーを読み書き可能にし、その中の `.env` ファイルを拒否するリクエストを実行し、サンドボックスの中からこのファイルを調べました。`stat` は `character special file 1:3`、つまりデバイスの `/dev/null` と表示しました。`/proc/self/mountinfo` では、このファイルの上のマウントのオプションは `ro,nosuid,nodev` でした。`nodev` は、デバイス（特殊ファイル）へのアクセスを許しません（"not allow access to devices (special files)"、[mount(2)](https://man7.org/linux/man-pages/man2/mount.2.html)）。そのため、`cat .env` は `Permission denied` で失敗し、終了コードは 1 でした。[L400-03](../../../workshops/L400-03-credential-proxy/README.ja.md) でも、WSL2 と GitHub の Ubuntu のランナーで同じ失敗が起きています。
 
 マウントの前に 2 つの検査があります。1 つ目は `..` を含むパスの拒否です。LXC と共通の `validate_mount_paths` が拒否します。シンボリックリンクを解決せずに `..` をたたむと、親の許可が子の制限より後に置かれるおそれがあるからです（[filesystem_resolve.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/filesystem_resolve.rs#L20-L36)、[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L476-L481)）。この規則は [v1.2.0](https://github.com/microsoft/mxc/releases/tag/v1.2.0) で入りました。`"readonlyPaths": ["/tmp/gs-arch07/work/../secret"]` を指定すると、`lxc-exec` は終了コード 1 で終わり、次のように出力しました。
 
@@ -229,7 +231,7 @@ denied exit=28
 <details>
 <summary>図 A07 の説明</summary>
 
-Bubblewrap の 3 つのネットワークモードを列に並べ、同じ問いに答える行で比べた表の図。どのモードも専用のネットワーク名前空間を使い、ホストのネットワークは共有しない。モードは egress とプロキシの指定で決まる。列は、隔離、プロキシだけ、ファイアウォールで強制。選ばれる条件：隔離は egress がないか規則のない deny で、プロキシもないとき。プロキシだけは、実行時のプロキシと規則のない egress の deny があるとき。ファイアウォールで強制は、allow か deny の規則があるか、egress が allow のとき。MXC が作るもの：隔離はループバックだけで、ほかのインターフェイスはない。プロキシだけは tap0 の slirp4netns と、プロキシだけを開ける既定 DROP のチェーン。ファイアウォールで強制は slirp4netns と、ポリシーから作る外向きと内向きのチェーン。ホストに要るもの：隔離は bwrap 0.5.0 以上、ほかの 2 つは bwrap 0.5.0 以上、slirp4netns、iptables、unshare、nsenter。この PC での結果：隔離では lo だけがあり、1.1.1.1 への curl は失敗した（終了コード 7）。プロキシだけは、ホストのループバックにプロキシが要るため実行していない。ファイアウォールで強制では、1.1.1.1:443 は許可されて 301 を返し、8.8.8.8 は時間切れになった（終了コード 28）。下の赤い帯は、どのモードでも拒否されるもの。ingress.default か ingress.hostLoopback を allow にしたものと、egress の allow や規則と組み合わせたプロキシ。
+Bubblewrap の 3 つのネットワークモードを列に並べ、同じ問いに答える行で比べた表の図。どのモードも専用のネットワーク名前空間を使い、ホストのネットワークは共有しない。モードは egress とプロキシの指定で決まる。列は、隔離、プロキシだけ、ファイアウォールで強制。選ばれる条件：隔離は egress がないか規則のない deny で、プロキシもないとき。プロキシだけは、実行時のプロキシと規則のない egress の deny があるとき。ファイアウォールで強制は、allow か deny の規則があるか、egress が allow のとき。MXC が作るもの：隔離はループバックだけで、ほかのインターフェイスはない。プロキシだけは tap0 の slirp4netns と、プロキシだけを開ける既定 DROP のチェーン。ファイアウォールで強制は slirp4netns と、ポリシーから作る外向きと内向きのチェーン。ホストに要るもの：隔離は bwrap 0.5.0 以上、ほかの 2 つは bwrap 0.5.0 以上、slirp4netns、iptables、unshare、nsenter。この PC での結果：隔離では lo だけがあり、1.1.1.1 への curl は失敗した（終了コード 7）。プロキシだけは、ホストのループバックにプロキシが要るため実行していない。ファイアウォールで強制では、1.1.1.1:443 は許可されて 301 を返し、8.8.8.8 はタイムアウトした（終了コード 28）。下の赤い帯は、どのモードでも拒否されるもの。ingress.default か ingress.hostLoopback を allow にしたものと、egress の allow や規則と組み合わせたプロキシ。
 
 </details>
 <!-- /figure:A07 -->
