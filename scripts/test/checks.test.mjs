@@ -166,6 +166,7 @@ test('figures are shown in docs/<lang> and in the guides named workshops/<name>.
       mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
       writeFileSync(path.join(dir, file), '');
     }
+    mkdirSync(path.join(dir, 'workshops', 'folder.en.md'));
     assert.deepEqual(figureDocuments(dir, 'en').sort(), ['docs/en/01-a.md', 'docs/en/architecture/02-b.md', 'workshops/facilitator-guide.en.md']);
     assert.deepEqual(figureDocuments(dir, 'ja').sort(), ['docs/ja/01-a.md', 'workshops/facilitator-guide.ja.md']);
   } finally {
