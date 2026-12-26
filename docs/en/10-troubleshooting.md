@@ -245,7 +245,7 @@ Copilot chooses the policy, and MXC enforces it ([06 GitHub Copilot and MXC](06-
 - Look for the `{"error":…}` line first. With it, MXC failed; without it, the command did.
 - Exit code 1 means a request that MXC refused, and -1 (255 on Linux) a host or run that failed. Other exit codes are the command's own, except for 0xC0000142, and the command can also exit with 1 or 255.
 - On Windows, many failures come from the working folder or the UI policy: set `cwd` to a granted folder, and allow the UI for programs that import `user32.dll`.
-- Write full paths: Windows refuses relative paths, and Linux takes them from the executor's folder.
+- Write full paths: Windows refuses relative paths, and Linux takes them from the folder where you run the executor.
 - On Linux, most host failures come from user namespaces: check AppArmor first.
 - A run that waits until its timeout may be waiting for input, for an error dialog, or on a busy PC.
 
