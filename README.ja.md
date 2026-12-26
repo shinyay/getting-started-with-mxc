@@ -142,7 +142,7 @@ SDK を使うラボでは、同じことを TypeScript、C#、Rust で行いま�
 ### その他の資料
 
 - ラボをワークショップとして実施するための[講師用ガイド](workshops/facilitator-guide.ja.md)と、[理解度チェック](workshops/quizzes/ja/README.md)（概念とレベルごとのラボについての 51 問）
-- スライド：MXC の紹介用と、ワークショップ用（予定）
+- [スライド](slides/README.ja.md)：MXC を初めて知る人に向けた紹介（18 枚）と、ワークショップを進めるためのデッキ（25 枚）。それぞれ英語と日本語の HTML ファイルです
 - 文書 00〜10、13、14、アーキテクチャ 01〜13、バックエンドの対応表、チートシート、講師用ガイドの SVG と PNG の図と、その[ソース](assets/figures/source/README.ja.md)
 - GitHub Copilot などの AI エージェントのための [Agent Skills](.github/skills/README.ja.md)。PC で実行できるラボを調べ、MXC の実行が失敗した理由を説明し、リクエストのファイルと、Learning Mode が提案したポリシーを確かめます
 
@@ -171,7 +171,7 @@ SDK を使うラボでは、同じことを TypeScript、C#、Rust で行いま�
 │   ├── en/                  # ガイド、アーキテクチャ、リファレンス（英語）
 │   └── ja/                  # 同じ文書の日本語版
 ├── workshops/               # ハンズオンラボ L100〜L400、講師用ガイド、理解度チェック
-├── slides/                  # スライド（予定）
+├── slides/                  # HTML のスライドと、そのソース
 ├── assets/figures/          # SVG と PNG の図と、そのソース
 ├── schemas/mxc/1.3.0/       # MXC v1.3.0 からコピーしたリクエストのスキーマ
 ├── scripts/                 # このリポジトリのチェック

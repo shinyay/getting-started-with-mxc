@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "languages": ["ja", "en"],
+  "profile": "slide",
+  "visibility": "public",
+  "categories": [
+    { "id": "windows", "name": { "ja": "Windows", "en": "Windows" }, "tone": "blue" },
+    { "id": "linux", "name": { "ja": "Linux", "en": "Linux" }, "tone": "orange" },
+    { "id": "macos", "name": { "ja": "macOS", "en": "macOS" }, "tone": "purple" },
+    { "id": "works", "name": { "ja": "動く", "en": "Works" }, "tone": "green" },
+    { "id": "stop", "name": { "ja": "止まる", "en": "Stops" }, "tone": "red" },
+    { "id": "host", "name": { "ja": "ホスト", "en": "Host" }, "tone": "teal" }
+  ],
+  "events": [],
+  "forbidden": ["TODO", "/\\bTBD\\b/u"],
+  "keep": [
+    "L100-01", "L100-02", "L100-03",
+    "L200-01", "L200-02", "L200-03", "L200-04", "L200-05",
+    "L300-01", "L300-02", "L300-03", "L300-04", "L300-05",
+    "L400-01", "L400-02", "L400-03", "L400-04", "L400-05", "L400-06", "L400-07", "L400-08",
+    "Access is denied.", "1.1.0-alpha", "Windows 11", "macOS 15", "WSL 2"
+  ],
+  "fonts": { "embed": true, "maxBytes": 409600 }
+}
