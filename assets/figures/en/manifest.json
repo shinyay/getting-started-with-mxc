@@ -1263,6 +1263,212 @@
       }
     },
     {
+      "id": "F13",
+      "slug": "release-timeline",
+      "file": "release-timeline.svg",
+      "title": "Releases reached v1.3.0, but the stable contract is still 1.0.0",
+      "desc": "A timeline showing that MXC releases reached v1.3.0 while the stable request contract is still 1.0.0. The nine releases from 2026-06-02 to 2026-12-19 appear in order of publication date (UTC), in four periods that follow how a request's version field is checked. Each card gives the contract versions that a request may name, which are not release numbers, or, where they stay the same as before, the release's main change. v0.6.1 to v0.8.0 accept a range of versions, and version is optional: v0.6.1 (2026-06-02) accepts 0.4 to 0.7; v0.7.0-rc1 (2026-06-13) accepts 0.4 to 0.8; v0.8.0 (2026-08-22) accepts 0.6 to 0.9, so 0.4 and 0.5 stop working. From v0.9.0 (2026-09-29), only exact values are accepted and version is required; v0.9.0 accepts 0.6.0-alpha to 0.9.0-alpha, and 0.10.0-alpha for development. From v1.0.0 (2026-10-07), the stable contract is 1.0.0, and the accepted values are 0.9.0-alpha and 1.0.0, and 1.1.0-alpha for development; v1.0.1 (2026-10-17) is the first patch release. The current period, v1.1.0 to v1.3.0, is highlighted and accepts the same values as v1.0.0: v1.1.0 (2026-11-15) adds the experimental MicroVM and Windows 365 for Agents backends, v1.2.0 (2026-12-05) the WSLc built-in proxy for lifecycle containers, and v1.3.0 (2026-12-19) development features: service enumeration and Windows 365 pool discovery.",
+      "archetype": "timeline",
+      "anchor": "dark-band",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "362f098f544c1b280cef9c05d915e9cab5d2168371e1479c75cd5341d99b329c",
+      "densitySvgSha256": "362f098f544c1b280cef9c05d915e9cab5d2168371e1479c75cd5341d99b329c",
+      "bytes": 52217,
+      "fontsEmbedded": true,
+      "fontBytes": 28940,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 53,
+          "bytes": 7380
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 47,
+          "bytes": 6784
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 26,
+          "bytes": 4192
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 13,
+          "bytes": 2496
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 12,
+          "bytes": 2416
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 24,
+          "characters": 10,
+          "bytes": 2132
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 22,
+          "bytes": 3540
+        }
+      ],
+      "texts": 47,
+      "counts": {
+        "texts": 47,
+        "icons": 0,
+        "lines": 4,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "release-timeline.png",
+      "render": {
+        "svgSha256": "362f098f544c1b280cef9c05d915e9cab5d2168371e1479c75cd5341d99b329c",
+        "pngSha256": "1096c8b61e9d7bfaec9241b2f23455e7a07357de8f4861513faf8c1ec20ef1b1",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.1034,
+          "chars": 1087,
+          "texts": 47,
+          "elements": 70
+        },
+        "widthDelta": 0.00028,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "F14",
+      "slug": "roadmap-status",
+      "file": "roadmap-status.svg",
+      "title": "Only the first column is stable or generally available today",
+      "desc": "A figure that sorts the main announcements by Microsoft, GitHub and the MXC maintainers into three columns by their status on 2026-12-26, showing that only the first column is stable or generally available today. The first column is stable or generally available: MXC and its V1 SDKs, generally available (2026-10-07, v1.0.0), with SDKs for Rust, .NET and Node.js; WSLc, stable since v0.9.0, which runs Linux containers through WSL; Copilot's local sandboxing, generally available (2026-10-07) in the CLI, the app, and VS Code sessions using Agent Host; and Windows 365 support for MXC, generally available (2026-10-07), which is MXC on Cloud PCs. The second column is experimental or in preview, and needs an opt-in, approval or Insider builds: the MicroVM backend (NVX), experimental since v1.1.0 and on Windows x64 only, with ARM64 and Linux hosts as future work; the Windows 365 for Agents backend, experimental since v1.1.0 and for approved tenants only; Intune's MXC policy, in private preview; the AgentGovernance CSP, on Windows Insider Preview builds only; and VS Code sandboxing on Windows, still experimental in the 2026-12-15 docs, which needs Windows 11 with BaseContainer and OS updates. The third column is announced or proposed, and not available yet: agent identity in Entra and Agent 365 controls, announced with no date; WSLc port mappings on LAN addresses, design 1763, with implementation not started; UI policy for hooks, foreground and raw input, listed as upcoming changes in the schema document; typed capture diagnostics in the SDKs, design 1874, with implementation not started; and SDK v2 error codes, planned for the next major SDK version. A band at the bottom says that none of it is a promise: MXC plans only one month ahead, so read the source again before you plan around a statement. The band points to Fig. F13 for the releases so far.",
+      "archetype": "columns",
+      "anchor": "none",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "a813484ecd8edfbeb0ba29a68678ad40d5cf14f8dc7d734e4561a7912ffcff68",
+      "densitySvgSha256": "a813484ecd8edfbeb0ba29a68678ad40d5cf14f8dc7d734e4561a7912ffcff68",
+      "bytes": 55971,
+      "fontsEmbedded": true,
+      "fontBytes": 28100,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 66,
+          "bytes": 9152
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 52,
+          "bytes": 7364
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 28,
+          "bytes": 4468
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 22,
+          "bytes": 3424
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 21,
+          "bytes": 3692
+        }
+      ],
+      "texts": 47,
+      "counts": {
+        "texts": 47,
+        "icons": 19,
+        "lines": 0,
+        "data": 0
+      },
+      "anchors": 0,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [
+        "F13"
+      ],
+      "tags": [],
+      "errors": [],
+      "png": "roadmap-status.png",
+      "render": {
+        "svgSha256": "a813484ecd8edfbeb0ba29a68678ad40d5cf14f8dc7d734e4561a7912ffcff68",
+        "pngSha256": "86fc083bf724e3ae8e5a20c043a8e9aa98e1e92f619b4abebad252d1e2645541",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.0881,
+          "chars": 1829,
+          "texts": 47,
+          "elements": 101
+        },
+        "widthDelta": 0.00022,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
       "id": "A01",
       "slug": "clients-and-engine",
       "file": "clients-and-engine.svg",

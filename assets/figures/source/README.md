@@ -19,6 +19,8 @@ The figures in this guide's docs are built from this folder. Each figure exists 
 | F08 | defense-in-depth | [08 Security model](../../../docs/en/08-security-model.md) |
 | F09 | denials-per-os | [09 Policy cookbook](../../../docs/en/09-policy-cookbook.md) |
 | F10 | who-failed | [10 Troubleshooting](../../../docs/en/10-troubleshooting.md) |
+| F13 | release-timeline | [13 Releases and migration](../../../docs/en/13-releases-and-migration.md) |
+| F14 | roadmap-status | [14 Roadmap and future](../../../docs/en/14-roadmap-and-future.md) |
 | A01 | clients-and-engine | [Architecture 01 Overview and layers](../../../docs/en/architecture/01-overview-and-layers.md) |
 | A02 | request-checks | [Architecture 02 Contracts and schemas](../../../docs/en/architecture/02-contracts-and-schemas.md) |
 | A03 | policy-rules | [Architecture 03 Policy model](../../../docs/en/architecture/03-policy-model.md) |

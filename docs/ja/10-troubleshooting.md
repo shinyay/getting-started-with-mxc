@@ -227,7 +227,7 @@ MXC は、`bwrap`、`slirp4netns` など Bubblewrap に必要なツールを、�
 - **`lxc-exec`** は `lxc-start` をフォアグラウンドで起動し、SDK では見えない `lxc-start` のエラーを残します（[L300-04](../../workshops/L300-04-linux-backends/README.ja.md#手順が失敗したとき)）。
 - **Learning Mode** は、コマンドが何にアクセスしようとしたかを記録します。何を許可すればよいか分からないときに役立ちます（[L300-01](../../workshops/L300-01-learning-mode/README.ja.md)、[09 ポリシーのレシピ集](09-policy-cookbook.md#実行の記録からポリシーを作る)）。
 - **上流のトラブルシューティングの表**には、ほかのメッセージも載っています。[Bubblewrap](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L1257-L1269)、[LXC](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L431-L441)、[WSLc](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/wslc/wsl-container-getting-started.md?plain=1#L870-L888)、[Hyperlight](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/hyperlight/hyperlight-backend.md?plain=1#L156-L173)、[Seatbelt](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/seatbelt/seatbelt-backend.md?plain=1#L836-L892) の表です。IsolationSession には、[ワンショットの実行](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/backends/isolation-session/oneshot.md?plain=1#L349-L361)と[ライフサイクル](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/backends/isolation-session/state-aware-rust.md?plain=1#L594-L601)の既知の問題が挙がっています。
-- 上流の文書と、観察した動作が違っていた箇所は、それぞれのページに書いてあります。予定している 13 ページ目の「リリースと移行」で、そうした違いをまとめて示します。
+- 上流の文書と、観察した動作が違っていた箇所は、それぞれのページに書いてあります。そうした違いは、[13 リリースと移行](13-releases-and-migration.md#文書と動作の違い)にまとめて示しています。
 
 ## 検証した内容
 
