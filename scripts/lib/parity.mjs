@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { splitHref } from './markdown.mjs';
 
-const EXEMPT = [/^\.github\//, /^schemas\//, /^scripts\/fixtures\//, /^node_modules\//];
+const EXEMPT = [/^\.github\/(?!skills\/)/, /^schemas\//, /^scripts\/fixtures\//, /^node_modules\//];
 const LOCALIZED_MARKER = /^<!--\s*localized\s*-->$/;
 const LOCALE_SEGMENT = {
   'learn.microsoft.com': /^\/[a-z]{2}-[a-z]{2}(?=\/|$)/i,

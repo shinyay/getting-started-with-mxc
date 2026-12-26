@@ -144,7 +144,7 @@ SDK を使うラボでは、同じことを TypeScript、C#、Rust で行いま�
 - ワークショップを進めるための講師用ガイドと理解度チェック（予定）
 - スライド：MXC の紹介用と、ワークショップ用（予定）
 - 文書 00〜10、13、14、アーキテクチャ 01〜13、バックエンドの対応表、チートシートの SVG と PNG の図と、その[ソース](assets/figures/source/README.ja.md)
-- MXC の作業のための Agent Skills（予定）
+- GitHub Copilot などの AI エージェントのための [Agent Skills](.github/skills/README.ja.md)。PC で実行できるラボを調べ、MXC の実行が失敗した理由を説明し、リクエストのファイルと、Learning Mode が提案したポリシーを確かめます
 
 ---
 
@@ -175,7 +175,9 @@ SDK を使うラボでは、同じことを TypeScript、C#、Rust で行いま�
 ├── assets/figures/          # SVG と PNG の図と、そのソース
 ├── schemas/mxc/1.3.0/       # MXC v1.3.0 からコピーしたリクエストのスキーマ
 ├── scripts/                 # このリポジトリのチェック
-└── .github/workflows/       # CI
+└── .github/
+    ├── skills/              # MXC のための Agent Skills
+    └── workflows/           # CI
 ```
 
 ---

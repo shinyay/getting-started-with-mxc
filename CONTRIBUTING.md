@@ -19,6 +19,7 @@ Every document has an English and a Japanese version with the same structure.
 | `docs/en/<path>.md` | `docs/ja/<path>.md` |
 | `README.md` | `README.ja.md` |
 | `<name>.en.md` | `<name>.ja.md` |
+| `.github/skills/<name>/SKILL.md` | `.github/skills/<name>/SKILL.ja.md` |
 
 - Put a language switcher at the top of each document.
 - Update both versions in the same pull request.
@@ -87,6 +88,18 @@ Follow these rules:
 
 The figures in the docs are built from [assets/figures/source](assets/figures/source/README.md), which explains how to change one. To place a figure, put a marker such as `<!-- figure:F01 -->` on its own line in both languages and run `node scripts/publish-figures.mjs`. The script writes the image and its long description from the figure's manifest. Do not edit that block by hand; `npm run check:figures` fails when it differs from the manifest.
 
+## Agent Skills
+
+Each skill in [`.github/skills`](.github/skills/README.md) has a `SKILL.md` for the agent, its Japanese translation `SKILL.ja.md`, and its scripts in `scripts/`, with their tests in `scripts/test/`.
+
+- Follow the [Agent Skills specification](https://agentskills.io/specification). Write each field of the front matter on one line, as a plain word such as `MIT`, or as one double-quoted string without inner double quotes or backslashes, so that it reads the same in YAML and in JSON. In the `description`, list requests in Japanese as well as in English.
+- Give `SKILL.ja.md` no front matter: only `SKILL.md` is a skill. CI compares the two like any other pair.
+- Do not pre-approve tools with `allowed-tools`, so that Copilot asks before it runs a script.
+- The scripts only read: they read files and the host and print a report. They start no workload, need no administrator rights, write nothing outside a temporary folder, and print no user name, computer name or profile path.
+- When a script repeats what a page of this guide says, test it against that page, so that a change to the page shows where the skill no longer agrees.
+
+`npm test` checks the front matter, that each script that a `SKILL.md` runs exists, and that `SKILL.md` and the script's `--help` name the same options.
+
 ## Publishing hygiene
 
 This repository is public. Do not commit:
@@ -106,7 +119,7 @@ npm test
 npm run check
 ```
 
-- `npm test` runs the tests of the check scripts.
+- `npm test` runs the tests of the check scripts and of the [Agent Skills](.github/skills/README.md).
 - `npm run check` runs markdownlint, the documentation check, the request validation and the figure check.
 - `npm run typecheck:labs` type-checks the TypeScript programs of the labs, which Node.js runs without checking their types. It needs the packages of each lab: `npm run typecheck:labs -- --install` first runs `npm ci --ignore-scripts` where they are missing, and `-- --lab L100-03,L200-01` checks only those labs.
 - `node scripts/release-watch.mjs` compares the versions that the guide uses with the latest ones ([13 Releases and migration](docs/en/13-releases-and-migration.md#how-this-guide-watches-for-new-versions)).

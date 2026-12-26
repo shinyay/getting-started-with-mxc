@@ -19,6 +19,7 @@
 | `docs/en/<path>.md` | `docs/ja/<path>.md` |
 | `README.md` | `README.ja.md` |
 | `<name>.en.md` | `<name>.ja.md` |
+| `.github/skills/<name>/SKILL.md` | `.github/skills/<name>/SKILL.ja.md` |
 
 - 各文書の先頭に、言語を切り替えるリンクを置きます。
 - 両方の版を、同じ pull request で更新します。
@@ -87,6 +88,18 @@ README には、目的、対象者と観点、前提条件、手順、期待す�
 
 文書の図は [assets/figures/source](assets/figures/source/README.ja.md) から作ります。図の変え方は、そこで説明しています。図を置くには、`<!-- figure:F01 -->` のようなマーカーを、両方の言語で 1 行に置き、`node scripts/publish-figures.mjs` を実行します。スクリプトが、図のマニフェストから画像と詳しい説明を書き込みます。書き込まれた部分は手で編集しないでください。マニフェストと違うと、`npm run check:figures` が失敗します。
 
+## Agent Skills
+
+[`.github/skills`](.github/skills/README.ja.md) の各スキルには、エージェントが読む `SKILL.md`、その日本語訳の `SKILL.ja.md`、`scripts/` のスクリプトと、`scripts/test/` のテストがあります。
+
+- [Agent Skills の仕様](https://agentskills.io/specification)に従います。フロントマターの各フィールドは 1 行に書き、値は `MIT` のような単語か、内側に二重引用符もバックスラッシュも含まない 1 つの二重引用符の文字列にします。YAML でも JSON でも同じように読めるようにするためです。`description` には、英語に加えて日本語の頼み方も書きます。
+- `SKILL.ja.md` にはフロントマターを付けません。スキルになるのは `SKILL.md` だけです。CI は、ほかの文書と同じように 2 つを比べます。
+- `allowed-tools` でツールを事前に承認しません。Copilot がスクリプトを実行する前に確認を求めるようにするためです。
+- スクリプトは読み取るだけです。ファイルとホストを読んでレポートを表示します。ワークロードは起動せず、管理者権限を使わず、一時フォルダーの外には何も書かず、ユーザー名、コンピューター名、プロファイルのパスを表示しません。
+- スクリプトがこのガイドのページと同じことを述べるときは、そのページと照らし合わせてテストします。ページが変わったときに、スキルが合わなくなった箇所がわかるようにするためです。
+
+`npm test` は、フロントマター、`SKILL.md` が実行するスクリプトが存在すること、`SKILL.md` とスクリプトの `--help` に同じオプションがあることを確かめます。
+
 ## 公開前の確認
 
 このリポジトリは公開されています。次のものはコミットしないでください。
@@ -106,7 +119,7 @@ npm test
 npm run check
 ```
 
-- `npm test` は、チェック用スクリプトのテストを実行します。
+- `npm test` は、チェック用スクリプトと [Agent Skills](.github/skills/README.ja.md) のテストを実行します。
 - `npm run check` は、markdownlint、文書のチェック、リクエストの検証、図のチェックを実行します。
 - `npm run typecheck:labs` は、ラボの TypeScript のプログラムを型チェックします。Node.js は、型をチェックせずにこれらを実行するためです。チェックには各ラボのパッケージが必要です。`npm run typecheck:labs -- --install` は、パッケージのないラボで先に `npm ci --ignore-scripts` を実行します。`-- --lab L100-03,L200-01` を付けると、そのラボだけをチェックします。
 - `node scripts/release-watch.mjs` は、本ガイドが使うバージョンを最新のバージョンと比べます（[13 リリースと移行](docs/ja/13-releases-and-migration.md#本ガイドが新しいバージョンに気付くしくみ)）。

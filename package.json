@@ -15,7 +15,7 @@
     "check:configs": "node scripts/validate-configs.mjs",
     "check:figures": "node scripts/publish-figures.mjs --check",
     "typecheck:labs": "node scripts/typecheck-labs.mjs",
-    "test": "node --test \"scripts/test/*.test.mjs\""
+    "test": "node --test \"scripts/test/*.test.mjs\" \".github/skills/*/scripts/test/*.test.mjs\""
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
