@@ -1,0 +1,471 @@
+{
+  "schemaVersion": 1,
+  "note": "Figures for the two slide decks of getting-started-with-mxc: SA for the introduction (deck A) and SB for the workshop (deck B), in the order of the slides. Detailed figures become infographic slides; simple figures are illustrations beside the slide's words.",
+  "figures": [
+    {
+      "id": "SA02",
+      "chapter": "intro",
+      "archetype": "simple:hub",
+      "anchor": "none",
+      "density": "simple",
+      "message": {
+        "ja": "コマンドは、あなたが届くものすべてに届く",
+        "en": "A command reaches everything you can"
+      }
+    },
+    {
+      "id": "SA03",
+      "chapter": "intro",
+      "archetype": "simple:compare",
+      "anchor": "none",
+      "density": "simple",
+      "message": {
+        "ja": "信頼できないコードを、サンドボックスで動かす",
+        "en": "Run untrusted code in a sandbox"
+      }
+    },
+    {
+      "id": "SA04",
+      "chapter": "intro",
+      "archetype": "simple:flow",
+      "anchor": "none",
+      "density": "simple",
+      "message": {
+        "ja": "ホストが決め、MXC が確かめ、バックエンドが強制",
+        "en": "The host decides, MXC checks, the backend enforces"
+      }
+    },
+    {
+      "id": "SA05",
+      "chapter": "intro",
+      "archetype": "beforeAfter",
+      "anchor": "dark-band",
+      "density": "mid",
+      "tags": [
+        "example"
+      ],
+      "message": {
+        "ja": "MXC なら、コマンドを変えずに、届く範囲を絞れる",
+        "en": "MXC narrows what a command can reach, without changing it"
+      }
+    },
+    {
+      "id": "SA06",
+      "chapter": "intro",
+      "archetype": "simple:tiles",
+      "anchor": "none",
+      "density": "simple",
+      "message": {
+        "ja": "許可したものだけが通り、ほかはすべて拒否される",
+        "en": "Only what you grant gets through"
+      }
+    },
+    {
+      "id": "SA07",
+      "chapter": "intro",
+      "archetype": "cards",
+      "anchor": "none",
+      "density": "mid",
+      "message": {
+        "ja": "ポリシーで決めるのは、ファイル、ネットワーク、UI、プロセス",
+        "en": "A policy covers files, network, UI and the process"
+      }
+    },
+    {
+      "id": "SA08",
+      "chapter": "intro",
+      "archetype": "rows",
+      "anchor": "dark-band",
+      "density": "low",
+      "message": {
+        "ja": "1 つのポリシーで 5 つのコマンドを試すと、許可したことだけが通る",
+        "en": "One policy, five commands: only what it grants works"
+      }
+    },
+    {
+      "id": "SA09",
+      "chapter": "intro",
+      "archetype": "simple:compare",
+      "anchor": "none",
+      "density": "simple",
+      "message": {
+        "ja": "ポリシーを決めるのはホストで、エージェントではない",
+        "en": "The host sets the policy, not the agent"
+      }
+    },
+    {
+      "id": "SA10",
+      "chapter": "intro",
+      "archetype": "columns",
+      "anchor": "dark-band",
+      "density": "low",
+      "message": {
+        "ja": "OS ごとに既定のバックエンドがあり、ほかは選んで使う",
+        "en": "Each OS has a default backend; the others are a choice"
+      }
+    },
+    {
+      "id": "SA11",
+      "chapter": "intro",
+      "archetype": "matrix",
+      "anchor": "dark-band",
+      "density": "low",
+      "rhythmNote": "In deck A, the simple SA09 stands between SA08 and SA10, and SA12 between SA11 and SA13: no three dark bands in a row on the slides.",
+      "message": {
+        "ja": "境界が強いほど、制御できることが多いわけではない",
+        "en": "A stronger boundary does not mean more control"
+      }
+    },
+    {
+      "id": "SA12",
+      "chapter": "intro",
+      "archetype": "simple:compare",
+      "anchor": "none",
+      "density": "simple",
+      "rhythmNote": "In deck A, the detailed SA10 and SA11 stand between SA09 and SA12.",
+      "message": {
+        "ja": "ワンショットか、ライフサイクルか",
+        "en": "One-shot or lifecycle"
+      }
+    },
+    {
+      "id": "SA13",
+      "chapter": "intro",
+      "archetype": "rows",
+      "anchor": "dark-band",
+      "density": "low",
+      "message": {
+        "ja": "2 つの確認を通っても、実行すると失敗することがある",
+        "en": "A request can pass both checks and still fail when it runs"
+      }
+    },
+    {
+      "id": "SA14",
+      "chapter": "intro",
+      "archetype": "simple:flow",
+      "anchor": "none",
+      "density": "simple",
+      "message": {
+        "ja": "Learning Mode で、必要なアクセスを記録する",
+        "en": "Learning Mode records the access a workload needs"
+      }
+    },
+    {
+      "id": "SA15",
+      "chapter": "intro",
+      "archetype": "simple:tiles",
+      "anchor": "none",
+      "density": "simple",
+      "message": {
+        "ja": "Copilot、アプリの開発者、IT 管理者が使う",
+        "en": "Copilot, app developers and IT administrators use it"
+      }
+    },
+    {
+      "id": "SA16",
+      "chapter": "intro",
+      "archetype": "cards",
+      "anchor": "none",
+      "density": "low",
+      "message": {
+        "ja": "MXC がしないこと：封じ込めの外は、ほかの手段で守る",
+        "en": "What MXC does not do: other controls cover the rest"
+      }
+    },
+    {
+      "id": "SA17",
+      "chapter": "intro",
+      "archetype": "simple:tiles",
+      "anchor": "none",
+      "density": "simple",
+      "rhythmNote": "In deck A, the detailed SA16 stands between SA15 and SA17.",
+      "message": {
+        "ja": "MIT ライセンスで、v1.0.0 から安定版",
+        "en": "MIT licensed, stable since v1.0.0"
+      }
+    },
+    {
+      "id": "SA18",
+      "chapter": "intro",
+      "archetype": "simple:flow",
+      "anchor": "none",
+      "density": "simple",
+      "message": {
+        "ja": "4 つのレベルで、最初のコマンドからエージェントまで",
+        "en": "Four levels, from a first command to agents"
+      }
+    },
+    {
+      "id": "SB02",
+      "chapter": "workshop",
+      "archetype": "bars",
+      "anchor": "none",
+      "density": "low",
+      "message": {
+        "ja": "役割別のコース：ラボの時間は 30〜325 分",
+        "en": "Formats by role: 30 to 325 minutes of labs"
+      }
+    },
+    {
+      "id": "SB03",
+      "chapter": "workshop",
+      "archetype": "stairs",
+      "anchor": "dark-band",
+      "density": "low",
+      "message": {
+        "ja": "21 のラボを、4 つのレベルで上がる",
+        "en": "21 labs in four levels"
+      }
+    },
+    {
+      "id": "SB04",
+      "chapter": "workshop",
+      "archetype": "simple:tiles",
+      "anchor": "none",
+      "density": "simple",
+      "rhythmNote": "The first simple figure of deck B, between the detailed SB03 and SB05; the runs that reach back into deck A are not on the same slides.",
+      "message": {
+        "ja": "共用の PC での約束",
+        "en": "Ground rules on shared PCs"
+      }
+    },
+    {
+      "id": "SB05",
+      "chapter": "workshop",
+      "archetype": "pipeline",
+      "anchor": "dark-hub",
+      "density": "mid",
+      "message": {
+        "ja": "準備は 3 回：数週間前、1 週間前、前日",
+        "en": "Prepare in three rounds: weeks, a week and a day before"
+      }
+    },
+    {
+      "id": "SB06",
+      "chapter": "workshop",
+      "archetype": "simple:tiles",
+      "anchor": "none",
+      "density": "simple",
+      "rhythmNote": "In deck B, the detailed SB05 stands between SB04 and SB06.",
+      "message": {
+        "ja": "すべてのラボが使う 4 つの言葉",
+        "en": "Four words that every lab uses"
+      }
+    },
+    {
+      "id": "SB07",
+      "chapter": "workshop",
+      "archetype": "columns",
+      "anchor": "dark-band",
+      "density": "mid",
+      "message": {
+        "ja": "手順の終わり方は 3 つ：動く、OS が拒否する、MXC が拒否する",
+        "en": "A step ends three ways: it works, the OS denies it, or MXC refuses it"
+      }
+    },
+    {
+      "id": "SB08",
+      "chapter": "workshop",
+      "archetype": "simple:flow",
+      "anchor": "none",
+      "density": "simple",
+      "message": {
+        "ja": "予想し、実行し、比べ、説明する",
+        "en": "Predict, run, compare, explain"
+      }
+    },
+    {
+      "id": "SB09",
+      "chapter": "workshop",
+      "series": "level-dividers",
+      "archetype": "simple:tiles",
+      "anchor": "none",
+      "density": "simple",
+      "message": {
+        "ja": "L100：はじめの一歩",
+        "en": "L100: a first look"
+      }
+    },
+    {
+      "id": "SB10",
+      "chapter": "workshop",
+      "archetype": "cards",
+      "anchor": "none",
+      "density": "low",
+      "message": {
+        "ja": "L100：ラボごとの要点と、つまずきやすいところ",
+        "en": "L100: the point of each lab, and where people get stuck"
+      }
+    },
+    {
+      "id": "SB11",
+      "chapter": "workshop",
+      "series": "level-dividers",
+      "archetype": "simple:tiles",
+      "anchor": "none",
+      "density": "simple",
+      "message": {
+        "ja": "L200：ポリシーと実行のしかた",
+        "en": "L200: policies and ways to run"
+      }
+    },
+    {
+      "id": "SB12",
+      "chapter": "workshop",
+      "archetype": "rows",
+      "anchor": "dark-band",
+      "density": "low",
+      "message": {
+        "ja": "ファイルのポリシー：より具体的なパスが優先される",
+        "en": "File policy: the more specific path decides"
+      }
+    },
+    {
+      "id": "SB13",
+      "chapter": "workshop",
+      "archetype": "matrix",
+      "anchor": "dark-band",
+      "density": "high",
+      "message": {
+        "ja": "ネットワーク：ポリシーがなければ、何も外に出られない",
+        "en": "Network: without a policy, nothing gets out"
+      }
+    },
+    {
+      "id": "SB14",
+      "chapter": "workshop",
+      "archetype": "simple:tiles",
+      "anchor": "none",
+      "density": "simple",
+      "rhythmNote": "In deck B, the detailed SB12 and SB13 stand between SB11 and SB14, and SB15 between SB14 and SB16.",
+      "message": {
+        "ja": "UI のポリシーが扱う 3 つの操作",
+        "en": "UI policy: windows, clipboard and input"
+      }
+    },
+    {
+      "id": "SB15",
+      "chapter": "workshop",
+      "archetype": "columns",
+      "anchor": "none",
+      "density": "low",
+      "message": {
+        "ja": "実行のしかたで、出力を受け取る時と方法が変わる",
+        "en": "How you run a command decides when and how you get its output"
+      }
+    },
+    {
+      "id": "SB16",
+      "chapter": "workshop",
+      "series": "level-dividers",
+      "archetype": "simple:tiles",
+      "anchor": "none",
+      "density": "simple",
+      "message": {
+        "ja": "L300：ライフサイクル、Linux、テスト",
+        "en": "L300: lifecycles, Linux and tests"
+      }
+    },
+    {
+      "id": "SB17",
+      "chapter": "workshop",
+      "archetype": "simple:flow",
+      "anchor": "none",
+      "density": "simple",
+      "message": {
+        "ja": "記録して読み、許可してから強制する",
+        "en": "Record, read, grant, then enforce"
+      }
+    },
+    {
+      "id": "SB18",
+      "chapter": "workshop",
+      "archetype": "lanes",
+      "anchor": "dark-band",
+      "density": "low",
+      "message": {
+        "ja": "ライフサイクルは 5 つのフェーズ。ID は呼び出し側が持つ",
+        "en": "A lifecycle has five phases; the caller holds the ID"
+      }
+    },
+    {
+      "id": "SB19",
+      "chapter": "workshop",
+      "archetype": "split",
+      "anchor": "dark-hub",
+      "density": "mid",
+      "message": {
+        "ja": "同じポリシーは同じ結果になるが、拒否の見え方は OS で違う",
+        "en": "One policy, the same results on both OSes, different denials"
+      }
+    },
+    {
+      "id": "SB20",
+      "chapter": "workshop",
+      "series": "level-dividers",
+      "archetype": "simple:tiles",
+      "anchor": "none",
+      "density": "simple",
+      "message": {
+        "ja": "L400：エージェント、資格情報、内部",
+        "en": "L400: agents, credentials and internals"
+      }
+    },
+    {
+      "id": "SB21",
+      "chapter": "workshop",
+      "archetype": "pipeline",
+      "anchor": "dark-hub",
+      "density": "low",
+      "rhythmNote": "In deck B, the simple SB20 stands between SB19 and SB21: two dark hubs in a row on the slides.",
+      "message": {
+        "ja": "モデルがコマンドを選び、ホストがポリシーを選ぶ",
+        "en": "The model chooses each command; the host chooses the policy"
+      }
+    },
+    {
+      "id": "SB22",
+      "chapter": "workshop",
+      "archetype": "split",
+      "anchor": "dark-hub",
+      "density": "mid",
+      "message": {
+        "ja": "ワークロードはトークンを持たず、プロキシが正しい宛先にだけ渡す",
+        "en": "The workload never holds the token; the proxy adds it for the right host"
+      }
+    },
+    {
+      "id": "SB23",
+      "chapter": "workshop",
+      "archetype": "matrix",
+      "anchor": "dark-band",
+      "density": "high",
+      "message": {
+        "ja": "実験的なバックエンドには、開発用の契約と明示的な許可が要る",
+        "en": "Experimental backends need the development contract and an opt-in"
+      }
+    },
+    {
+      "id": "SB24",
+      "chapter": "workshop",
+      "archetype": "rows",
+      "anchor": "none",
+      "density": "low",
+      "message": {
+        "ja": "まず、何が失敗したかを見分ける：MXC、バックエンド、コマンド",
+        "en": "First find out who failed: MXC, the backend or the command"
+      }
+    },
+    {
+      "id": "SB25",
+      "chapter": "workshop",
+      "archetype": "simple:flow",
+      "anchor": "none",
+      "density": "simple",
+      "message": {
+        "ja": "理解度チェック、片付け、フィードバック",
+        "en": "Knowledge checks, clean-up and feedback"
+      }
+    }
+  ]
+}

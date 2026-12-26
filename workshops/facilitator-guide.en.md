@@ -4,7 +4,7 @@ English | [日本語](facilitator-guide.ja.md)
 
 > **For:** people who run the labs of this guide for a group · **Reading time:** about 25 minutes · **Based on:** MXC v1.3.0 (released 2026-12-19), and the labs' verification records of 2026-12-23 to 2026-12-26
 
-This page helps you run the [hands-on labs](README.md) as a workshop: choose the labs for your group, prepare the PCs, run the session, and close it with the [knowledge checks](quizzes/en/README.md). Each lab's README has the steps, with the output of a real run. This page adds what a facilitator needs around them.
+This page helps you run the [hands-on labs](README.md) as a workshop: choose the labs for your group, prepare the PCs, run the session, and close it with the [knowledge checks](quizzes/en/README.md). Each lab's README has the steps, with the output of a real run. This page adds what a facilitator needs around them. The [workshop slides](../slides/README.md) follow this page, and their speaker notes point to its sections.
 
 The formats and times on this page have not been tried with a group. They come from the [learning paths](../docs/en/00-learning-paths.md) and from the labs' READMEs, whose verification records say where each time was measured. Do a dry run before you rely on them.
 
