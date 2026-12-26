@@ -13,9 +13,9 @@ The guide is published in stages. Items without a link are planned and will be a
 | Level | After this level, you can | Documents | Labs |
 |---|---|---|---|
 | L100 Basics | Explain what MXC is and when to use it, set it up, and run a contained command with an executor, with GitHub Copilot or with an SDK | [01 What is MXC](01-what-is-mxc.md), [02 Core concepts](02-core-concepts.md), [03 Choosing a containment type](03-choosing-containment.md), [04 Comparison](04-comparison.md), [05 Setup](05-setup.md) | [L100-01](../../workshops/L100-01-run-with-wxc-exec/README.md), [L100-02](../../workshops/L100-02-copilot-local-sandbox/README.md), [L100-03](../../workshops/L100-03-sdk-quickstart/README.md) |
-| L200 Practitioner | Write filesystem, network and UI policies, choose how to run a workload, and check a host before you run anything | 09 Policy cookbook, 10 Troubleshooting | L200-01 to L200-05 |
-| L300 Advanced | Find the least privilege a workload needs with Learning Mode, keep a container's state between calls, use WSLc and the Linux backends, and test one policy on every OS | 08 Security model, [Architecture 01 to 13](architecture/01-overview-and-layers.md) | L300-01 to L300-05 |
-| L400 Expert | Contain the tools of AI agents and MCP servers, keep credentials out of the sandbox, use the development contract and experimental backends, manage MXC in an organization, and work with the source code | 06 GitHub Copilot and MXC, 07 Enterprise governance, 13 Releases and migration, 14 Roadmap and future | L400-01 to L400-08 |
+| L200 Practitioner | Write filesystem, network and UI policies, choose how to run a workload, and check a host before you run anything | [09 Policy cookbook](09-policy-cookbook.md), [10 Troubleshooting](10-troubleshooting.md) | L200-01 to L200-05 |
+| L300 Advanced | Find the least privilege a workload needs with Learning Mode, keep a container's state between calls, use WSLc and the Linux backends, and test one policy on every OS | [08 Security model](08-security-model.md), [Architecture 01 to 13](architecture/01-overview-and-layers.md) | L300-01 to L300-05 |
+| L400 Expert | Contain the tools of AI agents and MCP servers, keep credentials out of the sandbox, use the development contract and experimental backends, manage MXC in an organization, and work with the source code | [06 GitHub Copilot and MXC](06-github-copilot-and-mxc.md), [07 Enterprise governance](07-enterprise-governance.md), 13 Releases and migration, 14 Roadmap and future | L400-01 to L400-08 |
 
 The [lab catalog](../../workshops/README.md) lists every lab with its environment and status.
 
@@ -103,12 +103,12 @@ The [README](../../README.md#%EF%B8%8F-learning-paths) has a short version of th
 | You are | Start with | Then | Go deeper with |
 |---|---|---|---|
 | New to MXC | [01 What is MXC](01-what-is-mxc.md) → [02 Core concepts](02-core-concepts.md) → [05 Setup](05-setup.md) → [L100-01](../../workshops/L100-01-run-with-wxc-exec/README.md) | [L100-02](../../workshops/L100-02-copilot-local-sandbox/README.md), [L100-03](../../workshops/L100-03-sdk-quickstart/README.md) | [03 Choosing a containment type](03-choosing-containment.md), [04 Comparison](04-comparison.md) |
-| A GitHub Copilot user | [01 What is MXC](01-what-is-mxc.md) → 06 GitHub Copilot and MXC → [L100-02](../../workshops/L100-02-copilot-local-sandbox/README.md) | 08 Security model | 09 Policy cookbook |
-| An app developer | [02 Core concepts](02-core-concepts.md) → [05 Setup](05-setup.md) → [L100-03](../../workshops/L100-03-sdk-quickstart/README.md) | [L200-01](../../workshops/L200-01-filesystem-policy/README.md), [L200-02](../../workshops/L200-02-network-policy/README.md), [L200-04](../../workshops/L200-04-ways-to-run/README.md), [L200-05](../../workshops/L200-05-pre-run-checks/README.md) | [03 Choosing a containment type](03-choosing-containment.md), 09 Policy cookbook |
+| A GitHub Copilot user | [01 What is MXC](01-what-is-mxc.md) → [06 GitHub Copilot and MXC](06-github-copilot-and-mxc.md) → [L100-02](../../workshops/L100-02-copilot-local-sandbox/README.md) | [08 Security model](08-security-model.md) | [09 Policy cookbook](09-policy-cookbook.md) |
+| An app developer | [02 Core concepts](02-core-concepts.md) → [05 Setup](05-setup.md) → [L100-03](../../workshops/L100-03-sdk-quickstart/README.md) | [L200-01](../../workshops/L200-01-filesystem-policy/README.md), [L200-02](../../workshops/L200-02-network-policy/README.md), [L200-04](../../workshops/L200-04-ways-to-run/README.md), [L200-05](../../workshops/L200-05-pre-run-checks/README.md) | [03 Choosing a containment type](03-choosing-containment.md), [09 Policy cookbook](09-policy-cookbook.md) |
 | An AI agent developer | [L100-03](../../workshops/L100-03-sdk-quickstart/README.md) → [L200-04](../../workshops/L200-04-ways-to-run/README.md) | [L300-02](../../workshops/L300-02-isolation-session/README.md), [L300-03](../../workshops/L300-03-wslc/README.md) | [L400-01](../../workshops/L400-01-agent-tool-sandbox/README.md), [L400-02](../../workshops/L400-02-mcp-server-sandbox/README.md), [L400-03](../../workshops/L400-03-credential-proxy/README.md) |
-| A security engineer | 08 Security model → [L200-02](../../workshops/L200-02-network-policy/README.md), [L200-03](../../workshops/L200-03-ui-policy/README.md) | [L300-01](../../workshops/L300-01-learning-mode/README.md) | [L400-03](../../workshops/L400-03-credential-proxy/README.md), [Architecture 03 Policy model](architecture/03-policy-model.md) |
+| A security engineer | [08 Security model](08-security-model.md) → [L200-02](../../workshops/L200-02-network-policy/README.md), [L200-03](../../workshops/L200-03-ui-policy/README.md) | [L300-01](../../workshops/L300-01-learning-mode/README.md) | [L400-03](../../workshops/L400-03-credential-proxy/README.md), [Architecture 03 Policy model](architecture/03-policy-model.md) |
 | A platform or CI engineer | [03 Choosing a containment type](03-choosing-containment.md) → [05 Setup](05-setup.md) → [L300-04](../../workshops/L300-04-linux-backends/README.md) | [L300-05](../../workshops/L300-05-policy-tests/README.md) | [L400-06](../../workshops/L400-06-build-from-source/README.md) |
-| An IT administrator | [01 What is MXC](01-what-is-mxc.md) → 07 Enterprise governance → [L400-05](../../workshops/L400-05-copilot-managed-settings/README.md) | 08 Security model | 14 Roadmap and future |
+| An IT administrator | [01 What is MXC](01-what-is-mxc.md) → [07 Enterprise governance](07-enterprise-governance.md) → [L400-05](../../workshops/L400-05-copilot-managed-settings/README.md) | [08 Security model](08-security-model.md) | 14 Roadmap and future |
 | An expert or contributor | [Architecture 01 to 13](architecture/01-overview-and-layers.md) | [L400-04](../../workshops/L400-04-dev-json-api/README.md), [L400-06](../../workshops/L400-06-build-from-source/README.md) | [L400-07](../../workshops/L400-07-windows-sandbox/README.md), [L400-08](../../workshops/L400-08-microvm-hyperlight/README.md) |
 
 ### New to MXC
@@ -117,7 +117,7 @@ Read [01 What is MXC](01-what-is-mxc.md) and [02 Core concepts](02-core-concepts
 
 ### A GitHub Copilot user
 
-Local sandboxing in GitHub Copilot CLI, the GitHub Copilot app and VS Code sessions that use Agent Host is powered by MXC ([GitHub Changelog, 2026-10-07](https://blog.github.com/changelog/2026-10-07-local-sandboxing-for-github-copilot-now-generally-available/)). [L100-02](../../workshops/L100-02-copilot-local-sandbox/README.md) shows what the sandbox allows and denies, without any MXC code. The security model then explains what the sandbox protects and what it does not.
+Local sandboxing in GitHub Copilot CLI, the GitHub Copilot app and VS Code sessions that use Agent Host is powered by MXC ([GitHub Changelog, 2026-10-07](https://blog.github.com/changelog/2026-10-07-local-sandboxing-for-github-copilot-now-generally-available/)). [06 GitHub Copilot and MXC](06-github-copilot-and-mxc.md) explains how Copilot uses MXC, and [L100-02](../../workshops/L100-02-copilot-local-sandbox/README.md) shows what the sandbox allows and denies, without any MXC code. [08 Security model](08-security-model.md) then explains what the sandbox protects and what it does not.
 
 ### An app developer
 
@@ -129,7 +129,7 @@ An agent runs commands that a model chooses, so the host app must decide the pol
 
 ### A security engineer
 
-Start with what MXC protects and what it does not, then test the boundaries yourself: network policy in [L200-02](../../workshops/L200-02-network-policy/README.md) and UI policy in [L200-03](../../workshops/L200-03-ui-policy/README.md). [L300-01](../../workshops/L300-01-learning-mode/README.md) uses Learning Mode to find the least privilege a workload needs, and [L400-03](../../workshops/L400-03-credential-proxy/README.md) keeps secrets out of the sandbox.
+Start with what MXC protects and what it does not, in [08 Security model](08-security-model.md), then test the boundaries yourself: network policy in [L200-02](../../workshops/L200-02-network-policy/README.md) and UI policy in [L200-03](../../workshops/L200-03-ui-policy/README.md). [L300-01](../../workshops/L300-01-learning-mode/README.md) uses Learning Mode to find the least privilege a workload needs, and [L400-03](../../workshops/L400-03-credential-proxy/README.md) keeps secrets out of the sandbox.
 
 ### A platform or CI engineer
 
@@ -137,7 +137,7 @@ Start with what MXC protects and what it does not, then test the boundaries your
 
 ### An IT administrator
 
-Enterprise governance covers Intune, Copilot managed settings and a staged rollout. [L400-05](../../workshops/L400-05-copilot-managed-settings/README.md) applies Copilot managed settings to a test device. The roadmap page lists what Microsoft and GitHub have said about future work, each with its date.
+[07 Enterprise governance](07-enterprise-governance.md) covers Intune, Copilot managed settings and a staged rollout. [L400-05](../../workshops/L400-05-copilot-managed-settings/README.md) applies Copilot managed settings to a test device. The roadmap page lists what Microsoft and GitHub have said about future work, each with its date.
 
 ### An expert or contributor
 

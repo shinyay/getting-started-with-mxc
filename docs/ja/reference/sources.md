@@ -5,7 +5,7 @@
 このガイドは、2026-12-19 にリリースされた **MXC v1.3.0** を対象にしています。ガイドに書く事実には、ここに挙げた出典か、その中のより具体的な箇所へのリンクを付けます。
 
 - [microsoft/mxc](https://github.com/microsoft/mxc) へのリンクは、タグ [`v1.3.0`](https://github.com/microsoft/mxc/tree/v1.3.0)（コミット `6ed7dd96129b1acce9abcf612a353e5ef93cf20c`、2026-12-18）に固定しています。`main` などのブランチを指すリンクや、このタグに存在しないファイル・行を指すリンクがあると、CI の文書チェックが失敗します。
-- 外部のページは 2026-12-21 から 2026-12-23 にかけて確認しました。各ページの日付は、ページに表示された公開日か更新日です。GitHub Docs などのページには日付が表示されないので、「—」にしています。
+- 外部のページは 2026-12-21 から 2026-12-26 にかけて確認しました。各ページの日付は、ページに表示された公開日か更新日です。GitHub Docs などのページには日付が表示されないので、「—」にしています。
 - 文書の記述と、私たちが確認した実際の動作が違う場合は、両方を書き、それぞれの出どころを示します。
 - 出典に書かれた計画や今後の作業は、記載の日付の時点での記述です。実現が約束されたものではありません。
 
@@ -98,6 +98,7 @@
 | [`docs/development/build-and-test/`](https://github.com/microsoft/mxc/tree/v1.3.0/docs/development/build-and-test) | ビルド、テスト、ファジング、CI での検証 |
 | [`docs/development/guides/authoring-a-new-feature.md`](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md) | 新しい機能を提案からリリースまで進める手順。設計のレビュー、PR の順序、テスト |
 | [`CONTRIBUTING.md`](https://github.com/microsoft/mxc/blob/v1.3.0/CONTRIBUTING.md) | コントリビューター向けのビルドとテストのコマンド |
+| [`SECURITY.md`](https://github.com/microsoft/mxc/blob/v1.3.0/SECURITY.md) | セキュリティの脆弱性の報告のしかた。公開の Issue ではなく、[https://aka.ms/SECURITY.md](https://aka.ms/SECURITY.md) の説明に従う |
 
 ### ソースコード
 
@@ -185,6 +186,9 @@
 | GitHub Changelog：[Local sandboxing for GitHub Copilot now generally available](https://blog.github.com/changelog/2026-10-07-local-sandboxing-for-github-copilot-now-generally-available/) | 2026-10-07 |
 | GitHub Changelog：[Enterprise managed settings enforcement updates](https://blog.github.com/changelog/2026-10-13-enterprise-managed-settings-enforcement-updates/) | 2026-10-13 |
 | VS Code：[Sandbox Copilot agent sessions](https://code.visualstudio.com/docs/agents/run/agent-sandboxing) | 2026-12-15 |
+| VS Code：[Manage AI settings in enterprise environments](https://code.visualstudio.com/docs/enterprise/manage-ai-settings) | 2026-12-15 |
+| Microsoft Copilot SDK（旧 GitHub Copilot SDK）：[リリース v2.0.16](https://github.com/microsoft/copilot-sdk/releases/tag/v2.0.16) と、そのタグのソース（たとえば [`nodejs/src/generated/rpc.ts`](https://github.com/microsoft/copilot-sdk/blob/v2.0.16/nodejs/src/generated/rpc.ts) の `SandboxConfig`） | 2026-12-18 |
+| Copilot CLI が示す、対応している Windows のバージョンへのリンク [https://aka.ms/ghcp-sandbox-os-support](https://aka.ms/ghcp-sandbox-os-support)。2026-12-26 には、Microsoft サポートのページ「September 22, 2026—KB5124010 (OS Builds 26300.9550, 26200.9550, and 26100.9550) Preview」に転送された | 2026-09-22 |
 
 [L400-05](../../../workshops/L400-05-copilot-managed-settings/README.ja.md) にある GitHub Docs からの引用は、2026-12-25 に、[github/docs](https://github.com/github/docs/tree/4810584fb4e8cbac9a162cda0bdcad0b35de0dea) リポジトリのコミット `4810584` にあるこれらのページのソースと照らし合わせました。
 

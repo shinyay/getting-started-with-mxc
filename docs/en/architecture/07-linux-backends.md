@@ -102,7 +102,7 @@ Each policy path becomes a `bwrap` mount at its real path ([Bubblewrap guide](ht
 | `readwritePaths` | `--bind` | Read-write, over the read-only baseline |
 | `readonlyPaths` | `--ro-bind`, or `--overlay-src` and `--ro-overlay` when a missing denied path is beneath it | Read-only |
 | `deniedPaths`, a directory or a missing path | `--tmpfs`, then `--remount-ro` | An empty read-only directory |
-| `deniedPaths`, a file | `--ro-bind /dev/null` | An empty file, so the type stays a file |
+| `deniedPaths`, a file | `--ro-bind /dev/null` | `/dev/null` on a mount without device access: a character device that cannot be opened (`Permission denied`) |
 
 Mounts are ordered from parents to children, so a deeper path wins regardless of the list it came from. This request grants `/tmp/gs-arch07/work` read-write and denies its `secret` folder, which holds `token.txt` on the host:
 
@@ -133,6 +133,8 @@ sh: 1: cannot create /tmp/gs-arch07/work/secret/new.txt: Read-only file system
 ```
 
 The denied folder is an empty, read-only tmpfs: the file inside it does not exist and nothing can be written there. On the host, `token.txt` was still there and `new.txt` was not created.
+
+A denied file does not read as empty. On 2026-12-26, with bwrap 0.9.0 in WSL2, a request granted a folder read-write and denied its `.env` file, and the command looked at that file from inside the sandbox. `stat` printed `character special file 1:3`, the device `/dev/null`. In `/proc/self/mountinfo`, the mount over the file had the options `ro,nosuid,nodev`, and `nodev` does "not allow access to devices (special files)" ([mount(2)](https://man7.org/linux/man-pages/man2/mount.2.html)). So `cat .env` failed with `Permission denied` and exit 1. [L400-03](../../../workshops/L400-03-credential-proxy/README.md) saw the same failure in WSL2 and on GitHub's Ubuntu runners.
 
 Two checks run before any mount. A path with a `..` segment is rejected by `validate_mount_paths`, shared with LXC, because collapsing `..` without resolving symbolic links could put a parent grant after a child's restriction ([filesystem_resolve.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/filesystem_resolve.rs#L20-L36), [Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L476-L481)). The rule arrived in [v1.2.0](https://github.com/microsoft/mxc/releases/tag/v1.2.0). With `"readonlyPaths": ["/tmp/gs-arch07/work/../secret"]`, `lxc-exec` exited with 1 and printed:
 

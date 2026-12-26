@@ -14,6 +14,11 @@ The figures in this guide's docs are built from this folder. Each figure exists 
 | F03 | backend-controls | [03 Choosing a containment type](../../../docs/en/03-choosing-containment.md) |
 | F04 | isolation-comparison | [04 Comparison](../../../docs/en/04-comparison.md) |
 | F05 | setup-steps | [05 Setup](../../../docs/en/05-setup.md) |
+| F06 | copilot-and-mxc | [06 GitHub Copilot and MXC](../../../docs/en/06-github-copilot-and-mxc.md) |
+| F07 | staged-rollout | [07 Enterprise governance](../../../docs/en/07-enterprise-governance.md) |
+| F08 | defense-in-depth | [08 Security model](../../../docs/en/08-security-model.md) |
+| F09 | denials-per-os | [09 Policy cookbook](../../../docs/en/09-policy-cookbook.md) |
+| F10 | who-failed | [10 Troubleshooting](../../../docs/en/10-troubleshooting.md) |
 | A01 | clients-and-engine | [Architecture 01 Overview and layers](../../../docs/en/architecture/01-overview-and-layers.md) |
 | A02 | request-checks | [Architecture 02 Contracts and schemas](../../../docs/en/architecture/02-contracts-and-schemas.md) |
 | A03 | policy-rules | [Architecture 03 Policy model](../../../docs/en/architecture/03-policy-model.md) |
@@ -35,7 +40,7 @@ The figures in this guide's docs are built from this folder. Each figure exists 
 | `figures.config.json` | Languages, the document profile, the colour categories (Windows and Linux), forbidden words, and font embedding |
 | `storyboard.json` | One entry per figure: its message, archetype, anchor (the one element that draws the eye) and planned density |
 | `registry.json` | Features with a status badge. Empty, because these figures use none |
-| `src/*.mjs` | One file per figure, with the text in both languages and the sources in the footer: `<NN>-<name>.mjs` for the guides and `a<NN>-<name>.mjs` for the architecture docs. `_shared.mjs` holds helpers and the dates when the facts were checked: `checked` for the guides and `checkedArchitecture` for the architecture docs |
+| `src/*.mjs` | One file per figure, with the text in both languages and the sources in the footer: `<NN>-<name>.mjs` for the guides and `a<NN>-<name>.mjs` for the architecture docs. `_shared.mjs` holds helpers and the dates when the facts were checked: `checked` for the guides 00 to 05, `checkedGuides06` for the guides 06 to 10 and `checkedArchitecture` for the architecture docs |
 | `out/` | Build output. Ignored by git |
 | `../en/`, `../ja/` | The published figures: the SVG and PNG files, `manifest.json` with each figure's title and long description, and `licenses/` |
 

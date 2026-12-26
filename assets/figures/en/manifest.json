@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "skill": "0.16.0",
+  "skill": "0.18.0",
   "generator": {
-    "node": "24.24.0",
+    "node": "22.24.0",
     "icu": "78.3",
     "unicode": "17.0",
     "zlib": "1.4-02826db",
@@ -734,6 +734,526 @@
           "chars": 1265,
           "texts": 69,
           "elements": 110
+        },
+        "widthDelta": 0.00151,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "F06",
+      "slug": "copilot-and-mxc",
+      "file": "copilot-and-mxc.svg",
+      "title": "Copilot decides the policy, and MXC enforces it with each OS's backend",
+      "desc": "How Copilot and MXC share the work in GitHub Copilot's local sandboxing, as MXC in the middle and five frames on the left and right. The highlighted box in the middle is MXC, which powers Copilot's local sandboxing. It denies by default, so a command cannot use a path that is not granted, and it uses no separate VM or container: it is at the lighter-weight end of isolation. The first frame on the left is Copilot as the host app: Copilot CLI, the Copilot app or VS Code. Before each sandboxed process, it resolves the policy from the working directory, your settings, your organization's managed settings and its own grants, and /sandbox policy shows the effective policy. The second frame on the left is the workload that runs in the sandbox: a shell command and the programs it starts, file searches and, by default, also local MCP and LSP servers. The three frames on the right are, from top to bottom, the backends on Windows, macOS and Linux, and what Copilot CLI needs there. Windows uses ProcessContainer with BaseContainer, on Windows 11 25H2 with KB5124010 or later, or 26H1 with KB5124006 or later; GitHub Docs do not list 26H2. macOS uses Seatbelt on macOS 15 (Sequoia) or later; an older macOS is not blocked, but not tested. Linux uses Bubblewrap and needs bwrap 0.5.0 or later on PATH, plus slirp4netns and more for the default network; musl-based systems are not supported. A band at the bottom lists some of what the sandbox does not cover: Copilot's built-in file tools, remote MCP servers, environment variables you have not masked, and direct connections on Windows. Copilot cloud agent and cloud sessions do not use MXC.",
+      "archetype": "hub",
+      "anchor": "dark-hub",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "b85c6f25b1b2d3b83e67f1c64a5935afb5dc453361df6824f922561dc90dbccc",
+      "densitySvgSha256": "b85c6f25b1b2d3b83e67f1c64a5935afb5dc453361df6824f922561dc90dbccc",
+      "bytes": 57649,
+      "fontsEmbedded": true,
+      "fontBytes": 30176,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 44,
+          "bytes": 6164
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 57,
+          "bytes": 7836
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 29,
+          "bytes": 4516
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 17,
+          "bytes": 3040
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 24,
+          "characters": 30,
+          "bytes": 4308
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 26,
+          "bytes": 4312
+        }
+      ],
+      "texts": 37,
+      "counts": {
+        "texts": 37,
+        "icons": 7,
+        "lines": 9,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [
+        "blue",
+        "orange"
+      ],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "copilot-and-mxc.png",
+      "render": {
+        "svgSha256": "b85c6f25b1b2d3b83e67f1c64a5935afb5dc453361df6824f922561dc90dbccc",
+        "pngSha256": "8d549b6ee339e695027c50c431f8ad5a4c23fbefc06fc2cfe757fd33a8197611",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.2663,
+          "chars": 1491,
+          "texts": 37,
+          "elements": 84
+        },
+        "widthDelta": 0.00106,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "F07",
+      "slug": "staged-rollout",
+      "file": "staged-rollout.svg",
+      "title": "Roll out in five steps, starting by observing",
+      "desc": "The five steps of rolling out MXC in an organization, starting by observing, as stairs that rise from left to right. They are the steps of Microsoft's playbook of 2026-11-17, and each step gives what the playbook asks and what this guide offers for it. Step 1 is to observe before you enforce: record what the workload really does, and treat the records as evidence, not approval. This guide offers L300-01. Step 2 is to write the minimum policy: grant only the folders, domains and tools the workload needs, and record the rationale, owner, review date and rollback for each exception. This guide offers 09 and L400-05. Step 3 is to validate in rings, from ring 0, technical validation, to ring 3, broad deployment, with promotion criteria set before each ring. This guide offers L300-05 and L400-05. Step 4 is to match enforcement to confidence: for mission-critical workloads, a break-glass fallback comes with a time limit, approval, logging, review and an owner, and you should know what a fallback gives up. This guide offers learningMode in doc 06. The last step, step 5, has a highlighted header: keep an opt-out and a way back. Test exclusion as a deployment feature; for Copilot, removing a setting undoes a stage. This guide offers step 10 of L400-05. A band under the stairs that widens to the right is monitoring and response: Defender in Audit mode for early rings, and Block mode for mature rings.",
+      "archetype": "stairs",
+      "anchor": "dark-band",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "7d4c200fcf29a7ae00a420b177ca5fcfff418b39c21586f4e81e89476f359b47",
+      "densitySvgSha256": "7d4c200fcf29a7ae00a420b177ca5fcfff418b39c21586f4e81e89476f359b47",
+      "bytes": 52972,
+      "fontsEmbedded": true,
+      "fontBytes": 28868,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 51,
+          "bytes": 7328
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 41,
+          "bytes": 5828
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 31,
+          "bytes": 4908
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 12,
+          "bytes": 2620
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 24,
+          "characters": 29,
+          "bytes": 4524
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 19,
+          "bytes": 3660
+        }
+      ],
+      "texts": 61,
+      "counts": {
+        "texts": 61,
+        "icons": 0,
+        "lines": 6,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "staged-rollout.png",
+      "render": {
+        "svgSha256": "7d4c200fcf29a7ae00a420b177ca5fcfff418b39c21586f4e81e89476f359b47",
+        "pngSha256": "f838620f4771d0bc084debf0f519e18b3be4cd6bb6899e82852b01a56fe152b7",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.0915,
+          "chars": 1180,
+          "texts": 61,
+          "elements": 78
+        },
+        "widthDelta": 0.00106,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "F08",
+      "slug": "defense-in-depth",
+      "file": "defense-in-depth.svg",
+      "title": "No single layer is enough; when one is weakened, another still holds",
+      "desc": "Five layers stacked from top to bottom show that no single layer is enough, and that when one is weakened, another still holds. The ten rows of the table in \"Defense in depth\" in this guide's doc 08 are grouped here into five layers, running from the organization's limits down to the checks around each request. Each layer has its name on the left, what it adds in the middle, and the labs and pages that show it on the right. The first layer is the organization (administrators), which adds limits that users cannot widen: Copilot's managed settings, and Intune's MXC policy, in private preview, as the ceiling for access. Shown in L400-05 and 07 Enterprise governance. The second is the host app (the trusted side), which adds a policy that denies by default, based on a recorded run and proven by tests of what must fail. Shown in L400-01, 09, L300-01, 03 and L300-05. The third is the sandbox (MXC and the backend), in which tool servers run too: an MCP server that follows a hidden instruction can do only what is granted. Shown in L400-02. The fourth is the exits (network and credentials): the host's proxy is the only way out, which adds host names, a log and a decision per request, and the workload gets a placeholder. Shown in L200-02, 09 and L400-03. The fifth is people and checks around each request: a person approves more access, and the host checks the results. Requests go to a person, not the model, and output is untrusted. Shown in L400-01 and L400-02. A band at the bottom, the table's last row, says that updates are a layer too: fixes arrive in new MXC releases.",
+      "archetype": "layers",
+      "anchor": "none",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "377be34cc321f897c04a98de3917c3baaabd37ec7632f9d4163cdb3b0461c082",
+      "densitySvgSha256": "377be34cc321f897c04a98de3917c3baaabd37ec7632f9d4163cdb3b0461c082",
+      "bytes": 52462,
+      "fontsEmbedded": true,
+      "fontBytes": 30644,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 52,
+          "bytes": 7476
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 47,
+          "bytes": 6616
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 26,
+          "bytes": 3840
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 28,
+          "bytes": 4452
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 33,
+          "bytes": 4916
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 20,
+          "bytes": 3344
+        }
+      ],
+      "texts": 32,
+      "counts": {
+        "texts": 32,
+        "icons": 1,
+        "lines": 0,
+        "data": 0
+      },
+      "anchors": 0,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "defense-in-depth.png",
+      "render": {
+        "svgSha256": "377be34cc321f897c04a98de3917c3baaabd37ec7632f9d4163cdb3b0461c082",
+        "pngSha256": "1ee99c255c0e992874a5e15f46247e5bfd46ca85eda74b49b26f3da2bf5bd29a",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.0892,
+          "chars": 1278,
+          "texts": 32,
+          "elements": 56
+        },
+        "widthDelta": 0.00017,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "F09",
+      "slug": "denials-per-os",
+      "file": "denials-per-os.svg",
+      "title": "The same denial reads differently on Windows and Linux",
+      "desc": "A table showing that the same denial reads differently on Windows and Linux. The rows are eight moments when a command was blocked or stopped, the columns are Windows (ProcessContainer) and Linux (Bubblewrap), and each cell is a short form of what was printed when the recipes ran on 2026-12-26 with wxc-exec and lxc-exec. In the four file rows, Windows printed \"Access is denied.\" every time. Linux printed No such file or directory for reading a file with no grant and for reading in a denied folder, Permission denied for reading a denied file, and Read-only file system for writing to a read-only path. An outline and note 1 around the first three Linux cells say that Linux shows how a path is hidden: a path with no grant does not exist, a denied folder is empty, and a denied file is a /dev/null that cannot be opened. For reaching an address that no rule allows and for going around the proxy, Windows failed with curl: (7) after 5 ms and 4 ms, and Linux timed out after 5 seconds with curl: (28); note 2 on these two Linux cells says that Linux timed out while Windows failed at once; with rules or a proxy, curl on Linux waited for its own timeout. For reaching a host that the proxy refuses, both systems got response 403, but curl exited with 7 on Windows and 56 on Linux. For running past process.timeout, both systems gave backend_error, with exit code -1 on Windows and 255 on Linux. One outline and note 3 around these two rows say that exit codes look different on each system: on the same 403, the two curl versions exited with 7 and 56, and Linux shells show -1 as 255, so check for the 403 or backend_error, not the exit code. A highlighted band at the bottom gives the conclusion: test that access fails, not for one message; run what must fail next to what must work, on each system, and give every client a timeout.",
+      "archetype": "matrix",
+      "anchor": "dark-band",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "fc195692fc278cac24f99a4bb52efe00ec55ab3f9d322e7b63093a1598333ce2",
+      "densitySvgSha256": "fc195692fc278cac24f99a4bb52efe00ec55ab3f9d322e7b63093a1598333ce2",
+      "bytes": 61927,
+      "fontsEmbedded": true,
+      "fontBytes": 33964,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 58,
+          "bytes": 8320
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 46,
+          "bytes": 6652
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 28,
+          "bytes": 4444
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 18,
+          "characters": 10,
+          "bytes": 2348
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 33,
+          "bytes": 5144
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 17,
+          "bytes": 3356
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 21,
+          "bytes": 3700
+        }
+      ],
+      "texts": 53,
+      "counts": {
+        "texts": 53,
+        "icons": 1,
+        "lines": 20,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "denials-per-os.png",
+      "render": {
+        "svgSha256": "fc195692fc278cac24f99a4bb52efe00ec55ab3f9d322e7b63093a1598333ce2",
+        "pngSha256": "30412cd3a3cca9a2a1a5a16a31ec20068599b9e2dbd6d892880c19769b2b80f7",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.1684,
+          "chars": 1547,
+          "texts": 53,
+          "elements": 92
+        },
+        "widthDelta": 0.00151,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "F10",
+      "slug": "who-failed",
+      "file": "who-failed.svg",
+      "title": "First find out who failed: MXC, the backend or the command",
+      "desc": "A table for telling what failed when a run goes wrong. The rows are the three things that can fail, and the columns are what failed, what you see, the exit code and the section to read next. In the first row, MXC refused the request and nothing started: stderr ends with one line, {\"error\":{\"code\":…}}, with a code such as malformed_request or policy_validation. The exit code is 1, and the section to read next is When MXC refuses the request. In the second row, the backend could not provide or run the sandbox: backend_unavailable means that the host lacks what the backend needs, and backend_error that the sandbox did not start, or the run failed or timed out. The exit code is -1, shown as 255 in Linux shells, and the sections to read next are Before the run: what the host needs, and Slow runs, timeouts and hangs. In the third row, the command ran in the sandbox and failed: there is no envelope, and the exit code and the messages are the command's own, which can also be 1 or 255. The section to read next is When the command fails inside the sandbox. A band at the bottom covers the cases where these signs are not enough: on Windows, a program that the UI policy stops (0xC0000142) gives backend_error, but with its own exit code, and a command can print a line that looks like an envelope, so use an SDK's typed errors to tell them apart reliably.",
+      "archetype": "rows",
+      "anchor": "none",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "940a09ae0be5cb99f55ebc37b5723c985ebeeb935fbd6cecef1e104246daa169",
+      "densitySvgSha256": "940a09ae0be5cb99f55ebc37b5723c985ebeeb935fbd6cecef1e104246daa169",
+      "bytes": 52084,
+      "fontsEmbedded": true,
+      "fontBytes": 29864,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 46,
+          "bytes": 6432
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 55,
+          "bytes": 7740
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 19,
+          "bytes": 3216
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 30,
+          "bytes": 4568
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 21,
+          "bytes": 3764
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 25,
+          "bytes": 4144
+        }
+      ],
+      "texts": 39,
+      "counts": {
+        "texts": 39,
+        "icons": 1,
+        "lines": 0,
+        "data": 0
+      },
+      "anchors": 0,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "who-failed.png",
+      "render": {
+        "svgSha256": "940a09ae0be5cb99f55ebc37b5723c985ebeeb935fbd6cecef1e104246daa169",
+        "pngSha256": "49ebe30b3c3a038ede10375ead116454c5c98e1a8bb2cf0f12b45d38333c141e",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.0769,
+          "chars": 1209,
+          "texts": 39,
+          "elements": 65
         },
         "widthDelta": 0.00151,
         "minTextPx": 18,

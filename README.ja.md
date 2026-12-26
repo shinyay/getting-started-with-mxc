@@ -52,12 +52,12 @@ MXC は、2026-10-07 の [v1.0.0](https://github.com/microsoft/mxc/releases/tag/
 | こんな人は | 最初に | 次に |
 |---|---|---|
 | 🟢 MXC が初めての人 | [MXC とは](docs/ja/01-what-is-mxc.md) → [基本概念](docs/ja/02-core-concepts.md) → [L100-01](workshops/L100-01-run-with-wxc-exec/README.ja.md) | [L100-02](workshops/L100-02-copilot-local-sandbox/README.ja.md)、[L100-03](workshops/L100-03-sdk-quickstart/README.ja.md) |
-| 🤖 GitHub Copilot を使っている人 | GitHub Copilot と MXC → [L100-02](workshops/L100-02-copilot-local-sandbox/README.ja.md) | セキュリティモデル |
+| 🤖 GitHub Copilot を使っている人 | [GitHub Copilot と MXC](docs/ja/06-github-copilot-and-mxc.md) → [L100-02](workshops/L100-02-copilot-local-sandbox/README.ja.md) | [セキュリティモデル](docs/ja/08-security-model.md) |
 | 🧑‍💻 アプリ開発者 | [基本概念](docs/ja/02-core-concepts.md) → [環境の準備](docs/ja/05-setup.md) → [L100-03](workshops/L100-03-sdk-quickstart/README.ja.md) | [L200-01](workshops/L200-01-filesystem-policy/README.ja.md)、[L200-02](workshops/L200-02-network-policy/README.ja.md)、[L200-04](workshops/L200-04-ways-to-run/README.ja.md)、[L200-05](workshops/L200-05-pre-run-checks/README.ja.md) |
 | 🦾 AI エージェントの開発者 | [L100-03](workshops/L100-03-sdk-quickstart/README.ja.md) → [L200-04](workshops/L200-04-ways-to-run/README.ja.md) | [L300-02](workshops/L300-02-isolation-session/README.ja.md)、[L300-03](workshops/L300-03-wslc/README.ja.md)、[L400-01](workshops/L400-01-agent-tool-sandbox/README.ja.md)、[L400-02](workshops/L400-02-mcp-server-sandbox/README.ja.md)、[L400-03](workshops/L400-03-credential-proxy/README.ja.md) |
-| 🔒 セキュリティエンジニア | セキュリティモデル → [L200-02](workshops/L200-02-network-policy/README.ja.md)、[L200-03](workshops/L200-03-ui-policy/README.ja.md) | [L300-01](workshops/L300-01-learning-mode/README.ja.md)、[L400-03](workshops/L400-03-credential-proxy/README.ja.md) |
+| 🔒 セキュリティエンジニア | [セキュリティモデル](docs/ja/08-security-model.md) → [L200-02](workshops/L200-02-network-policy/README.ja.md)、[L200-03](workshops/L200-03-ui-policy/README.ja.md) | [L300-01](workshops/L300-01-learning-mode/README.ja.md)、[L400-03](workshops/L400-03-credential-proxy/README.ja.md) |
 | 🏗️ プラットフォームや CI のエンジニア | [封じ込め方式の選び方](docs/ja/03-choosing-containment.md) → [L300-04](workshops/L300-04-linux-backends/README.ja.md) | [L300-05](workshops/L300-05-policy-tests/README.ja.md)、[L400-06](workshops/L400-06-build-from-source/README.ja.md) |
-| 🏢 IT 管理者 | 企業での管理 → [L400-05](workshops/L400-05-copilot-managed-settings/README.ja.md) | セキュリティモデル |
+| 🏢 IT 管理者 | [企業での管理](docs/ja/07-enterprise-governance.md) → [L400-05](workshops/L400-05-copilot-managed-settings/README.ja.md) | [セキュリティモデル](docs/ja/08-security-model.md) |
 | 🔬 エキスパート、コントリビューター | アーキテクチャの 01〜13 | [L400-04](workshops/L400-04-dev-json-api/README.ja.md)、[L400-06](workshops/L400-06-build-from-source/README.ja.md)、[L400-07](workshops/L400-07-windows-sandbox/README.ja.md)、[L400-08](workshops/L400-08-microvm-hyperlight/README.ja.md) |
 
 ---
@@ -74,11 +74,11 @@ MXC は、2026-10-07 の [v1.0.0](https://github.com/microsoft/mxc/releases/tag/
 | [03 封じ込め方式の選び方](docs/ja/03-choosing-containment.md) | バックエンドの種類と選び方 |
 | [04 比較](docs/ja/04-comparison.md) | Docker、Dev Containers、Windows Sandbox、VM、AppContainer、gVisor と Firecracker、Copilot のクラウドサンドボックス |
 | [05 環境の準備](docs/ja/05-setup.md) | OS ごとの要件、SDK と `wxc-exec` の導入、動作の確認 |
-| 06 GitHub Copilot と MXC | Copilot CLI、GitHub Copilot app、VS Code のローカルサンドボックス |
-| 07 企業での管理 | Intune、Copilot の managed settings、段階的な展開、Microsoft Entra Agent ID、Defender、Purview、Agent 365、Windows 365 |
-| 08 セキュリティモデル | 脅威モデル、MXC が守れることと守れないこと、残るリスク、多層防御 |
-| 09 ポリシーのレシピ集 | よくある作業のためのポリシー |
-| 10 トラブルシューティング | よくある失敗と対処 |
+| [06 GitHub Copilot と MXC](docs/ja/06-github-copilot-and-mxc.md) | Copilot CLI、GitHub Copilot app、VS Code のローカルサンドボックス |
+| [07 企業での管理](docs/ja/07-enterprise-governance.md) | Intune、Copilot の managed settings、段階的な展開、Microsoft Entra Agent ID、Defender、Purview、Agent 365、Windows 365 |
+| [08 セキュリティモデル](docs/ja/08-security-model.md) | 脅威モデル、MXC が守れることと守れないこと、残るリスク、多層防御 |
+| [09 ポリシーのレシピ集](docs/ja/09-policy-cookbook.md) | よくある作業のためのポリシー |
+| [10 トラブルシューティング](docs/ja/10-troubleshooting.md) | よくある失敗と対処 |
 | 11 FAQ | よくある質問 |
 | 12 用語集 | MXC の用語の解説 |
 | 13 リリースと移行 | v0.6 から v1.3 までの変更と、文書の記述と実際の動作の既知の違い |
@@ -143,7 +143,7 @@ SDK を使うラボでは、同じことを TypeScript、C#、Rust で行いま�
 
 - ワークショップを進めるための講師用ガイドと理解度チェック（予定）
 - スライド：MXC の紹介用と、ワークショップ用（予定）
-- 文書 00〜05 とアーキテクチャ 01〜13 の SVG と PNG の図と、その[ソース](assets/figures/source/README.ja.md)。ほかの文書の図は予定
+- 文書 00〜10 とアーキテクチャ 01〜13 の SVG と PNG の図と、その[ソース](assets/figures/source/README.ja.md)。ほかの文書の図は予定
 - ラボを実行する CI と、MXC の作業のための Agent Skills（予定）
 
 ---

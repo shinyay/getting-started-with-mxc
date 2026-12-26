@@ -31,7 +31,7 @@ You can use MXC through an SDK or through an executor ([README.md](https://githu
 
 Neither needs a clone of the MXC repository. The Node.js and .NET packages include the native runtime assets, and the Rust crate builds the SDK, the engine and the selected backends into your app ([README.md](https://github.com/microsoft/mxc/blob/v1.3.0/README.md?plain=1#L63-L74)). If you use both, take the executors from the same release as your SDK package ([MXC releases](https://learn.microsoft.com/en-us/windows/apps/develop/mxc/releases)).
 
-To use MXC through GitHub Copilot, you need neither: local sandboxing in GitHub Copilot is powered by MXC ([GitHub Changelog, 2026-10-07](https://blog.github.com/changelog/2026-10-07-local-sandboxing-for-github-copilot-now-generally-available/)). The page *06 GitHub Copilot and MXC* and lab [L100-02](../../workshops/L100-02-copilot-local-sandbox/README.md) cover it.
+To use MXC through GitHub Copilot, you need neither: local sandboxing in GitHub Copilot is powered by MXC ([GitHub Changelog, 2026-10-07](https://blog.github.com/changelog/2026-10-07-local-sandboxing-for-github-copilot-now-generally-available/)). [06 GitHub Copilot and MXC](06-github-copilot-and-mxc.md) and lab [L100-02](../../workshops/L100-02-copilot-local-sandbox/README.md) cover it.
 
 ## Step 1: Check the host
 
