@@ -33,7 +33,7 @@ Windows と Linux の両方で実行するラボでは、Windows の参加者と
 
 ### ラボごとに必要なもの
 
-SDK を使うラボには、どれも npm、NuGet、crates.io のパッケージと、各言語のツールも必要です（[L100-03 の前提条件](L100-03-sdk-quickstart/README.ja.md#前提条件)を参照）。詳しくは、各ラボの「前提条件」の節にあります。
+どのラボでも、検証スクリプトに Node.js 22 以降が必要です（[始める前に](README.ja.md#始める前に)）。ラボの「前提条件」がそれより新しい版を求めていれば、その版を使います。SDK を使うラボには、どれも npm、NuGet、crates.io のパッケージと、各言語のツールも必要です（[L100-03 の前提条件](L100-03-sdk-quickstart/README.ja.md#前提条件)を参照）。詳しくは、各ラボの「前提条件」の節にあります。
 
 | ラボ | 所要時間 | ホスト | ほかに必要なもの | 管理者か root の権限 |
 |---|---|---|---|---|
@@ -54,9 +54,9 @@ SDK を使うラボには、どれも npm、NuGet、crates.io のパッケージ
 | [L400-02](L400-02-mcp-server-sandbox/README.ja.md) | 約 45 分。Rust の最初のビルドに、さらに約 5 分 | L300-05 と同じ | `example.com` のポート 443 | パッケージか AppArmor の設定のときだけ |
 | [L400-03](L400-03-credential-proxy/README.ja.md) | 約 40 分。Rust の最初のビルドに、さらに約 5 分 | L300-05 と同じ。加えて curl 8.3.0 以降 | ホスト自身のループバックのみ | パッケージか AppArmor の設定のときだけ |
 | [L400-04](L400-04-dev-json-api/README.ja.md) | 約 30 分。Rust の最初のビルドに、さらに約 5 分 | ProcessContainer を使える Windows 11 | なし | 不要 |
-| [L400-05](L400-05-copilot-managed-settings/README.ja.md) | 約 45 分。そのうち 30 分はテスト用のデバイスでの作業 | Windows 11 か Linux。パート 2 は、使い捨てにできるテスト用のデバイスで | サインインも AI クレジットも不要。Copilot CLI はラボの台本どおりのモデルで動く | パート 2：テスト用のデバイスでの管理者か `sudo` |
+| [L400-05](L400-05-copilot-managed-settings/README.ja.md) | 約 45 分。そのうち 30 分はテスト用のデバイスでの作業 | Windows 11 か Linux。パート 2 は、使い捨てにできるテスト用のデバイスで | Node.js 24 以降と npm。npm が、ラボのフォルダーに Copilot CLI 1.0.129 を入れる。サインインも AI クレジットも不要。Copilot CLI はラボの台本どおりのモデルで動く | パート 2：テスト用のデバイスでの管理者か `sudo` |
 | [L400-06](L400-06-build-from-source/README.ja.md) | 約 90 分 | パート 1〜3 は Ubuntu 24.04、パート 4 は Windows 11 x64 | MXC をクローンするための GitHub と、約 6 GB の空きディスク | `apt` に `sudo` |
-| [L400-07](L400-07-windows-sandbox/README.ja.md) | 約 60 分 | Windows Sandbox を使える Windows 11 Pro、Enterprise、Education | なし | Windows Sandbox を有効にするとき。再起動も必要 |
+| [L400-07](L400-07-windows-sandbox/README.ja.md) | 約 60 分 | Windows Sandbox を使える Windows 11 Pro、Enterprise、Education | リリースと同じく、`wxc-windows-sandbox-daemon.exe` と `wxc-windows-sandbox-guest.exe` が同じフォルダーにある `wxc-exec.exe`。ほかの Windows Sandbox が動いていないこと | Windows Sandbox を有効にするとき。再起動も必要 |
 | [L400-08](L400-08-microvm-hyperlight/README.ja.md) | 約 60 分 | ハイパーバイザーが動いている x64 の Windows 11 | 同じフォルダーに `aci-edge-sandboxes` がある `wxc-exec.exe`、`mcr.microsoft.com` と `ghcr.io` からのダウンロード | ハイパーバイザーが動いていない場合に、Windows ハイパーバイザー プラットフォームを有効にするとき |
 
 ## 準備する

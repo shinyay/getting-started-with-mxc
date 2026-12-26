@@ -33,7 +33,7 @@ In the labs that run on both Windows and Linux, pair a participant on Windows wi
 
 ### What each lab needs
 
-Every SDK lab also needs its packages from npm, NuGet and crates.io, and the tools of each language, as in the [prerequisites of L100-03](L100-03-sdk-quickstart/README.md#prerequisites). Each lab's Prerequisites section has the details.
+Every lab needs Node.js 22 or later for its verify script ([Before you start](README.md#before-you-start)), or the later version that the lab's Prerequisites section asks for. Every SDK lab also needs its packages from npm, NuGet and crates.io, and the tools of each language, as in the [prerequisites of L100-03](L100-03-sdk-quickstart/README.md#prerequisites). Each lab's Prerequisites section has the details.
 
 | Lab | Time | Host | Also needs | Administrator or root |
 |---|---|---|---|---|
@@ -54,9 +54,9 @@ Every SDK lab also needs its packages from npm, NuGet and crates.io, and the too
 | [L400-02](L400-02-mcp-server-sandbox/README.md) | About 45 minutes, plus about 5 minutes for the first Rust build | As L300-05 | `example.com` on port 443 | Only for packages or AppArmor's setting |
 | [L400-03](L400-03-credential-proxy/README.md) | About 40 minutes, plus about 5 minutes for the first Rust build | As L300-05, with curl 8.3.0 or later | Nothing beyond the host's own loopback | Only for packages or AppArmor's setting |
 | [L400-04](L400-04-dev-json-api/README.md) | About 30 minutes, plus about 5 minutes for the first Rust build | Windows 11 with ProcessContainer | Nothing more | No |
-| [L400-05](L400-05-copilot-managed-settings/README.md) | About 45 minutes, 30 of them on a test device | Windows 11 or Linux; part 2 on a test device that you can throw away | No sign-in and no AI credits: Copilot CLI runs with the lab's scripted model | Part 2: administrator or `sudo` on the test device |
+| [L400-05](L400-05-copilot-managed-settings/README.md) | About 45 minutes, 30 of them on a test device | Windows 11 or Linux; part 2 on a test device that you can throw away | Node.js 24 or later with npm, which installs Copilot CLI 1.0.129 into the lab's folder. No sign-in and no AI credits: Copilot CLI runs with the lab's scripted model | Part 2: administrator or `sudo` on the test device |
 | [L400-06](L400-06-build-from-source/README.md) | About 90 minutes | Ubuntu 24.04 for parts 1 to 3, and Windows 11 x64 for part 4 | GitHub, to clone MXC, and about 6 GB of free disk | `sudo` for `apt` |
-| [L400-07](L400-07-windows-sandbox/README.md) | About 60 minutes | Windows 11 Pro, Enterprise or Education, with Windows Sandbox | Nothing more | To enable Windows Sandbox, which also needs a restart |
+| [L400-07](L400-07-windows-sandbox/README.md) | About 60 minutes | Windows 11 Pro, Enterprise or Education, with Windows Sandbox | `wxc-exec.exe` with `wxc-windows-sandbox-daemon.exe` and `wxc-windows-sandbox-guest.exe` beside it, as in the release. No other Windows Sandbox running | To enable Windows Sandbox, which also needs a restart |
 | [L400-08](L400-08-microvm-hyperlight/README.md) | About 60 minutes | Windows 11 on x64 with a running hypervisor | `wxc-exec.exe` with `aci-edge-sandboxes` beside it, and downloads from `mcr.microsoft.com` and `ghcr.io` | To enable Windows Hypervisor Platform, when no hypervisor runs |
 
 ## Prepare
