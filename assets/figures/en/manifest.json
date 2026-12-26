@@ -2800,6 +2800,210 @@
         "warnings": 0,
         "r05": 0
       }
+    },
+    {
+      "id": "R01",
+      "slug": "backend-contracts",
+      "file": "backend-contracts.svg",
+      "title": "The stable contract reaches six backends; the other four need 1.1.0-alpha",
+      "desc": "A table with the ten backends of MXC v1.3.0 in rows, and where they run, which contracts accept them, their lifecycle and this guide's runs in columns. The backend registry has one more entry, vm, which is an intent and so has no row. In the contract and lifecycle columns, a check means accepted and a cross means not accepted. The first six rows are the stable backends: ProcessContainer (Windows 11), IsolationSession (Windows 11), WSLc (Windows, with WSL), Bubblewrap (Linux), LXC (Linux) and Seatbelt (macOS 15 or later). The stable contract 1.0.0, like 0.9.0-alpha, and the development contract 1.1.0-alpha both accept all six. In the lifecycle column, only IsolationSession and WSLc are accepted, and the other four are one-shot only; an outline and note 2 around these two cells say that two stable backends have a lifecycle, IsolationSession and WSLc, and that the other four take one-shot requests only. The last four rows are the experimental backends: Windows Sandbox (Windows), MicroVM (NVX) (Windows x64), Hyperlight (Windows and Linux, x64) and W365 for Agents (a Cloud PC). The stable contract accepts none of them; only 1.1.0-alpha does. For the lifecycle, Windows Sandbox and MicroVM are accepted, Hyperlight is one-shot only and W365 for Agents is lifecycle only. An outline marked as a stop, with note 1, surrounds the stable column of these four rows: they are only in 1.1.0-alpha; the experimental four need 1.1.0-alpha, which may change, and explicit authorization when they run, and production configs should use the stable contract. In the column for this guide's runs, ProcessContainer, IsolationSession, WSLc, Bubblewrap, Windows Sandbox and MicroVM were run; LXC was run in CI only, with sudo; Hyperlight on Windows only; Seatbelt and W365 for Agents were not run.",
+      "archetype": "matrix",
+      "anchor": "none",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "6d3f170548032bfe5f8ee07f6d870d359b4307f3e928f7314f5d3c72f53a9a6e",
+      "densitySvgSha256": "6d3f170548032bfe5f8ee07f6d870d359b4307f3e928f7314f5d3c72f53a9a6e",
+      "bytes": 70510,
+      "fontsEmbedded": true,
+      "fontBytes": 33140,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 52,
+          "bytes": 7300
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 37,
+          "bytes": 5332
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 34,
+          "bytes": 5164
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 18,
+          "characters": 27,
+          "bytes": 4352
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 48,
+          "bytes": 6876
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 25,
+          "bytes": 4116
+        }
+      ],
+      "texts": 67,
+      "counts": {
+        "texts": 67,
+        "icons": 26,
+        "lines": 23,
+        "data": 0
+      },
+      "anchors": 0,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "backend-contracts.png",
+      "render": {
+        "svgSha256": "6d3f170548032bfe5f8ee07f6d870d359b4307f3e928f7314f5d3c72f53a9a6e",
+        "pngSha256": "1337256647ba59b314b039290fbc0dea3186d225149d96d854c57d5f013f12b8",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.1111,
+          "chars": 1207,
+          "texts": 67,
+          "elements": 158
+        },
+        "widthDelta": 0.00151,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "R02",
+      "slug": "pre-run-checks",
+      "file": "pre-run-checks.svg",
+      "title": "A request that passes both checks can still fail when it runs",
+      "desc": "A table of four request files given to wxc-exec on Windows with --probe, with --dry-run, and as a real run. The columns are, from left to right, the request, --probe, --dry-run and the run; each of the three result columns is a separate call to wxc-exec. In the two check columns, a check mark means that the check stopped the request (exit code 1), and a cross that it let the request through (exit code 0). Row 1, relative-path.json (a relative path in the policy): both --probe and --dry-run stopped it, and in the run MXC refused it (exit code 1, policy_validation). Row 2, env-without-systemroot.json (process.env without SYSTEMROOT): --probe let it through, --dry-run stopped it, and in the run MXC refused it (exit code 1, policy_validation). Row 3, missing-program.json (a program that does not exist): both --probe and --dry-run let it through, and in the run it failed to start (exit code -1, backend_error). Row 4, workload-exit-1.json (the command exits with 1): the checks were not tried, and in the run the command exited with 1 (exit code 1, no envelope). The highlighted band at the bottom says that checks and exit codes have limits: neither check starts the program. Exit code 1 can be MXC's refusal or the command's own exit; to tell them apart reliably, use an SDK's typed errors.",
+      "archetype": "rows",
+      "anchor": "dark-band",
+      "profile": "document",
+      "lang": "en",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "abe96ae96580d876e0620961b395b908a40c97c36e9dfb5813a0e5ca6c65070f",
+      "densitySvgSha256": "abe96ae96580d876e0620961b395b908a40c97c36e9dfb5813a0e5ca6c65070f",
+      "bytes": 54847,
+      "fontsEmbedded": true,
+      "fontBytes": 29548,
+      "faces": [
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 55,
+          "bytes": 7944
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 39,
+          "bytes": 5512
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 25,
+          "bytes": 3824
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 33,
+          "bytes": 4952
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 25,
+          "bytes": 3736
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 20,
+          "bytes": 3580
+        }
+      ],
+      "texts": 40,
+      "counts": {
+        "texts": 40,
+        "icons": 7,
+        "lines": 0,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "pre-run-checks.png",
+      "render": {
+        "svgSha256": "abe96ae96580d876e0620961b395b908a40c97c36e9dfb5813a0e5ca6c65070f",
+        "pngSha256": "3dd69d54a02e178f3ef67519416962e4a43d4d52edb28a1def1d508a6b43c0fc",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.177,
+          "chars": 1150,
+          "texts": 40,
+          "elements": 82
+        },
+        "widthDelta": 0.00012,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
     }
   ]
 }

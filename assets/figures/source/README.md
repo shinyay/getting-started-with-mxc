@@ -34,6 +34,8 @@ The figures in this guide's docs are built from this folder. Each figure exists 
 | A11 | capture-pipeline | [Architecture 11 Learning Mode internals](../../../docs/en/architecture/11-learning-mode-internals.md) |
 | A12 | output-channels | [Architecture 12 Diagnostics and telemetry](../../../docs/en/architecture/12-diagnostics-and-telemetry.md) |
 | A13 | first-walk | [Architecture 13 Walking through the source](../../../docs/en/architecture/13-walking-through-the-source.md) |
+| R01 | backend-contracts | [Backend matrix](../../../docs/en/reference/backend-matrix.md) |
+| R02 | pre-run-checks | [Cheat sheet](../../../docs/en/reference/cheat-sheet.md) |
 
 ## Files
 

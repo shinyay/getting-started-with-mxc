@@ -386,6 +386,7 @@ crates.io は、2026-12-19 の 00:54（UTC）に 1.3.0 を公開しました。G
 
 | 文書の記述 | このガイドで確かめたこと | 詳しくは |
 | --- | --- | --- |
+| スキーマのリファレンスは「IsolationSession は公開済みの `0.9.0-alpha` を使う」とし、WSLC は `0.9.0-alpha` か開発用の `1.1.0-alpha` を使うとしている（[schema.md L746-L751](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L746-L751)）。次の段落では、`0.9.0-alpha` と `1.0.0` のどちらも「作成して実行する JSON リクエストと、IsolationSession と WSLC のライフサイクルの JSON リクエストを記述する」としている（[schema.md L753-L755](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L753-L755)）。 | `"version": "1.0.0"` のライフサイクルのリクエストは動いた。L300-02（IsolationSession）と L300-03（WSLc）のプロビジョニングのファイルは 2026-12-24 に実行でき、2026-12-26 にも `wxc-exec --operation provision --dry-run` が IsolationSession のファイルを受け付けた。 | [L300-02 の手順 4](../../workshops/L300-02-isolation-session/README.ja.md#4-コンテナーを残してもう一度実行する)、[L300-03 の手順 4](../../workshops/L300-03-wslc/README.ja.md#4-コンテナーを残してもう一度実行する)、[チートシート](reference/cheat-sheet.md#このページのための実行) |
 | スキーマのリファレンスは、ライフサイクルに対応するバックエンドは「現在」`isolation_session`、`windows_sandbox`、`wslc` だとしている（[schema.md L791-L793](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L791-L793)）。 | MicroVM と W365 for Agents にも、実験的なバックエンドとしてライフサイクルの操作がある（[nvx.md L144-L145](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/nvx/nvx.md?plain=1#L144-L145)、[w365agents-backend.md L12-L14](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/w365agents/w365agents-backend.md?plain=1#L12-L14)）。 | [アーキテクチャ 10](architecture/10-lifecycle-and-io.md#ライフサイクルに対応するバックエンド)、[アーキテクチャ 09](architecture/09-experimental-backends.md#この-pc-で観察したこと) |
 | ライフサイクルのアーキテクチャは、一時的な実行だけのバックエンドに対する状態を持つ呼び出しには `unsupported_phase` を挙げている（[container-lifecycle.md L925-L926](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/container-lifecycle.md?plain=1#L925-L926)）。 | ProcessContainer のリクエストでプロビジョニングすると、`malformed_request` が返った。メッセージは `Unsupported containment for provision phase`（[config_parser.rs L230](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_common/config_parser.rs#L230)）（2026-12-22）。 | [10 トラブルシューティング](10-troubleshooting.md#mxc-がリクエストを拒否したとき)、[アーキテクチャ 10](architecture/10-lifecycle-and-io.md#processcontainer-に対するライフサイクルのフェーズ) |
 | 「このビルドに含まれていないバックエンド」は `unsupported_containment` になる（[versioning.md L885](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/versioning.md?plain=1#L885)）。 | それらの機能なしでビルドした場合、WSLc と IsolationSession のライフサイクルの操作は、検証も含めて `backend_unavailable` を返す（[state_aware.rs L37-L51](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/core/mxc_engine/state_aware.rs#L37-L51)）。ワンショットの実行は `unsupported_containment` を返す。 | [01 全体像とレイヤー](architecture/01-overview-and-layers.md#バックエンドのレジストリとバックエンドの選択)、[L200-05 の手順 3](../../workshops/L200-05-pre-run-checks/README.ja.md#3-出力を読む) |
@@ -479,7 +480,7 @@ crates.io は、2026-12-19 の 00:54（UTC）に 1.3.0 を公開しました。G
 - パッケージのバージョンと契約のバージョンは、別の番号です。リクエストは、`"version": "1.0.0"` のように契約を正確に指定します。
 - 0.x からの移行では、リクエストと SDK の呼び出しを書き直します。1.x の中での移行では、リクエストよりも、ホスト、パス、配置の変更が中心です。
 - 実行ツールは、SDK と同じリリースのものを使ってください。`wxc-exec` に `--version` オプションはありませんが、ファイルのバージョンでリリースが分かります。
-- 本ガイドは、v1.3.0 の文書と動作の違いを、15 の分野で 139 件見つけました。当てにする前に、上流の最新の文書を確かめてください。
+- 本ガイドは、v1.3.0 の文書と動作の違いを、15 の分野で 140 件見つけました。当てにする前に、上流の最新の文書を確かめてください。
 
 ## 次のステップ
 

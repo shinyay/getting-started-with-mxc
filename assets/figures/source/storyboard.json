@@ -53,6 +53,10 @@
     { "id": "A12", "chapter": "architecture", "archetype": "hub", "anchor": "dark-hub", "density": "mid", "tone": null,
       "message": { "ja": "エラー、監査レコード、テレメトリは別々の経路に出て、有効にする方法も違う", "en": "Errors, audit records and telemetry take separate paths, each turned on differently" } },
     { "id": "A13", "chapter": "architecture", "archetype": "rows", "anchor": "dark-band", "density": "low", "tone": null,
-      "message": { "ja": "1 つのリクエストは、コードの 6 つの段を通って CreateProcessW に届く", "en": "One request passes six steps in the code on its way to CreateProcessW" } }
+      "message": { "ja": "1 つのリクエストは、コードの 6 つの段を通って CreateProcessW に届く", "en": "One request passes six steps in the code on its way to CreateProcessW" } },
+    { "id": "R01", "chapter": "reference", "archetype": "matrix", "anchor": "none", "density": "mid", "tone": null,
+      "message": { "ja": "安定版の契約で使えるのは 6 つのバックエンドで、残りの 4 つには 1.1.0-alpha が要る", "en": "The stable contract reaches six backends; the other four need 1.1.0-alpha" } },
+    { "id": "R02", "chapter": "reference", "archetype": "rows", "anchor": "dark-band", "density": "mid", "tone": null,
+      "message": { "ja": "2 つの確認を通ったリクエストでも、実行すると失敗することがある", "en": "A request that passes both checks can still fail when it runs" } }
   ]
 }

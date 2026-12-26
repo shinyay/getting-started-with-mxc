@@ -79,8 +79,8 @@ MXC は、2026-10-07 の [v1.0.0](https://github.com/microsoft/mxc/releases/tag/
 | [08 セキュリティモデル](docs/ja/08-security-model.md) | 脅威モデル、MXC が守れることと守れないこと、残るリスク、多層防御 |
 | [09 ポリシーのレシピ集](docs/ja/09-policy-cookbook.md) | よくある作業のためのポリシー |
 | [10 トラブルシューティング](docs/ja/10-troubleshooting.md) | よくある失敗と対処 |
-| 11 FAQ | よくある質問 |
-| 12 用語集 | MXC の用語の解説 |
+| [11 FAQ](docs/ja/11-faq.md) | よくある質問 |
+| [12 用語集](docs/ja/12-glossary.md) | MXC の用語の解説 |
 | [13 リリースと移行](docs/ja/13-releases-and-migration.md) | v0.6 から v1.3 までの変更と、文書の記述と実際の動作の既知の違い |
 | [14 ロードマップと今後](docs/ja/14-roadmap-and-future.md) | 公開資料に書かれた計画や方向性を、それぞれの日付とともに紹介します。いずれも約束されたものではありません。 |
 
@@ -136,14 +136,14 @@ SDK を使うラボでは、同じことを TypeScript、C#、Rust で行いま�
 |---|---|
 | [出典](docs/ja/reference/sources.md) | このガイドの出典。MXC v1.3.0 に固定しています |
 | [用語](docs/ja/reference/terminology.md) | このガイドで使う用語の日英対応 |
-| バックエンドの対応表 | 各バックエンドが対応している機能 |
-| チートシート | コマンド、リクエストのフィールド、API を 1 ページにまとめたもの |
+| [バックエンドの対応表](docs/ja/reference/backend-matrix.md) | 各バックエンドが対応している機能 |
+| [チートシート](docs/ja/reference/cheat-sheet.md) | コマンド、リクエストのフィールド、API を 1 ページにまとめたもの |
 
 ### その他の資料
 
 - ワークショップを進めるための講師用ガイドと理解度チェック（予定）
 - スライド：MXC の紹介用と、ワークショップ用（予定）
-- 文書 00〜10、13、14 とアーキテクチャ 01〜13 の SVG と PNG の図と、その[ソース](assets/figures/source/README.ja.md)。ほかの文書の図は予定
+- 文書 00〜10、13、14、アーキテクチャ 01〜13、バックエンドの対応表、チートシートの SVG と PNG の図と、その[ソース](assets/figures/source/README.ja.md)
 - ラボを実行する CI と、MXC の作業のための Agent Skills（予定）
 
 ---
