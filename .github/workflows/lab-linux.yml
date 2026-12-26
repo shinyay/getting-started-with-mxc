@@ -73,6 +73,7 @@ jobs:
         run: |
           echo "image $ImageOS $ImageVersion, kernel $(uname -r), $(uname -m)"
           echo "node $(node --version), npm $(npm --version), $(cargo --version), $(rustc --version)"
+          echo "dotnet $(dotnet --version), the SDK that dotnet uses in this lab"
           dotnet --list-sdks
           if [ "$SANDBOX" = true ]; then
             echo "$(bwrap --version), $(slirp4netns --version | head -1), $(curl --version | head -1 | cut -d' ' -f1-2)"
