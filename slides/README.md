@@ -20,6 +20,8 @@ Both decks are based on MXC v1.3.0, released on 2026-12-19. Every number and dat
 
 GitHub shows an HTML file as source code, so download the deck first: open its file on GitHub and select **Download raw file**, or clone this repository. Then open `presentation.html` in a web browser. The decks were checked in Microsoft Edge in headless mode: at widths from 320 to 1920 pixels, in light and dark mode, without JavaScript, and printed to PDF.
 
+In a window at least 1344 pixels wide, each slide shows its whole figure. In a narrower window, the slides are laid out from top to bottom, and each figure keeps a size at which its text stays readable, so a figure can be wider than the window, as it always is on a phone held upright. To see the rest of a figure, scroll it sideways: swipe it, or select it with a click or with Tab, then press the left and right arrow keys.
+
 ## Presenting
 
 | To | Do this |

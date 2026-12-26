@@ -256,7 +256,7 @@ export default [
     // Eight labs do not fit beside the picture with their hosts after each one, so one sentence gives the hosts.
     // In English it names the labs by number: a lab ID in running text can break at its hyphen at some widths.
     description: {
-      ja: "L400-04、L400-07、L400-08 は Windows だけで実行し、L400-08 には Windows x64 が必要。ほかは Windows と Linux で実行する。",
+      ja: "L400-04、L400-07、L400-08 は Windows でしか実行できず、L400-08 には Windows x64 が必要。ほかの 5 つは Windows と Linux で実行できる。",
       en: "Labs 04, 07 and 08 run on Windows only, and lab 08 needs Windows x64. The other five run on Windows and Linux.",
     },
     tiles: [
