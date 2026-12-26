@@ -47,6 +47,10 @@ The levels follow the [learning paths](../docs/en/00-learning-paths.md): L100 ru
 
 L100-02 needs a GitHub Copilot sign-in, and one of its steps uses AI credits.
 
+## Running the labs as a workshop
+
+The [facilitator guide](facilitator-guide.en.md) is for people who run the labs for a group: it helps you choose the labs, prepare the PCs, run the session and close it. The [knowledge checks](quizzes/en/README.md) have a set of questions on the concepts and one for each level, and each answer links to the step, lab or page that explains it.
+
 ## Before you start
 
 1. Clone this repository. The labs use files from their folders, and the verify scripts share the helpers in [`_shared/verify.mjs`](_shared/verify.mjs).

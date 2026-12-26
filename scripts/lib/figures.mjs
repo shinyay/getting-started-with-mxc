@@ -27,6 +27,30 @@ export function manifestFiles(manifest) {
 }
 
 /**
+ * The documents that can show figures in one language, as paths relative to root with
+ * forward slashes: every Markdown file under docs/<lang>/, and the guides directly under
+ * workshops/ that are named <name>.<lang>.md, such as workshops/facilitator-guide.en.md.
+ * The README of workshops/ is named README.md and README.ja.md, so it is not one of them.
+ */
+export function figureDocuments(root, lang) {
+  const walk = (dir) =>
+    existsSync(dir)
+      ? readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+          const full = path.join(dir, entry.name);
+          if (entry.isDirectory()) return walk(full);
+          return entry.name.endsWith('.md') ? [full] : [];
+        })
+      : [];
+  const workshops = path.join(root, 'workshops');
+  const guides = existsSync(workshops)
+    ? readdirSync(workshops, { withFileTypes: true })
+        .filter((entry) => entry.isFile() && entry.name.endsWith(`.${lang}.md`) && !entry.name.startsWith('README.'))
+        .map((entry) => path.join(workshops, entry.name))
+    : [];
+  return [...walk(path.join(root, 'docs', lang)), ...guides].map((file) => path.relative(root, file).split(path.sep).join('/'));
+}
+
+/**
  * Compares the figure files in dir with the manifest that the figure build wrote. Each SVG
  * must match the size and hash in the manifest, each PNG must have been rendered from that
  * SVG and match the hash recorded then, and each license file must exist. With strict, SVG,

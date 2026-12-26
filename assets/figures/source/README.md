@@ -2,7 +2,7 @@
 
 English | [日本語](README.ja.md)
 
-The figures in this guide's docs are built from this folder. Each figure exists in English and Japanese, as an SVG file for the docs and a PNG file at twice the size for other uses.
+The figures in this guide's docs and in the facilitator guide are built from this folder. Each figure exists in English and Japanese, as an SVG file for the docs and a PNG file at twice the size for other uses.
 
 ## Figures
 
@@ -36,6 +36,7 @@ The figures in this guide's docs are built from this folder. Each figure exists 
 | A13 | first-walk | [Architecture 13 Walking through the source](../../../docs/en/architecture/13-walking-through-the-source.md) |
 | R01 | backend-contracts | [Backend matrix](../../../docs/en/reference/backend-matrix.md) |
 | R02 | pre-run-checks | [Cheat sheet](../../../docs/en/reference/cheat-sheet.md) |
+| W01 | lab-loop | [Facilitator guide](../../../workshops/facilitator-guide.en.md) |
 
 ## Files
 
@@ -44,7 +45,7 @@ The figures in this guide's docs are built from this folder. Each figure exists 
 | `figures.config.json` | Languages, the document profile, the colour categories (Windows and Linux), forbidden words, and font embedding |
 | `storyboard.json` | One entry per figure: its message, archetype, anchor (the one element that draws the eye) and planned density |
 | `registry.json` | Features with a status badge. Empty, because these figures use none |
-| `src/*.mjs` | One file per figure, with the text in both languages and the sources in the footer: `<NN>-<name>.mjs` for the guides and `a<NN>-<name>.mjs` for the architecture docs. `_shared.mjs` holds helpers and the dates when the facts were checked: `checked` for the guides 00 to 05, `checkedGuides06` for the guides 06 to 10 and `checkedArchitecture` for the architecture docs |
+| `src/*.mjs` | One file per figure, with the text in both languages and the sources in the footer: `<NN>-<name>.mjs` for the guides, `a<NN>-<name>.mjs` for the architecture docs, `r<NN>-<name>.mjs` for the reference pages and `w<NN>-<name>.mjs` for the facilitator guide. `_shared.mjs` holds helpers and the dates when the facts were checked: `checked` for the guides 00 to 05, `checkedGuides06` for the guides 06 to 10 and the reference pages, `checkedGuides13` for the guides 13 and 14, `checkedArchitecture` for the architecture docs and `checkedWorkshops` for the facilitator guide |
 | `out/` | Build output. Ignored by git |
 | `../en/`, `../ja/` | The published figures: the SVG and PNG files, `manifest.json` with each figure's title and long description, and `licenses/` |
 
@@ -72,7 +73,7 @@ The figures are made with the `github-brand-svg-figures` agent skill. It lays ou
 
    The script copies the figures to `assets/figures/en/` and `assets/figures/ja/`, and refreshes the image and long description in every doc that shows them, between `<!-- figure:F01 -->` and `<!-- /figure:F01 -->`.
 
-To show a figure in a doc, put its marker, such as `<!-- figure:F01 -->`, on its own line in both languages, then run step 3. Do not edit the generated block by hand: `npm run check:figures` fails when it differs from the manifest.
+To show a figure in a doc, put its marker, such as `<!-- figure:F01 -->`, on its own line in both languages, then run step 3. The script looks for markers in `docs/en/` and `docs/ja/`, and in the guides named `workshops/<name>.en.md` and `workshops/<name>.ja.md`, such as the facilitator guide; not in README files. Do not edit the generated block by hand: `npm run check:figures` fails when it differs from the manifest.
 
 Without the skill, you can still change the docs and run the checks, but you cannot rebuild the figures. In your pull request, say which figure needs to change and why.
 

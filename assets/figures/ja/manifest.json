@@ -3207,6 +3207,110 @@
         "warnings": 0,
         "r05": 0
       }
+    },
+    {
+      "id": "W01",
+      "slug": "lab-loop",
+      "file": "lab-loop.svg",
+      "title": "実行する前に結果を予想し、どの結果もポリシーで説明する",
+      "desc": "ラボの手順ごとの進め方を、中央の強調した箱と、その周りを時計回りに回る 4 つの段階で示した図。中央の箱は、どのラボも守るルール「両方の側を確かめる」で、ポリシーが許可すれば動き、拒否すれば想定どおりの理由で失敗することを確かめる。読み取りは、ファイルがないからでなく、アクセスが拒否されたから失敗しなければならない。左上の 1 つ目の段階は「予想する」で、実行する前に、何が起きるかを参加者に尋ねる。許可か拒否か、どのメッセージや終了コードかである。右上の 2 つ目の段階は「実行する」で、その手順のコマンドを README のとおりに実行する。ワークショップの間は、重いプログラムを閉じ、PC のほかのジョブを止めておく。右下の 3 つ目の段階は「比べる」で、README にある、実際に実行したときの出力と比べる。時間、ID、パスの違いは想定どおりで、結果の違いは想定外。違ったら、まず何が失敗したかを見分ける。見分け方は図 F10 にある。左下の 4 つ目の段階は「説明する」で、手順の後の説明で、結果をポリシーと結び付ける。リクエストのどの行が許可したか、拒否したかである。ラボごとに伝える要点は、ガイドの「ラボごとの注意点」の表にある。4 つ目の段階から 1 つ目の段階へ矢印が戻り、次の手順で同じ順に回る。下の帯は、ラボの最後にすることで、node verify.mjs を実行し、許可された結果と拒否された結果を、もう一度確かめる。",
+      "archetype": "loop",
+      "anchor": "dark-hub",
+      "profile": "document",
+      "lang": "ja",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "615670c6e825b059419d7d47e65e3ab74c784b9b73502cecd81ca6d780e7b2d5",
+      "densitySvgSha256": "615670c6e825b059419d7d47e65e3ab74c784b9b73502cecd81ca6d780e7b2d5",
+      "bytes": 75820,
+      "fontsEmbedded": true,
+      "fontBytes": 44448,
+      "faces": [
+        {
+          "family": "ja",
+          "weight": 400,
+          "opsz": null,
+          "characters": 158,
+          "bytes": 25912
+        },
+        {
+          "family": "ja",
+          "weight": 700,
+          "opsz": null,
+          "characters": 31,
+          "bytes": 7136
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 35,
+          "bytes": 5176
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 19,
+          "bytes": 3372
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 2,
+          "bytes": 1272
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 4,
+          "bytes": 1580
+        }
+      ],
+      "texts": 35,
+      "counts": {
+        "texts": 35,
+        "icons": 7,
+        "lines": 4,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [
+        "F10"
+      ],
+      "tags": [],
+      "errors": [],
+      "png": "lab-loop.png",
+      "render": {
+        "svgSha256": "615670c6e825b059419d7d47e65e3ab74c784b9b73502cecd81ca6d780e7b2d5",
+        "pngSha256": "4a6ed43d714d1dee7453d57df116a8c7b19ad3c285c2f94576f379f9461d4c7a",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.155,
+          "chars": 627,
+          "texts": 35,
+          "elements": 77
+        },
+        "widthDelta": 0.00151,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
     }
   ]
 }

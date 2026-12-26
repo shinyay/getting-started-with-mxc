@@ -54,6 +54,16 @@ The README has these sections: goal, audience and perspective, prerequisites, st
 - The verification record lists the date, the OS and its build, the WSL version, the MXC and SDK versions, and how the lab was verified (on a local machine or in CI). It also lists what was not verified.
 - To run a lab on GitHub's Ubuntu runners, add a workflow that calls [`lab-linux.yml`](.github/workflows/lab-linux.yml), as [`l200-01-filesystem-policy.yml`](.github/workflows/l200-01-filesystem-policy.yml) does. In `expected-skips`, give the `SKIP` lines that the verify script prints on Linux, exactly as printed. The job fails when a check fails and when the `SKIP` lines differ, so a language whose tools are missing cannot pass by being skipped. Give the workflow a weekly `schedule` at a time that no other workflow uses. [CI](workshops/README.md#ci) lists the labs and their runners.
 
+## Knowledge checks
+
+The knowledge checks are in `workshops/quizzes/en/` and `workshops/quizzes/ja/`: one file per set, with the same name in both languages, and a `README.md` that lists the sets. In each set:
+
+- Each question starts with a level-2 heading, such as `## Q1. What does …?`, and the questions are numbered from 1, in order. End a Japanese question without 「。」: markdownlint rejects a heading that ends with a period.
+- Its four options follow as list items, `- **A.** …` to `- **D.** …`, in this order.
+- Its answer is in a `<details>` block after the options. The answer starts with the letter in bold, such as `**B.**`, then says why, and links to the step, lab or page that explains it.
+
+`npm run check:docs` checks this format in every set, and that each question has the same answer in English and Japanese. Base each answer on this guide or on a lab's verification record, so that readers can check it.
+
 ## MXC request files
 
 `npm run check:configs` validates MXC request JSON against the v1.3.0 schemas copied into [`schemas/mxc/`](schemas/mxc/README.md): the three contracts that MXC v1.3.0 accepts, `0.9.0-alpha`, `1.0.0` and `1.1.0-alpha`. It checks:
@@ -86,7 +96,7 @@ Follow these rules:
 
 ## Figures
 
-The figures in the docs are built from [assets/figures/source](assets/figures/source/README.md), which explains how to change one. To place a figure, put a marker such as `<!-- figure:F01 -->` on its own line in both languages and run `node scripts/publish-figures.mjs`. The script writes the image and its long description from the figure's manifest. Do not edit that block by hand; `npm run check:figures` fails when it differs from the manifest.
+The figures in the docs and in the facilitator guide are built from [assets/figures/source](assets/figures/source/README.md), which explains how to change one. To place a figure, put a marker such as `<!-- figure:F01 -->` on its own line in both languages and run `node scripts/publish-figures.mjs`. Markers work in the docs under `docs/en/` and `docs/ja/`, and in the guides named `workshops/<name>.en.md` and `workshops/<name>.ja.md`. The script writes the image and its long description from the figure's manifest. Do not edit that block by hand; `npm run check:figures` fails when it differs from the manifest.
 
 ## Agent Skills
 

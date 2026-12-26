@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Repository checks for documentation: links and anchors, links into microsoft/mxc
-// (pinned to the release this guide covers), English/Japanese parity, unrendered bold
-// markers, list items that name a lab of the guide without linking it, publishing
-// hygiene and npm lockfiles.
+// (pinned to the release this guide covers), English/Japanese parity, the format and
+// answers of the knowledge checks, unrendered bold markers, list items that name a lab of
+// the guide without linking it, publishing hygiene and npm lockfiles.
 //
 // Usage: node scripts/check-docs.mjs [--skip-upstream]
 // MXC_SRC_DIR can point at an existing clone of microsoft/mxc; otherwise a shallow,
@@ -13,6 +13,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { LINE_ANCHOR, parseMarkdown, showsPlainText, splitHref } from './lib/markdown.mjs';
 import { compareDocuments, counterpartOf, isParityExempt } from './lib/parity.mjs';
+import { compareQuizzes, parseQuiz } from './lib/quiz.mjs';
 import { checkLockfile, scanHygiene } from './lib/hygiene.mjs';
 import { checkUpstreamLink, parseUpstreamUrl, UpstreamIndex, MXC_TAG } from './lib/upstream.mjs';
 
@@ -139,6 +140,21 @@ for (const file of files) {
   for (const message of compareDocuments(file, markdown(file), pair.other, markdown(pair.other))) {
     report(file, 0, 'parity', `${message} (vs ${pair.other})`);
   }
+}
+
+const QUIZ = /^workshops\/quizzes\/(?:en|ja)\/(?!README\.md$)[^/]+\.md$/;
+const quizzes = new Map();
+const quizOf = (file) => {
+  if (!quizzes.has(file)) quizzes.set(file, parseQuiz(readFileSync(path.join(root, file), 'utf8')));
+  return quizzes.get(file);
+};
+for (const file of files.filter((f) => QUIZ.test(f))) {
+  const quiz = quizOf(file);
+  for (const problem of quiz.problems) report(file, problem.line, 'quiz', problem.message);
+  if (quiz.questions.length === 0) report(file, 0, 'quiz', 'no questions: each question starts with a heading such as "## Q1. …"');
+  const other = file.replace('/quizzes/en/', '/quizzes/ja/');
+  if (other === file || !fileSet.has(other)) continue;
+  for (const message of compareQuizzes(quiz, quizOf(other))) report(file, 0, 'quiz', `${message} (vs ${other})`);
 }
 
 for (const file of files) {
