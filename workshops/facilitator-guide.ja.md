@@ -38,7 +38,7 @@ Windows と Linux の両方で実行するラボでは、Windows の参加者と
 | ラボ | 所要時間 | ホスト | ほかに必要なもの | 管理者か root の権限 |
 |---|---|---|---|---|
 | [L100-01](L100-01-run-with-wxc-exec/README.ja.md) | 約 30 分 | ProcessContainer を使える Windows 11 | リリースの `wxc-exec.exe` | 不要 |
-| [L100-02](L100-02-copilot-local-sandbox/README.ja.md) | 約 30 分 | Copilot のサンドボックスが動く Windows か Linux | Copilot へのサインイン。手順 4 でプレミアムリクエスト 1 回と AI クレジットを使う（本ガイドでは 1 回の実行につき 1.7〜8.7） | 不要 |
+| [L100-02](L100-02-copilot-local-sandbox/README.ja.md) | 約 30 分 | Copilot のサンドボックスが動く Windows か Linux | Copilot を使えるアカウントでサインインした GitHub Copilot CLI。Linux では、`bwrap` 0.5.0 以降、`slirp4netns`、ネットワークのツール。手順 4 でプレミアムリクエスト 1 回と AI クレジットを使う（本ガイドでは 1 回の実行につき 1.7〜8.7） | 不要 |
 | [L100-03](L100-03-sdk-quickstart/README.ja.md) | 約 45 分 | ProcessContainer を使える Windows 11、または Bubblewrap 0.5.0 以降のある Linux | なし | 不要 |
 | [L200-01](L200-01-filesystem-policy/README.ja.md) | 約 60 分 | L100-03 と同じ。パート 3 は Windows のみ | なし | 不要 |
 | [L200-02](L200-02-network-policy/README.ja.md) | 約 60 分 | L100-03 と同じ。ステップ 9 は Linux のみ。Linux では `slirp4netns` とネットワークのツール | `1.1.1.1` のポート 443 と 80、`1.0.0.1`、`one.one.one.one`、`example.com`、`github.com` のポート 443 への直接の接続 | 不要 |
@@ -55,7 +55,7 @@ Windows と Linux の両方で実行するラボでは、Windows の参加者と
 | [L400-03](L400-03-credential-proxy/README.ja.md) | 約 40 分。Rust の最初のビルドに、さらに約 5 分 | L300-05 と同じ。加えて curl 8.3.0 以降 | ホスト自身のループバックのみ | パッケージか AppArmor の設定のときだけ |
 | [L400-04](L400-04-dev-json-api/README.ja.md) | 約 30 分。Rust の最初のビルドに、さらに約 5 分 | ProcessContainer を使える Windows 11 | なし | 不要 |
 | [L400-05](L400-05-copilot-managed-settings/README.ja.md) | 約 45 分。そのうち 30 分はテスト用のデバイスでの作業 | Windows 11 か Linux。パート 2 は、使い捨てにできるテスト用のデバイスで | Node.js 24 以降と npm。npm が、ラボのフォルダーに Copilot CLI 1.0.129 を入れる。Windows では、Copilot CLI に必要な PowerShell 6 以降。サインインも AI クレジットも不要。Copilot CLI はラボの台本どおりのモデルで動く | パート 2：テスト用のデバイスでの管理者か `sudo` |
-| [L400-06](L400-06-build-from-source/README.ja.md) | 約 90 分 | パート 1〜3 は Ubuntu 24.04、パート 4 は Windows 11 x64 | MXC をクローンするための GitHub と、約 6 GB の空きディスク | `apt` に `sudo` |
+| [L400-06](L400-06-build-from-source/README.ja.md) | 約 90 分 | パート 1〜3 は Ubuntu 24.04、パート 4 は Windows 11 x64 | Ubuntu では、ラボの `apt` のパッケージ、rustup で入れた Rust、.NET 8 SDK 以降。Windows では Git と、MSVC のビルドツールを含む Rust と .NET 10 SDK。Windows でビルドする代わりに、Actions を有効にしたこのリポジトリのフォークでビルドしてもよい。MXC をクローンするための GitHub と、約 6 GB の空きディスク | `apt` に `sudo` |
 | [L400-07](L400-07-windows-sandbox/README.ja.md) | 約 60 分 | Windows Sandbox を使える Windows 11 Pro、Enterprise、Education | リリースと同じく、`wxc-windows-sandbox-daemon.exe` と `wxc-windows-sandbox-guest.exe` が同じフォルダーにある `wxc-exec.exe`。ほかの Windows Sandbox が動いていないこと | Windows Sandbox を有効にするとき。再起動も必要 |
 | [L400-08](L400-08-microvm-hyperlight/README.ja.md) | 約 60 分 | ハイパーバイザーが動いている x64 の Windows 11 | 同じフォルダーに `aci-edge-sandboxes` がある `wxc-exec.exe`、`mcr.microsoft.com` と `ghcr.io` からのダウンロード | ハイパーバイザーが動いていない場合に、Windows ハイパーバイザー プラットフォームを有効にするとき |
 
