@@ -168,15 +168,15 @@ cmd.exe /c echo TEMP=%TEMP% & echo LOCALAPPDATA=%LOCALAPPDATA% & (echo probe> "%
 出力（終了コード 1）：
 
 ```text
-TEMP=%LOCALAPPDATA%\Packages\sandbox.{fc6be02c-8cfb-4ed6-84cf-e017e6e3ee8a}\AC\Temp 
-LOCALAPPDATA=%LOCALAPPDATA%\Packages\sandbox.{fc6be02c-8cfb-4ed6-84cf-e017e6e3ee8a}\AC 
+TEMP=%LOCALAPPDATA%\Packages\sandbox.{GUID}\AC\Temp 
+LOCALAPPDATA=%LOCALAPPDATA%\Packages\sandbox.{GUID}\AC 
 probe
 MKDIR=ok 
 Access is denied.
 Access is denied.
 ```
 
-ここでの `%LOCALAPPDATA%` は、ホストのユーザーのフォルダーを表しています。この実行では次のようになりました。
+ここでの `%LOCALAPPDATA%` はホストのユーザーのフォルダーを、`{GUID}` はその実行の ID を表しています。この実行では次のようになりました。
 
 - `TEMP` と `LOCALAPPDATA` は、実行ごとの `sandbox.{GUID}` というパッケージのフォルダーを指していました。
 - ワークロードはそこにファイルを作って読み、フォルダーも作れましたが、フォルダーの一覧とファイルの削除は拒否されました。

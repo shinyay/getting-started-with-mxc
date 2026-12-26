@@ -134,7 +134,7 @@ provision では、イメージとネットワークの状態を決めます。�
 start、stop、deprovision では `{ "version": "1.0.0" }` を使います。2026-12-22 の 6 つの呼び出しの出力を順に示します（provision が約 79 秒、start が 1.9 秒、exec がそれぞれ約 1 秒、stop が 11.4 秒、deprovision が 0.5 秒）。
 
 ```text
-{"result":{"sandboxId":"wslc:f4d8939cfafa4742a7aae63e75ea22f5"}}
+{"result":{"sandboxId":"wslc:<id>"}}
 {"result":{}}
 state
 589f227d7f8a

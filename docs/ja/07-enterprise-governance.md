@@ -23,7 +23,7 @@ Microsoft Learn は、MXC をより大きなモデルの中に位置付けてい
 
 ほとんどの行にある「対応する」という言葉に注意してください。どの製品も、その製品が対応するエージェントとシナリオを対象にしています。展開するエージェントについて、各製品のドキュメントを確かめてください。2026-10-07 に MXC の一般提供を発表した記事は、MXC を使うエージェントを挙げていました。「主要なエージェントとエージェントのフレームワークは、すでに MXC に対応しています。GitHub Copilot、OpenClaw、OpenAI Codex、Replit、LM Studio、Unsloth AI などです。」（[Windows Developer Blog、2026-10-07](https://blogs.windows.com/windowsdeveloper/2026/10/07/microsoft-execution-containers-policy-driven-containment-for-ai-agents/)）本ガイドが扱うのは、GitHub Copilot が MXC を管理者にどう見せているかです。ほかのエージェントについては、それぞれのドキュメントを見てください。
 
-デバイスの上でのエージェントの ID は、今後の取り組みとして発表されました。同じ記事は、次のように述べています。「近いうちに Windows では、Microsoft Entra が、Microsoft Agent 365 でエージェントの活動をユーザーの活動と区別できるようになります。」（[Windows Developer Blog、2026-10-07](https://blogs.windows.com/windowsdeveloper/2026/10/07/microsoft-execution-containers-policy-driven-containment-for-ai-agents/)）これはその日付の時点で述べられた計画で、本ガイドは ID についてこれ以上は説明しません。
+デバイスの上でのエージェントの ID は、今後の取り組みとして発表されました。同じ記事は、次のように述べています。「近いうちに Windows では、Microsoft Entra が、Microsoft Agent 365 でエージェントの活動をユーザーの活動と区別できるようになります。」（[Windows Developer Blog、2026-10-07](https://blogs.windows.com/windowsdeveloper/2026/10/07/microsoft-execution-containers-policy-driven-containment-for-ai-agents/)）これはその日付の時点で述べられた計画で、本ガイドは ID についてこれ以上は説明しません。その後の状況は、[14 ロードマップと今後](14-roadmap-and-future.md#組織全体での管理)で追っています。
 
 ## 管理者がいま管理できるもの
 

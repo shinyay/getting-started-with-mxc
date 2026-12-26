@@ -15,7 +15,7 @@
 | L100 入門 | MXC とは何か、いつ使うかを説明できる。環境を準備し、実行ツール、GitHub Copilot、SDK のいずれかでコマンドを封じ込めて実行できる | [01 MXC とは](01-what-is-mxc.md)、[02 基本概念](02-core-concepts.md)、[03 封じ込め方式の選び方](03-choosing-containment.md)、[04 比較](04-comparison.md)、[05 環境の準備](05-setup.md) | [L100-01](../../workshops/L100-01-run-with-wxc-exec/README.ja.md)、[L100-02](../../workshops/L100-02-copilot-local-sandbox/README.ja.md)、[L100-03](../../workshops/L100-03-sdk-quickstart/README.ja.md) |
 | L200 実践 | ファイルシステム、ネットワーク、UI のポリシーを書ける。ワークロードの実行方法を選び、実行する前にホストを確認できる | [09 ポリシーのレシピ集](09-policy-cookbook.md)、[10 トラブルシューティング](10-troubleshooting.md) | L200-01〜L200-05 |
 | L300 応用 | Learning Mode でワークロードに必要な最小権限を見つけられる。呼び出しをまたいでコンテナーの状態を保持し、WSLc と Linux のバックエンドを使い、1 つのポリシーをすべての OS でテストできる | [08 セキュリティモデル](08-security-model.md)、[アーキテクチャの 01〜13](architecture/01-overview-and-layers.md) | L300-01〜L300-05 |
-| L400 エキスパート | AI エージェントのツールや MCP サーバーを封じ込め、資格情報をサンドボックスに入れずに済ませられる。開発用の契約と実験的なバックエンドを使い、組織で MXC を管理し、ソースコードを扱える | [06 GitHub Copilot と MXC](06-github-copilot-and-mxc.md)、[07 企業での管理](07-enterprise-governance.md)、13 リリースと移行、14 ロードマップと今後 | L400-01〜L400-08 |
+| L400 エキスパート | AI エージェントのツールや MCP サーバーを封じ込め、資格情報をサンドボックスに入れずに済ませられる。開発用の契約と実験的なバックエンドを使い、組織で MXC を管理し、ソースコードを扱える | [06 GitHub Copilot と MXC](06-github-copilot-and-mxc.md)、[07 企業での管理](07-enterprise-governance.md)、[13 リリースと移行](13-releases-and-migration.md)、[14 ロードマップと今後](14-roadmap-and-future.md) | L400-01〜L400-08 |
 
 [ラボのカタログ](../../workshops/README.ja.md)には、すべてのラボを、環境と状況とともに載せています。
 
@@ -108,7 +108,7 @@ flowchart LR
 | AI エージェントの開発者 | [L100-03](../../workshops/L100-03-sdk-quickstart/README.ja.md) → [L200-04](../../workshops/L200-04-ways-to-run/README.ja.md) | [L300-02](../../workshops/L300-02-isolation-session/README.ja.md)、[L300-03](../../workshops/L300-03-wslc/README.ja.md) | [L400-01](../../workshops/L400-01-agent-tool-sandbox/README.ja.md)、[L400-02](../../workshops/L400-02-mcp-server-sandbox/README.ja.md)、[L400-03](../../workshops/L400-03-credential-proxy/README.ja.md) |
 | セキュリティエンジニア | [08 セキュリティモデル](08-security-model.md) → [L200-02](../../workshops/L200-02-network-policy/README.ja.md)、[L200-03](../../workshops/L200-03-ui-policy/README.ja.md) | [L300-01](../../workshops/L300-01-learning-mode/README.ja.md) | [L400-03](../../workshops/L400-03-credential-proxy/README.ja.md)、[アーキテクチャの 03 ポリシーモデル](architecture/03-policy-model.md) |
 | プラットフォームや CI のエンジニア | [03 封じ込め方式の選び方](03-choosing-containment.md) → [05 環境の準備](05-setup.md) → [L300-04](../../workshops/L300-04-linux-backends/README.ja.md) | [L300-05](../../workshops/L300-05-policy-tests/README.ja.md) | [L400-06](../../workshops/L400-06-build-from-source/README.ja.md) |
-| IT 管理者 | [01 MXC とは](01-what-is-mxc.md) → [07 企業での管理](07-enterprise-governance.md) → [L400-05](../../workshops/L400-05-copilot-managed-settings/README.ja.md) | [08 セキュリティモデル](08-security-model.md) | 14 ロードマップと今後 |
+| IT 管理者 | [01 MXC とは](01-what-is-mxc.md) → [07 企業での管理](07-enterprise-governance.md) → [L400-05](../../workshops/L400-05-copilot-managed-settings/README.ja.md) | [08 セキュリティモデル](08-security-model.md) | [14 ロードマップと今後](14-roadmap-and-future.md) |
 | エキスパート、コントリビューター | [アーキテクチャの 01〜13](architecture/01-overview-and-layers.md) | [L400-04](../../workshops/L400-04-dev-json-api/README.ja.md)、[L400-06](../../workshops/L400-06-build-from-source/README.ja.md) | [L400-07](../../workshops/L400-07-windows-sandbox/README.ja.md)、[L400-08](../../workshops/L400-08-microvm-hyperlight/README.ja.md) |
 
 ### MXC が初めての人
@@ -137,7 +137,7 @@ GitHub Copilot CLI、GitHub Copilot app、Agent Host を使う VS Code のセッ
 
 ### IT 管理者
 
-[07 企業での管理](07-enterprise-governance.md)では、Intune、Copilot の managed settings、段階的な展開を扱います。[L400-05](../../workshops/L400-05-copilot-managed-settings/README.ja.md) では、Copilot の managed settings をテスト用のデバイスに適用します。ロードマップのページには、Microsoft と GitHub が今後について述べたことを、それぞれの日付とともにまとめます。
+[07 企業での管理](07-enterprise-governance.md)では、Intune、Copilot の managed settings、段階的な展開を扱います。[L400-05](../../workshops/L400-05-copilot-managed-settings/README.ja.md) では、Copilot の managed settings をテスト用のデバイスに適用します。[14 ロードマップと今後](14-roadmap-and-future.md#組織全体での管理)には、Microsoft と GitHub が今後について述べたことを、それぞれの日付とともにまとめています。
 
 ### エキスパート、コントリビューター
 

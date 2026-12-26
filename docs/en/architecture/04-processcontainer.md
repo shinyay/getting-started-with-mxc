@@ -168,15 +168,15 @@ cmd.exe /c echo TEMP=%TEMP% & echo LOCALAPPDATA=%LOCALAPPDATA% & (echo probe> "%
 Output (exit status 1):
 
 ```text
-TEMP=%LOCALAPPDATA%\Packages\sandbox.{fc6be02c-8cfb-4ed6-84cf-e017e6e3ee8a}\AC\Temp 
-LOCALAPPDATA=%LOCALAPPDATA%\Packages\sandbox.{fc6be02c-8cfb-4ed6-84cf-e017e6e3ee8a}\AC 
+TEMP=%LOCALAPPDATA%\Packages\sandbox.{GUID}\AC\Temp 
+LOCALAPPDATA=%LOCALAPPDATA%\Packages\sandbox.{GUID}\AC 
 probe
 MKDIR=ok 
 Access is denied.
 Access is denied.
 ```
 
-Here `%LOCALAPPDATA%` stands for the host user's folder. In this run:
+Here `%LOCALAPPDATA%` stands for the host user's folder and `{GUID}` for the ID of the run. In this run:
 
 - `TEMP` and `LOCALAPPDATA` pointed into a per-run `sandbox.{GUID}` package folder.
 - The workload could create and read a file and create a folder there, but listing the folder and deleting the file were denied.

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "note": "Figures for docs 00 to 10 (F) and architecture 01 to 13 (A) of getting-started-with-mxc. One message per figure; the archetype, anchor and density change from figure to figure.",
+  "note": "Figures for docs 00 to 14 (F) and architecture 01 to 13 (A) of getting-started-with-mxc. One message per figure; the archetype, anchor and density change from figure to figure.",
   "figures": [
     { "id": "F00", "chapter": "basics", "archetype": "stairs", "anchor": "dark-band", "density": "low", "tone": null,
       "message": { "ja": "4 つのレベルで、最初の 1 コマンドからエージェントとソースコードまで進む", "en": "Four levels lead from a first contained command to agents and source code" } },
@@ -24,6 +24,10 @@
       "message": { "ja": "同じ拒否でも、Windows と Linux では表示が違う", "en": "The same denial reads differently on Windows and Linux" } },
     { "id": "F10", "chapter": "guides", "archetype": "rows", "anchor": "none", "density": "low", "tone": null,
       "message": { "ja": "まず、何が失敗したかを見分ける：MXC、バックエンド、コマンド", "en": "First find out who failed: MXC, the backend or the command" } },
+    { "id": "F13", "chapter": "guides", "archetype": "timeline", "anchor": "dark-band", "density": "low", "tone": null,
+      "message": { "ja": "リリースは v1.3.0 まで進んだが、安定版の契約は 1.0.0 のまま", "en": "Releases reached v1.3.0, but the stable contract is still 1.0.0" } },
+    { "id": "F14", "chapter": "guides", "archetype": "columns", "anchor": "none", "density": "mid", "tone": null, "refs": ["F13"],
+      "message": { "ja": "安定版か一般提供になっているのは、1 列目だけ", "en": "Only the first column is stable or generally available today" } },
     { "id": "A01", "chapter": "architecture", "archetype": "fanIn", "anchor": "dark-hub", "density": "high", "tone": null,
       "message": { "ja": "4 種類のクライアントは、入り口が違っても同じエンジンに届く", "en": "Four kinds of clients take different doors to the same engine" } },
     { "id": "A02", "chapter": "architecture", "archetype": "pipeline", "anchor": "none", "density": "mid", "tone": null,

@@ -19,6 +19,8 @@
 | F08 | defense-in-depth | [08 セキュリティモデル](../../../docs/ja/08-security-model.md) |
 | F09 | denials-per-os | [09 ポリシーのレシピ集](../../../docs/ja/09-policy-cookbook.md) |
 | F10 | who-failed | [10 トラブルシューティング](../../../docs/ja/10-troubleshooting.md) |
+| F13 | release-timeline | [13 リリースと移行](../../../docs/ja/13-releases-and-migration.md) |
+| F14 | roadmap-status | [14 ロードマップと今後](../../../docs/ja/14-roadmap-and-future.md) |
 | A01 | clients-and-engine | [アーキテクチャ 01 全体像とレイヤー](../../../docs/ja/architecture/01-overview-and-layers.md) |
 | A02 | request-checks | [アーキテクチャ 02 契約とスキーマ](../../../docs/ja/architecture/02-contracts-and-schemas.md) |
 | A03 | policy-rules | [アーキテクチャ 03 ポリシーモデル](../../../docs/ja/architecture/03-policy-model.md) |

@@ -4,7 +4,7 @@ English | [日本語](../../ja/reference/sources.md)
 
 This guide covers **MXC v1.3.0**, released on 2026-12-19. Every statement of fact in the guide links to a source listed here or to a more specific location in one of them.
 
-- Links into [microsoft/mxc](https://github.com/microsoft/mxc) are pinned to tag [`v1.3.0`](https://github.com/microsoft/mxc/tree/v1.3.0) (commit `6ed7dd96129b1acce9abcf612a353e5ef93cf20c`, 2026-12-18). The documentation check in CI fails when a link uses a branch such as `main` or points to a file or line that does not exist at that tag.
+- Links into [microsoft/mxc](https://github.com/microsoft/mxc) are pinned to tag [`v1.3.0`](https://github.com/microsoft/mxc/tree/v1.3.0) (commit `6ed7dd96129b1acce9abcf612a353e5ef93cf20c`, 2026-12-18). The documentation check in CI fails when a link uses a branch such as `main` or points to a file or line that does not exist at that tag. A few pages, mainly [13 Releases and migration](../13-releases-and-migration.md), also link to files at earlier release tags, to show what those releases contained. For those links, CI checks only that they name a release tag.
 - External pages were read between 2026-12-21 and 2026-12-26. The date next to each page is the publication date or the last-updated date shown on the page. Pages from GitHub Docs and some other sites do not show a date; they have a dash.
 - When the documentation and the behavior we observed differ, the guide states both and says where each came from.
 - Plans and future work described in these sources are statements made on the date shown. They are not commitments.
@@ -97,6 +97,7 @@ This guide covers **MXC v1.3.0**, released on 2026-12-19. Every statement of fac
 | [`docs/development/guides/process-container-adding-os-features.md`](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/process-container-adding-os-features.md) | Adding an OS feature to ProcessContainer, and the rule against fallbacks |
 | [`docs/development/build-and-test/`](https://github.com/microsoft/mxc/tree/v1.3.0/docs/development/build-and-test) | Building, testing, fuzzing and CI validation |
 | [`docs/development/guides/authoring-a-new-feature.md`](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/guides/authoring-a-new-feature.md) | How a new feature goes from proposal to release: design review, the order of pull requests, and tests |
+| [`docs/repository-management.md`](https://github.com/microsoft/mxc/blob/v1.3.0/docs/repository-management.md) | How the maintainers plan releases and milestones, and what a backlog issue means |
 | [`CONTRIBUTING.md`](https://github.com/microsoft/mxc/blob/v1.3.0/CONTRIBUTING.md) | Build and test commands for contributors |
 | [`SECURITY.md`](https://github.com/microsoft/mxc/blob/v1.3.0/SECURITY.md) | How to report a security vulnerability: not in a public issue, but as [https://aka.ms/SECURITY.md](https://aka.ms/SECURITY.md) describes |
 

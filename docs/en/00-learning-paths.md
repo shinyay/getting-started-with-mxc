@@ -15,7 +15,7 @@ The guide is published in stages. Items without a link are planned and will be a
 | L100 Basics | Explain what MXC is and when to use it, set it up, and run a contained command with an executor, with GitHub Copilot or with an SDK | [01 What is MXC](01-what-is-mxc.md), [02 Core concepts](02-core-concepts.md), [03 Choosing a containment type](03-choosing-containment.md), [04 Comparison](04-comparison.md), [05 Setup](05-setup.md) | [L100-01](../../workshops/L100-01-run-with-wxc-exec/README.md), [L100-02](../../workshops/L100-02-copilot-local-sandbox/README.md), [L100-03](../../workshops/L100-03-sdk-quickstart/README.md) |
 | L200 Practitioner | Write filesystem, network and UI policies, choose how to run a workload, and check a host before you run anything | [09 Policy cookbook](09-policy-cookbook.md), [10 Troubleshooting](10-troubleshooting.md) | L200-01 to L200-05 |
 | L300 Advanced | Find the least privilege a workload needs with Learning Mode, keep a container's state between calls, use WSLc and the Linux backends, and test one policy on every OS | [08 Security model](08-security-model.md), [Architecture 01 to 13](architecture/01-overview-and-layers.md) | L300-01 to L300-05 |
-| L400 Expert | Contain the tools of AI agents and MCP servers, keep credentials out of the sandbox, use the development contract and experimental backends, manage MXC in an organization, and work with the source code | [06 GitHub Copilot and MXC](06-github-copilot-and-mxc.md), [07 Enterprise governance](07-enterprise-governance.md), 13 Releases and migration, 14 Roadmap and future | L400-01 to L400-08 |
+| L400 Expert | Contain the tools of AI agents and MCP servers, keep credentials out of the sandbox, use the development contract and experimental backends, manage MXC in an organization, and work with the source code | [06 GitHub Copilot and MXC](06-github-copilot-and-mxc.md), [07 Enterprise governance](07-enterprise-governance.md), [13 Releases and migration](13-releases-and-migration.md), [14 Roadmap and future](14-roadmap-and-future.md) | L400-01 to L400-08 |
 
 The [lab catalog](../../workshops/README.md) lists every lab with its environment and status.
 
@@ -108,7 +108,7 @@ The [README](../../README.md#%EF%B8%8F-learning-paths) has a short version of th
 | An AI agent developer | [L100-03](../../workshops/L100-03-sdk-quickstart/README.md) → [L200-04](../../workshops/L200-04-ways-to-run/README.md) | [L300-02](../../workshops/L300-02-isolation-session/README.md), [L300-03](../../workshops/L300-03-wslc/README.md) | [L400-01](../../workshops/L400-01-agent-tool-sandbox/README.md), [L400-02](../../workshops/L400-02-mcp-server-sandbox/README.md), [L400-03](../../workshops/L400-03-credential-proxy/README.md) |
 | A security engineer | [08 Security model](08-security-model.md) → [L200-02](../../workshops/L200-02-network-policy/README.md), [L200-03](../../workshops/L200-03-ui-policy/README.md) | [L300-01](../../workshops/L300-01-learning-mode/README.md) | [L400-03](../../workshops/L400-03-credential-proxy/README.md), [Architecture 03 Policy model](architecture/03-policy-model.md) |
 | A platform or CI engineer | [03 Choosing a containment type](03-choosing-containment.md) → [05 Setup](05-setup.md) → [L300-04](../../workshops/L300-04-linux-backends/README.md) | [L300-05](../../workshops/L300-05-policy-tests/README.md) | [L400-06](../../workshops/L400-06-build-from-source/README.md) |
-| An IT administrator | [01 What is MXC](01-what-is-mxc.md) → [07 Enterprise governance](07-enterprise-governance.md) → [L400-05](../../workshops/L400-05-copilot-managed-settings/README.md) | [08 Security model](08-security-model.md) | 14 Roadmap and future |
+| An IT administrator | [01 What is MXC](01-what-is-mxc.md) → [07 Enterprise governance](07-enterprise-governance.md) → [L400-05](../../workshops/L400-05-copilot-managed-settings/README.md) | [08 Security model](08-security-model.md) | [14 Roadmap and future](14-roadmap-and-future.md) |
 | An expert or contributor | [Architecture 01 to 13](architecture/01-overview-and-layers.md) | [L400-04](../../workshops/L400-04-dev-json-api/README.md), [L400-06](../../workshops/L400-06-build-from-source/README.md) | [L400-07](../../workshops/L400-07-windows-sandbox/README.md), [L400-08](../../workshops/L400-08-microvm-hyperlight/README.md) |
 
 ### New to MXC
@@ -137,7 +137,7 @@ Start with what MXC protects and what it does not, in [08 Security model](08-sec
 
 ### An IT administrator
 
-[07 Enterprise governance](07-enterprise-governance.md) covers Intune, Copilot managed settings and a staged rollout. [L400-05](../../workshops/L400-05-copilot-managed-settings/README.md) applies Copilot managed settings to a test device. The roadmap page lists what Microsoft and GitHub have said about future work, each with its date.
+[07 Enterprise governance](07-enterprise-governance.md) covers Intune, Copilot managed settings and a staged rollout. [L400-05](../../workshops/L400-05-copilot-managed-settings/README.md) applies Copilot managed settings to a test device. [14 Roadmap and future](14-roadmap-and-future.md#organization-wide-management) lists what Microsoft and GitHub have said about future work, each with its date.
 
 ### An expert or contributor
 

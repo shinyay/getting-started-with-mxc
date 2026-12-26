@@ -1312,6 +1312,233 @@
       }
     },
     {
+      "id": "F13",
+      "slug": "release-timeline",
+      "file": "release-timeline.svg",
+      "title": "リリースは v1.3.0 まで進んだが、安定版の契約は 1.0.0 のまま",
+      "desc": "MXC のリリースは v1.3.0 まで進んだが、リクエストの安定版の契約は 1.0.0 のままであることを示す、時系列の図。2026-06-02 から 2026-12-19 までの 9 回のリリースを、公開日（UTC）の順に、リクエストの version の扱いで分けた 4 つの期間に並べた。カードには、リクエストの version に書ける値を、値が前と同じリリースには主な変更を書いた。値は契約のバージョンで、リリースの番号ではない。v0.6.1〜v0.8.0 はバージョンの範囲で受け付け、version は省略できる。v0.6.1（2026-06-02）は 0.4〜0.7。v0.7.0-rc1（2026-06-13）は 0.4〜0.8。v0.8.0（2026-08-22）は 0.6〜0.9 で、0.4 と 0.5 は使えなくなる。v0.9.0（2026-09-29）からは完全に一致する値だけで、version は必須。v0.9.0 の値は 0.6.0-alpha〜0.9.0-alpha で、開発用は 0.10.0-alpha。v1.0.0（2026-10-07）からは安定版の契約が 1.0.0 になり、値は 0.9.0-alpha と 1.0.0 で、開発用は 1.1.0-alpha。v1.0.1（2026-10-17）は最初のパッチリリース。今の期間として強調した v1.1.0〜v1.3.0 は、v1.0.0 と同じ値を受け付ける。v1.1.0（2026-11-15）は実験的な MicroVM と Windows 365 for Agents のバックエンド、v1.2.0（2026-12-05）はライフサイクルのコンテナーでの WSLc の組み込みのプロキシ、v1.3.0（2026-12-19）はサービスの列挙と Windows 365 のプールの検出という開発用の機能を加えた。",
+      "archetype": "timeline",
+      "anchor": "dark-band",
+      "profile": "document",
+      "lang": "ja",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "4889ffe2fde2486e2362ab71dcb2b4e1c9935b7df948bbef10cec15298815caf",
+      "densitySvgSha256": "4889ffe2fde2486e2362ab71dcb2b4e1c9935b7df948bbef10cec15298815caf",
+      "bytes": 74145,
+      "fontsEmbedded": true,
+      "fontBytes": 44916,
+      "faces": [
+        {
+          "family": "ja",
+          "weight": 400,
+          "opsz": null,
+          "characters": 102,
+          "bytes": 17712
+        },
+        {
+          "family": "ja",
+          "weight": 700,
+          "opsz": null,
+          "characters": 18,
+          "bytes": 4984
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 45,
+          "bytes": 6536
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 34,
+          "bytes": 5296
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 8,
+          "bytes": 2028
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 20,
+          "characters": 13,
+          "bytes": 2496
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 22,
+          "characters": 8,
+          "bytes": 2012
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 24,
+          "characters": 10,
+          "bytes": 2132
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 6,
+          "bytes": 1720
+        }
+      ],
+      "texts": 45,
+      "counts": {
+        "texts": 45,
+        "icons": 0,
+        "lines": 4,
+        "data": 0
+      },
+      "anchors": 1,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [],
+      "tags": [],
+      "errors": [],
+      "png": "release-timeline.png",
+      "render": {
+        "svgSha256": "4889ffe2fde2486e2362ab71dcb2b4e1c9935b7df948bbef10cec15298815caf",
+        "pngSha256": "c81237c9b50dd78d2aaadea581bddff6bf935995015ec048f85efe2c951f4370",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.1021,
+          "chars": 767,
+          "texts": 45,
+          "elements": 68
+        },
+        "widthDelta": 0.00028,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
+      "id": "F14",
+      "slug": "roadmap-status",
+      "file": "roadmap-status.svg",
+      "title": "安定版か一般提供になっているのは、1 列目だけ",
+      "desc": "Microsoft、GitHub、MXC のメンテナーによる主な発表を、2026-12-26 の状況で 3 つの列に分け、安定版か一般提供になっているのは 1 列目だけであることを示す図。1 列目は使えるもの（安定版か一般提供）。MXC と V1 SDK は一般提供（2026-10-07、v1.0.0）で、SDK は Rust、.NET、Node.js。WSLc は v0.9.0 から安定版で、WSL で Linux コンテナーを動かす。Copilot のローカルサンドボックスは、CLI、app、VS Code（Agent Host のセッション）で一般提供（2026-10-07）。Windows 365 の MXC への対応は、クラウド PC 上の MXC で一般提供（2026-10-07）。2 列目は実験的またはプレビューのもので、オプトイン、承認、Insider ビルドのどれかが要る。MicroVM バックエンド（NVX）は v1.1.0 から実験的で Windows x64 だけ（ARM64 と Linux のホストは今後の作業）、Windows 365 for Agents バックエンドは v1.1.0 から実験的で承認されたテナントだけ。Intune の MXC のポリシーはプライベートプレビュー、AgentGovernance CSP は Windows Insider Preview ビルドだけ。Windows での VS Code のサンドボックスは、2026-12-15 の文書でも実験的で、BaseContainer と OS の更新を適用した Windows 11 が要る。3 列目は発表・提案の段階のもので、まだ提供されていない。Entra でのエージェントの ID と Agent 365 の制御は発表済みで、日付は示されていない。LAN のアドレスでの WSLc のポートマッピングは設計 1763 で、実装は未着手。フック、フォアグラウンド、生の入力の UI のポリシーは、スキーマの文書で今後の変更とされている。SDK での型付きのキャプチャ診断は設計 1874 で、実装は未着手。SDK v2 のエラーコードは、次のメジャーバージョンの SDK で予定されている。下の帯は、どれも約束ではないこと。MXC が計画するのは 1 か月先までなので、発言をもとに計画する前に出典を読み直す。帯には、これまでのリリースは図 F13 という参照を置いた。",
+      "archetype": "columns",
+      "anchor": "none",
+      "profile": "document",
+      "lang": "ja",
+      "fingerprint": {
+        "theme": "primary",
+        "themeSha256": "e25a96e3e7643a83207b8df810d6bb57732ef4105166ae077a826ba96c2caabd",
+        "appearance": "light",
+        "anchor": "ink",
+        "kind": "dense",
+        "profile": "document",
+        "roleMap": 2
+      },
+      "svgSha256": "89e70193a6d5bac03965d894f0cc621d0d7d9c9dd31d55a1d1bdc61e12f353fe",
+      "densitySvgSha256": "89e70193a6d5bac03965d894f0cc621d0d7d9c9dd31d55a1d1bdc61e12f353fe",
+      "bytes": 90470,
+      "fontsEmbedded": true,
+      "fontBytes": 52876,
+      "faces": [
+        {
+          "family": "ja",
+          "weight": 400,
+          "opsz": null,
+          "characters": 149,
+          "bytes": 24864
+        },
+        {
+          "family": "ja",
+          "weight": 700,
+          "opsz": null,
+          "characters": 42,
+          "bytes": 9308
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 18,
+          "characters": 57,
+          "bytes": 7788
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 20,
+          "characters": 39,
+          "bytes": 5784
+        },
+        {
+          "family": "latin",
+          "weight": 400,
+          "opsz": 22,
+          "characters": 21,
+          "bytes": 3868
+        },
+        {
+          "family": "latin",
+          "weight": 700,
+          "opsz": 38,
+          "characters": 2,
+          "bytes": 1264
+        }
+      ],
+      "texts": 50,
+      "counts": {
+        "texts": 50,
+        "icons": 19,
+        "lines": 0,
+        "data": 0
+      },
+      "anchors": 0,
+      "tones": [],
+      "toneAreas": {},
+      "mainTone": null,
+      "footerLines": 2,
+      "chips": [],
+      "refs": [
+        "F13"
+      ],
+      "tags": [],
+      "errors": [],
+      "png": "roadmap-status.png",
+      "render": {
+        "svgSha256": "89e70193a6d5bac03965d894f0cc621d0d7d9c9dd31d55a1d1bdc61e12f353fe",
+        "pngSha256": "85c411a4cfaa0bbf18dcaa8930b23bbb573cf1062262c744de35500f2b04776f",
+        "browser": "159.0.4402.78",
+        "density": {
+          "ink": 0.0821,
+          "chars": 1167,
+          "texts": 50,
+          "elements": 104
+        },
+        "widthDelta": 0.00022,
+        "minTextPx": 18,
+        "errors": 0,
+        "warnings": 0,
+        "r05": 0
+      }
+    },
+    {
       "id": "A01",
       "slug": "clients-and-engine",
       "file": "clients-and-engine.svg",
