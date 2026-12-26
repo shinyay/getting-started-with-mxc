@@ -230,7 +230,7 @@ The C# and Rust programs print the same. `<lab>` stands for the lab's folder, so
 
 **Part 3. The network.** With an allow rule, MXC gives the sandbox a network namespace of its own, connected through `slirp4netns`: `tap0` with `10.0.2.100`, and `10.0.2.2` as the gateway to the host (step 13). A default-deny chain in that namespace lets out only TCP 443 to `1.1.1.1`, so `1.0.0.1` is blocked (step 15) ([architecture 07](../../docs/en/architecture/07-linux-backends.md#network-modes-inside)).
 
-The resolver (step 14) depends on the host. In WSL2, the sandbox uses the host's own nameserver, `172.28.80.1`, which is the Windows host. When every nameserver of the host is a loopback address, such as systemd-resolved's `127.0.0.53`, the sandbox could not reach it from its own network namespace. MXC then points the sandbox at slirp's DNS forwarder, `10.0.2.3`, which passes the queries to the host's nameserver ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L620-L643), [proxy_network.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/bubblewrap/common/proxy_network.rs#L1636-L1655)). That was the case on GitHub's Ubuntu runners, whose `/etc/resolv.conf` lists only `127.0.0.53`. There, step 12 warned that DNS cannot work, because the policy does not allow it ([bwrap_runner.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/bubblewrap/common/bwrap_runner.rs#L481-L487)):
+The resolver (step 14) depends on the host. In WSL2, the sandbox uses the host's own nameserver, `172.28.80.1`, which is the Windows host. When every nameserver of the host is a loopback address, such as systemd-resolved's `127.0.0.53`, the sandbox could not reach it from its own network namespace. MXC then points the sandbox at slirp's DNS forwarder, `10.0.2.3`, which passes the queries to the host's nameserver ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L620-L643), [proxy_network.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/bubblewrap/common/proxy_network.rs#L1636-L1655)). That was the case on GitHub's Ubuntu runners in this lab's runs, whose `/etc/resolv.conf` listed only `127.0.0.53`. There, step 12 warned that DNS cannot work, because the policy does not allow it ([bwrap_runner.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/bubblewrap/common/bwrap_runner.rs#L481-L487)):
 
 ```text
 12. Run the probe: exit 0; 1 warning(s)
@@ -241,6 +241,8 @@ The resolver (step 14) depends on the host. In WSL2, the sandbox uses the host's
 ```
 
 The probe uses addresses only, so it needs no names.
+
+Some runners also list a nameserver that is not a loopback address, such as `168.63.129.16` ([L200-02's record](../L200-02-network-policy/README.md#verification-record)). MXC replaces the resolver only when every nameserver is a loopback address ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L637-L640)), so the warning and `10.0.2.3` appear only in that case. The verify script reads `/etc/resolv.conf` and expects whichever case applies.
 
 ### 4. Break slirp4netns
 
@@ -435,7 +437,7 @@ PASS  All programs print the same output with the broken slirp4netns — TypeScr
 32 passed, 0 failed, 0 skipped
 ```
 
-The lines for C# and Rust are the same as for TypeScript, apart from the program in the first one. On GitHub's runners, the part 3 line says `resolver 10.0.2.3, with the warning about DNS`. The output for LXC on GitHub's Ubuntu 24.04 runner:
+The lines for C# and Rust are the same as for TypeScript, apart from the program in the first one. On GitHub's runners whose nameservers are all loopback addresses, the part 3 line says `resolver 10.0.2.3, with the warning about DNS`. The output for LXC on GitHub's Ubuntu 24.04 runner:
 
 ```text
 L300-04 verification (lxc): Linux 7.0.0-1020-azure, x64, Node.js 24.22.3, MXC SDK (node 1.3.0, dotnet 1.3.0, rust 1.3.0)
@@ -544,7 +546,7 @@ The third command removes `/etc/lxc/dnsmasq.conf` only when nothing else is left
 |---|---|
 | Date | 2026-12-24 |
 | Bubblewrap in WSL2 | Ubuntu 24.04.1 LTS on WSL2 (WSL 3.1.0.0, kernel 6.18.64.2-microsoft-standard-WSL2), x64. bwrap 0.9.0, slirp4netns 1.2.1. Node.js 24.13.1, .NET SDK 10.0.107, Rust 1.100.1; `sudo` was not available, so the OpenSSL headers came from the unpacked `libssl-dev` package, as in [L100-03](../L100-03-sdk-quickstart/README.md#verification-record). The nameserver is `172.28.80.1`, the Windows host, and the AppArmor setting does not exist |
-| Bubblewrap in CI | GitHub's `ubuntu-24.04` runner (Ubuntu 24.04.5 LTS, kernel 7.0.0-1020-azure, bwrap 0.9.0, slirp4netns 1.2.1, Node.js 24.22.3) and `ubuntu-22.04` runner (Ubuntu 22.04.5 LTS, kernel 6.8.0-1077-azure, bwrap 0.6.1, slirp4netns 1.0.1, Node.js 24.24.0), with Rust 1.100.1. Both list only `127.0.0.53`, so the sandbox got `10.0.2.3` and the warning about DNS. On 24.04, the run before clearing `kernel.apparmor_restrict_unprivileged_userns` gave the messages of the first row of [When a step fails](#when-a-step-fails) |
+| Bubblewrap in CI | GitHub's `ubuntu-24.04` runner (Ubuntu 24.04.5 LTS, kernel 7.0.0-1020-azure, bwrap 0.9.0, slirp4netns 1.2.1, Node.js 24.22.3) and `ubuntu-22.04` runner (Ubuntu 22.04.5 LTS, kernel 6.8.0-1077-azure, bwrap 0.6.1, slirp4netns 1.0.1, Node.js 24.24.0), with Rust 1.100.1. Both listed only `127.0.0.53`, so the sandbox got `10.0.2.3` and the warning about DNS. On 24.04, the run before clearing `kernel.apparmor_restrict_unprivileged_userns` gave the messages of the first row of [When a step fails](#when-a-step-fails) |
 | LXC in CI | GitHub's `ubuntu-24.04` runner (kernel 7.0.0-1020-azure), LXC 5.0.3, Node.js 24.22.3, Rust 1.100.1, with `busybox-static` already installed and Docker's `FORWARD DROP`. The workflow ran, in order: the TypeScript program without an ID map; the verify script with the lab in the home folder of mode 750, and `lxc-exec` with the same grant; the verify script behind `FORWARD DROP`; the verify script for all three languages; each program as step 5 shows; and the commands of [Clean up](#clean-up), followed by checks that nothing of the lab was left |
 | LXC missing | The TypeScript program with `lxc` in WSL2, where LXC is not installed (the row in [When a step fails](#when-a-step-fails)) |
 | SDKs | `@microsoft/mxc-sdk` 1.3.0, `Microsoft.Mxc.Sdk` 1.3.0, `mxc-sdk` 1.3.0 |

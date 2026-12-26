@@ -356,12 +356,12 @@ Remove-Item -LiteralPath $folder -Recurse -Force
 | Windows | Windows 11 Enterprise 26H2、ビルド 26300.10191、x64。デスクトップにサインインした状態。Node.js 24.24.0。.NET SDK 10.0.405。プログラムの `RollForward` が `Major` なので、.NET 10.0.16 で動いた。`wxc-exec` はリリースの v1.3.0 x64 |
 | Windows の Rust | GitHub Actions（`windows-latest`、イメージ `windows-2025-vs2026` のバージョン 20261213.340.1、Rust 1.100.1、`x86_64-pc-windows-msvc`）でビルドし、上の PC で `verify.mjs --rust-exe` を使って実行した。その PC ではビルドしていない |
 | Linux | WSL2 の Ubuntu 24.04.1、カーネル 6.18.64.2-microsoft-standard-WSL2。Node.js 24.13.1、.NET SDK 10.0.107、Rust 1.100.1 |
+| CI | 2026-12-26 のラボのワークフローの実行 51922660656。`ubuntu-24.04`（イメージ 20261129.29.1、カーネル 7.0.0-1020-azure、x64、Node.js 24.22.3、.NET SDK 11.0.100）と `ubuntu-24.04-arm`（イメージ 20261213.212.1、カーネル 7.0.0-1020-azure、AArch64、Node.js 24.24.0、.NET SDK 11.0.101）。どちらも Rust 1.100.1 |
 | SDK | `@microsoft/mxc-sdk` 1.3.0、`Microsoft.Mxc.Sdk` 1.3.0、`mxc-sdk` 1.3.0 |
-| 検証スクリプト | Windows：34 件成功、注記 6 件（3 つの言語で 243 秒）。Linux：6 件成功 |
+| 検証スクリプト | Windows：34 件成功、注記 6 件（3 つの言語で 243 秒）。Linux：6 件成功。CI：Ubuntu の各ランナーで 6 件成功 |
 | 変更したプログラムと記録 | 実際の実行の記録を変更し、コンテナーを作らずにスクリプトを確かめた。Windows の 15 件と Linux の 5 件の変更は、どれも、そのためのチェックが想定どおりの理由で検出した。通るべき 2 件の変更（別のエージェントと別の時間、CRLF で終わるメッセージ）は通った。TypeScript では、変更を 1 件実際に実行した。プログラムが残ったコンテナーを無視し、プロビジョニングの直後に失敗する変更で、失敗したのはプログラムが動くことのチェックだけだった。プログラムの `finally` ブロックが自分のコンテナーのプロビジョニングを解除し、スクリプトが残ったコンテナーのプロビジョニングを解除した |
 | 時間 | プロビジョニング、開始、停止、2 回目の開始、プロビジョニング解除の順の秒数。TypeScript：2.1、19.6、10.6、3.8、14.0。C#：2.2、18.7、7.9、13.9、14.4。Rust：2.2、22.9、7.7、25.1、10.5。PC の負荷は高く、CPU 使用率（`\Processor(_Total)\% Processor Time`、5 秒ごと）は、実行の直前が約 30%、実行中が 52〜99% だった |
 | 繰り返した呼び出し | TypeScript の SDK では、2 回目の開始と 2 回目の停止が成功し、2 回目のプロビジョニング解除も成功した。文書では、開始や停止を繰り返すと `backend_error`、プロビジョニング解除を繰り返すと `stale_id` になるとされている（[state-aware-rust.md](https://github.com/microsoft/mxc/blob/v1.3.0/docs/development/architecture/backends/isolation-session/state-aware-rust.md?plain=1#L398-L402)）。最初の開始より前のコマンドは `backend_error (0x80070520)` で、プロビジョニング解除の後の開始とコマンドは `stale_id (0x80070490)` で失敗した |
 | `C:\Users` に残ったもの | 開始したコンテナーは、どれも隠しフォルダー `<computername>_<agent>_$` を残した。この PC では 2026-12-21 から 2026-12-24 までに 11 個で、1 回の実行のリクエスト 1 件と、`wxc-exec` での実行を含む。プロビジョニングしただけのコンテナーは何も残さなかった（7 件で確認）。2026-12-21 に `wxc-exec` で実行した 1 件は、エージェントのプロファイルのフォルダーも残した。原因は分かっていない。Windows は、自分の `WsiAccount` にも同じ形のフォルダーを残している |
 | 機能なしの Rust | `isolation_session` を付けずにビルドしたもの（上と同じ GitHub Actions）は、`1. Can this host create isolation sessions: no` と前提条件のメッセージを出力し、終了コード 1 で終わった |
-| 実施場所 | このガイドで使った PC と、その WSL2。CI では実行していない |
 | 検証していないこと | 隠しフォルダーの削除（管理者権限が必要）。`isolationSessionAvailable` が `false` のホスト。ARM64 の Windows と、26300 以外のビルドの Windows。英語以外の表示言語。新しい実装（`--use-new-isosession`）。1 つのコンテナーでの複数のコマンドの同時実行。サインアウトや再起動をまたいで動き続けるコンテナー |

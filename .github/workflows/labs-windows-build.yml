@@ -1,0 +1,161 @@
+name: Labs Windows build
+
+# Builds and type-checks the programs of every lab on GitHub's Windows runner. The runner is Windows
+# Server, where ProcessContainer is not available, so the labs' checks run on a Windows 11 PC, as each
+# lab's verification record says; this workflow catches what breaks a build before that. The Rust job
+# uploads the programs that it builds, with the files that they need beside them, as the artifact
+# rust-labs-windows: this guide ran them with a lab's `verify.mjs --rust-exe` on a PC without the MSVC
+# build tools.
+
+on:
+  pull_request:
+    paths:
+      - workshops/*/node/**
+      - workshops/*/dotnet/**
+      - workshops/*/rust/**
+      - workshops/*/uiprobe/**
+      - scripts/typecheck-labs.mjs
+      - package.json
+      - package-lock.json
+      - .github/workflows/labs-windows-build.yml
+  push:
+    branches: [main]
+    paths:
+      - workshops/*/node/**
+      - workshops/*/dotnet/**
+      - workshops/*/rust/**
+      - workshops/*/uiprobe/**
+      - scripts/typecheck-labs.mjs
+      - package.json
+      - package-lock.json
+      - .github/workflows/labs-windows-build.yml
+  schedule:
+    - cron: '43 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  typescript:
+    name: TypeScript type check
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Install the repository's packages, which include the TypeScript compiler
+        run: npm ci --no-audit --no-fund
+
+      # --install runs npm ci --ignore-scripts in each lab's node folder.
+      - name: Type-check the program of every lab
+        run: node scripts/typecheck-labs.mjs --install
+
+  dotnet:
+    name: C# build
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The runner
+        run: |
+          "$env:ImageOS $env:ImageVersion; $((Get-CimInstance Win32_OperatingSystem).Caption), build $([Environment]::OSVersion.Version.Build)"
+          dotnet --list-sdks
+
+      - name: Build every lab project
+        run: |
+          $failed = @()
+          $projects = Get-ChildItem workshops -Recurse -Filter *.csproj |
+            Where-Object { $_.FullName -notmatch '\\(bin|obj|node_modules)\\' } | Sort-Object FullName
+          foreach ($project in $projects) {
+            $name = $project.FullName.Substring($env:GITHUB_WORKSPACE.Length + 1)
+            Write-Host "== $name"
+            dotnet build $project.FullName -nologo -v q
+            if ($LASTEXITCODE -ne 0) { $failed += $name }
+          }
+          "$($projects.Count - $failed.Count) of $($projects.Count) projects built" | Tee-Object -Append -FilePath $env:GITHUB_STEP_SUMMARY
+          if ($failed) {
+            "::error::dotnet build failed for $($failed -join ', ')"
+            exit 1
+          }
+
+  rust:
+    name: Rust build
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      # One target folder for every crate, so that the dependencies they share compile once.
+      CARGO_TARGET_DIR: ${{ github.workspace }}\target-shared
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The runner
+        run: |
+          "$env:ImageOS $env:ImageVersion; $((Get-CimInstance Win32_OperatingSystem).Caption), build $([Environment]::OSVersion.Version.Build)"
+          rustc --version --verbose
+          cargo --version
+
+      # cargo runs in each crate's folder, so that rustup reads a rust-toolchain.toml there and
+      # installs the Rust version that it names (L400-08 pins the version that MXC v1.3.0 builds with).
+      - name: Build every lab crate
+        run: |
+          $failed = @()
+          $crates = Get-ChildItem workshops -Recurse -Filter Cargo.toml |
+            Where-Object { $_.FullName -notmatch '\\(target|node_modules)\\' } | Sort-Object FullName
+          foreach ($toml in $crates) {
+            $name = $toml.DirectoryName.Substring($env:GITHUB_WORKSPACE.Length + 1)
+            Write-Host "== $name"
+            Push-Location $toml.DirectoryName
+            try {
+              cargo --version
+              cargo build --locked
+              if ($LASTEXITCODE -ne 0) { $failed += $name }
+            } finally {
+              Pop-Location
+            }
+          }
+          "$($crates.Count - $failed.Count) of $($crates.Count) crates built" | Tee-Object -Append -FilePath $env:GITHUB_STEP_SUMMARY
+          if ($failed) {
+            "::error::cargo build failed for $($failed -join ', ')"
+            exit 1
+          }
+
+      - name: Collect the programs and the files beside them
+        run: |
+          $out = New-Item -ItemType Directory -Force rust-labs-windows
+          $debug = Join-Path $env:CARGO_TARGET_DIR 'debug'
+          Copy-Item (Join-Path $debug '*.exe') $out
+          Get-ChildItem $debug -Filter *.dll | Copy-Item -Destination $out
+          # The NVX agent bundle that the crate aci_edge_sandboxes stages beside the programs (L400-08).
+          $bundle = Join-Path $debug 'aci-edge-sandboxes'
+          if (Test-Path $bundle) { Copy-Item -Recurse $bundle (Join-Path $out 'aci-edge-sandboxes') }
+          $lines = Get-ChildItem $out -File | ForEach-Object { '| {0} | {1} | {2} |' -f $_.Name, $_.Length, (Get-FileHash $_.FullName -Algorithm SHA256).Hash }
+          $bundleFiles = Get-ChildItem (Join-Path $out 'aci-edge-sandboxes') -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum
+          $summary = @('### rust-labs-windows', '', '| File | Bytes | SHA-256 |', '|---|---|---|') + $lines + @('', ('aci-edge-sandboxes: {0} files, {1:N1} MiB' -f $bundleFiles.Count, ($bundleFiles.Sum / 1MB)))
+          $summary | Tee-Object -Append -FilePath $env:GITHUB_STEP_SUMMARY
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rust-labs-windows
+          path: rust-labs-windows/
+          retention-days: 14
+          if-no-files-found: error

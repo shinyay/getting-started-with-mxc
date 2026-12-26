@@ -406,9 +406,9 @@ rm -rf node/workspace node/node_modules dotnet/workspace dotnet/bin dotnet/obj r
 | Windows | Windows 11 Enterprise 26H2、ビルド 26300.10191、x64。Node.js 24.24.0。.NET SDK 9.0.321（プログラムは .NET 8.0.34 で動作）。リリースの zip の `wxc-exec.exe` 1.3.0+6ed7dd96 |
 | Windows の Rust | GitHub Actions でビルドし（`windows-latest`、イメージ `windows-2025-vs2026` のバージョン 20261213.340.1、Rust 1.100.1、`x86_64-pc-windows-msvc`）、上の PC で `verify.mjs --rust-exe` を使って実行した。その PC ではビルドしていない |
 | Linux | WSL2 の Ubuntu 24.04.1、カーネル 6.18.64.2-microsoft-standard-WSL2、bwrap 0.9.0。Node.js 24.13.1 と npm 11.8.0、.NET SDK 10.0.107、Rust 1.100.1。v1.3.0 のリリースの zip の `lxc-exec` |
+| CI | 2026-12-26 のラボのワークフローの実行 51922660727。`ubuntu-24.04`（イメージ 20261129.29.1、カーネル 7.0.0-1018-aws、x64、Node.js 24.22.3、.NET SDK 11.0.100）と `ubuntu-24.04-arm`（イメージ 20261213.212.1、カーネル 7.0.0-1020-azure、AArch64、Node.js 24.24.0、.NET SDK 11.0.101）。どちらも bwrap 0.9.0、slirp4netns 1.2.1、curl 8.5.0、Rust 1.100.1。検証スクリプトは、ラボの npm パッケージ（`@microsoft/mxc-sdk` の `bin/x64` と `bin/arm64`）の `lxc-exec` を実行した |
 | SDK | `@microsoft/mxc-sdk` 1.3.0、`Microsoft.Mxc.Sdk` 1.3.0、`mxc-sdk` 1.3.0（既定の feature） |
-| 検証スクリプト | Windows：26 件成功。Linux：26 件成功 |
+| 検証スクリプト | Windows：26 件成功。Linux：26 件成功。CI：Ubuntu の各ランナーで 26 件成功 |
 | プログラムとリクエストを変えた確認 | 検証スクリプトを TypeScript で使い、10 の変更が、どれもそれを見つけるための確認で検出されることを確かめた。Windows：ステップ 6 と 7 のリクエストに `SYSTEMROOT` と `LOCALAPPDATA` を追加（パート 2 が失敗）、ステップ 15 を完全修飾のパスに（パート 4）、ステップ 16 をこの OS のバックエンドに（パート 4）、ステップ 9 の拒否を削除（パート 3）、`relative-path.json` を完全修飾のパスに、`env-without-systemroot.json` に 2 つの変数を追加（それぞれ `wxc-exec` の確認 1 件）。Linux：ステップ 15 の `..` を削除（パート 4）、ステップ 16 をこの OS のバックエンドに（パート 4）、`dot-dot.json` の `..` を削除、`workload-exit-255.json` を `exit 0` に（それぞれ `lxc-exec` の確認 1 件） |
 | 負荷 | Windows で検証スクリプトを実行している間、PC のほかの処理のため、CPU の使用率は 96〜99% だった。時間に依存する確認はない |
-| 場所 | 本ガイドで使った PC と、その PC の WSL2。CI では実行していない |
 | 検証していないこと | WSLc、IsolationSession、パスの拒否のいずれかがない Windows のホスト（検証スクリプトが注記する分岐）。Windows Sandbox か MicroVM があるホスト（ステップ 1 と 2 の実験的なバックエンド）。LXC。macOS。`wslc` と `isolation_session` の feature を有効にした Rust のプログラム。ARM64 の Windows と、26300 以外のビルドの Windows |

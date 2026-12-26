@@ -21,6 +21,8 @@ on:
       - workshops/_shared/**
       - workshops/L100-03-sdk-quickstart/node/package-lock.json
       - .github/workflows/l400-07-windows-sandbox.yml
+  schedule:
+    - cron: '23 5 * * 1'
   workflow_dispatch:
 
 permissions:

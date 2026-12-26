@@ -1,0 +1,96 @@
+name: Copilot SDK drift
+
+# Runs lab L400-01 with the latest stable Microsoft Copilot SDK of each language (npm, NuGet and
+# crates.io), so the guide hears early when a new SDK changes what the lab shows. The release watch
+# reports that a newer version exists; this job shows whether the lab still works with it.
+# scripts/copilot-sdk-drift.mjs changes the lab's pins on this runner only: nothing is committed or
+# pushed. Then, as in the lab's own workflow, Bubblewrap runs the agent's commands and verify requires
+# every language to pass every check. When the latest stable versions are the lab's pins, the job checks
+# the lab as it is. The agent talks to the lab's scripted model, so the job needs no AI model, token,
+# secret or credits.
+
+on:
+  schedule:
+    - cron: '53 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: A version to try in every language instead of the latest stable ones (leave empty for the latest)
+        type: string
+        default: ''
+  pull_request:
+    paths:
+      - scripts/copilot-sdk-drift.mjs
+      - scripts/lib/releases.mjs
+      - .github/workflows/copilot-sdk-drift.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  drift:
+    name: Latest stable SDK (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      # slirp4netns is for the run with the network policy weakened; OpenSSL's headers are for the Rust build.
+      - name: Install Bubblewrap, slirp4netns and curl
+        run: |
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q bubblewrap slirp4netns curl libssl-dev pkg-config
+          echo "image $ImageOS $ImageVersion, kernel $(uname -r), $(uname -m)"
+          echo "node $(node --version), npm $(npm --version), $(cargo --version), $(bwrap --version), $(slirp4netns --version | head -1)"
+          dotnet --list-sdks
+
+      - name: Point the lab at the latest stable SDK
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          args=(--apply --summary "$GITHUB_STEP_SUMMARY")
+          if [ -n "$VERSION" ]; then args+=(--version "$VERSION"); fi
+          node scripts/copilot-sdk-drift.mjs "${args[@]}"
+          mkdir -p "$RUNNER_TEMP/records"
+          git --no-pager diff --stat -- workshops/L400-01-agent-tool-sandbox | tee "$RUNNER_TEMP/records/changes.txt"
+
+      - name: Lift AppArmor's restriction (this runner is thrown away)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Verify
+        working-directory: workshops/L400-01-agent-tool-sandbox
+        run: |
+          set +e
+          node verify.mjs --save "$RUNNER_TEMP/records/bubblewrap" > "$RUNNER_TEMP/records/verify.txt" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/records/verify.txt"
+          { echo; echo "### Lab L400-01 on $(uname -m)"; echo; tail -n 1 "$RUNNER_TEMP/records/verify.txt"; } >> "$GITHUB_STEP_SUMMARY"
+          if grep -q '^SKIP' "$RUNNER_TEMP/records/verify.txt"; then echo '::error::verify skipped checks; every language must run here'; exit 1; fi
+          exit "$code"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: copilot-sdk-drift-${{ matrix.runner }}
+          path: ${{ runner.temp }}/records
+          retention-days: 14
+          if-no-files-found: ignore

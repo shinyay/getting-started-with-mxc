@@ -230,7 +230,7 @@ C# と Rust のプログラムも同じ出力です。`<lab>` はラボのフォ
 
 **パート 3：ネットワーク。** 許可のルールがあると、MXC はサンドボックスに専用のネットワーク名前空間を与え、`slirp4netns` でつなぎます。`tap0` のアドレスは `10.0.2.100` で、ホストへのゲートウェイは `10.0.2.2` です（手順 13）。その名前空間にある既定で拒否するチェーンが、`1.1.1.1` への TCP 443 だけを外に出すので、`1.0.0.1` はブロックされます（手順 15）（[アーキテクチャ 07](../../docs/ja/architecture/07-linux-backends.md#ネットワークモードの中身)）。
 
-リゾルバー（手順 14）は、ホストによって変わります。WSL2 では、サンドボックスはホスト自身のネームサーバー `172.28.80.1` を使います。これは Windows のホストです。ホストのネームサーバーがすべてループバックのアドレス（systemd-resolved の `127.0.0.53` など）だと、サンドボックスは自分のネットワーク名前空間からそこに届きません。そこで MXC は、サンドボックスのリゾルバーを slirp の DNS フォワーダー `10.0.2.3` に向けます。フォワーダーは、問い合わせをホストのネームサーバーに渡します（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L620-L643)、[proxy_network.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/bubblewrap/common/proxy_network.rs#L1636-L1655)）。GitHub の Ubuntu のランナーがこの場合に当たり、`/etc/resolv.conf` には `127.0.0.53` しかありません。そこでは手順 12 が、ポリシーが DNS を許可していないので名前は解決できない、と警告しました（[bwrap_runner.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/bubblewrap/common/bwrap_runner.rs#L481-L487)）。
+リゾルバー（手順 14）は、ホストによって変わります。WSL2 では、サンドボックスはホスト自身のネームサーバー `172.28.80.1` を使います。これは Windows のホストです。ホストのネームサーバーがすべてループバックのアドレス（systemd-resolved の `127.0.0.53` など）だと、サンドボックスは自分のネットワーク名前空間からそこに届きません。そこで MXC は、サンドボックスのリゾルバーを slirp の DNS フォワーダー `10.0.2.3` に向けます。フォワーダーは、問い合わせをホストのネームサーバーに渡します（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L620-L643)、[proxy_network.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/bubblewrap/common/proxy_network.rs#L1636-L1655)）。このラボを実行したときの GitHub の Ubuntu のランナーがこの場合に当たり、`/etc/resolv.conf` には `127.0.0.53` しかありませんでした。そこでは手順 12 が、ポリシーが DNS を許可していないので名前は解決できない、と警告しました（[bwrap_runner.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/bubblewrap/common/bwrap_runner.rs#L481-L487)）。
 
 ```text
 12. Run the probe: exit 0; 1 warning(s)
@@ -241,6 +241,8 @@ C# と Rust のプログラムも同じ出力です。`<lab>` はラボのフォ
 ```
 
 プローブはアドレスしか使わないので、名前の解決は必要ありません。
+
+ランナーによっては、`168.63.129.16` のように、ループバックではないネームサーバーも並んでいます（[L200-02 の記録](../L200-02-network-policy/README.ja.md#検証の記録)）。MXC がリゾルバーを置き換えるのは、ネームサーバーがすべてループバックのアドレスの場合だけなので（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L637-L640)）、警告と `10.0.2.3` が出るのもその場合だけです。検証スクリプトは `/etc/resolv.conf` を読み、当てはまる方の結果を期待します。
 
 ### 4. slirp4netns を壊す
 
@@ -435,7 +437,7 @@ PASS  All programs print the same output with the broken slirp4netns — TypeScr
 32 passed, 0 failed, 0 skipped
 ```
 
-C# と Rust の行は、最初の行のプログラムを除いて、TypeScript と同じです。GitHub のランナーでは、パート 3 の行は `resolver 10.0.2.3, with the warning about DNS` となります。GitHub の Ubuntu 24.04 のランナーでの LXC の出力：
+C# と Rust の行は、最初の行のプログラムを除いて、TypeScript と同じです。ネームサーバーがすべてループバックのアドレスの GitHub のランナーでは、パート 3 の行は `resolver 10.0.2.3, with the warning about DNS` となります。GitHub の Ubuntu 24.04 のランナーでの LXC の出力：
 
 ```text
 L300-04 verification (lxc): Linux 7.0.0-1020-azure, x64, Node.js 24.22.3, MXC SDK (node 1.3.0, dotnet 1.3.0, rust 1.3.0)
@@ -544,7 +546,7 @@ sudo sed -i '/^root:100000:65536$/d' /etc/subuid /etc/subgid
 |---|---|
 | 日付 | 2026-12-24 |
 | WSL2 の Bubblewrap | WSL2（WSL 3.1.0.0、カーネル 6.18.64.2-microsoft-standard-WSL2）の Ubuntu 24.04.1 LTS、x64。bwrap 0.9.0、slirp4netns 1.2.1。Node.js 24.13.1、.NET SDK 10.0.107、Rust 1.100.1。`sudo` が使えなかったので、OpenSSL のヘッダーは、[L100-03](../L100-03-sdk-quickstart/README.ja.md#検証の記録) と同じく、展開した `libssl-dev` のパッケージから取った。ネームサーバーは Windows のホストの `172.28.80.1` で、AppArmor の設定はない |
-| CI の Bubblewrap | GitHub の `ubuntu-24.04` のランナー（Ubuntu 24.04.5 LTS、カーネル 7.0.0-1020-azure、bwrap 0.9.0、slirp4netns 1.2.1、Node.js 24.22.3）と `ubuntu-22.04` のランナー（Ubuntu 22.04.5 LTS、カーネル 6.8.0-1077-azure、bwrap 0.6.1、slirp4netns 1.0.1、Node.js 24.24.0）。Rust 1.100.1。どちらも `127.0.0.53` しかないので、サンドボックスは `10.0.2.3` を使い、DNS についての警告が出た。24.04 では、`kernel.apparmor_restrict_unprivileged_userns` を解除する前の実行で、[手順が失敗したとき](#手順が失敗したとき)の 1 行目のメッセージが出た |
+| CI の Bubblewrap | GitHub の `ubuntu-24.04` のランナー（Ubuntu 24.04.5 LTS、カーネル 7.0.0-1020-azure、bwrap 0.9.0、slirp4netns 1.2.1、Node.js 24.22.3）と `ubuntu-22.04` のランナー（Ubuntu 22.04.5 LTS、カーネル 6.8.0-1077-azure、bwrap 0.6.1、slirp4netns 1.0.1、Node.js 24.24.0）。Rust 1.100.1。どちらも `127.0.0.53` しかなかったので、サンドボックスは `10.0.2.3` を使い、DNS についての警告が出た。24.04 では、`kernel.apparmor_restrict_unprivileged_userns` を解除する前の実行で、[手順が失敗したとき](#手順が失敗したとき)の 1 行目のメッセージが出た |
 | CI の LXC | GitHub の `ubuntu-24.04` のランナー（カーネル 7.0.0-1020-azure）。LXC 5.0.3、Node.js 24.22.3、Rust 1.100.1。`busybox-static` は最初から入っていて、Docker の `FORWARD DROP` があった。ワークフローは次の順に実行した。ID マップなしで TypeScript のプログラム。モード 750 のホームフォルダーにラボを置いて検証スクリプトと、同じ許可で `lxc-exec`。`FORWARD DROP` の下で検証スクリプト。3 つの言語すべてで検証スクリプト。手順 5 のとおりに各プログラム。最後に[片付け](#片付け)のコマンドと、ラボによるものが残っていないことの確認 |
 | LXC がない場合 | LXC が入っていない WSL2 で、`lxc` を指定した TypeScript のプログラム（[手順が失敗したとき](#手順が失敗したとき)の行） |
 | SDK | `@microsoft/mxc-sdk` 1.3.0、`Microsoft.Mxc.Sdk` 1.3.0、`mxc-sdk` 1.3.0 |

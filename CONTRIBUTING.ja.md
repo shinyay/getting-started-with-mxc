@@ -51,6 +51,7 @@ README には、目的、対象者と観点、前提条件、手順、期待す�
 
 - 検証スクリプトでは、両方の側を確かめます。許可される操作は成功し、拒否される操作は想定どおりの理由で失敗することです。たとえば読み取りが失敗するのは、ファイルがないからではなく、アクセスが拒否されたからでなければなりません。
 - 検証の記録には、日付、OS とそのビルド、WSL のバージョン、MXC と SDK のバージョン、検証の方法（手元のマシンか CI か）を書きます。検証できなかったことも書きます。
+- ラボを GitHub の Ubuntu のランナーで実行するには、[`l200-01-filesystem-policy.yml`](.github/workflows/l200-01-filesystem-policy.yml) のように、[`lab-linux.yml`](.github/workflows/lab-linux.yml) を呼び出すワークフローを追加します。`expected-skips` には、検証スクリプトが Linux で表示する `SKIP` の行を、表示されるとおりに書きます。ジョブは、チェックが失敗したときと、`SKIP` の行が違うときに失敗します。そのため、ツールのない言語がスキップされて成功することはありません。ワークフローには、ほかのワークフローと重ならない時刻の、毎週の `schedule` を付けます。ラボとそのランナーの一覧は [CI](workshops/README.ja.md#ci) にあります。
 
 ## MXC のリクエストファイル
 
@@ -107,6 +108,8 @@ npm run check
 
 - `npm test` は、チェック用スクリプトのテストを実行します。
 - `npm run check` は、markdownlint、文書のチェック、リクエストの検証、図のチェックを実行します。
+- `npm run typecheck:labs` は、ラボの TypeScript のプログラムを型チェックします。Node.js は、型をチェックせずにこれらを実行するためです。チェックには各ラボのパッケージが必要です。`npm run typecheck:labs -- --install` は、パッケージのないラボで先に `npm ci --ignore-scripts` を実行します。`-- --lab L100-03,L200-01` を付けると、そのラボだけをチェックします。
+- `node scripts/release-watch.mjs` は、本ガイドが使うバージョンを最新のバージョンと比べます（[13 リリースと移行](docs/ja/13-releases-and-migration.md#本ガイドが新しいバージョンに気付くしくみ)）。
 - 文書のチェックは、初回に microsoft/mxc の `v1.3.0` を `.cache/` に浅くクローンし、リンクを確かめます。手元にある `v1.3.0` のクローンを使う場合は、`MXC_SRC_DIR` にそのパスを設定します。オフラインのときは、`node scripts/check-docs.mjs --skip-upstream` で microsoft/mxc へのリンクの確認を省けます。
 
 チェックには Node.js 24 以降が必要です。

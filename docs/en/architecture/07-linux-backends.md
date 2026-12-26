@@ -296,7 +296,7 @@ The comparison table in the Bubblewrap guide still says LXC needs root ([Bubblew
 |---|---|---|
 | The baseline sandbox, the denied folder inside a read-write grant, the `..` rejection, `unshare -U`, and the missing-denial version error | Ubuntu 24.04.1 on WSL2 (WSL 3.1.0.0, kernel 6.18.64.2-microsoft-standard-WSL2), bwrap 0.9.0, `lxc-exec` v1.3.0 | Verified on 2026-12-22, as shown on this page |
 | The isolated and firewall-enforced network modes | The same, with slirp4netns 1.2.1 and iptables 1.8.10 (nf_tables), without root | Verified on 2026-12-22, as shown on this page |
-| The sandbox's resolver in the firewall-enforced mode | The same, and GitHub's `ubuntu-24.04` and `ubuntu-22.04` runners | Verified on 2026-12-24 by lab L300-04: the host's nameserver in WSL2; `10.0.2.3` and the warning about DNS on the runners, whose resolver is `127.0.0.53` |
+| The sandbox's resolver in the firewall-enforced mode | The same, and GitHub's `ubuntu-24.04` and `ubuntu-22.04` runners | Verified on 2026-12-24 by lab L300-04: the host's nameserver in WSL2; `10.0.2.3` and the warning about DNS on the runners whose resolver was `127.0.0.53` |
 | The proxy-only mode | — | Not run for this page; it needs a proxy on the host's loopback |
 | LXC: the refusal without an ID map, a filesystem grant, the bridge with one allowed address, a home folder of mode 750, Docker's `FORWARD DROP`, and what stays on the host | GitHub's `ubuntu-24.04` runner (kernel 7.0.0-1020-azure), LXC 5.0.3, as root through `sudo` | Verified in CI on 2026-12-24 by lab [L300-04](../../../workshops/L300-04-linux-backends/README.md#verification-record). LXC is not installed in this WSL2 distribution |
 

@@ -238,6 +238,17 @@ crates.io published 1.3.0 at 00:54 UTC on 2026-12-19, about two hours before the
 - **`lxc-exec` and `mxc-exec-mac`** have no version option either ([linux_executor_arguments.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/lxc/src/linux_executor_arguments.rs#L11-L12), [main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/mxc_darwin/src/main.rs#L29-L30)), and only Windows binaries carry version information ([build_mxc_build_common.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/build/build_mxc_build_common.rs#L26-L37)). Keep a note of the release that you extracted them from.
 - **The SDKs** report the contract version, not the package version. `SDK_CONTRACT_VERSION` in Node.js ([contract-version.ts](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/src/v1/contract-version.ts#L5)) and `MxcLifecycle.SdkContractVersion` in .NET ([MxcLifecycle.cs](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/dotnet/Microsoft.Mxc.Sdk/V1/MxcLifecycle.cs#L28), [SchemaVersions.cs](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/dotnet/Microsoft.Mxc.Sdk/V1/SchemaVersions.cs#L29)) are `1.0.0`. Ask the package manager for the package version. In the folders of lab [L100-03](../../workshops/L100-03-sdk-quickstart/README.md), `npm ls @microsoft/mxc-sdk` printed `@microsoft/mxc-sdk@1.3.0`, `dotnet list package` printed `Microsoft.Mxc.Sdk` with `1.3.0`, and the `mxc-sdk` entry of `Cargo.lock` had `version = "1.3.0"`.
 
+### How this guide watches for new versions
+
+The [release-watch workflow](../../.github/workflows/release-watch.yml) of this repository runs every day. It compares the versions that this guide uses with the newest stable versions on GitHub Releases, npm, NuGet and crates.io: MXC `v1.3.0`, and the versions of the MXC SDK, Microsoft Copilot SDK and GitHub Copilot CLI packages that the labs pin. It also lists tags newer than `v1.3.0` that have no release, such as release candidates. While a newer version is out, the workflow keeps an issue open in this repository with the table, and it closes the issue when the guide uses the latest versions again. Every Monday, the [Copilot SDK drift workflow](../../.github/workflows/copilot-sdk-drift.yml) also runs lab [L400-01](../../workshops/L400-01-agent-tool-sandbox/README.md) with the latest stable Microsoft Copilot SDK in each language. To run the comparison yourself, run this in the root of the repository, with Node.js 24 or later:
+
+```bash
+npm ci
+node scripts/release-watch.mjs
+```
+
+On 2026-12-26, every row was `same`, and the last line was `This guide uses the latest versions.`
+
 ## Differences between the documentation and behavior
 
 While writing this guide, from 2026-12-21 to 2026-12-26, we compared what the upstream documentation says with what MXC v1.3.0 did. The tables below list the differences, by area. The first column quotes or summarizes the documentation, the second says what this guide saw, and the third links to the page or lab with the details.
@@ -471,6 +482,7 @@ Unless a row says otherwise, the runs were on Windows 11 Enterprise 26H2 build 2
 | Releases | The notes of v0.6.1 to v1.3.0 and their publication dates, from the GitHub REST API. The accepted request versions, the `wxc-exec` options and the Node.js exports, from the source at each release tag |
 | Packages | The versions on jsDelivr's npm API, the NuGet search service and the crates.io API, on 2026-12-26 |
 | Version check | The version information of the `wxc-exec.exe` from the v1.3.0 zip, read without running it. `npm ls`, `dotnet list package` and `Cargo.lock` in the folders of lab L100-03 |
+| Release watch | `node scripts/release-watch.mjs` in a fresh copy of this repository on WSL2, with Node.js 24.13.1, against the public APIs on 2026-12-26: every row was `same`. How the workflow opens, updates and closes the issue was tested only against a stand-in for the GitHub API, in `npm test` |
 | Differences | Each row was seen in the page or lab that it links to. The documentation side was read again at v1.3.0 on 2026-12-26 |
 | Not verified | Upgrading a real application from one release to the next. The release zips other than v1.3.0. macOS. The Node.js names in the migration table were paired by purpose, not run |
 

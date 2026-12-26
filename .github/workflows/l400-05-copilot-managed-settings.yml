@@ -22,6 +22,8 @@ on:
       - workshops/L400-05-copilot-managed-settings/**
       - workshops/_shared/**
       - .github/workflows/l400-05-copilot-managed-settings.yml
+  schedule:
+    - cron: '53 4 * * 1'
   workflow_dispatch:
 
 permissions:

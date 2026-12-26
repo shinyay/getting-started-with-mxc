@@ -20,6 +20,8 @@ on:
       - workshops/L400-02-mcp-server-sandbox/**
       - workshops/_shared/**
       - .github/workflows/l400-02-mcp-server-sandbox.yml
+  schedule:
+    - cron: '23 4 * * 1'
   workflow_dispatch:
 
 permissions:

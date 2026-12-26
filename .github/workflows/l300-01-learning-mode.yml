@@ -1,0 +1,40 @@
+name: L300-01 Learning Mode
+
+# Runs lab L300-01 on GitHub's Ubuntu runners, x64 and Arm, through lab-linux.yml. Learning Mode needs
+# Windows ProcessContainer, so on Linux the verify script builds the program in TypeScript, C# and Rust
+# and checks only that each one stops with its message; part 5, wxc-exec --audit, is skipped.
+
+on:
+  pull_request:
+    paths:
+      - workshops/L300-01-learning-mode/**
+      - workshops/_shared/**
+      - .github/workflows/l300-01-learning-mode.yml
+      - .github/workflows/lab-linux.yml
+  push:
+    branches: [main]
+    paths:
+      - workshops/L300-01-learning-mode/**
+      - workshops/_shared/**
+      - .github/workflows/l300-01-learning-mode.yml
+      - .github/workflows/lab-linux.yml
+  schedule:
+    - cron: '13 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux
+    uses: ./.github/workflows/lab-linux.yml
+    with:
+      lab: L300-01-learning-mode
+      sandbox: false
+      expected-skips: |
+        SKIP  Part 5: wxc-exec --audit — Windows only

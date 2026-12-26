@@ -51,6 +51,7 @@ The README has these sections: goal, audience and perspective, prerequisites, st
 
 - The verify script checks both sides: allowed operations succeed, and denied operations fail for the expected reason. For example, a read must fail because access is denied, not because the file is missing.
 - The verification record lists the date, the OS and its build, the WSL version, the MXC and SDK versions, and how the lab was verified (on a local machine or in CI). It also lists what was not verified.
+- To run a lab on GitHub's Ubuntu runners, add a workflow that calls [`lab-linux.yml`](.github/workflows/lab-linux.yml), as [`l200-01-filesystem-policy.yml`](.github/workflows/l200-01-filesystem-policy.yml) does. In `expected-skips`, give the `SKIP` lines that the verify script prints on Linux, exactly as printed. The job fails when a check fails and when the `SKIP` lines differ, so a language whose tools are missing cannot pass by being skipped. Give the workflow a weekly `schedule` at a time that no other workflow uses. [CI](workshops/README.md#ci) lists the labs and their runners.
 
 ## MXC request files
 
@@ -107,6 +108,8 @@ npm run check
 
 - `npm test` runs the tests of the check scripts.
 - `npm run check` runs markdownlint, the documentation check, the request validation and the figure check.
+- `npm run typecheck:labs` type-checks the TypeScript programs of the labs, which Node.js runs without checking their types. It needs the packages of each lab: `npm run typecheck:labs -- --install` first runs `npm ci --ignore-scripts` where they are missing, and `-- --lab L100-03,L200-01` checks only those labs.
+- `node scripts/release-watch.mjs` compares the versions that the guide uses with the latest ones ([13 Releases and migration](docs/en/13-releases-and-migration.md#how-this-guide-watches-for-new-versions)).
 - The first time it runs, the documentation check makes a shallow clone of microsoft/mxc at `v1.3.0` in `.cache/` to check links. To use a clone you already have at `v1.3.0`, set `MXC_SRC_DIR` to its path. When you are offline, `node scripts/check-docs.mjs --skip-upstream` skips the checks of links into microsoft/mxc.
 
 The checks need Node.js 24 or later.

@@ -25,6 +25,8 @@ on:
       - workshops/L400-06-build-from-source/**
       - workshops/_shared/**
       - .github/workflows/l400-06-build-from-source.yml
+  schedule:
+    - cron: '13 5 * * 1'
   workflow_dispatch:
 
 permissions:

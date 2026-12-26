@@ -18,6 +18,8 @@ on:
       - workshops/L400-04-dev-json-api/**
       - workshops/_shared/**
       - .github/workflows/l400-04-dev-json-api.yml
+  schedule:
+    - cron: '43 4 * * 1'
   workflow_dispatch:
 
 permissions:

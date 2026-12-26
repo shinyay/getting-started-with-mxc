@@ -367,11 +367,11 @@ rm -rf node/node_modules dotnet/bin dotnet/obj rust/target
 | Windows | Windows 11 Enterprise 26H2、ビルド 26300.10191、x64。Node.js 24.24.0。.NET SDK 9.0.321（プログラムは .NET 8.0.34 で動作） |
 | Windows の Rust | GitHub Actions でビルドし（`windows-latest`、イメージ `windows-2025-vs2026` のバージョン 20261213.340.1、Rust 1.100.1、`x86_64-pc-windows-msvc`）、上の PC で `verify.mjs --rust-exe` を使って実行した。その PC ではビルドしていない |
 | Linux | WSL2 の Ubuntu 24.04.1、カーネル 6.18.64.2-microsoft-standard-WSL2、bwrap 0.9.0。Node.js 24.13.1 と npm 11.8.0、.NET SDK 10.0.107、Rust 1.100.1。`npm ci` は g++ 13.3.0、GNU Make 4.3、Python 3.12.3 で `node-pty` をビルドした |
+| CI | 2026-12-26 のラボのワークフローの実行 51922660561。`ubuntu-24.04`（イメージ 20261129.29.1、カーネル 7.0.0-1018-aws、x64、Node.js 24.22.3、.NET SDK 11.0.100）と `ubuntu-24.04-arm`（イメージ 20261213.212.1、カーネル 7.0.0-1020-azure、AArch64、Node.js 24.24.0、.NET SDK 11.0.101）。どちらも bwrap 0.9.0、slirp4netns 1.2.1、curl 8.5.0、Rust 1.100.1 |
 | SDK | `@microsoft/mxc-sdk` 1.3.0、`Microsoft.Mxc.Sdk` 1.3.0、`mxc-sdk` 1.3.0 |
-| 検証スクリプト | Windows：31 件成功。Linux：31 件成功 |
+| 検証スクリプト | Windows：31 件成功。Linux：31 件成功。CI：Ubuntu の各ランナーで 31 件成功 |
 | プログラムを変えた確認 | 検証スクリプトを TypeScript で使って確かめた。Windows と Linux の両方で、ステップ 4 で stdin に書き込んで閉じない（パート 2 が失敗）、ステップ 11 でコマンドを kill しない（パート 6）、ステップ 8 でストリームを共有せずにパイプを求める（パート 5）。Windows では、ステップ 7 で ProcessContainer を指定しない（パート 4）。Linux では、ステップ 10 のタイムアウトを 100 ミリ秒にする（パート 6。起動の遅いワークロードについてのメッセージが出た）。どの変更も、それを見つけるための確認で検出された。MXC の外で、コマンドラインに `workload.cjs` を含むプロセスを動かしたままにすると、Linux では最後の確認で検出された。Windows では、そのプロセスはプログラムと一緒に終わっていたので、見つけるものがなかった。その原因は調べていない。プログラムが終わった後も動き続けるワークロードは、パート 6 のとおり作れなかった |
 | 負荷 | Windows で検証スクリプトを実行している間、PC のほかの処理のため、CPU の使用率は 95〜100% だった。ステップ 9 と 10 はタイミングに左右される。この負荷では、ステップ 10 が、タイムアウトが 1 秒のときに失敗し（TypeScript。`tick 1` だけ）、3 秒と 5 秒のときにも 1 回ずつ失敗した（Rust と TypeScript。tick なし）。10 秒では、すべての確認が成功した |
 | 手順 4 | TypeScript と C# は Windows で、Rust は Windows（GitHub Actions でビルド）と Linux で実行した。出力は上のとおり |
 | そのほかの確認 | `npm ci --ignore-scripts`：Windows では、ステップ 7 は npm パッケージに含まれるビルド済みの `node-pty` を使った。Linux では、プログラムは 12 のステップをすべて実行した。Linux で C++ のコンパイラーがない状態（`CXX=false` で再現）では、`npm ci` は `node-pty` で失敗した。最後の `process.exit()` がないと、Windows の TypeScript のプログラムは、ステップ 12 を出力した 90 秒後もまだ動いていた。MXC のサンプル `run-with-io-stdio-streaming` を TypeScript の SDK で実行した結果は、パート 2 のとおり |
-| 場所 | 本ガイドで使った PC と、その PC の WSL2。CI では実行していない |
 | 検証していないこと | ProcessContainer で TypeScript の SDK が開いた端末の、タイムアウトしたときの `wait().timedOut`。ビルドツールのない Linux（`CXX=false` での再現だけ）。表示言語が英語でない Windows（ステップ 12 の `as is` の行）。LXC、IsolationSession、WSLc、macOS での端末と継承したストリーム。ARM64 の Windows と、26300 以外のビルドの Windows |

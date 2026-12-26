@@ -14,13 +14,16 @@
     "check:docs": "node scripts/check-docs.mjs",
     "check:configs": "node scripts/validate-configs.mjs",
     "check:figures": "node scripts/publish-figures.mjs --check",
+    "typecheck:labs": "node scripts/typecheck-labs.mjs",
     "test": "node --test \"scripts/test/*.test.mjs\""
   },
   "devDependencies": {
+    "@types/node": "^24.19.5",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "github-slugger": "^2.0.0",
     "markdown-it": "^15.1.1",
-    "markdownlint-cli2": "^0.25.0"
+    "markdownlint-cli2": "^0.25.0",
+    "typescript": "~5.9.3"
   }
 }

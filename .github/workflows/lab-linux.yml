@@ -1,0 +1,140 @@
+name: Lab on Linux (shared)
+
+# The shared job of the lab workflows that run a lab's verify script on GitHub's Ubuntu runners, x64
+# and Arm. It installs what the labs need, lifts AppArmor's restriction on unprivileged user
+# namespaces when the lab runs commands in Bubblewrap (each runner is thrown away after its job), and
+# runs `node verify.mjs`, which installs and builds the lab's programs in TypeScript, C# and Rust. The
+# job fails when a check fails, and when the SKIP lines differ from the ones that the lab prints on
+# Linux, so a language whose tools are missing cannot pass by being skipped.
+
+on:
+  workflow_call:
+    inputs:
+      lab:
+        description: The lab's folder under workshops/, for example L100-03-sdk-quickstart
+        type: string
+        required: true
+      expected-skips:
+        description: The SKIP lines that the verify script prints on Linux, one per line and exactly as printed
+        type: string
+        default: ''
+      sandbox:
+        description: The lab runs commands in Bubblewrap on Linux. Set it to false for the labs that only check their message on Linux
+        type: boolean
+        default: true
+      executor:
+        description: Set MXC_EXECUTOR to the lxc-exec of the lab's npm package, for the verify scripts that also check the executor
+        type: boolean
+        default: false
+      save:
+        description: Pass --save to the verify script, for the scripts that have it
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: workshops/${{ inputs.lab }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      # OpenSSL's headers and pkg-config are for the Rust build. Bubblewrap runs the commands, slirp4netns
+      # gives a sandbox its network when the policy allows some of it, and the network labs run curl.
+      - name: Install the lab's tools
+        env:
+          SANDBOX: ${{ inputs.sandbox }}
+        run: |
+          packages=(libssl-dev pkg-config)
+          if [ "$SANDBOX" = true ]; then packages+=(bubblewrap slirp4netns curl); fi
+          sudo apt-get update -q
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q "${packages[@]}"
+
+      - name: The runner
+        env:
+          SANDBOX: ${{ inputs.sandbox }}
+        run: |
+          echo "image $ImageOS $ImageVersion, kernel $(uname -r), $(uname -m)"
+          echo "node $(node --version), npm $(npm --version), $(cargo --version), $(rustc --version)"
+          echo "dotnet $(dotnet --version), the SDK that dotnet uses in this lab"
+          dotnet --list-sdks
+          if [ "$SANDBOX" = true ]; then
+            echo "$(bwrap --version), $(slirp4netns --version | head -1), $(curl --version | head -1 | cut -d' ' -f1-2)"
+            grep -E '^(nameserver|options)' /etc/resolv.conf || true
+          fi
+
+      - name: Lift AppArmor's restriction (this runner is thrown away)
+        if: inputs.sandbox
+        run: |
+          sysctl kernel.apparmor_restrict_unprivileged_userns
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Use the lxc-exec of the lab's npm package
+        if: inputs.executor
+        run: |
+          (cd node && npm ci --no-audit --no-fund)
+          case "$(uname -m)" in
+            x86_64) arch=x64 ;;
+            aarch64) arch=arm64 ;;
+            *) echo "::error::No lxc-exec for $(uname -m)"; exit 1 ;;
+          esac
+          executor="$PWD/node/node_modules/@microsoft/mxc-sdk/bin/$arch/lxc-exec"
+          test -x "$executor"
+          ls -l "$executor"
+          echo "MXC_EXECUTOR=$executor" >> "$GITHUB_ENV"
+
+      - name: Verify
+        env:
+          LAB: ${{ inputs.lab }}
+          EXPECTED_SKIPS: ${{ inputs.expected-skips }}
+          SAVE: ${{ inputs.save }}
+        run: |
+          records="$RUNNER_TEMP/records"
+          mkdir -p "$records"
+          args=()
+          if [ "$SAVE" = true ]; then args+=(--save "$records/saved"); fi
+          set +e
+          node verify.mjs "${args[@]}" > "$records/verify.txt" 2>&1
+          code=$?
+          set -e
+          cat "$records/verify.txt"
+          { echo "### $LAB on $(uname -m)"; echo; tail -n 1 "$records/verify.txt"; } >> "$GITHUB_STEP_SUMMARY"
+          { grep '^SKIP' "$records/verify.txt" || true; } | LC_ALL=C sort > "$RUNNER_TEMP/skips-printed.txt"
+          printf '%s\n' "$EXPECTED_SKIPS" | sed '/^[[:space:]]*$/d' | LC_ALL=C sort > "$RUNNER_TEMP/skips-expected.txt"
+          if ! diff -u "$RUNNER_TEMP/skips-expected.txt" "$RUNNER_TEMP/skips-printed.txt"; then
+            echo '::error::The SKIP lines differ from the ones that this lab prints on Linux (- expected, + printed)'
+            exit 1
+          fi
+          exit "$code"
+
+      - name: Name the records
+        id: names
+        if: always()
+        env:
+          LAB: ${{ inputs.lab }}
+        run: echo "artifact=$(printf '%s' "$LAB" | cut -d- -f1-2 | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ${{ steps.names.outputs.artifact }}-${{ matrix.runner }}
+          path: ${{ runner.temp }}/records
+          retention-days: 14
+          if-no-files-found: ignore
