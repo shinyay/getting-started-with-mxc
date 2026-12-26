@@ -17,6 +17,8 @@ on:
       - workshops/L300-04-linux-backends/**
       - workshops/_shared/**
       - .github/workflows/l300-04-linux-backends.yml
+  schedule:
+    - cron: '43 3 * * 1'
   workflow_dispatch:
 
 permissions:

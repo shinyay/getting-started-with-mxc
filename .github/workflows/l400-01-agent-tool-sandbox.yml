@@ -21,6 +21,8 @@ on:
       - workshops/L400-01-agent-tool-sandbox/**
       - workshops/_shared/**
       - .github/workflows/l400-01-agent-tool-sandbox.yml
+  schedule:
+    - cron: '13 4 * * 1'
   workflow_dispatch:
 
 permissions:

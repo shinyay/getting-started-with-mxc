@@ -22,6 +22,8 @@ on:
       - workshops/L400-08-microvm-hyperlight/**
       - workshops/_shared/**
       - .github/workflows/l400-08-microvm-hyperlight.yml
+  schedule:
+    - cron: '33 5 * * 1'
   workflow_dispatch:
 
 permissions:

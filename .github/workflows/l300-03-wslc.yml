@@ -1,0 +1,39 @@
+name: L300-03 WSLc
+
+# Runs lab L300-03 on GitHub's Ubuntu runners, x64 and Arm, through lab-linux.yml. WSLc is a Windows
+# backend, so on Linux the verify script builds the program in TypeScript, C# and Rust and checks only
+# that each one stops with its message.
+
+on:
+  pull_request:
+    paths:
+      - workshops/L300-03-wslc/**
+      - workshops/_shared/**
+      - .github/workflows/l300-03-wslc.yml
+      - .github/workflows/lab-linux.yml
+  push:
+    branches: [main]
+    paths:
+      - workshops/L300-03-wslc/**
+      - workshops/_shared/**
+      - .github/workflows/l300-03-wslc.yml
+      - .github/workflows/lab-linux.yml
+  schedule:
+    - cron: '33 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux
+    uses: ./.github/workflows/lab-linux.yml
+    with:
+      lab: L300-03-wslc
+      sandbox: false
+      save: true

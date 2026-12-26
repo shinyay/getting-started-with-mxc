@@ -1,0 +1,37 @@
+name: L200-02 Network policy
+
+# Runs lab L200-02 on GitHub's Ubuntu runners, x64 and Arm, through lab-linux.yml: Bubblewrap and
+# slirp4netns run the network-policy program in TypeScript, C# and Rust, and every check must pass in
+# every language. The lab needs direct internet access, which the runners have.
+
+on:
+  pull_request:
+    paths:
+      - workshops/L200-02-network-policy/**
+      - workshops/_shared/**
+      - .github/workflows/l200-02-network-policy.yml
+      - .github/workflows/lab-linux.yml
+  push:
+    branches: [main]
+    paths:
+      - workshops/L200-02-network-policy/**
+      - workshops/_shared/**
+      - .github/workflows/l200-02-network-policy.yml
+      - .github/workflows/lab-linux.yml
+  schedule:
+    - cron: '33 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux
+    uses: ./.github/workflows/lab-linux.yml
+    with:
+      lab: L200-02-network-policy

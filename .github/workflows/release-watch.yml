@@ -1,0 +1,82 @@
+name: Release watch
+
+# Checks every day whether MXC, the MXC SDK, the Microsoft Copilot SDK or the GitHub Copilot CLI has a
+# newer version than the ones this guide uses (scripts/release-watch.mjs). The table goes to the run's
+# summary. On the schedule and on a manual run, the issue job keeps one issue in step with it: it opens
+# the issue when something is newer, rewrites it when the versions change, and closes it when the guide
+# uses the latest versions again. On a pull request, only the check runs. The job that may write issues
+# runs no npm package: scripts/release-watch-issue.mjs uses only Node's built-in modules.
+
+on:
+  schedule:
+    - cron: '37 0 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/release-watch.mjs
+      - scripts/release-watch-issue.mjs
+      - scripts/lib/releases.mjs
+      - .github/workflows/release-watch.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    name: Compare the versions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      attention: ${{ steps.watch.outputs.attention }}
+      body: ${{ steps.watch.outputs.body }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Compare the guide's versions with the latest ones
+        id: watch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/release-watch.mjs --summary "$GITHUB_STEP_SUMMARY" --issue "$RUNNER_TEMP/issue.md" --github-output "$GITHUB_OUTPUT"
+          delimiter="body_$(openssl rand -hex 16)"
+          { echo "body<<$delimiter"; cat "$RUNNER_TEMP/issue.md"; echo "$delimiter"; } >> "$GITHUB_OUTPUT"
+
+  issue:
+    name: Open, update or close the issue
+    needs: watch
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: Keep the issue in step with the check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ATTENTION: ${{ needs.watch.outputs.attention }}
+          BODY: ${{ needs.watch.outputs.body }}
+        run: |
+          printf '%s\n' "$BODY" > "$RUNNER_TEMP/issue.md"
+          node scripts/release-watch-issue.mjs --body "$RUNNER_TEMP/issue.md" --attention "$ATTENTION"

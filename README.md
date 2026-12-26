@@ -144,7 +144,7 @@ Labs that use an SDK do the same thing in TypeScript, C# and Rust. Each lab has 
 - Facilitator guide and knowledge checks for running the workshop (planned)
 - Slides: an introduction to MXC, and a deck for the workshop (planned)
 - Figures in SVG and PNG for documents 00 to 10, 13 and 14, architecture 01 to 13, the backend matrix and the cheat sheet, and their [sources](assets/figures/source/README.md)
-- CI that runs the labs, and Agent Skills for working with MXC (planned)
+- Agent Skills for working with MXC (planned)
 
 ---
 
@@ -184,6 +184,7 @@ Each lab lists exactly what it needs. In general:
 
 - **Sources:** statements of fact link to their sources. Links into microsoft/mxc are pinned to the tag `v1.3.0`, and CI checks that each linked file and line exists at that tag. The main sources are listed in [Sources](docs/en/reference/sources.md).
 - **Real runs:** each lab has a verify script and a verification record with the date, the OS build and the versions used. What could not be verified is labeled as such.
+- **Labs in CI:** GitHub Actions runs most labs on GitHub's Ubuntu and Windows runners when they change and every week, builds every lab on Windows, and checks every day for newer versions of MXC and the packages that the labs use ([CI](workshops/README.md#ci)).
 - **Two languages:** CI checks that each English document and its Japanese version have the same headings, code blocks, tables and links.
 - **Request files:** CI validates the MXC request JSON in this repository against the v1.3.0 schemas.
 - **Documentation and behavior:** where the MXC documentation and the behavior we observed differ, the guide shows both.

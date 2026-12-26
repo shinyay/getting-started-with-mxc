@@ -238,6 +238,17 @@ crates.io は、2026-12-19 の 00:54（UTC）に 1.3.0 を公開しました。G
 - **`lxc-exec` と `mxc-exec-mac`** にも、バージョンのオプションはありません（[linux_executor_arguments.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/lxc/src/linux_executor_arguments.rs#L11-L12)、[main.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/tools/mxc_darwin/src/main.rs#L29-L30)）。また、バージョン情報を持つのは Windows のバイナリーだけです（[build_mxc_build_common.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/build/build_mxc_build_common.rs#L26-L37)）。どのリリースから取り出したかを、控えておいてください。
 - **SDK** が報告するのは、パッケージのバージョンではなく、契約のバージョンです。Node.js の `SDK_CONTRACT_VERSION`（[contract-version.ts](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/node/src/v1/contract-version.ts#L5)）と .NET の `MxcLifecycle.SdkContractVersion`（[MxcLifecycle.cs](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/dotnet/Microsoft.Mxc.Sdk/V1/MxcLifecycle.cs#L28)、[SchemaVersions.cs](https://github.com/microsoft/mxc/blob/v1.3.0/sdk/dotnet/Microsoft.Mxc.Sdk/V1/SchemaVersions.cs#L29)）は、`1.0.0` です。パッケージのバージョンは、パッケージマネージャーに尋ねます。ラボ [L100-03](../../workshops/L100-03-sdk-quickstart/README.ja.md) のフォルダーでは、`npm ls @microsoft/mxc-sdk` が `@microsoft/mxc-sdk@1.3.0` を、`dotnet list package` が `Microsoft.Mxc.Sdk` の `1.3.0` を表示し、`Cargo.lock` の `mxc-sdk` の項目は `version = "1.3.0"` でした。
 
+### 本ガイドが新しいバージョンに気付くしくみ
+
+このリポジトリの [release-watch のワークフロー](../../.github/workflows/release-watch.yml)は、毎日実行されます。本ガイドが使うバージョンを、GitHub Releases、npm、NuGet、crates.io の最新の安定版と比べます。比べるのは、MXC の `v1.3.0` と、ラボが固定している MXC SDK、Microsoft Copilot SDK、GitHub Copilot CLI のパッケージのバージョンです。リリース候補のような、`v1.3.0` より新しくてリリースのないタグも一覧にします。新しいバージョンが出ている間、ワークフローは表を載せた Issue をこのリポジトリで開いておき、本ガイドが最新のバージョンに追いつくと閉じます。また、毎週月曜日には、[Copilot SDK drift のワークフロー](../../.github/workflows/copilot-sdk-drift.yml)が、各言語の Microsoft Copilot SDK の最新の安定版でラボ [L400-01](../../workshops/L400-01-agent-tool-sandbox/README.ja.md) を実行します。自分で比べるには、Node.js 24 以降で、リポジトリのルートで次を実行します。
+
+```bash
+npm ci
+node scripts/release-watch.mjs
+```
+
+2026-12-26 には、どの行も `same` で、最後の行は `This guide uses the latest versions.` でした。
+
 ## 文書と動作の違い
 
 本ガイドを書いた 2026-12-21 から 2026-12-26 に、上流の文書の記述と、MXC v1.3.0 の実際の動作を比べました。下の表は、その違いを分野ごとに挙げたものです。1 列目は文書の記述の引用か要約、2 列目は本ガイドで確かめたこと、3 列目は詳しい説明のあるページやラボへのリンクです。
@@ -471,6 +482,7 @@ crates.io は、2026-12-19 の 00:54（UTC）に 1.3.0 を公開しました。G
 | リリース | v0.6.1 から v1.3.0 までのノートと公開日は、GitHub の REST API から得た。受け付けるリクエストのバージョン、`wxc-exec` のオプション、Node.js のエクスポートは、各リリースのタグの時点のソースから読んだ |
 | パッケージ | 2026-12-26 の時点の、jsDelivr の npm の API、NuGet の検索サービス、crates.io の API のバージョン |
 | バージョンの確認 | v1.3.0 の zip の `wxc-exec.exe` のバージョン情報を、実行せずに読んだ。ラボ L100-03 のフォルダーで、`npm ls`、`dotnet list package`、`Cargo.lock` を確かめた |
+| リリースの監視 | 2026-12-26 に、WSL2 上でこのリポジトリを新しくコピーし、Node.js 24.13.1 で `node scripts/release-watch.mjs` を公開の API に対して実行した。どの行も `same` だった。ワークフローが Issue を開き、更新し、閉じる動作は、`npm test` で GitHub の API の代役に対してだけ確かめた |
 | 違い | 各行は、リンク先のページかラボで確かめた。文書の側は、2026-12-26 に v1.3.0 の時点のものを読み直した |
 | 確かめていないこと | 実際のアプリケーションを、あるリリースから次のリリースへ移行すること。v1.3.0 以外のリリースの zip。macOS。移行の表の Node.js の名前は、目的で対応させたもので、実行はしていない |
 
