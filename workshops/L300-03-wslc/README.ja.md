@@ -184,7 +184,7 @@ Part 2. A port mapping
 
 Part 3. A container that keeps its state, behind the built-in proxy
 5. Validate the provision request: passes, 0 warning(s)
-6. Provision (curlimages/curl:latest): wslc:984cd45c2a25474991dcd731715677d7 (0.6 s)
+6. Provision (curlimages/curl:latest): wslc:<id> (0.6 s)
    saved the container ID to .\workspace\container-id.txt
 7. Start (0.2 s)
 8. Who runs the commands, and leave a file in /tmp: exit 0
@@ -204,11 +204,11 @@ Part 3. A container that keeps its state, behind the built-in proxy
    NO_PROXY, no_proxy = host.wslc.internal
 12. Read /tmp/state.txt in the next command: exit 0; kept
 13. Stop (10.1 s)
-14. Run a command while it is stopped: not_started: sandbox wslc:984cd45c2a25474991dcd731715677d7 is not started
+14. Run a command while it is stopped: not_started: sandbox wslc:<id> is not started
 15. Start again (0.2 s)
 16. Read /tmp/state.txt after the stop: exit 0; kept
 17. Deprovision (0.4 s)
-18. Run a command after deprovision: not_provisioned: unknown sandbox wslc:984cd45c2a25474991dcd731715677d7
+18. Run a command after deprovision: not_provisioned: unknown sandbox wslc:<id>
 ```
 
 C# と Rust のプログラムも、時間、コンテナー ID、手順 2 の言語のフォルダーを除いて、同じ内容を出力します。
@@ -288,7 +288,7 @@ Found .\workspace\container-id.txt from an earlier run: deprovisioned that conta
 その後、プログラムはこれまでと同じように動きます。最後のコマンドは、コンテナーがもうないので失敗します。`wxc-exec` はエラーを標準出力に書き出し、終了コード 1 で終わります。
 
 ```text
-{"error":{"code":"not_provisioned","message":"unknown sandbox wslc:19737896d25d4b0bbf6a9ff129b5b92e"}}
+{"error":{"code":"not_provisioned","message":"unknown sandbox wslc:<id>"}}
 ```
 
 残したコンテナーのために `wxc-exec` が起動したデーモンが、プログラムのライフサイクルの手順も実行しました。C# と Rust のプログラムも、それぞれのフォルダーの `workspace` を使って同じように動きます。
@@ -340,34 +340,34 @@ node verify.mjs
 ```text
 L300-03 verification: Windows_NT 10.0.26300, x64, Node.js 24.24.0, MXC SDK (node 1.3.0, dotnet 1.3.0, rust 1.3.0)
 PASS  TypeScript: install or build the program — node.exe
-PASS  TypeScript: leave a container behind for the program to find (wxc-exec provision) — wslc:f003435181b64708801dc2067bd12597, its ID in .\workspace\container-id.txt
+PASS  TypeScript: leave a container behind for the program to find (wxc-exec provision) — wslc:<id>, its ID in .\workspace\container-id.txt
 PASS  TypeScript: the program runs, and this host can run WSLc containers — exit 0, 18 steps
-PASS  TypeScript: the container that an earlier run left is deprovisioned first — wslc:f003435181b64708801dc2067bd12597 is gone (wxc-exec deprovision: not_provisioned)
+PASS  TypeScript: the container that an earlier run left is deprovisioned first — wslc:<id> is gone (wxc-exec deprovision: not_provisioned)
 PASS  TypeScript: part 1: Linux tools run on a Windows folder without a network, and an image that is not in the store is refused — kernel: Linux 6.18.64.2-microsoft-standard-WSL2; policy_validation: WSLC image 'python:3.12-alpine' is not cached, and this sandbox's egress default is deny.
 PASS  TypeScript: part 2: a server in an otherwise isolated container answers on 127.0.0.1 through a port mapping — 200 "hello from wslc" after 6.2 s; the run ended 1.5 s later
-PASS  TypeScript: part 3: provision and start a container behind the built-in proxy; commands run as the image's user — wslc:984cd45c2a25474991dcd731715677d7, uid=100(curl_user)
+PASS  TypeScript: part 3: provision and start a container behind the built-in proxy; commands run as the image's user — wslc:<id>, uid=100(curl_user)
 PASS  TypeScript: part 3: the proxy lets out only HTTPS to 1.1.1.1, and the host's 127.0.0.1 is reachable at host.wslc.internal — allowed: CONNECT 200, HTTP 301, curl exit 0; denied: CONNECT 403; the proxy is http://10.231.1.254:3128
-PASS  TypeScript: part 3: /tmp survives commands and a stop; a stopped or removed container refuses commands — not_started, then not_provisioned; wslc:984cd45c2a25474991dcd731715677d7 is gone (wxc-exec deprovision: not_provisioned)
+PASS  TypeScript: part 3: /tmp survives commands and a stop; a stopped or removed container refuses commands — not_started, then not_provisioned; wslc:<id> is gone (wxc-exec deprovision: not_provisioned)
 NOTE  TypeScript: where the WSLc daemon that ran the lifecycle steps was started from — the folder of wxc-exec
 PASS  C#: install or build the program — dotnet.exe
-PASS  C#: leave a container behind for the program to find (wxc-exec provision) — wslc:7521d25168524a8ebdb98c5c11302b51, its ID in .\workspace\container-id.txt
+PASS  C#: leave a container behind for the program to find (wxc-exec provision) — wslc:<id>, its ID in .\workspace\container-id.txt
 PASS  C#: the program runs, and this host can run WSLc containers — exit 0, 18 steps
-PASS  C#: the container that an earlier run left is deprovisioned first — wslc:7521d25168524a8ebdb98c5c11302b51 is gone (wxc-exec deprovision: not_provisioned)
+PASS  C#: the container that an earlier run left is deprovisioned first — wslc:<id> is gone (wxc-exec deprovision: not_provisioned)
 PASS  C#: part 1: Linux tools run on a Windows folder without a network, and an image that is not in the store is refused — kernel: Linux 6.18.64.2-microsoft-standard-WSL2; policy_validation: WSLC image 'python:3.12-alpine' is not cached, and this sandbox's egress default is deny.
 PASS  C#: part 2: a server in an otherwise isolated container answers on 127.0.0.1 through a port mapping — 200 "hello from wslc" after 5.3 s; the run ended 0.7 s later
-PASS  C#: part 3: provision and start a container behind the built-in proxy; commands run as the image's user — wslc:39806ea3914546e59280723a531a652f, uid=100(curl_user)
+PASS  C#: part 3: provision and start a container behind the built-in proxy; commands run as the image's user — wslc:<id>, uid=100(curl_user)
 PASS  C#: part 3: the proxy lets out only HTTPS to 1.1.1.1, and the host's 127.0.0.1 is reachable at host.wslc.internal — allowed: CONNECT 200, HTTP 301, curl exit 0; denied: CONNECT 403; the proxy is http://10.231.1.254:3128
-PASS  C#: part 3: /tmp survives commands and a stop; a stopped or removed container refuses commands — not_started, then not_provisioned; wslc:39806ea3914546e59280723a531a652f is gone (wxc-exec deprovision: not_provisioned)
+PASS  C#: part 3: /tmp survives commands and a stop; a stopped or removed container refuses commands — not_started, then not_provisioned; wslc:<id> is gone (wxc-exec deprovision: not_provisioned)
 NOTE  C#: where the WSLc daemon that ran the lifecycle steps was started from — the folder of wxc-exec
 PASS  Rust: install or build the program — l300-03-wslc.exe; copied wslcsdk.dll, wxc-wslc-daemon.exe, mxc-wslc-gateway.tar from the folder of wxc-exec
-PASS  Rust: leave a container behind for the program to find (wxc-exec provision) — wslc:142e77e633604209a3a783917421a726, its ID in .\workspace\container-id.txt
+PASS  Rust: leave a container behind for the program to find (wxc-exec provision) — wslc:<id>, its ID in .\workspace\container-id.txt
 PASS  Rust: the program runs, and this host can run WSLc containers — exit 0, 18 steps
-PASS  Rust: the container that an earlier run left is deprovisioned first — wslc:142e77e633604209a3a783917421a726 is gone (wxc-exec deprovision: not_provisioned)
+PASS  Rust: the container that an earlier run left is deprovisioned first — wslc:<id> is gone (wxc-exec deprovision: not_provisioned)
 PASS  Rust: part 1: Linux tools run on a Windows folder without a network, and an image that is not in the store is refused — kernel: Linux 6.18.64.2-microsoft-standard-WSL2; policy_validation: WSLC image 'python:3.12-alpine' is not cached, and this sandbox's egress default is deny.
 PASS  Rust: part 2: a server in an otherwise isolated container answers on 127.0.0.1 through a port mapping — 200 "hello from wslc" after 4.9 s; the run ended 0.7 s later
-PASS  Rust: part 3: provision and start a container behind the built-in proxy; commands run as the image's user — wslc:e4ed0cc308b44a08bed61e8e72589a2b, uid=100(curl_user)
+PASS  Rust: part 3: provision and start a container behind the built-in proxy; commands run as the image's user — wslc:<id>, uid=100(curl_user)
 PASS  Rust: part 3: the proxy lets out only HTTPS to 1.1.1.1, and the host's 127.0.0.1 is reachable at host.wslc.internal — allowed: CONNECT 200, HTTP 301, curl exit 0; denied: CONNECT 403; the proxy is http://10.231.1.254:3128
-PASS  Rust: part 3: /tmp survives commands and a stop; a stopped or removed container refuses commands — not_started, then not_provisioned; wslc:e4ed0cc308b44a08bed61e8e72589a2b is gone (wxc-exec deprovision: not_provisioned)
+PASS  Rust: part 3: /tmp survives commands and a stop; a stopped or removed container refuses commands — not_started, then not_provisioned; wslc:<id> is gone (wxc-exec deprovision: not_provisioned)
 NOTE  Rust: where the WSLc daemon that ran the lifecycle steps was started from — the folder of wxc-exec
 PASS  All programs print the same output from part 1 on, apart from timings, container IDs and folders — TypeScript, C#, Rust (line endings aside)
 

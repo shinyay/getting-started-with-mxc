@@ -134,7 +134,7 @@ The first exec writes a file; the second reads it back:
 Start, stop and deprovision use `{ "version": "1.0.0" }`. The output of the six calls on 2026-12-22, in order (provision about 79 seconds, start 1.9, each exec about 1, stop 11.4, deprovision 0.5):
 
 ```text
-{"result":{"sandboxId":"wslc:f4d8939cfafa4742a7aae63e75ea22f5"}}
+{"result":{"sandboxId":"wslc:<id>"}}
 {"result":{}}
 state
 589f227d7f8a
