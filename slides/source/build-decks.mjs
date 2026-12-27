@@ -43,6 +43,9 @@ const sha256 = bytes => createHash("sha256").update(bytes).digest("hex");
 const readJson = file => JSON.parse(readFileSync(file, "utf8"));
 const escapeHtml = text => text.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;").replace(/"/gu, "&quot;");
 
+// The author line on the cover of every deck, in English in both languages (ASCII, as the English decks require).
+const author = { name: "Shinya Yanagihara", affiliation: "AI Apps & Dev Global Black Belt, Microsoft Corporation", lang: "en" };
+
 // Japanese decks: a word joiner (U+2060) on both sides of a hyphen between ASCII letters or digits keeps dates, lab IDs
 // and names such as 1.1.0-alpha on one line. English decks stay ASCII instead (see assertAscii).
 const joinHyphens = text => text.replace(/(?<=[A-Za-z0-9.])-(?=[A-Za-z0-9])/gu, "\u2060-\u2060");
@@ -128,7 +131,7 @@ function buildDeck(deck, lang, args) {
 
   const draft = {
     schemaVersion: 1, id: deck.id, formats: ["presentation"], theme: "primary", languages: [lang], defaultLanguage: lang,
-    audience: local(deck.audience[lang]), title: local(deck.title[lang]), visibility: "public", author: false,
+    audience: local(deck.audience[lang]), title: local(deck.title[lang]), visibility: "public", author,
     sources: [...usedSources].map(id => ({ ...sourceEntry(id, lang), title: local(sourceEntry(id, lang).title[lang]) })),
     facts: [], diagrams: [], images: [], illustrations, units: [...units.values()],
   };
