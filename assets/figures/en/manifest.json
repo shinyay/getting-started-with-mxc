@@ -2806,7 +2806,7 @@
       "slug": "backend-contracts",
       "file": "backend-contracts.svg",
       "title": "The stable contract reaches six backends; the other four need 1.1.0-alpha",
-      "desc": "A table with the ten backends of MXC v1.3.0 in rows, and where they run, which contracts accept them, their lifecycle and this guide's runs in columns. The backend registry has one more entry, vm, which is an intent and so has no row. In the contract and lifecycle columns, a check means accepted and a cross means not accepted. The first six rows are the stable backends: ProcessContainer (Windows 11), IsolationSession (Windows 11), WSLc (Windows, with WSL), Bubblewrap (Linux), LXC (Linux) and Seatbelt (macOS 15 or later). The stable contract 1.0.0, like 0.9.0-alpha, and the development contract 1.1.0-alpha both accept all six. In the lifecycle column, only IsolationSession and WSLc are accepted, and the other four are one-shot only; an outline and note 2 around these two cells say that two stable backends have a lifecycle, IsolationSession and WSLc, and that the other four take one-shot requests only. The last four rows are the experimental backends: Windows Sandbox (Windows), MicroVM (NVX) (Windows x64), Hyperlight (Windows and Linux, x64) and W365 for Agents (a Cloud PC). The stable contract accepts none of them; only 1.1.0-alpha does. For the lifecycle, Windows Sandbox and MicroVM are accepted, Hyperlight is one-shot only and W365 for Agents is lifecycle only. An outline marked as a stop, with note 1, surrounds the stable column of these four rows: they are only in 1.1.0-alpha; the experimental four need 1.1.0-alpha, which may change, and explicit authorization when they run, and production configs should use the stable contract. In the column for this guide's runs, ProcessContainer, IsolationSession, WSLc, Bubblewrap, Windows Sandbox and MicroVM were run; LXC was run in CI only, with sudo; Hyperlight on Windows only; Seatbelt and W365 for Agents were not run.",
+      "desc": "A table with the ten backends of MXC v1.3.0 in rows, and where they run, which contracts accept them, their lifecycle and this guide's runs in columns. The backend registry has one more entry, vm, which is an intent and so has no row. In the contract and lifecycle columns, a check means accepted and a cross means not accepted. The first six rows are the stable backends: ProcessContainer (Windows 11), IsolationSession (Windows 11), WSLc (Windows, with WSL), Bubblewrap (Linux), LXC (Linux) and Seatbelt (macOS 15 or later). The stable contract 1.0.0, like 0.9.0-alpha, and the development contract 1.1.0-alpha both accept all six. In the lifecycle column, only IsolationSession and WSLc are accepted, and the other four are one-shot only; an outline and note 2 around these two cells say that two stable backends have a lifecycle, IsolationSession and WSLc, and that the other four take one-shot requests only. The last four rows are the experimental backends: Windows Sandbox (Windows), MicroVM (NVX) (Windows x64), Hyperlight (Windows and Linux, x64) and W365 for Agents (a Cloud PC). The stable contract accepts none of them; only 1.1.0-alpha does. For the lifecycle, Windows Sandbox and MicroVM are accepted, Hyperlight is one-shot only and W365 for Agents is lifecycle only. An outline marked as a stop, with note 1, surrounds the stable column of these four rows: they are only in 1.1.0-alpha; the experimental four need 1.1.0-alpha, which may change, and explicit authorization when they run, and production configs should use the stable contract. In the column for this guide's runs, ProcessContainer, IsolationSession, WSLc, Bubblewrap, Windows Sandbox and MicroVM were run; LXC was run as root; Hyperlight on Windows only; Seatbelt and W365 for Agents were not run.",
       "archetype": "matrix",
       "anchor": "none",
       "profile": "document",
@@ -2820,18 +2820,18 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "6d3f170548032bfe5f8ee07f6d870d359b4307f3e928f7314f5d3c72f53a9a6e",
-      "densitySvgSha256": "6d3f170548032bfe5f8ee07f6d870d359b4307f3e928f7314f5d3c72f53a9a6e",
-      "bytes": 70510,
+      "svgSha256": "7de75992cdc178dc4483241eb34306ad0d88f03f968d4d4449b032751263b297",
+      "densitySvgSha256": "7de75992cdc178dc4483241eb34306ad0d88f03f968d4d4449b032751263b297",
+      "bytes": 70715,
       "fontsEmbedded": true,
-      "fontBytes": 33140,
+      "fontBytes": 33312,
       "faces": [
         {
           "family": "latin",
           "weight": 400,
           "opsz": 18,
           "characters": 52,
-          "bytes": 7300
+          "bytes": 7472
         },
         {
           "family": "latin",
@@ -2887,12 +2887,12 @@
       "errors": [],
       "png": "backend-contracts.png",
       "render": {
-        "svgSha256": "6d3f170548032bfe5f8ee07f6d870d359b4307f3e928f7314f5d3c72f53a9a6e",
-        "pngSha256": "1337256647ba59b314b039290fbc0dea3186d225149d96d854c57d5f013f12b8",
+        "svgSha256": "7de75992cdc178dc4483241eb34306ad0d88f03f968d4d4449b032751263b297",
+        "pngSha256": "fcfae44bc8be8380de46f366775fcd874753d23b7b9a88d848e2953d9ac85621",
         "browser": "159.0.4402.78",
         "density": {
-          "ink": 0.1111,
-          "chars": 1207,
+          "ink": 0.1109,
+          "chars": 1200,
           "texts": 67,
           "elements": 158
         },

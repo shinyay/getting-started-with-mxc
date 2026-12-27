@@ -66,7 +66,7 @@ Bubblewrap には次のものが必要です（手順 2〜4。自分のユーザ
 - 手順 10 のため、`/usr/bin` に `python3` があること。Ubuntu には入っています。
 - Bubblewrap のパートは、root ではなく自分のユーザーで実行してください。root で呼び出す場合は、管理者が `/etc/subuid` と `/etc/subgid` に予約した下位 ID が必要です（[Bubblewrap のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L123-L130)）。また、ラボのチェックは、自分のユーザーで実行することを前提にしています。
 
-LXC には次のものが必要です（手順 5 と 6）。VM など、使い捨てにできるホストで実行してください。ラボの[ワークフロー](../../.github/workflows/l300-04-linux-backends.yml)は、このパートを GitHub の Ubuntu 24.04 のランナーで実行します。root が必要で、ホストの設定を変えることになります。
+LXC には次のものが必要です（手順 5 と 6）。VM など、使い捨てにできるホストで実行してください。ラボの[ワークフロー](../../.github/workflows/l300-04-linux-backends.yml)は、このパートを GitHub の Ubuntu 24.04 のランナーで実行します。このガイドが一度 WSL2 で実行したように、使い続けるホストで実行する場合は、後で[片付け](#片付け)のとおりに元に戻してください。root が必要で、ホストの設定を変えることになります。
 
 - LXC 5.0 以降。`lxc` のパッケージで入れます（[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L37-L45)）。Ubuntu では、このパッケージが `lxc-net` も用意します。`lxc-net` は、dnsmasq と一緒にブリッジ `lxcbr0` を動かします。
 
@@ -75,7 +75,7 @@ LXC には次のものが必要です（手順 5 と 6）。VM など、使い�
   ```
 
 - アプレット `udhcpc` を含む BusyBox。MXC はこれを使って、ホストで各コンテナーのアドレスを予約します（[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L109-L111)、[reserve-address.sh](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/reserve-address.sh#L156-L157)）。`busybox --list | grep -x udhcpc` が何も出力しなければ、`sudo apt install busybox-static` を実行します。GitHub のランナーには、`busybox-static` が最初から入っていました。
-- root のための、ホストで使われていない ID の範囲と、それをコンテナーに割り当てる ID マップ。MXC は、root がホストの root に当たるコンテナーではコマンドを実行しません（[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L76-L96)）。`/etc/subuid` と `/etc/subgid` のほかのエントリが `100000`〜`165535` を使っていないことを確かめてから、次を実行します。
+- root のための、ホストで使われていない ID の範囲と、それをコンテナーに割り当てる ID マップ。MXC は、root がホストの root に当たるコンテナーではコマンドを実行しません（[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L76-L96)）。次のコマンドは `100000`〜`165535` を予約するので、先に、`/etc/subuid` と `/etc/subgid` のほかのエントリがこの範囲を使っていないことを確かめます。Ubuntu では、最初に作ったユーザーがすでに `100000:65536` を持っていることがよくあります。このガイドが LXC を実行した WSL2 のディストリビューションも、そうでした。その場合は `165536:65536` のような空いている範囲を選び、これらのコマンドと[片付け](#片付け)で、`100000` の代わりにその先頭の値を使います。出力の `uid_map` には、[LXC の出力を読む](#6-lxc-の出力を読む)で `100000` となっているところに、その値が出ます。範囲を予約するには、次を実行します。
 
   ```bash
   for file in /etc/subuid /etc/subgid; do
@@ -85,20 +85,27 @@ LXC には次のものが必要です（手順 5 と 6）。VM など、使い�
   ```
 
   Ubuntu の `/etc/lxc/default.conf` には `lxc.idmap` の行がありません。行がある場合は、LXC のガイドのとおりに置き換えてください。
-- ほかのユーザーが、ラボの `workload` フォルダーまでのすべてのフォルダーに入れて、`workload/probe.sh` を読めること。LXC は、コンテナーの root ユーザー、つまりホストの ID 100000 として、許可したフォルダーをマウントします。この ID はあなたでもあなたのグループでもないので、ほかのユーザーに対する権限だけが適用されます。Ubuntu はホームフォルダーをモード 750 で作るので、ほかのユーザーはホームフォルダーに入れません。どのフォルダーで止まるかは、次のコマンドで確かめます。
+- ほかのユーザーが、ラボの `workload` フォルダーまでのすべてのフォルダーに入れて、`workload/probe.sh` を読めること。LXC は、コンテナーの root ユーザー（上のコマンドでは、ホストの ID 100000）として、許可したフォルダーをマウントします。この ID はあなたでもあなたのグループでもないので、ほかのユーザーに対する権限だけが適用されます。Ubuntu はホームフォルダーをモード 750 で作るので、ほかのユーザーはホームフォルダーに入れません。どのフォルダーで止まるかは、次のコマンドで確かめます。
 
   ```bash
   namei -l "$PWD/workload"
   ```
 
   ラボを `/tmp` などホームフォルダーの外にコピーするか、`chmod o+x ~` でほかのユーザーがホームフォルダーに入れるようにします。`chmod o+x ~` の後は、ほかのユーザーも、名前を知っているファイルなら、ファイル自体の権限が許す範囲で開けるようになります。LXC のガイドが `chmod o+x ~` を挙げているのは、root なしで LXC を動かす場合だけです（[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L66-L74)）。root に ID マップを使う場合にも、同じことが当てはまります。
-- Docker が入っていると、ホストのファイアウォールがコンテナーの通信を破棄することがあります。Docker は、起動時に IP 転送を有効にすると、ルールが許可しない転送パケットを破棄する設定にもします（[Docker のドキュメント](https://docs.docker.com/engine/network/packet-filtering-firewalls/#docker-on-a-router)）。そして、`lxcbr0` の通信は転送されます。`sudo iptables -S FORWARD` の最初の行が `-P FORWARD DROP` なら、使い捨てにできるホストでは、次のコマンドで通信を許可します。
+- Docker が入っていると、ホストのファイアウォールがコンテナーの通信を破棄することがあります。Docker は、起動時に IP 転送を有効にすると、ルールが許可しない転送パケットを破棄する設定にもします（[Docker のドキュメント](https://docs.docker.com/engine/network/packet-filtering-firewalls/#docker-on-a-router)）。そして、`lxcbr0` の通信は転送されます。`sudo iptables -S FORWARD` の最初の行が `-P FORWARD DROP` なら、`lxcbr0` の通信を許可します。使い続けるホストでは、Docker の `DOCKER-USER` チェーンに 2 つのルールを加えます。このチェーンは、Docker が自分のルールより先に処理するものです（[Docker のドキュメント](https://docs.docker.com/engine/network/firewall-iptables/#allow-forwarding-between-host-interfaces)）。1 つ目はコンテナーが送るものを、2 つ目はそれへの返信だけを許可します。
+
+  ```bash
+  sudo iptables -I DOCKER-USER 1 -i lxcbr0 -j ACCEPT
+  sudo iptables -I DOCKER-USER 2 -o lxcbr0 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+  ```
+
+  WSL2 では、この 2 つのルールで足り、ポリシーは `DROP` のままでした（[検証の記録](#検証の記録)）。1 つ目のルールは、通信が入ってくるインターフェイスだけを指定しているので、`lxcbr0` からどのインターフェイスへの転送も許可します。Docker の例では、出ていくインターフェイスも `-o` で指定しています。このガイドでは、その形は試していません。これらのコマンドは動いているルールを変えるだけで、ルールを保存しません。[片付け](#片付け)で削除します。GitHub のランナー（ラボのワークフロー）のように使い捨てにするホストでは、代わりに、転送される通信をすべて許可してもかまいません。
 
   ```bash
   sudo iptables -P FORWARD ACCEPT
   ```
 
-  使い続けるホストでは、Docker の `DOCKER-USER` チェーンに `lxcbr0` だけを許可する狭いルールを加えるか、Docker の `ip-forward-no-drop` オプションを使うのが出発点になるでしょう。このガイドでは、どちらも試していません。
+  Docker の `ip-forward-no-drop` オプションは、このガイドでは試していません。
 - 最初の実行で、ホストからインターネットに接続できること。MXC は各コンテナーを `lxc-create -t download` で作り、このコマンドが Alpine 3.23 のイメージを、ポリシーの外にあるホストのネットワークでダウンロードします（[lxc_container.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/lxc_container.rs#L172-L181)）。`lxc-create` は、後の実行のために、イメージを `/var/cache/lxc/download` に残します。
 - ネットワークを持つ最初の実行で、MXC は `lxc-net` のアドレスの予約を有効にし、`lxc-net` を再起動します。このとき、`lxcbr0` につながったほかのコンテナーのネットワークが少しの間切れます（[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L121-L123)、[LXC のガイド](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L142-L143)）。
 
@@ -503,12 +510,12 @@ LXC は、ホストにもっと多くのものを残します。SDK は実行の
 
 | 残るもの | 場所 | 作ったもの |
 |---|---|---|
-| Alpine 3.23 のイメージ。GitHub のランナーでは 3.4 MB | `/var/cache/lxc/download/alpine/3.23` | 最初の実行の `lxc-create` |
-| 実行したコンテナーごとの、コンパイル済みの AppArmor のプロファイル。失敗した実行の分も含む。ラボのワークフローの 19 個のコンテナーの後で 484 KB | `/var/cache/lxc/apparmor` | LXC |
+| Alpine 3.23 のイメージ。GitHub のランナーでも WSL2 でも 3.4 MB | `/var/cache/lxc/download/alpine/3.23` | 最初の実行の `lxc-create` |
+| AppArmor が有効なホストでは、実行したコンテナーごとの、コンパイル済みの AppArmor のプロファイル。失敗した実行の分も含む。ラボのワークフローの 19 個のコンテナーの後で 484 KB。WSL2 のカーネルは AppArmor を含むが有効にしておらず、そこでの実行では何も残らなかった | `/var/cache/lxc/apparmor` | LXC |
 | MXC のアドレスの予約のフォルダーと、そのロック | `/var/lib/mxc-lxc-network` | MXC（[reserve-address.sh](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/reserve-address.sh#L14-L16)） |
 | `dhcp-hostsfile=/var/lib/mxc-lxc-network/reservations` | `lxc-net` が使う dnsmasq のファイル。`lxc-net` にファイルがなければ、MXC が作る `/etc/lxc/dnsmasq.conf` | MXC。その後 `lxc-net` を再起動する（[reserve-address.sh](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/reserve-address.sh#L87-L99)、[reserve-address.sh](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/reserve-address.sh#L236-L302)） |
 | `LXC_DHCP_CONFILE=/etc/lxc/dnsmasq.conf`（`lxc-net` に dnsmasq のファイルがなかった場合） | `/etc/default/lxc` の末尾 | MXC |
-| ID マップ、`FORWARD` のポリシー、ホームフォルダーのモード | `/etc/subuid`、`/etc/subgid`、`/etc/lxc/default.conf`、ファイアウォール、`~` | 前提条件で変えたあなた |
+| ID マップ、`DOCKER-USER` のルールか `FORWARD` のポリシー、ホームフォルダーのモード | `/etc/subuid`、`/etc/subgid`、`/etc/lxc/default.conf`、ファイアウォール、`~` | 前提条件で変えたあなた |
 
 ホストを破棄するか、変更を 1 つずつ元に戻します。MXC が `/etc/lxc/dnsmasq.conf` を作った GitHub のランナーでは、次のコマンドの後、ラボによる変更は何も残らず、`lxc-net` は動き続けていました。
 
@@ -523,7 +530,18 @@ sudo sed -i '/^lxc\.idmap = [ug] 0 100000 65536$/d' /etc/lxc/default.conf
 sudo sed -i '/^root:100000:65536$/d' /etc/subuid /etc/subgid
 ```
 
-3 つ目のコマンドは、`/etc/lxc/dnsmasq.conf` にほかに何も残っていない場合だけ、ファイルを削除します。`lxc-net` が最初から dnsmasq のファイルを持っていた場合は、そのファイルから `dhcp-hostsfile` の行を削除してください。続けて、前提条件で変えたものを元に戻します。Docker が設定していたなら `sudo iptables -P FORWARD DROP`、`chmod o+x ~` を実行したなら `chmod o-x ~` を実行します。これらのコマンドは、`/var/cache/lxc/apparmor` と、空のフォルダー `/var/cache/lxc/download/alpine` を残します。
+3 つ目のコマンドは、`/etc/lxc/dnsmasq.conf` にほかに何も残っていない場合だけ、ファイルを削除します。`lxc-net` が最初から dnsmasq のファイルを持っていた場合は、そのファイルから `dhcp-hostsfile` の行を削除してください。`100000:65536` 以外の範囲を予約した場合は、最後の 2 つのコマンドでその先頭の値を使います。
+
+続けて、前提条件で変えたものを元に戻します。`DOCKER-USER` の 2 つのルールを加えた場合は、削除します。
+
+```bash
+sudo iptables -D DOCKER-USER -i lxcbr0 -j ACCEPT
+sudo iptables -D DOCKER-USER -o lxcbr0 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+```
+
+Docker が設定したポリシーを変えた場合は `sudo iptables -P FORWARD DROP`、`chmod o+x ~` を実行した場合は `chmod o-x ~` を実行します。これらのコマンドは、空のフォルダー `/var/cache/lxc/download/alpine` と、AppArmor がプロファイルを作ったホストでは `/var/cache/lxc/apparmor` を残します。
+
+LXC そのものを外すには、インストールで加わったパッケージを、設定ファイルも含めて削除（purge）します。`/var/log/apt/history.log` に一覧があります。WSL2 では、`lxc` と `busybox-static` で 40 個のパッケージが加わり、この削除で、そのすべてとシステムユーザー `dnsmasq` が消えました。残ったのは、パッケージのスクリプトやプログラムが作ったものです。グループ `rdma`、リースファイル `/var/lib/misc/dnsmasq.lxcbr0.leases`、空のフォルダーを含む `/var/cache/lxc`、それに `/run/lxc` と `/run/adduser` です（`/run` はディストリビューションの再起動で空になります）。これらは MXC ではなく、Ubuntu のパッケージによるものです。前からあったものでなく、ほかに使っているものがなければ、削除してかまいません。
 
 ## 学んだこと
 
@@ -544,12 +562,13 @@ sudo sed -i '/^root:100000:65536$/d' /etc/subuid /etc/subgid
 
 | 項目 | 値 |
 |---|---|
-| 日付 | 2026-12-24 |
+| 日付 | 2026-12-24。WSL2 の LXC は 2026-12-27 |
 | WSL2 の Bubblewrap | WSL2（WSL 3.1.0.0、カーネル 6.18.64.2-microsoft-standard-WSL2）の Ubuntu 24.04.1 LTS、x64。bwrap 0.9.0、slirp4netns 1.2.1。Node.js 24.13.1、.NET SDK 10.0.107、Rust 1.100.1。`sudo` が使えなかったので、OpenSSL のヘッダーは、[L100-03](../L100-03-sdk-quickstart/README.ja.md#検証の記録) と同じく、展開した `libssl-dev` のパッケージから取った。ネームサーバーは Windows のホストの `172.28.80.1` で、AppArmor の設定はない |
 | CI の Bubblewrap | GitHub の `ubuntu-24.04` のランナー（Ubuntu 24.04.5 LTS、カーネル 7.0.0-1020-azure、bwrap 0.9.0、slirp4netns 1.2.1、Node.js 24.22.3）と `ubuntu-22.04` のランナー（Ubuntu 22.04.5 LTS、カーネル 6.8.0-1077-azure、bwrap 0.6.1、slirp4netns 1.0.1、Node.js 24.24.0）。Rust 1.100.1。どちらも `127.0.0.53` しかなかったので、サンドボックスは `10.0.2.3` を使い、DNS についての警告が出た。24.04 では、`kernel.apparmor_restrict_unprivileged_userns` を解除する前の実行で、[手順が失敗したとき](#手順が失敗したとき)の 1 行目のメッセージが出た |
+| WSL2 の LXC | 上の WSL2 のディストリビューション。実行のために `lxc` 1:5.0.3-2ubuntu7.3（LXC 5.0.3）と `busybox-static` 1:1.36.1-6ubuntu3.1 を入れた。Docker 29.2.1 があり、`FORWARD DROP` を設定していた。`sudo` が使えなかったので、`wsl.exe -d Ubuntu-24.04 -u root` で root として実行した。ユーザーがすでに `100000:65536` を持っていたので、root には `165536:65536` を割り当てた。ホームフォルダーのモードが 750 なので、ラボは `/var/tmp` にコピーした。次の順に実行した。`DOCKER-USER` のルールを加える前に TypeScript のプログラム（手順 15 は `1.1.1.1 blocked; 1.0.0.1 blocked` を示した）。[前提条件](#前提条件)の 2 つのルール。手順 5 のとおりに各プログラム。3 つの言語すべてで検証スクリプト。最後に、`165536` を使った[片付け](#片付け)のコマンド、ルールとラボのコピーの削除、40 個のパッケージの削除（purge）、purge の後に残ったものの削除。インストールの前とこれらの後に、同じ方法でホストの状態を記録した（パッケージの一覧からファイアウォールのルールまで、同じ 48 の項目）。2 つの記録の違いは、記録した時刻のほかは、Docker のパケットのカウンター、apt のログ、一時フォルダーだけだった。一時フォルダーでは、実行のために作ったフォルダーがなくなり、関係のないサービスが自分のフォルダーを作っていた |
 | CI の LXC | GitHub の `ubuntu-24.04` のランナー（カーネル 7.0.0-1020-azure）。LXC 5.0.3、Node.js 24.22.3、Rust 1.100.1。`busybox-static` は最初から入っていて、Docker の `FORWARD DROP` があった。ワークフローは次の順に実行した。ID マップなしで TypeScript のプログラム。モード 750 のホームフォルダーにラボを置いて検証スクリプトと、同じ許可で `lxc-exec`。`FORWARD DROP` の下で検証スクリプト。3 つの言語すべてで検証スクリプト。手順 5 のとおりに各プログラム。最後に[片付け](#片付け)のコマンドと、ラボによるものが残っていないことの確認 |
-| LXC がない場合 | LXC が入っていない WSL2 で、`lxc` を指定した TypeScript のプログラム（[手順が失敗したとき](#手順が失敗したとき)の行） |
+| LXC がない場合 | 2026-12-24 に、LXC が入っていなかった WSL2 で、`lxc` を指定した TypeScript のプログラム（[手順が失敗したとき](#手順が失敗したとき)の行） |
 | SDK | `@microsoft/mxc-sdk` 1.3.0、`Microsoft.Mxc.Sdk` 1.3.0、`mxc-sdk` 1.3.0 |
-| 検証スクリプト | WSL2 の Bubblewrap：32 件成功。プログラムがビルド済みの状態で、3 つの言語で 29 秒。CI の Bubblewrap：各ランナーで 32 件成功。CI の LXC：22 件成功、注記 6 件。ビルドを含めて 93 秒。Windows 11（Node.js 24.24.0、.NET SDK 10.0.405）：4 件成功。TypeScript と C# のプログラムがメッセージを出して止まった。Rust は、その PC に Rust のツールチェーンがないため飛ばした |
+| 検証スクリプト | WSL2 の Bubblewrap：32 件成功。プログラムがビルド済みの状態で、3 つの言語で 29 秒。CI の Bubblewrap：各ランナーで 32 件成功。CI の LXC：22 件成功、注記 6 件。ビルドを含めて 93 秒。WSL2 の LXC：22 件成功、注記 6 件。TypeScript と Rust のプログラムがビルド済みの状態で 59 秒。C# のプログラムは、スクリプトがビルドし直す。Windows 11（Node.js 24.24.0、.NET SDK 10.0.405）：4 件成功。TypeScript と C# のプログラムがメッセージを出して止まった。Rust は、その PC に Rust のツールチェーンがないため飛ばした |
 | 変更した記録 | 実際の実行の記録を変更し、プログラムを実行せずにスクリプトを確かめた。WSL2 の Bubblewrap の記録では、32 件の変更を試した。スクリプトが検出すべき 28 件はどれも、そのためのチェックが想定どおりの理由で失敗し、通るべき 4 件（`python3` がない、別のリリースの別のユーザー、`127.0.0.53` で名前を解決するホスト、CRLF の改行）は通った。リゾルバーをすでに固定している両方のランナーの記録では、28 件の変更が当てはまり、検出すべき 25 件は同じように失敗し、通るべき 3 件は通った。ランナーの LXC の記録では、13 件の変更のうち 11 件を検出し、通るべき 2 件（ブリッジの別のアドレス、ほかのユーザーが入れないフォルダーがあるのにプローブが動いた場合）は通った。Windows の記録では、5 件の変更のうち 4 件を検出し、CRLF で終わるメッセージは通った。LXC の失敗のうち 2 件は、実際に失敗した実行でも確かめた。モード 750 のホームフォルダーと、`FORWARD DROP` である |
-| 検証していないこと | AArch64。ユーザー名前空間を許す AppArmor のプロファイル。WSL2 や使い続けるホストでの LXC。`lxcbr0` のための `DOCKER-USER` のルールと、Docker の `ip-forward-no-drop`。BusyBox のないホスト。`slirp4netns` がない場合（確かめたのは壊れた場合だけ）。下位 ID を予約した root での Bubblewrap。Windows での Rust のプログラム。AppArmor のキャッシュの削除 |
+| 検証していないこと | AArch64。ユーザー名前空間を許す AppArmor のプロファイル。使い続けるホストに入れたままにした LXC。出ていくインターフェイスも指定した `DOCKER-USER` のルール。Docker の `ip-forward-no-drop`。BusyBox のないホスト。`slirp4netns` がない場合（確かめたのは壊れた場合だけ）。下位 ID を予約した root での Bubblewrap。Windows での Rust のプログラム。AppArmor のキャッシュの削除 |

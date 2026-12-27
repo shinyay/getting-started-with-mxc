@@ -111,7 +111,7 @@ GitHub Actions が、GitHub のランナーでラボを実行します。各ラ�
 | [L200-05](L200-05-pre-run-checks/README.ja.md) | Ubuntu 24.04（x64 と Arm） | L100-03 と同じ。検証スクリプトは、ラボの npm パッケージから取った `lxc-exec` も確かめる |
 | [L300-01](L300-01-learning-mode/README.ja.md) | Ubuntu 24.04（x64 と Arm） | Learning Mode には Windows が必要なので、Linux では各プログラムがメッセージを出して止まることを確かめる。パート 5（`wxc-exec --audit`）はスキップする |
 | [L300-02](L300-02-isolation-session/README.ja.md)、[L300-03](L300-03-wslc/README.ja.md) | Ubuntu 24.04（x64 と Arm） | バックエンドに Windows が必要なので、Linux では各プログラムがメッセージを出して止まることを確かめる |
-| [L300-04](L300-04-linux-backends/README.ja.md) | Bubblewrap は Ubuntu 24.04 と 22.04、LXC は Ubuntu 24.04 | ホストの設定を変える前に毎回、その変更で直る失敗を実行して見せる。LXC は CI でだけ実行する |
+| [L300-04](L300-04-linux-backends/README.ja.md) | Bubblewrap は Ubuntu 24.04 と 22.04、LXC は Ubuntu 24.04 | ホストの設定を変える前に毎回、その変更で直る失敗を実行して見せる。LXC のパートは、CI のほかに WSL2 でも 1 回実行した（[検証の記録](L300-04-linux-backends/README.ja.md#検証の記録)） |
 | [L300-05](L300-05-policy-tests/README.ja.md) | Ubuntu 24.04、22.04、Arm の 24.04、`windows-latest` | Ubuntu では 12 のポリシーのテストを実行する。ProcessContainer を使えない `windows-latest` では、どのチェックも `not run` と報告されることを確かめる |
 | [L400-01](L400-01-agent-tool-sandbox/README.ja.md)〜[L400-03](L400-03-credential-proxy/README.ja.md) | Ubuntu 24.04（x64 と Arm）、`windows-latest` | Ubuntu ではすべてのチェックを実行する。`windows-latest` では、どのチェックも `not run` と報告されることを確かめる |
 | [L400-04](L400-04-dev-json-api/README.ja.md) | Ubuntu 24.04、`windows-latest` | ラボは Windows でしか実行できず、ランナーでは MXC がワークロードを実行できない。そのため、両方のランナーで、どのチェックも `not run` と報告されることを確かめる |

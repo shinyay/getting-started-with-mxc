@@ -262,7 +262,7 @@ More: [14 Roadmap and future](14-roadmap-and-future.md#how-to-read-this-page), [
 
 ### What did this guide actually run, and where?
 
-The labs ran on Windows 11 and on Linux; there are no macOS labs. Each lab has a verify script that checks that allowed operations succeed and denied ones fail for the expected reason, and a verification record with the date, the OS build and the versions used. The labs were verified between 2026-12-23 and 2026-12-26, and each page states what it ran and when. CI checks that links into MXC are pinned to v1.3.0 and that the English and Japanese pages match in structure.
+The labs ran on Windows 11 and on Linux; there are no macOS labs. Each lab has a verify script that checks that allowed operations succeed and denied ones fail for the expected reason, and a verification record with the date, the OS build and the versions used. The labs were verified between 2026-12-23 and 2026-12-27, and each page states what it ran and when. CI checks that links into MXC are pinned to v1.3.0 and that the English and Japanese pages match in structure.
 
 More: [Hands-on labs](../../README.md#hands-on-labs), [How this guide is checked](../../README.md#-how-this-guide-is-checked), [00 Learning paths](00-learning-paths.md#which-labs-run-where)
 

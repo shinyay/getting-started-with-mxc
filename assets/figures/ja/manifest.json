@@ -2981,7 +2981,7 @@
       "slug": "backend-contracts",
       "file": "backend-contracts.svg",
       "title": "安定版の契約で使えるのは 6 つのバックエンドで、残りの 4 つには 1.1.0-alpha が要る",
-      "desc": "MXC v1.3.0 の 10 のバックエンドを行に、動く場所、受け付ける契約、ライフサイクル、このガイドでの実行を列に並べた表。バックエンドのレジストリにはもう 1 つ vm があるが、これはインテントなので行に入れていない。契約の列とライフサイクルの列では、チェックの印が受け付ける、× の印が受け付けないを表す。最初の 6 行は安定版のバックエンドで、ProcessContainer（Windows 11）、IsolationSession（Windows 11）、WSLc（Windows、WSL を使う）、Bubblewrap（Linux）、LXC（Linux）、Seatbelt（macOS 15 以降）。6 つとも、安定版の契約 1.0.0（0.9.0-alpha も同じ）と開発用の契約 1.1.0-alpha の両方が受け付ける。ライフサイクルの列で受け付けるのは IsolationSession と WSLc だけで、ほかの 4 つは「ワンショットだけ」。この 2 つのセルを囲んだ枠の注 2 は、安定版でライフサイクルを持つのは IsolationSession と WSLc の 2 つで、ほかの 4 つが受け付けるのはワンショットのリクエストだけと書く。最後の 4 行は実験的なバックエンドで、Windows Sandbox（Windows）、MicroVM (NVX)（Windows x64）、Hyperlight（Windows と Linux、x64）、W365 for Agents（クラウド PC）。4 つとも安定版の契約は受け付けず、受け付けるのは 1.1.0-alpha だけ。ライフサイクルの列は、Windows Sandbox と MicroVM が受け付ける、Hyperlight が「ワンショットだけ」、W365 for Agents が「ライフサイクルだけ」。この 4 行の安定版の列を囲んだ、止めることを表す枠の注 1 は、使えるのは 1.1.0-alpha だけで、実験的な 4 つには変わる可能性がある 1.1.0-alpha と、実行時の明示的な許可が要り、本番の設定には安定版を使うと書く。このガイドでの実行の列は、ProcessContainer、IsolationSession、WSLc、Bubblewrap、Windows Sandbox、MicroVM が「実行した」、LXC が「CI だけ、sudo で」、Hyperlight が「Windows だけ」、Seatbelt と W365 for Agents が「実行していない」。",
+      "desc": "MXC v1.3.0 の 10 のバックエンドを行に、動く場所、受け付ける契約、ライフサイクル、このガイドでの実行を列に並べた表。バックエンドのレジストリにはもう 1 つ vm があるが、これはインテントなので行に入れていない。契約の列とライフサイクルの列では、チェックの印が受け付ける、× の印が受け付けないを表す。最初の 6 行は安定版のバックエンドで、ProcessContainer（Windows 11）、IsolationSession（Windows 11）、WSLc（Windows、WSL を使う）、Bubblewrap（Linux）、LXC（Linux）、Seatbelt（macOS 15 以降）。6 つとも、安定版の契約 1.0.0（0.9.0-alpha も同じ）と開発用の契約 1.1.0-alpha の両方が受け付ける。ライフサイクルの列で受け付けるのは IsolationSession と WSLc だけで、ほかの 4 つは「ワンショットだけ」。この 2 つのセルを囲んだ枠の注 2 は、安定版でライフサイクルを持つのは IsolationSession と WSLc の 2 つで、ほかの 4 つが受け付けるのはワンショットのリクエストだけと書く。最後の 4 行は実験的なバックエンドで、Windows Sandbox（Windows）、MicroVM (NVX)（Windows x64）、Hyperlight（Windows と Linux、x64）、W365 for Agents（クラウド PC）。4 つとも安定版の契約は受け付けず、受け付けるのは 1.1.0-alpha だけ。ライフサイクルの列は、Windows Sandbox と MicroVM が受け付ける、Hyperlight が「ワンショットだけ」、W365 for Agents が「ライフサイクルだけ」。この 4 行の安定版の列を囲んだ、止めることを表す枠の注 1 は、使えるのは 1.1.0-alpha だけで、実験的な 4 つには変わる可能性がある 1.1.0-alpha と、実行時の明示的な許可が要り、本番の設定には安定版を使うと書く。このガイドでの実行の列は、ProcessContainer、IsolationSession、WSLc、Bubblewrap、Windows Sandbox、MicroVM が「実行した」、LXC が「root で実行した」、Hyperlight が「Windows だけ」、Seatbelt と W365 for Agents が「実行していない」。",
       "archetype": "matrix",
       "anchor": "none",
       "profile": "document",
@@ -2995,11 +2995,11 @@
         "profile": "document",
         "roleMap": 2
       },
-      "svgSha256": "e306f8db1abdf81be536f49810425efb064540e940083f2afb3b31ea17ccf947",
-      "densitySvgSha256": "e306f8db1abdf81be536f49810425efb064540e940083f2afb3b31ea17ccf947",
-      "bytes": 92349,
+      "svgSha256": "581812e6b15b6029791493a8b11f2970445ccd0624694a17b822d3ea171f2c96",
+      "densitySvgSha256": "581812e6b15b6029791493a8b11f2970445ccd0624694a17b822d3ea171f2c96",
+      "bytes": 92526,
       "fontsEmbedded": true,
-      "fontBytes": 48280,
+      "fontBytes": 48412,
       "faces": [
         {
           "family": "ja",
@@ -3020,7 +3020,7 @@
           "weight": 400,
           "opsz": 18,
           "characters": 43,
-          "bytes": 6140
+          "bytes": 6272
         },
         {
           "family": "latin",
@@ -3076,12 +3076,12 @@
       "errors": [],
       "png": "backend-contracts.png",
       "render": {
-        "svgSha256": "e306f8db1abdf81be536f49810425efb064540e940083f2afb3b31ea17ccf947",
-        "pngSha256": "a59ced38c4f7b360be38849089aac7db7646f2ebce4906b055c55bc50a7eaa5a",
+        "svgSha256": "581812e6b15b6029791493a8b11f2970445ccd0624694a17b822d3ea171f2c96",
+        "pngSha256": "f929c5f23987e7f5b884cd305a396d578d680933aeb1ff8270b364a252fd072f",
         "browser": "159.0.4402.78",
         "density": {
           "ink": 0.1138,
-          "chars": 898,
+          "chars": 896,
           "texts": 70,
           "elements": 161
         },

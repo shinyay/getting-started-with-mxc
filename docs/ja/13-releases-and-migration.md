@@ -2,7 +2,7 @@
 
 [English](../en/13-releases-and-migration.md) | 日本語
 
-> **レベル：** L200–L400 · **読む時間：** 約 30 分（違いの表を除く） · **対象：** MXC v1.3.0（2026-12-19 リリース）。リリースの履歴は、2026-12-26 に、リリースノートと各リリースのタグの時点のリポジトリから読みました。文書と動作の違いは、本ガイドが 2026-12-21 から 2026-12-26 に実行して確かめたものです。
+> **レベル：** L200–L400 · **読む時間：** 約 30 分（違いの表を除く） · **対象：** MXC v1.3.0（2026-12-19 リリース）。リリースの履歴は、2026-12-26 に、リリースノートと各リリースのタグの時点のリポジトリから読みました。文書と動作の違いは、本ガイドが 2026-12-21 から 2026-12-27 に実行して確かめたものです。
 
 このページは、バージョンについてのページです。v0.6.1 から v1.3.0 までの 9 つのリリースで何が変わったか、v1.3.0 に移るときにリクエスト、コード、ホストの何を変えるか、新しいリリースをどう追うかを示します。最後の部分では、MXC v1.3.0 の動作が文書の記述と違っていた箇所を集めます。発表されたものの、まだリリースされていないものについては、[14 ロードマップと今後](14-roadmap-and-future.md)を参照してください。
 
@@ -251,7 +251,7 @@ node scripts/release-watch.mjs
 
 ## 文書と動作の違い
 
-本ガイドを書いた 2026-12-21 から 2026-12-26 に、上流の文書の記述と、MXC v1.3.0 の実際の動作を比べました。下の表は、その違いを分野ごとに挙げたものです。1 列目は文書の記述の引用か要約、2 列目は本ガイドで確かめたこと、3 列目は詳しい説明のあるページやラボへのリンクです。
+本ガイドを書いた 2026-12-21 から 2026-12-27 に、上流の文書の記述と、MXC v1.3.0 の実際の動作を比べました。下の表は、その違いを分野ごとに挙げたものです。1 列目は文書の記述の引用か要約、2 列目は本ガイドで確かめたこと、3 列目は詳しい説明のあるページやラボへのリンクです。
 
 特に断りのない限り、実行した環境は、Windows 11 Enterprise 26H2（ビルド 26300.10191、x64）、同じ PC の WSL2 の Ubuntu 24.04.1、または GitHub がホストするランナーです。表の行は、バグの報告ではありません。文書が古いこともあれば、本ガイドの環境が文書の想定と違うこともあり、どちらとも読めることもあります。行の内容を当てにする前に、上流の最新の文書を確かめてください。
 
@@ -378,7 +378,7 @@ node scripts/release-watch.mjs
 | LXC のガイドは、`chmod o+x ~` を root なしで実行する場合にだけ挙げている（[lxc-backend.md L66-L74](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L66-L74)）。 | root と ID マップを使う場合でも、「その他」の実行権限がないホームフォルダーの下を許可すると、`safe_mount: 1220 Permission denied - Failed to mount …` で失敗した。コンテナーの root は従属 ID だから。 | [L300-04 の前提条件](../../workshops/L300-04-linux-backends/README.ja.md#前提条件) |
 | LXC のガイドは、開始の失敗がどう報告されるかを書いていない。 | SDK が報告するのは `Received container state "ABORTING" instead of "RUNNING"` だけ。`lxc-exec` は `lxc-start` 自身のエラーをそのまま伝える。原因を見るには、同じリクエストを `lxc-exec` で実行する。 | [07 Linux のバックエンド](architecture/07-linux-backends.md#ファイルシステムのポリシーとマウントの設定) |
 | LXC の前提条件は、カーネル、LXC、BusyBox、root を挙げている（[lxc-backend.md L37-L45](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L37-L45)）。ホストの FORWARD チェーンやフォルダーの権限には触れていない。 | 使えるかどうかの確認は、その後に失敗したホストでも警告を出さなかった。Docker の FORWARD DROP の後ろでは、許可した宛先に、エラーもなく届かなかった。 | [L300-04 の前提条件](../../workshops/L300-04-linux-backends/README.ja.md#前提条件) |
-| MXC は、コンテナーを破棄するときにアドレスの予約を削除し、`lxc-net` の予約の仕組みを有効にする（[lxc-backend.md L113-L123](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L113-L123)）。何が残るかは書いていない。 | ホストには、予約の設定（`/var/lib/mxc-lxc-network`、`/etc/lxc/dnsmasq.conf` の 1 行、`/etc/default/lxc` の `LXC_DHCP_CONFILE`）、ダウンロードしたイメージ、コンテナーごとに 1 つの AppArmor のプロファイルが残る。 | [L300-04 の片付け](../../workshops/L300-04-linux-backends/README.ja.md#片付け) |
+| MXC は、コンテナーを破棄するときにアドレスの予約を削除し、`lxc-net` の予約の仕組みを有効にする（[lxc-backend.md L113-L123](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L113-L123)）。何が残るかは書いていない。 | ホストには、予約の設定（`/var/lib/mxc-lxc-network`、`/etc/lxc/dnsmasq.conf` の 1 行、`/etc/default/lxc` の `LXC_DHCP_CONFILE`）、ダウンロードしたイメージ、AppArmor が有効なホストではコンテナーごとに 1 つの AppArmor のプロファイルが残る。 | [L300-04 の片付け](../../workshops/L300-04-linux-backends/README.ja.md#片付け) |
 | 拒否したファイルは「`/dev/null` でマスクされる」（[bubblewrap-backend.md L474](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L474)）とあり、空のファイルとして読めるように思える。 | 拒否したファイルを開くと、`Permission denied` で失敗する（終了コード 1）。`/dev/null` が、デバイスにアクセスできないマウントの上にバインドされているため。結果は Windows（`Access is denied.`）と同じで、空のファイルのように思わせるのは書き方だけ。 | [07 Linux のバックエンド](architecture/07-linux-backends.md#ファイルシステムのポリシーとマウント) |
 | Bubblewrap のトラブルシューティングの表は、`not installed or not on PATH` と `requires 'slirp4netns' on PATH` を挙げている（[bubblewrap-backend.md L1263-L1264](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L1263-L1264)）。 | MXC は、`/usr/bin` など 6 つの決まったフォルダーも探す（[host_tools.rs L10-L17](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/bubblewrap/common/host_tools.rs#L10-L17)）。`PATH=/nonexistent` でも、`PATH` に `slirp4netns` がなくても、実行は成功した（WSL2、2026-12-26）。 | [10 トラブルシューティング（Linux のホスト）](10-troubleshooting.md#linux-のホスト) |
 | 相対パスのエントリーは「MXC の作業ディレクトリから解決される」（[bubblewrap-backend.md L514-L519](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L514-L519)）。スキーマが相対パスを拒否するのは ProcessContainer だけ（[schema.md L579-L585](https://github.com/microsoft/mxc/blob/v1.3.0/docs/schema.md?plain=1#L579-L585)）。 | 存在しない相対パスを指定すると、出るのは `backend_error` の `could not read the sandbox's capabilities from /proc/<pid>/status` と終了コード 255 だけで、パスが出てくるのは bwrap 自身の stderr の行だけ。`--dry-run` は警告を出して通る（WSL2、2026-12-26）。 | [10 トラブルシューティング](10-troubleshooting.md#mxc-がリクエストを拒否したとき) |
@@ -484,7 +484,7 @@ node scripts/release-watch.mjs
 | パッケージ | 2026-12-26 の時点の、jsDelivr の npm の API、NuGet の検索サービス、crates.io の API のバージョン |
 | バージョンの確認 | v1.3.0 の zip の `wxc-exec.exe` のバージョン情報を、実行せずに読んだ。ラボ L100-03 のフォルダーで、`npm ls`、`dotnet list package`、`Cargo.lock` を確かめた |
 | リリースの監視 | 2026-12-26 に、WSL2 上でこのリポジトリを新しくコピーし、Node.js 24.13.1 で `node scripts/release-watch.mjs` を公開の API に対して実行した。どの行も `same` だった。ワークフローが Issue を開き、更新し、閉じる動作は、`npm test` で GitHub の API の代役に対してだけ確かめた |
-| 違い | 各行は、リンク先のページかラボで確かめた。文書の側は、2026-12-26 に v1.3.0 の時点のものを読み直した |
+| 違い | 各行は、リンク先のページかラボで確かめた。文書の側は、2026-12-26 に v1.3.0 の時点のものを読み直した。ホストに残るものについての LXC の行は、WSL2 での実行の後、2026-12-27 に補った |
 | 確かめていないこと | 実際のアプリケーションを、あるリリースから次のリリースへ移行すること。v1.3.0 以外のリリースの zip。macOS。移行の表の Node.js の名前は、目的で対応させたもので、実行はしていない |
 
 ## まとめ

@@ -2,7 +2,7 @@
 
 [English](../../en/reference/backend-matrix.md) | 日本語
 
-このページでは、MXC v1.3.0 のバックエンドを並べて比べます。どの契約で受け付けるか、どこで動くか、何を強制するか、プログラムからどう呼び出すか、このガイドで実行したかを調べるためのページです。バックエンドを選ぶときは、例を使って違いを説明している [03 封じ込め方式の選び方](../03-choosing-containment.md) から読んでください。内容は 2026-12-26 時点のもので、microsoft/mxc へのリンクはタグ `v1.3.0` に固定しています。
+このページでは、MXC v1.3.0 のバックエンドを並べて比べます。どの契約で受け付けるか、どこで動くか、何を強制するか、プログラムからどう呼び出すか、このガイドで実行したかを調べるためのページです。バックエンドを選ぶときは、例を使って違いを説明している [03 封じ込め方式の選び方](../03-choosing-containment.md) から読んでください。内容は 2026-12-27 時点のもので、microsoft/mxc へのリンクはタグ `v1.3.0` に固定しています。
 
 ## バックエンドの一覧
 
@@ -12,7 +12,7 @@
 <details>
 <summary>図 R01 の説明</summary>
 
-MXC v1.3.0 の 10 のバックエンドを行に、動く場所、受け付ける契約、ライフサイクル、このガイドでの実行を列に並べた表。バックエンドのレジストリにはもう 1 つ vm があるが、これはインテントなので行に入れていない。契約の列とライフサイクルの列では、チェックの印が受け付ける、× の印が受け付けないを表す。最初の 6 行は安定版のバックエンドで、ProcessContainer（Windows 11）、IsolationSession（Windows 11）、WSLc（Windows、WSL を使う）、Bubblewrap（Linux）、LXC（Linux）、Seatbelt（macOS 15 以降）。6 つとも、安定版の契約 1.0.0（0.9.0-alpha も同じ）と開発用の契約 1.1.0-alpha の両方が受け付ける。ライフサイクルの列で受け付けるのは IsolationSession と WSLc だけで、ほかの 4 つは「ワンショットだけ」。この 2 つのセルを囲んだ枠の注 2 は、安定版でライフサイクルを持つのは IsolationSession と WSLc の 2 つで、ほかの 4 つが受け付けるのはワンショットのリクエストだけと書く。最後の 4 行は実験的なバックエンドで、Windows Sandbox（Windows）、MicroVM (NVX)（Windows x64）、Hyperlight（Windows と Linux、x64）、W365 for Agents（クラウド PC）。4 つとも安定版の契約は受け付けず、受け付けるのは 1.1.0-alpha だけ。ライフサイクルの列は、Windows Sandbox と MicroVM が受け付ける、Hyperlight が「ワンショットだけ」、W365 for Agents が「ライフサイクルだけ」。この 4 行の安定版の列を囲んだ、止めることを表す枠の注 1 は、使えるのは 1.1.0-alpha だけで、実験的な 4 つには変わる可能性がある 1.1.0-alpha と、実行時の明示的な許可が要り、本番の設定には安定版を使うと書く。このガイドでの実行の列は、ProcessContainer、IsolationSession、WSLc、Bubblewrap、Windows Sandbox、MicroVM が「実行した」、LXC が「CI だけ、sudo で」、Hyperlight が「Windows だけ」、Seatbelt と W365 for Agents が「実行していない」。
+MXC v1.3.0 の 10 のバックエンドを行に、動く場所、受け付ける契約、ライフサイクル、このガイドでの実行を列に並べた表。バックエンドのレジストリにはもう 1 つ vm があるが、これはインテントなので行に入れていない。契約の列とライフサイクルの列では、チェックの印が受け付ける、× の印が受け付けないを表す。最初の 6 行は安定版のバックエンドで、ProcessContainer（Windows 11）、IsolationSession（Windows 11）、WSLc（Windows、WSL を使う）、Bubblewrap（Linux）、LXC（Linux）、Seatbelt（macOS 15 以降）。6 つとも、安定版の契約 1.0.0（0.9.0-alpha も同じ）と開発用の契約 1.1.0-alpha の両方が受け付ける。ライフサイクルの列で受け付けるのは IsolationSession と WSLc だけで、ほかの 4 つは「ワンショットだけ」。この 2 つのセルを囲んだ枠の注 2 は、安定版でライフサイクルを持つのは IsolationSession と WSLc の 2 つで、ほかの 4 つが受け付けるのはワンショットのリクエストだけと書く。最後の 4 行は実験的なバックエンドで、Windows Sandbox（Windows）、MicroVM (NVX)（Windows x64）、Hyperlight（Windows と Linux、x64）、W365 for Agents（クラウド PC）。4 つとも安定版の契約は受け付けず、受け付けるのは 1.1.0-alpha だけ。ライフサイクルの列は、Windows Sandbox と MicroVM が受け付ける、Hyperlight が「ワンショットだけ」、W365 for Agents が「ライフサイクルだけ」。この 4 行の安定版の列を囲んだ、止めることを表す枠の注 1 は、使えるのは 1.1.0-alpha だけで、実験的な 4 つには変わる可能性がある 1.1.0-alpha と、実行時の明示的な許可が要り、本番の設定には安定版を使うと書く。このガイドでの実行の列は、ProcessContainer、IsolationSession、WSLc、Bubblewrap、Windows Sandbox、MicroVM が「実行した」、LXC が「root で実行した」、Hyperlight が「Windows だけ」、Seatbelt と W365 for Agents が「実行していない」。
 
 </details>
 <!-- /figure:R01 -->
@@ -84,7 +84,7 @@ UI のポリシーを強制するのは、ProcessContainer と Seatbelt だけ�
 | IsolationSession | キャプチャ、ストリーミング、PTY（プロビジョニングしたコンテナーでも）、ライフサイクル | あり | 3 つの SDK すべてで実行した（[L300-02](../../../workshops/L300-02-isolation-session/README.ja.md#検証の記録)） |
 | WSLc | キャプチャ、ストリーミング（stdin は、stdin を指定して起動したときだけ）、ライフサイクル。PTY はない | あり | WSL 3.1.0.0 で実行した（[L300-03](../../../workshops/L300-03-wslc/README.ja.md#検証の記録)） |
 | Bubblewrap | キャプチャ、ストリーミング、PTY、継承 | あり | WSL2 と、GitHub の Ubuntu のランナーで実行した（[L300-04](../../../workshops/L300-04-linux-backends/README.ja.md#検証の記録)）。Arm のランナー `ubuntu-24.04-arm` でも実行した（[L300-05](../../../workshops/L300-05-policy-tests/README.ja.md#検証の記録)） |
-| LXC | キャプチャ、ストリーミング、PTY | あり | CI でだけ、sudo で実行した（[L300-04](../../../workshops/L300-04-linux-backends/README.ja.md#検証の記録)） |
+| LXC | キャプチャ、ストリーミング、PTY | あり | WSL2 と、GitHub の Ubuntu のランナーで、root として実行した（[L300-04](../../../workshops/L300-04-linux-backends/README.ja.md#検証の記録)） |
 | Seatbelt | キャプチャ、ストリーミング、PTY、継承 | あり | 実行していない |
 | Windows Sandbox | 作成して実行（stdin はバッファーにためられ、上限は 64 MiB）と、アイドル時のタイムアウトがないライフサイクルの操作 | なし | `wxc-exec` で実行した（[L400-07](../../../workshops/L400-07-windows-sandbox/README.ja.md#検証の記録)） |
 | MicroVM（NVX） | キャプチャ、stdout と stderr のストリーミング（stdin と PTY はない）、ライフサイクル | なし | 実行した（[L400-08](../../../workshops/L400-08-microvm-hyperlight/README.ja.md#検証の記録)） |

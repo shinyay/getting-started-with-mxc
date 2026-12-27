@@ -66,7 +66,7 @@ For Bubblewrap (steps 2 to 4, as yourself):
 - `python3` in `/usr/bin`, for step 10. Ubuntu has it.
 - Run the Bubblewrap part as yourself, not as root. A root caller needs subordinate IDs that an administrator reserved in `/etc/subuid` and `/etc/subgid` ([Bubblewrap guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/bwrap/bubblewrap-backend.md?plain=1#L123-L130)), and the lab's checks expect your own user.
 
-For LXC (steps 5 and 6), on a host that you can throw away, such as a VM. The lab's [workflow](../../.github/workflows/l300-04-linux-backends.yml) does this part on GitHub's Ubuntu 24.04 runner. You need root, and you change the host:
+For LXC (steps 5 and 6), on a host that you can throw away, such as a VM. The lab's [workflow](../../.github/workflows/l300-04-linux-backends.yml) does this part on GitHub's Ubuntu 24.04 runner. If you run it on a host that you keep, as this guide did once in WSL2, undo the changes afterwards as [Clean up](#clean-up) shows. You need root, and you change the host:
 
 - LXC 5.0 or later, from the `lxc` package ([LXC guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L37-L45)). On Ubuntu, the package also sets up `lxc-net`, which runs the bridge `lxcbr0` with dnsmasq:
 
@@ -75,7 +75,7 @@ For LXC (steps 5 and 6), on a host that you can throw away, such as a VM. The la
   ```
 
 - BusyBox with the `udhcpc` applet. MXC reserves each container's address with it on the host ([LXC guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L109-L111), [reserve-address.sh](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/reserve-address.sh#L156-L157)). If `busybox --list | grep -x udhcpc` prints nothing, run `sudo apt install busybox-static`. GitHub's runner already had `busybox-static`.
-- An unused range of host IDs for root, and an ID map that gives it to the containers. MXC refuses to run a command in a container whose root is root on the host ([LXC guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L76-L96)). Check that no other entry in `/etc/subuid` and `/etc/subgid` uses `100000` to `165535`, then:
+- An unused range of host IDs for root, and an ID map that gives it to the containers. MXC refuses to run a command in a container whose root is root on the host ([LXC guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L76-L96)). The commands below reserve `100000` to `165535`, so first check that no other entry in `/etc/subuid` and `/etc/subgid` uses any of it. On Ubuntu, the first user often has `100000:65536` already, and so did the WSL2 distribution where this guide ran LXC. In that case, choose a free range, such as `165536:65536`, and use its start instead of `100000` in these commands and in [Clean up](#clean-up). Your output then shows that start in `uid_map` where [Read the LXC output](#6-read-the-lxc-output) shows `100000`. To reserve the range:
 
   ```bash
   for file in /etc/subuid /etc/subgid; do
@@ -85,20 +85,27 @@ For LXC (steps 5 and 6), on a host that you can throw away, such as a VM. The la
   ```
 
   Ubuntu's `/etc/lxc/default.conf` has no `lxc.idmap` lines. If yours has some, replace them, as the LXC guide shows.
-- Other users must be able to enter every folder on the way to the lab's `workload` folder, and read `workload/probe.sh`. LXC mounts the granted folder as the container's root user, host ID 100000, which is neither you nor in your group, so only the permissions for other users apply. Ubuntu creates home folders with mode 750, which other users cannot enter. See which folder stops them:
+- Other users must be able to enter every folder on the way to the lab's `workload` folder, and read `workload/probe.sh`. LXC mounts the granted folder as the container's root user (host ID 100000 with the commands above), which is neither you nor in your group, so only the permissions for other users apply. Ubuntu creates home folders with mode 750, which other users cannot enter. See which folder stops them:
 
   ```bash
   namei -l "$PWD/workload"
   ```
 
   Either copy the lab to a folder outside your home, such as `/tmp`, or let other users enter your home folder with `chmod o+x ~`. After `chmod o+x ~`, other users can open the files in your home folder whose names they know, when the files themselves allow it. The LXC guide gives `chmod o+x ~` only for running LXC without root ([LXC guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L66-L74)); with an ID map for root, the same applies.
-- If Docker is installed, the host's firewall may drop the containers' traffic. When Docker turns on IP forwarding at its start, it also sets forwarded packets to be dropped unless a rule accepts them ([Docker documentation](https://docs.docker.com/engine/network/packet-filtering-firewalls/#docker-on-a-router)), and the traffic of `lxcbr0` is forwarded. If the first line of `sudo iptables -S FORWARD` is `-P FORWARD DROP`, accept the traffic on a host that you throw away:
+- If Docker is installed, the host's firewall may drop the containers' traffic. When Docker turns on IP forwarding at its start, it also sets forwarded packets to be dropped unless a rule accepts them ([Docker documentation](https://docs.docker.com/engine/network/packet-filtering-firewalls/#docker-on-a-router)), and the traffic of `lxcbr0` is forwarded. If the first line of `sudo iptables -S FORWARD` is `-P FORWARD DROP`, accept the traffic of `lxcbr0`. On a host that you keep, add two rules to Docker's `DOCKER-USER` chain, which Docker processes before its own rules ([Docker documentation](https://docs.docker.com/engine/network/firewall-iptables/#allow-forwarding-between-host-interfaces)). The first accepts what the containers send, and the second only the replies to them:
+
+  ```bash
+  sudo iptables -I DOCKER-USER 1 -i lxcbr0 -j ACCEPT
+  sudo iptables -I DOCKER-USER 2 -o lxcbr0 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+  ```
+
+  In WSL2, these two rules were enough, and the policy stayed `DROP` ([verification record](#verification-record)). The first rule names only the interface that the traffic comes from, so it accepts forwarding from `lxcbr0` to any interface. Docker's example also names the outgoing interface, with `-o`; this guide did not try that form. The commands change only the running rules and do not save them; [Clean up](#clean-up) removes them. On a host that you throw away, such as GitHub's runner in the lab's workflow, you can accept all forwarded traffic instead:
 
   ```bash
   sudo iptables -P FORWARD ACCEPT
   ```
 
-  On a host that you keep, a narrower rule for `lxcbr0` in Docker's `DOCKER-USER` chain, or Docker's `ip-forward-no-drop` option, would be the place to start. This guide tried neither.
+  This guide did not try Docker's `ip-forward-no-drop` option.
 - Internet access from the host at the first run. MXC creates each container with `lxc-create -t download`, which downloads the Alpine 3.23 image over the host's network, outside the policy ([lxc_container.rs](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/lxc_container.rs#L172-L181)). `lxc-create` keeps the image in `/var/cache/lxc/download` for later runs.
 - The first run with a network turns on address reservations in `lxc-net` and restarts it, which briefly cuts the network of any other container on `lxcbr0` ([LXC guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L121-L123), [LXC guide](https://github.com/microsoft/mxc/blob/v1.3.0/docs/backends/lxc/lxc-backend.md?plain=1#L142-L143)).
 
@@ -503,12 +510,12 @@ LXC leaves more on the host. The SDK destroys each container after its run, but 
 
 | What | Where | Who |
 |---|---|---|
-| The Alpine 3.23 image, 3.4 MB on GitHub's runner | `/var/cache/lxc/download/alpine/3.23` | `lxc-create`, at the first run |
-| A compiled AppArmor profile for each container that ran, failed runs included: 484 KB after the 19 containers of the lab's workflow | `/var/cache/lxc/apparmor` | LXC |
+| The Alpine 3.23 image, 3.4 MB on GitHub's runner and in WSL2 | `/var/cache/lxc/download/alpine/3.23` | `lxc-create`, at the first run |
+| Where AppArmor is enabled, a compiled AppArmor profile for each container that ran, failed runs included: 484 KB after the 19 containers of the lab's workflow. WSL2's kernel includes AppArmor but does not enable it, and the run there left none | `/var/cache/lxc/apparmor` | LXC |
 | The folder for MXC's address reservations, and its locks | `/var/lib/mxc-lxc-network` | MXC ([reserve-address.sh](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/reserve-address.sh#L14-L16)) |
 | `dhcp-hostsfile=/var/lib/mxc-lxc-network/reservations` | The dnsmasq file of `lxc-net`: `/etc/lxc/dnsmasq.conf`, which MXC creates when `lxc-net` has none | MXC, which then restarts `lxc-net` ([reserve-address.sh](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/reserve-address.sh#L87-L99), [reserve-address.sh](https://github.com/microsoft/mxc/blob/v1.3.0/src/mxc-sdk/src/backends/lxc/common/reserve-address.sh#L236-L302)) |
 | `LXC_DHCP_CONFILE=/etc/lxc/dnsmasq.conf`, when `lxc-net` had no dnsmasq file | The end of `/etc/default/lxc` | MXC |
-| The ID map, the `FORWARD` policy and the mode of your home folder | `/etc/subuid`, `/etc/subgid`, `/etc/lxc/default.conf`, the firewall, `~` | You, in the prerequisites |
+| The ID map, the `DOCKER-USER` rules or the `FORWARD` policy, and the mode of your home folder | `/etc/subuid`, `/etc/subgid`, `/etc/lxc/default.conf`, the firewall, `~` | You, in the prerequisites |
 
 Throw the host away, or undo each change. On GitHub's runner, where MXC had created `/etc/lxc/dnsmasq.conf`, these commands left none of the lab's changes, and `lxc-net` still ran:
 
@@ -523,7 +530,18 @@ sudo sed -i '/^lxc\.idmap = [ug] 0 100000 65536$/d' /etc/lxc/default.conf
 sudo sed -i '/^root:100000:65536$/d' /etc/subuid /etc/subgid
 ```
 
-The third command removes `/etc/lxc/dnsmasq.conf` only when nothing else is left in it. If `lxc-net` already had a dnsmasq file, remove the `dhcp-hostsfile` line from that file instead. Then set back what you changed in the prerequisites: `sudo iptables -P FORWARD DROP` if Docker had set it, and `chmod o-x ~` if you ran `chmod o+x ~`. These commands leave `/var/cache/lxc/apparmor` and the empty folder `/var/cache/lxc/download/alpine` in place.
+The third command removes `/etc/lxc/dnsmasq.conf` only when nothing else is left in it. If `lxc-net` already had a dnsmasq file, remove the `dhcp-hostsfile` line from that file instead. If you reserved another range than `100000:65536`, use its start in the last two commands.
+
+Then set back what you changed in the prerequisites. Remove the two `DOCKER-USER` rules if you added them:
+
+```bash
+sudo iptables -D DOCKER-USER -i lxcbr0 -j ACCEPT
+sudo iptables -D DOCKER-USER -o lxcbr0 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+```
+
+Run `sudo iptables -P FORWARD DROP` if you changed the policy that Docker had set, and `chmod o-x ~` if you ran `chmod o+x ~`. These commands leave the empty folder `/var/cache/lxc/download/alpine` in place, and `/var/cache/lxc/apparmor` where AppArmor made profiles.
+
+To remove LXC itself, purge the packages that its installation added, together with their configuration files; `/var/log/apt/history.log` lists them. In WSL2, `lxc` and `busybox-static` added 40 packages, and the purge removed them all, along with the system user `dnsmasq`. It left what the packages' scripts and programs had created: the group `rdma`, the lease file `/var/lib/misc/dnsmasq.lxcbr0.leases`, `/var/cache/lxc` with its empty folders, and, in `/run`, which is emptied when the distribution restarts, `/run/lxc` and `/run/adduser`. These come from Ubuntu's packages, not from MXC. If they were not there before and nothing else uses them, you can remove them.
 
 ## What you learned
 
@@ -544,12 +562,13 @@ The third command removes `/etc/lxc/dnsmasq.conf` only when nothing else is left
 
 | Item | Value |
 |---|---|
-| Date | 2026-12-24 |
+| Date | 2026-12-24; LXC in WSL2 on 2026-12-27 |
 | Bubblewrap in WSL2 | Ubuntu 24.04.1 LTS on WSL2 (WSL 3.1.0.0, kernel 6.18.64.2-microsoft-standard-WSL2), x64. bwrap 0.9.0, slirp4netns 1.2.1. Node.js 24.13.1, .NET SDK 10.0.107, Rust 1.100.1; `sudo` was not available, so the OpenSSL headers came from the unpacked `libssl-dev` package, as in [L100-03](../L100-03-sdk-quickstart/README.md#verification-record). The nameserver is `172.28.80.1`, the Windows host, and the AppArmor setting does not exist |
 | Bubblewrap in CI | GitHub's `ubuntu-24.04` runner (Ubuntu 24.04.5 LTS, kernel 7.0.0-1020-azure, bwrap 0.9.0, slirp4netns 1.2.1, Node.js 24.22.3) and `ubuntu-22.04` runner (Ubuntu 22.04.5 LTS, kernel 6.8.0-1077-azure, bwrap 0.6.1, slirp4netns 1.0.1, Node.js 24.24.0), with Rust 1.100.1. Both listed only `127.0.0.53`, so the sandbox got `10.0.2.3` and the warning about DNS. On 24.04, the run before clearing `kernel.apparmor_restrict_unprivileged_userns` gave the messages of the first row of [When a step fails](#when-a-step-fails) |
+| LXC in WSL2 | The WSL2 distribution above, with `lxc` 1:5.0.3-2ubuntu7.3 (LXC 5.0.3) and `busybox-static` 1:1.36.1-6ubuntu3.1 installed for the run, and Docker 29.2.1, which had set `FORWARD DROP`. `sudo` was not available, so the run was as root, through `wsl.exe -d Ubuntu-24.04 -u root`. The user already had `100000:65536`, so root got `165536:65536`, and the lab was copied to `/var/tmp`, because the home folder has mode 750. In order: the TypeScript program before the `DOCKER-USER` rules, where step 15 showed `1.1.1.1 blocked; 1.0.0.1 blocked`; the two rules of the [prerequisites](#prerequisites); each program as step 5 shows; the verify script for all three languages; then the commands of [Clean up](#clean-up) with `165536`, the removal of the rules and of the lab's copies, a purge of the 40 packages, and the removal of what the purge left. Two records of the host's state, made the same way before the installation and after these steps (the same 48 sections, from the package list to the firewall's rules), differed, apart from the time of each record, only in Docker's packet counters, apt's log, and temporary folders: the folders made for the run were gone, and an unrelated service had made its own |
 | LXC in CI | GitHub's `ubuntu-24.04` runner (kernel 7.0.0-1020-azure), LXC 5.0.3, Node.js 24.22.3, Rust 1.100.1, with `busybox-static` already installed and Docker's `FORWARD DROP`. The workflow ran, in order: the TypeScript program without an ID map; the verify script with the lab in the home folder of mode 750, and `lxc-exec` with the same grant; the verify script behind `FORWARD DROP`; the verify script for all three languages; each program as step 5 shows; and the commands of [Clean up](#clean-up), followed by checks that nothing of the lab was left |
-| LXC missing | The TypeScript program with `lxc` in WSL2, where LXC is not installed (the row in [When a step fails](#when-a-step-fails)) |
+| LXC missing | The TypeScript program with `lxc` in WSL2 on 2026-12-24, when LXC was not installed (the row in [When a step fails](#when-a-step-fails)) |
 | SDKs | `@microsoft/mxc-sdk` 1.3.0, `Microsoft.Mxc.Sdk` 1.3.0, `mxc-sdk` 1.3.0 |
-| Verify script | Bubblewrap in WSL2: 32 passed, in 29 seconds for the three languages, with the programs already built. Bubblewrap in CI: 32 passed on each runner. LXC in CI: 22 passed and 6 noted, in 93 seconds including the builds. Windows 11 (Node.js 24.24.0, .NET SDK 10.0.405): 4 passed, with the TypeScript and C# programs stopping with the message; Rust skipped, because that PC had no Rust toolchain |
+| Verify script | Bubblewrap in WSL2: 32 passed, in 29 seconds for the three languages, with the programs already built. Bubblewrap in CI: 32 passed on each runner. LXC in CI: 22 passed and 6 noted, in 93 seconds including the builds. LXC in WSL2: 22 passed and 6 noted, in 59 seconds, with the TypeScript and Rust programs already built; the script builds the C# program again. Windows 11 (Node.js 24.24.0, .NET SDK 10.0.405): 4 passed, with the TypeScript and C# programs stopping with the message; Rust skipped, because that PC had no Rust toolchain |
 | Changed records | The script was checked against changed records of real runs, without running the programs. On the Bubblewrap records of WSL2, 32 changes: each of the 28 that the script must catch failed the check meant for it, for the expected reason, and the 4 that should pass (no `python3`; another user on another release; a host that resolves through `127.0.0.53`; CRLF line endings) passed. On the records of both runners, which already pin the resolver, 28 of the changes apply: the 25 that the script must catch failed in the same way, and the 3 that should pass passed. On the LXC records of the runner, 13 changes: 11 caught, and the 2 that should pass (another address on the bridge; a folder that other users cannot enter, while the probe still ran) passed. On the records of Windows, 5 changes: 4 caught, and a message that ends with CRLF passed. Two of the LXC failures also came from real faulty runs: the home folder of mode 750, and `FORWARD DROP` |
-| Not verified | AArch64; an AppArmor profile that permits user namespaces; LXC in WSL2 or on a host that you keep; a `DOCKER-USER` rule for `lxcbr0`, and Docker's `ip-forward-no-drop`; a host without BusyBox; a missing `slirp4netns` (only a broken one); Bubblewrap as root with reserved IDs; the Rust program on Windows; removing the AppArmor cache |
+| Not verified | AArch64; an AppArmor profile that permits user namespaces; LXC left installed on a host that you keep; a `DOCKER-USER` rule that also names the outgoing interface; Docker's `ip-forward-no-drop`; a host without BusyBox; a missing `slirp4netns` (only a broken one); Bubblewrap as root with reserved IDs; the Rust program on Windows; removing the AppArmor cache |

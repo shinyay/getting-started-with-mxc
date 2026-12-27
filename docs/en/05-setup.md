@@ -545,7 +545,7 @@ Denials look different on each OS. On Windows, reading an ungranted file fails w
 | `/tmp` and `/dev/shm` in a Bubblewrap sandbox, in *Core concepts* and Figure F01, and a request with a `ui` section on Bubblewrap, in *Choosing a containment type* | The WSL2 environment above, `lxc-exec` v1.3.0 | Verified on 2026-12-21 |
 | The `node-pty` build on Linux, in *TypeScript on Linux* | The WSL2 environment above, with g++ 13.3.0, GNU Make 4.3 and Python 3.12.3 | Verified on 2026-12-23: `npm ci` built `node-pty`; with `CXX=false`, which simulates a missing compiler, it failed as shown; after `npm ci --ignore-scripts`, the program of lab L200-04 ran all its steps. A Linux without the build tools was not tried |
 | The files that a Rust program needs for a WSLc lifecycle, in *Rust: backends are build features* | A Rust program built on GitHub Actions (`windows-latest`, image `windows-2025-vs2026` version 20261213.340.1, Rust 1.100.1) and run on the Windows PC above | Verified on 2026-12-24 in [L300-03](../../workshops/L300-03-wslc/README.md#verification-record): the build put `wslcsdk.dll` and `mxc-wslc-gateway.tar` in `target\debug\build`, the same files as in the release zip, and built no daemon. Without `wxc-wslc-daemon.exe`, provision failed with `backend_unavailable`; with the three files copied, the lab passed |
-| LXC | — | Not verified on this page. Lab [L300-04](../../workshops/L300-04-linux-backends/README.md) runs it in CI |
+| LXC | — | Not verified on this page. Lab [L300-04](../../workshops/L300-04-linux-backends/README.md#verification-record) runs it in CI, and ran it once in WSL2 on 2026-12-27, with LXC installed for the run and removed afterwards |
 | macOS | — | Not verified |
 
 ## Next steps
